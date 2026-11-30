@@ -222,7 +222,7 @@ export function QuickAddButton({
     );
     if (!menu) return signal;
     return (
-      <div className={cn("flex shrink-0 items-center", className)}>
+      <div className={cn("flex shrink-0 items-center gap-2", className)}>
         {signal}
         <TitleQuickActions
           target={target}
@@ -282,7 +282,7 @@ export function QuickAddButton({
   );
   if (!(inWatchlist && menu && current)) return button;
   return (
-    <div className={cn("flex shrink-0 items-center", className)}>
+    <div className={cn("flex shrink-0 items-center gap-2", className)}>
       {button}
       <TitleQuickActions
         target={target}
