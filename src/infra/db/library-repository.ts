@@ -423,10 +423,10 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
       return Boolean(exists);
     },
 
-    async findTitleIdsInLibrary(userId, titleIds) {
+    async findTitleStatusesInLibrary(userId, titleIds) {
       if (titleIds.length === 0) return [];
       const rows = await tx
-        .select({ titleId: userTitles.titleId })
+        .select({ titleId: userTitles.titleId, status: userTitles.status })
         .from(userTitles)
         .where(
           and(
@@ -434,7 +434,10 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             inArray(userTitles.titleId, [...titleIds]),
           ),
         );
-      return rows.map((r) => r.titleId);
+      return rows.map((r) => ({
+        titleId: r.titleId,
+        status: r.status as LibraryStatus,
+      }));
     },
 
     async removeTitle(userId, titleId) {

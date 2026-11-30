@@ -279,7 +279,11 @@ export function SearchCombobox({
         });
         if (owned.ok && !controller.signal.aborted) {
           setInLibrary(
-            new Set(owned.value.map((r) => `${r.mediaType}-${r.externalId}`)),
+            new Set(
+              owned.value.map(
+                (r) => `${r.ref.mediaType}-${r.ref.externalId}`,
+              ),
+            ),
           );
         }
       } catch {
