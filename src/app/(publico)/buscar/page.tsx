@@ -19,6 +19,7 @@ import { SearchForm } from "@/components/catalog/search-form";
 import { SearchKindTabs } from "@/components/catalog/search-kind-tabs";
 import { SearchMediaFilter } from "@/components/catalog/search-media-filter";
 import { PeopleResults } from "@/app/_people/people-results";
+import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
 import { SEARCH_MAX_PAGE } from "@/contracts/catalog";
 import type { SearchItem } from "@/domain/catalog/types";
@@ -203,11 +204,19 @@ async function Results({
           </li>
         ))}
       </ul>
-      <Pagination
-        query={query}
-        media={media}
+      <PaginationNav
         page={result.value.page}
-        totalPages={totalPages}
+        lastPage={Math.min(totalPages, SEARCH_MAX_PAGE)}
+        hrefOf={(target) => searchHref({ query, media, page: target })}
+        labels={{
+          aria: t("pagination"),
+          previous: t("previous"),
+          next: t("next"),
+          status: t("page", {
+            page: result.value.page,
+            total: Math.min(totalPages, SEARCH_MAX_PAGE),
+          }),
+        }}
       />
     </section>
   );
@@ -263,54 +272,5 @@ async function ResultCard({
         className="relative z-10 shrink-0"
       />
     </div>
-  );
-}
-
-async function Pagination({
-  query,
-  media,
-  page,
-  totalPages,
-}: {
-  query: string;
-  media: SearchMedia;
-  page: number;
-  totalPages: number;
-}) {
-  const t = await getTranslations("Search");
-  const lastPage = Math.min(totalPages, SEARCH_MAX_PAGE);
-  if (lastPage <= 1) return null;
-  const href = (target: number) => searchHref({ query, media, page: target });
-  return (
-    <nav
-      aria-label={t("pagination")}
-      className="flex items-center justify-between gap-3"
-    >
-      {page > 1 ? (
-        <Button
-          variant="outline"
-          render={<Link href={href(page - 1)} />}
-          nativeButton={false}
-        >
-          {t("previous")}
-        </Button>
-      ) : (
-        <span />
-      )}
-      <span className="text-sm text-muted-foreground">
-        {t("page", { page, total: lastPage })}
-      </span>
-      {page < lastPage ? (
-        <Button
-          variant="outline"
-          render={<Link href={href(page + 1)} />}
-          nativeButton={false}
-        >
-          {t("next")}
-        </Button>
-      ) : (
-        <span />
-      )}
-    </nav>
   );
 }

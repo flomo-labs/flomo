@@ -288,22 +288,61 @@
     "description": "Em alta, nos cinemas e nos serviços de streaming.",
     "shelf": {
       "trending": "Em alta",
-      "trendingLead": "Em alta em",
-      "now_playing": "Nos cinemas",
-      "providerLead": "Em alta {gender, select, feminine {na} other {no}}"
+      "now_playing": "Nos cinemas"
     },
     "providerNav": "Serviço de streaming",
-    "mediaNav": "Séries, filmes, novelas ou animes",
+    "mediaNav": "Tudo, séries ou filmes",
     "allProviders": "Todos",
     "media": {
       "tudo": "Tudo",
       "series": "Séries",
-      "filmes": "Filmes",
-      "novelas": "Novelas",
-      "animes": "Animes"
+      "filmes": "Filmes"
     },
     "providerNote": "Popularidade geral do TMDB entre os títulos de assinatura do serviço, não é o ranking dele. Dados de onde assistir por",
-    "shelfUnavailable": "Não foi possível carregar esta lista agora."
+    "shelfUnavailable": "Não foi possível carregar esta lista agora.",
+    "filters": {
+      "group": "Filtros do Descobrir",
+      "genre": "Gênero",
+      "genreAria": "Gênero (até 2)",
+      "provider": "Serviço",
+      "year": "Ano",
+      "yearAria": "Faixa de anos",
+      "yearAll": "Todos",
+      "yearExact": "Ano exato",
+      "yearBands": {
+        "2020s": "2020s",
+        "2010s": "2010s",
+        "2000s": "2000s",
+        "before2000": "Antes de 2000"
+      },
+      "rating": "Nota",
+      "ratingAria": "Nota mínima",
+      "ratingAll": "Todas",
+      "ratingStep": "{stars}+ estrelas",
+      "sort": "Ordenar",
+      "sortAria": "Ordenação",
+      "sorts": {
+        "votes": "Mais votados",
+        "rating": "Melhor nota",
+        "popularity": "Popularidade"
+      },
+      "clear": "Limpar",
+      "clearAll": "Limpar filtros"
+    },
+    "grid": {
+      "label": "Resultados do Descobrir",
+      "count": "{count, plural, one {# título} other {# títulos}}",
+      "emptyTitle": "Nenhum título com esses filtros",
+      "emptyDescription": "Tire algum filtro para ver mais títulos.",
+      "emptyPage": "Não há mais resultados nesta página.",
+      "backToFirst": "Voltar à primeira página",
+      "pagination": "Paginação dos resultados",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "page": "Página {page} de {total}",
+      "noteBothGenres": "Com dois gêneros, só aparecem os títulos que têm os dois.",
+      "noteSeriesGenres": "Terror, Romance, Suspense, Música e História não existem para séries no TMDB: com um deles, só aparecem filmes."
+    }
   },
   "Status": {
     "planned": "Planejado",
