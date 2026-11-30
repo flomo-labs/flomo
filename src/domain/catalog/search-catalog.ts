@@ -1,4 +1,7 @@
-import { catalogSearchInputSchema } from "@/contracts/catalog";
+import {
+  catalogSearchInputSchema,
+  DISCOVER_FILTER_KEYS,
+} from "@/contracts/catalog";
 import { fail, ok, type Result } from "../result";
 import { expiresAt, isExpired, SEARCH_TTL_MS } from "./freshness";
 import { CatalogUnavailableError, type CatalogDeps } from "./ports";
@@ -26,6 +29,20 @@ export async function searchCatalog(
   deps: CatalogDeps,
   input: unknown,
 ): Promise<Result<SearchPage, SearchCatalogErrorCode>> {
+  // Filtros avançados só existem no Descobrir (sem texto): recusa em vez de
+  // ignorar o filtro em silêncio.
+  if (
+    input !== null &&
+    typeof input === "object" &&
+    DISCOVER_FILTER_KEYS.some(
+      (key) => (input as Record<string, unknown>)[key] !== undefined,
+    )
+  ) {
+    return fail(
+      "INVALID_INPUT",
+      "A busca por texto não aceita esses filtros. Use o Descobrir para filtrar.",
+    );
+  }
   const parsed = catalogSearchInputSchema.safeParse(input);
   if (!parsed.success) {
     return fail("INVALID_INPUT", parsed.error.issues[0].message);

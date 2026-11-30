@@ -2,6 +2,7 @@ import type {
   CatalogEpisode,
   CatalogRef,
   CatalogTitle,
+  DiscoverQuery,
   MediaType,
   ProviderTitle,
   SearchItem,
@@ -31,6 +32,13 @@ export interface CatalogProvider {
     locale: string,
     mediaType?: MediaType,
   ): Promise<SearchPage>;
+  // Descobrir com filtros, sem texto. A consulta já vem validada e
+  // normalizada; o adaptador traduz para os ids do provedor.
+  discover(
+    query: DiscoverQuery,
+    country: string,
+    locale: string,
+  ): Promise<SearchPage>;
   // `null` quando o título não existe no provedor.
   fetchTitle(ref: CatalogRef, locale: string): Promise<ProviderTitle | null>;
   // Itens de uma prateleira (já sem conteúdo adulto), no máximo `limit`.
@@ -53,6 +61,10 @@ export type Cached<T> = { value: T; expiresAt: Date };
 export interface CatalogStore {
   readSearch(key: string): Promise<Cached<SearchPage> | null>;
   writeSearch(key: string, page: SearchPage, expiresAt: Date): Promise<void>;
+
+  // Apaga as páginas do Descobrir vencidas antes de `before`, para o cache das
+  // combinações de filtro não crescer sem teto. Devolve quantas apagou.
+  pruneDiscover(before: Date): Promise<number>;
 
   readShelf(key: string): Promise<Cached<SearchItem[]> | null>;
   writeShelf(key: string, items: SearchItem[], expiresAt: Date): Promise<void>;

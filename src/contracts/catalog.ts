@@ -136,3 +136,99 @@ export const shelfInputSchema = z.discriminatedUnion("kind", [
 ]);
 export type ShelfInput = z.input<typeof shelfInputSchema>;
 export type ShelfQuery = z.output<typeof shelfInputSchema>;
+
+// Descobrir com filtros (#237): o discover sem texto, com filtros de gênero,
+// serviço, ano, nota e ordenação. Todos os valores vêm de listas fixas aqui:
+// a entrada nunca vira parâmetro livre do provedor. O mapeamento para os ids
+// do provedor (que mudam entre filme e série) fica no adaptador.
+
+// `label` é o nome em português para a tela de filtros.
+export const DISCOVER_GENRES = [
+  { id: "acao", label: "Ação" },
+  { id: "animacao", label: "Animação" },
+  { id: "aventura", label: "Aventura" },
+  { id: "comedia", label: "Comédia" },
+  { id: "crime", label: "Crime" },
+  { id: "documentario", label: "Documentário" },
+  { id: "drama", label: "Drama" },
+  { id: "familia", label: "Família" },
+  { id: "fantasia", label: "Fantasia" },
+  { id: "faroeste", label: "Faroeste" },
+  { id: "ficcao-cientifica", label: "Ficção científica" },
+  { id: "guerra", label: "Guerra" },
+  { id: "historia", label: "História" },
+  { id: "misterio", label: "Mistério" },
+  { id: "musica", label: "Música" },
+  { id: "romance", label: "Romance" },
+  { id: "suspense", label: "Suspense" },
+  { id: "terror", label: "Terror" },
+] as const;
+export const DISCOVER_GENRE_IDS = DISCOVER_GENRES.map((g) => g.id) as [
+  (typeof DISCOVER_GENRES)[number]["id"],
+  ...(typeof DISCOVER_GENRES)[number]["id"][],
+];
+export type DiscoverGenreId = (typeof DISCOVER_GENRE_IDS)[number];
+export const DISCOVER_MAX_GENRES = 2;
+
+// Faixas de ano; "all" é o mesmo que não filtrar. O ano exato é um campo à
+// parte (`year`), e as duas formas não se combinam.
+export const DISCOVER_YEAR_BANDS = [
+  "2020s",
+  "2010s",
+  "2000s",
+  "before2000",
+] as const;
+export type DiscoverYearBand = (typeof DISCOVER_YEAR_BANDS)[number];
+export const DISCOVER_MIN_YEAR = 1900;
+
+// Nota mínima em estrelas (escala 0 a 5 do Flomo), em passos fixos.
+export const DISCOVER_RATING_STEPS = ["3", "3.5", "4"] as const;
+export type DiscoverRatingStep = (typeof DISCOVER_RATING_STEPS)[number];
+
+// "votes" (padrão): mais votados; "rating": melhor nota; "popularity".
+export const DISCOVER_SORTS = ["votes", "rating", "popularity"] as const;
+export type DiscoverSort = (typeof DISCOVER_SORTS)[number];
+
+// Teto de páginas do Descobrir com filtros (o catálogo inteiro tem milhares
+// de títulos por combinação; passar daqui não ajuda ninguém e encheria o cache).
+export const DISCOVER_MAX_PAGE = 20;
+
+// Chaves que só existem no Descobrir: a busca por texto recusa a combinação.
+export const DISCOVER_FILTER_KEYS = [
+  "genres",
+  "providerId",
+  "yearBand",
+  "year",
+  "minRating",
+  "sort",
+] as const;
+
+export const catalogDiscoverInputSchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(DISCOVER_MAX_PAGE).default(1),
+    // Sem `mediaType`, mistura filmes e séries.
+    mediaType: z.enum(MEDIA_TYPES).optional(),
+    genres: z
+      .array(z.enum(DISCOVER_GENRE_IDS))
+      .max(
+        DISCOVER_MAX_GENRES,
+        `Escolha no máximo ${DISCOVER_MAX_GENRES} gêneros.`,
+      )
+      .default([]),
+    providerId: z.enum(SHELF_PROVIDER_IDS).optional(),
+    yearBand: z.enum(DISCOVER_YEAR_BANDS).optional(),
+    year: z.coerce
+      .number()
+      .int()
+      .min(DISCOVER_MIN_YEAR, "Ano inválido.")
+      .max(new Date().getFullYear() + 1, "Ano inválido.")
+      .optional(),
+    minRating: z.enum(DISCOVER_RATING_STEPS).optional(),
+    sort: z.enum(DISCOVER_SORTS).default("votes"),
+  })
+  .refine((v) => v.yearBand === undefined || v.year === undefined, {
+    message: "Escolha uma faixa de anos ou um ano, não os dois.",
+    path: ["year"],
+  });
+export type CatalogDiscoverInput = z.input<typeof catalogDiscoverInputSchema>;
+export type DiscoverQuery = z.output<typeof catalogDiscoverInputSchema>;

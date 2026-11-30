@@ -135,6 +135,20 @@ export function createCatalogStore(
       await upsertPayload(db, key, page, expiresAt);
     },
 
+    async pruneDiscover(before) {
+      const removed = await db
+        .delete(providerPayloads)
+        .where(
+          and(
+            eq(providerPayloads.provider, provider),
+            sql`${providerPayloads.resource} like 'discover:%'`,
+            sql`${providerPayloads.expiresAt} < ${before}`,
+          ),
+        )
+        .returning({ id: providerPayloads.resource });
+      return removed.length;
+    },
+
     async readShelf(key) {
       return readPayload<SearchItem[]>(key);
     },

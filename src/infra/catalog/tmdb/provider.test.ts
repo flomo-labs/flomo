@@ -219,6 +219,156 @@ describe("createTmdbProvider", () => {
     expect(page.items[0].ref).toEqual({ mediaType: "tv", externalId: "7" });
   });
 
+  describe("discover", () => {
+    const base = { sort: "votes" as const, genres: [], page: 1 };
+    const list = (
+      type: "movie" | "tv",
+      id: number,
+      votes: number,
+      extra: Record<string, unknown> = {},
+    ) => ({
+      id,
+      ...(type === "movie"
+        ? { title: `F${id}`, original_title: `F${id}` }
+        : { name: `S${id}`, original_name: `S${id}` }),
+      vote_count: votes,
+      vote_average: 7,
+      popularity: votes / 10,
+      poster_path: null,
+      ...extra,
+    });
+    const page = (results: unknown[], totalPages = 3) => ({
+      page: 1,
+      total_pages: totalPages,
+      total_results: results.length,
+      results,
+    });
+
+    it("filmes: traduz gênero, serviço, faixa de ano, nota e ordenação", async () => {
+      const get = vi.fn(async () => page([list("movie", 1, 10)]));
+      await createTmdbProvider({ get }).discover(
+        {
+          ...base,
+          mediaType: "movie",
+          genres: ["acao", "terror"],
+          providerId: "8",
+          yearBand: "2010s",
+          minRating: "3.5",
+          sort: "votes",
+        },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledWith("discover/movie", {
+        sort_by: "vote_count.desc",
+        with_genres: "28,27",
+        watch_region: "BR",
+        with_watch_providers: "8",
+        with_watch_monetization_types: "flatrate",
+        "primary_release_date.gte": "2010-01-01",
+        "primary_release_date.lte": "2019-12-31",
+        "vote_average.gte": 7,
+        "vote_count.gte": 100,
+        language: "pt-BR",
+        include_adult: false,
+        page: 1,
+      });
+    });
+
+    it("séries: ids de gênero de série, ano exato e piso de votos na melhor nota", async () => {
+      const get = vi.fn(async () => page([list("tv", 2, 10)]));
+      await createTmdbProvider({ get }).discover(
+        {
+          ...base,
+          mediaType: "tv",
+          genres: ["acao", "aventura"],
+          year: 2015,
+          sort: "rating",
+          page: 2,
+        },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith("discover/tv", {
+        sort_by: "vote_average.desc",
+        with_genres: "10759",
+        first_air_date_year: 2015,
+        "vote_count.gte": 200,
+        language: "pt-BR",
+        include_adult: false,
+        page: 2,
+      });
+    });
+
+    it("antes de 2000 só tem data final", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "movie", yearBand: "before2000" },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/movie",
+        expect.objectContaining({ "primary_release_date.lte": "1999-12-31" }),
+      );
+      const call = get.mock.calls[0] as unknown as [string, object];
+      expect(call[1]).not.toHaveProperty("primary_release_date.gte");
+    });
+
+    it("gênero que o tipo não tem: vazio, sem chamar o TMDB", async () => {
+      const get = vi.fn(async () => page([]));
+      const result = await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "tv", genres: ["terror"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ items: [], totalPages: 0 });
+    });
+
+    it("sem tipo: junta filmes e séries na ordem pedida, sem adulto, e limita as páginas", async () => {
+      const get = vi.fn(async (path: string) =>
+        path === "discover/movie"
+          ? page(
+              [list("movie", 1, 50), list("movie", 2, 5, { adult: true })],
+              900,
+            )
+          : page([list("tv", 3, 80), list("tv", 4, 10)], 4),
+      );
+      const result = await createTmdbProvider({ get }).discover(
+        base,
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(result.items.map((i) => i.ref.externalId)).toEqual([
+        "3",
+        "1",
+        "4",
+      ]);
+      expect(result.totalPages).toBe(20);
+    });
+
+    it("sem tipo e com gênero só de filme: consulta só filmes", async () => {
+      const get = vi.fn(async () => page([list("movie", 1, 5)]));
+      const result = await createTmdbProvider({ get }).discover(
+        { ...base, genres: ["terror"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(result.items).toHaveLength(1);
+    });
+
+    it("TMDB fora do ar: indisponível", async () => {
+      const provider = createTmdbProvider({ get: vi.fn(async () => null) });
+      await expect(provider.discover(base, "BR", "pt-BR")).rejects.toThrow(
+        CatalogUnavailableError,
+      );
+    });
+  });
+
   it("filme inexistente: null", async () => {
     const provider = createTmdbProvider({ get: vi.fn(async () => null) });
     await expect(
