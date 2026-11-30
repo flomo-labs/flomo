@@ -139,7 +139,7 @@ describe("listRefsInLibrary", () => {
     await markMovieWatched(lib.deps, USER, { titleId: MOVIE });
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [{ ref: MOVIE_REF, status: "watched" }],
+      value: [{ ref: MOVIE_REF, titleId: MOVIE, status: "watched" }],
     });
   });
 
@@ -150,8 +150,8 @@ describe("listRefsInLibrary", () => {
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
       value: [
-        { ref: SERIES_REF, status: "watchlist" },
-        { ref: MOVIE_REF, status: "dropped" },
+        { ref: SERIES_REF, titleId: SERIES, status: "watchlist" },
+        { ref: MOVIE_REF, titleId: MOVIE, status: "dropped" },
       ],
     });
   });
@@ -169,7 +169,7 @@ describe("listRefsInLibrary", () => {
     await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [{ ref: SERIES_REF, status: "watchlist" }],
+      value: [{ ref: SERIES_REF, titleId: SERIES, status: "watchlist" }],
     });
   });
 

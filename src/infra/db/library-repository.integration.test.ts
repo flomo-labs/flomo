@@ -943,7 +943,8 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
       const a = await createUser(tx);
       const b = await createUser(tx);
       const { deps } = setupAdd(tx, a);
-      await addTitleToLibraryByRef(deps, { id: a }, ref);
+      const added = await addTitleToLibraryByRef(deps, { id: a }, ref);
+      if (!added.ok) throw new Error("não guardou");
       const wanted: CatalogRef[] = [
         { mediaType: "tv", externalId: ref.externalId },
         { mediaType: "movie", externalId: ref.externalId },
@@ -967,6 +968,7 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
         value: [
           {
             ref: { mediaType: "tv", externalId: ref.externalId },
+            titleId: added.value.titleId,
             status: "watchlist",
           },
         ],

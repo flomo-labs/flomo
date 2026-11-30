@@ -9,6 +9,7 @@ import { loadRefsInLibrary } from "@/app/_library/queries";
 import {
   QuickAddButton,
   type QuickAddLabels,
+  type QuickAddState,
 } from "@/components/catalog/quick-add-button";
 import { getQuickAddLabels } from "@/components/catalog/quick-add-labels";
 import { BackLink } from "@/components/back-link";
@@ -183,8 +184,11 @@ async function Results({
         items.map((item) => item.ref),
       )) ?? [])
     : [];
-  const inLibrary = new Set(
-    owned.map((r) => `${r.ref.mediaType}-${r.ref.externalId}`),
+  const states = new Map(
+    owned.map((r) => [
+      `${r.ref.mediaType}-${r.ref.externalId}`,
+      { status: r.status, titleId: r.titleId },
+    ]),
   );
   const quickAdd = await getQuickAddLabels();
 
@@ -198,9 +202,10 @@ async function Results({
           <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
             <ResultCard
               item={item}
-              inLibrary={inLibrary.has(
-                `${item.ref.mediaType}-${item.ref.externalId}`,
-              )}
+              state={
+                states.get(`${item.ref.mediaType}-${item.ref.externalId}`) ??
+                null
+              }
               quickAdd={quickAdd}
             />
           </li>
@@ -223,11 +228,11 @@ async function Results({
 
 async function ResultCard({
   item,
-  inLibrary,
+  state,
   quickAdd,
 }: {
   item: SearchItem;
-  inLibrary: boolean;
+  state: QuickAddState | null;
   quickAdd: QuickAddLabels;
 }) {
   const t = await getTranslations();
@@ -265,7 +270,7 @@ async function ResultCard({
       <QuickAddButton
         target={item.ref}
         title={item.title}
-        inLibrary={inLibrary}
+        state={state}
         variant="labeled"
         labels={quickAdd}
         className="relative z-10 shrink-0"

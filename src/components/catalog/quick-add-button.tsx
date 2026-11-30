@@ -8,80 +8,86 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { CatalogRef } from "@/domain/catalog/types";
+import type { LibraryStatus } from "@/domain/library/values";
 import { cn } from "@/lib/utils";
 
 export type QuickAddLabels = {
-  // Nome acessível do botão, com `{title}`: "Adicionar {title} à biblioteca".
+  // Nome acessível do botão de adicionar, com `{title}`: "Adicionar {title} à
+  // biblioteca".
   add: string;
-  // "{title} está na biblioteca".
-  inLibrary: string;
-  // Textos visíveis da variante com rótulo.
+  // Nome acessível do botão de "Quero ver" (que remove): "Remover {title} de
+  // Quero ver".
+  remove: string;
+  // Nome acessível do sinal das demais situações, com `{title}` e `{status}`:
+  // "{title} está em {status}".
+  state: string;
+  // Textos visíveis: "Quero ver" (adicionar) e o nome de cada situação.
   addShort: string;
-  inLibraryShort: string;
+  statuses: Record<LibraryStatus, string>;
   // Avisos: "{title} guardado em “Quero ver”", "{title} já está na sua
-  // biblioteca" e o desfazer.
+  // biblioteca", "{title} saiu da biblioteca" e o desfazer.
   added: string;
   alreadyIn: string;
+  removed: string;
   undo: string;
-  undone: string;
   failed: string;
 };
 
-const fill = (text: string, title: string) =>
-  text.replace("{title}", () => title);
+// Situação do título na biblioteca de quem busca, como a leitura da busca a
+// devolve (`titleId` é o que a remoção precisa).
+export type QuickAddState = { status: LibraryStatus; titleId: string };
 
-// Atalho para guardar um título em "Quero ver" sem abrir a página dele
-// (sugestões e resultados da busca). `icon` é o "+" redondo das sugestões;
-// `labeled` é o "+ Quero ver" dos resultados (só o ícone abaixo de `sm`, para
-// caber em 320px). Vira "✓" (ou "✓ Na biblioteca") depois de guardar e fica
-// desabilitado: o que fazer com um título já guardado continua na página dele.
-// Enquanto a ação roda o botão fica desabilitado (clique repetido não faz
-// nada). Sucesso: aviso verde com "Desfazer" (só quando algo foi adicionado
-// agora). Erro: aviso e `role="alert"` para leitor de tela. Sem login a ação
-// responde "não autenticado" e o botão leva a `/entrar`.
-// `inLibrary` é o estado vindo da tela; o clique bem-sucedido o sobrepõe.
+const fill = (text: string, title: string, status = "") =>
+  text.replace("{title}", () => title).replace("{status}", () => status);
+
+// Atalho da busca (sugestões e resultados) que mostra a situação do título na
+// biblioteca e a ação certa para ela. `variant="icon"` é o botão redondo das
+// sugestões; `labeled` traz o texto ao lado (só o ícone abaixo de `sm`, para
+// caber em 320px). Três estados:
+// - fora da biblioteca: "+" (`Quero ver` no `labeled`) que guarda em Quero ver;
+// - em Quero ver: "✓ Quero ver" em botão, que remove (o que o próprio atalho
+//   cria; #267);
+// - Assistindo, Pausado, Abandonado ou Assistido: só o sinal "✓ {situação}",
+//   sem ação, para não perder o que a pessoa definiu (o que fazer com eles
+//   fica na página do título).
+// Sucesso: aviso verde com "Desfazer" (adicionar → remove; remover → guarda
+// de novo em Quero ver). Enquanto a ação roda o botão fica desabilitado.
+// Erro: aviso e `role="alert"` para leitor de tela. Sem login a ação responde
+// "não autenticado" e o botão leva a `/entrar`. `state` é o que a tela leu
+// (`null` = fora da biblioteca, também para visitante); o resultado de uma
+// ação o sobrepõe.
 export function QuickAddButton({
   target,
   title,
-  inLibrary = false,
+  state = null,
   variant = "icon",
   labels,
   className,
 }: {
   target: CatalogRef;
   title: string;
-  inLibrary?: boolean;
+  state?: QuickAddState | null;
   variant?: "icon" | "labeled";
   labels: QuickAddLabels;
   className?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  // `null` = vale o que a tela informou; depois do clique, o resultado.
-  const [override, setOverride] = useState<boolean | null>(null);
+  // `undefined` = vale o que a tela informou; depois de uma ação, o resultado.
+  const [override, setOverride] = useState<QuickAddState | null | undefined>(
+    undefined,
+  );
   const [error, setError] = useState<string | null>(null);
-  const done = override ?? inLibrary;
+  const current = override === undefined ? state : override;
   const toastId = `quick-add-${target.mediaType}-${target.externalId}`;
 
-  function undo(titleId: string) {
-    startTransition(async () => {
-      try {
-        const result = await removeFromLibrary({ titleId });
-        if (!result.ok) {
-          setError(labels.failed);
-          return;
-        }
-        setOverride(false);
-        toast.success(fill(labels.undone, title), { id: toastId });
-      } catch {
-        setError(labels.failed);
-      }
-    });
+  function fail(message: string) {
+    setError(message);
+    toast.error(message, { id: toastId });
   }
 
+  // Guarda em Quero ver.
   function add() {
-    if (pending || done) return;
-    setError(null);
     startTransition(async () => {
       try {
         const result = await addTitleByRef(target);
@@ -90,32 +96,62 @@ export function QuickAddButton({
             router.push("/entrar");
             return;
           }
-          setError(result.error.message || labels.failed);
-          toast.error(result.error.message || labels.failed, { id: toastId });
+          fail(result.error.message || labels.failed);
           return;
         }
-        setOverride(true);
-        if (result.value.added) {
-          const { titleId } = result.value;
+        const { titleId, added } = result.value;
+        if (added) {
+          setOverride({ status: "watchlist", titleId });
           toast.success(fill(labels.added, title), {
             id: toastId,
-            action: { label: labels.undo, onClick: () => undo(titleId) },
+            action: { label: labels.undo, onClick: () => remove(titleId) },
           });
         } else {
+          // Já estava guardado (talvez em outra situação, mudada depois da
+          // leitura): nada mudou e a situação real só vem na próxima leitura;
+          // até lá fica como Quero ver, o caso comum.
+          setOverride(current ?? { status: "watchlist", titleId });
           toast.success(fill(labels.alreadyIn, title), { id: toastId });
         }
       } catch {
-        setError(labels.failed);
-        toast.error(labels.failed, { id: toastId });
+        fail(labels.failed);
+      }
+    });
+  }
+
+  // Tira da biblioteca (o progresso e o histórico ficam guardados). Depois de
+  // remover, "Desfazer" guarda de novo em Quero ver.
+  function remove(titleId: string) {
+    startTransition(async () => {
+      try {
+        const result = await removeFromLibrary({ titleId });
+        if (!result.ok) {
+          fail(result.error.message || labels.failed);
+          return;
+        }
+        setOverride(null);
+        toast.success(fill(labels.removed, title), {
+          id: toastId,
+          action: { label: labels.undo, onClick: add },
+        });
+      } catch {
+        fail(labels.failed);
       }
     });
   }
 
   const showText = variant === "labeled";
-  // Já na biblioteca: só um sinal (check magenta, sem contorno e sem fundo),
-  // não um botão, porque aqui não há ação (desfazer é pelo aviso).
-  if (done) {
-    const label = fill(labels.inLibrary, title);
+  const errorNote = error ? (
+    <span role="alert" className="sr-only">
+      {error}
+    </span>
+  ) : null;
+
+  // Assistindo, Pausado, Abandonado e Assistido: só um sinal (check magenta,
+  // sem contorno e sem fundo), não um botão, porque aqui não há ação.
+  if (current && current.status !== "watchlist") {
+    const status = labels.statuses[current.status];
+    const label = fill(labels.state, title, status);
     return (
       <span
         role="img"
@@ -129,14 +165,13 @@ export function QuickAddButton({
         )}
       >
         <Icon name="check" className="size-5" />
-        {showText ? (
-          <span className="hidden sm:inline">{labels.inLibraryShort}</span>
-        ) : null}
+        {showText ? <span className="hidden sm:inline">{status}</span> : null}
       </span>
     );
   }
 
-  const name = fill(labels.add, title);
+  const inWatchlist = current?.status === "watchlist";
+  const name = fill(inWatchlist ? labels.remove : labels.add, title);
   return (
     <>
       <Button
@@ -150,30 +185,35 @@ export function QuickAddButton({
         // do botão.
         onClick={(event) => {
           event.stopPropagation();
-          add();
+          if (pending) return;
+          setError(null);
+          if (current) remove(current.titleId);
+          else add();
         }}
         className={cn(
           // Alvo de 44px no celular.
           "size-9 pointer-coarse:size-11 disabled:opacity-100",
           showText &&
             "sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3.5 sm:pointer-coarse:h-11",
+          inWatchlist && "text-sidebar-primary",
           className,
         )}
       >
         {pending ? (
           <Spinner className="size-5 sm:size-4" />
         ) : (
-          <Icon name="add" className="size-5 sm:size-4" />
+          <Icon
+            name={inWatchlist ? "check" : "add"}
+            className="size-5 sm:size-4"
+          />
         )}
         {showText ? (
-          <span className="hidden sm:inline">{labels.addShort}</span>
+          <span className="hidden sm:inline">
+            {inWatchlist ? labels.statuses.watchlist : labels.addShort}
+          </span>
         ) : null}
       </Button>
-      {error ? (
-        <span role="alert" className="sr-only">
-          {error}
-        </span>
-      ) : null}
+      {errorNote}
     </>
   );
 }
