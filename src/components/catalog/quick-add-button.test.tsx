@@ -4,14 +4,20 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuickAddButton, type QuickAddLabels } from "./quick-add-button";
 
-const { push, addTitleByRef, removeFromLibrary, toast } = vi.hoisted(() => ({
-  push: vi.fn(),
-  addTitleByRef: vi.fn(),
-  removeFromLibrary: vi.fn(),
-  toast: { success: vi.fn(), error: vi.fn() },
-}));
+const { push, addTitleByRef, removeFromLibrary, refsInLibrary, toast } =
+  vi.hoisted(() => ({
+    push: vi.fn(),
+    refsInLibrary: vi.fn(),
+    addTitleByRef: vi.fn(),
+    removeFromLibrary: vi.fn(),
+    toast: { success: vi.fn(), error: vi.fn() },
+  }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/app/_library/actions", () => ({ addTitleByRef, removeFromLibrary }));
+vi.mock("@/app/_library/actions", () => ({
+  addTitleByRef,
+  removeFromLibrary,
+  refsInLibrary,
+}));
 vi.mock("sonner", () => ({ toast }));
 
 const labels: QuickAddLabels = {
@@ -51,6 +57,11 @@ function renderButton(
 beforeEach(() => {
   addTitleByRef.mockReset();
   removeFromLibrary.mockReset();
+  refsInLibrary.mockReset();
+  refsInLibrary.mockResolvedValue({
+    ok: true,
+    value: [{ ref: target, titleId: "t1", status: "watchlist" }],
+  });
   toast.success.mockReset();
   push.mockReset();
 });
@@ -92,6 +103,33 @@ describe("QuickAddButton", () => {
     toast.success.mock.calls[0][1].action.onClick();
     await screen.findByRole("button", { name: "Remover Dark de Quero ver" });
     expect(addTitleByRef).toHaveBeenCalledWith(target);
+  });
+
+  it("em Quero ver, mas já mudou de situação em outra aba: mostra a atual e não remove", async () => {
+    refsInLibrary.mockResolvedValue({
+      ok: true,
+      value: [{ ref: target, titleId: "t1", status: "watching" }],
+    });
+    renderButton({ status: "watchlist", titleId: "t1" });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remover Dark de Quero ver" }),
+    );
+    await screen.findByRole("img", { name: "Dark está em Assistindo" });
+    expect(removeFromLibrary).not.toHaveBeenCalled();
+  });
+
+  it("adicionar um título que já estava guardado em outra situação mostra a real", async () => {
+    addTitleByRef.mockResolvedValue({
+      ok: true,
+      value: { titleId: "t1", added: false },
+    });
+    refsInLibrary.mockResolvedValue({
+      ok: true,
+      value: [{ ref: target, titleId: "t1", status: "watching" }],
+    });
+    renderButton(null);
+    await userEvent.click(screen.getByRole("button"));
+    await screen.findByRole("img", { name: "Dark está em Assistindo" });
   });
 
   it("outras situações: só o sinal com a situação, sem botão", () => {

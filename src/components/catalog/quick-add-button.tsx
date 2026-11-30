@@ -1,9 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { addTitleByRef, removeFromLibrary } from "@/app/_library/actions";
+import {
+  addTitleByRef,
+  refsInLibrary,
+  removeFromLibrary,
+} from "@/app/_library/actions";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -78,6 +82,8 @@ export function QuickAddButton({
     undefined,
   );
   const [error, setError] = useState<string | null>(null);
+  // Trava síncrona: o "Desfazer" do aviso chama `add`/`remove` fora do botão.
+  const busy = useRef(false);
   const current = override === undefined ? state : override;
   const toastId = `quick-add-${target.mediaType}-${target.externalId}`;
 
@@ -86,8 +92,19 @@ export function QuickAddButton({
     toast.error(message, { id: toastId });
   }
 
+  // Situação de agora do título, lida do servidor (a da tela pode estar velha:
+  // mudada em outra aba depois da leitura). `undefined` = não deu para ler.
+  async function readState(): Promise<QuickAddState | null | undefined> {
+    const result = await refsInLibrary({ refs: [target] });
+    if (!result.ok) return undefined;
+    const found = result.value[0];
+    return found ? { status: found.status, titleId: found.titleId } : null;
+  }
+
   // Guarda em Quero ver.
   function add() {
+    if (busy.current) return;
+    busy.current = true;
     startTransition(async () => {
       try {
         const result = await addTitleByRef(target);
@@ -107,14 +124,15 @@ export function QuickAddButton({
             action: { label: labels.undo, onClick: () => remove(titleId) },
           });
         } else {
-          // Já estava guardado (talvez em outra situação, mudada depois da
-          // leitura): nada mudou e a situação real só vem na próxima leitura;
-          // até lá fica como Quero ver, o caso comum.
-          setOverride(current ?? { status: "watchlist", titleId });
+          // Já estava guardado, talvez em outra situação: mostra a real, sem
+          // supor Quero ver (que ofereceria remover o que a pessoa assiste).
+          setOverride((await readState()) ?? { status: "watchlist", titleId });
           toast.success(fill(labels.alreadyIn, title), { id: toastId });
         }
       } catch {
         fail(labels.failed);
+      } finally {
+        busy.current = false;
       }
     });
   }
@@ -122,8 +140,17 @@ export function QuickAddButton({
   // Tira da biblioteca (o progresso e o histórico ficam guardados). Depois de
   // remover, "Desfazer" guarda de novo em Quero ver.
   function remove(titleId: string) {
+    if (busy.current) return;
+    busy.current = true;
     startTransition(async () => {
       try {
+        // Só remove o que ainda está em Quero ver: se mudou de situação em
+        // outra aba, mostra a atual e não apaga nada.
+        const now = await readState();
+        if (now && now.status !== "watchlist") {
+          setOverride(now);
+          return;
+        }
         const result = await removeFromLibrary({ titleId });
         if (!result.ok) {
           fail(result.error.message || labels.failed);
@@ -136,6 +163,8 @@ export function QuickAddButton({
         });
       } catch {
         fail(labels.failed);
+      } finally {
+        busy.current = false;
       }
     });
   }
@@ -185,7 +214,6 @@ export function QuickAddButton({
         // do botão.
         onClick={(event) => {
           event.stopPropagation();
-          if (pending) return;
           setError(null);
           if (current) remove(current.titleId);
           else add();
