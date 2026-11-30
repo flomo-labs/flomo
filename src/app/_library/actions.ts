@@ -193,7 +193,8 @@ export async function addTitleByRef(
 }
 
 // Quais resultados de busca já estão na biblioteca e em que situação
-// (sugestões do campo de busca). Leitura, sem revalidar nada; sem login, o atalho convida a entrar.
+// (sugestões do campo de busca). Leitura, sem revalidar nada; sem login, o
+// atalho convida a entrar.
 export async function refsInLibrary(
   input: unknown,
 ): Promise<

@@ -49,9 +49,9 @@ export type RefLibraryStatus = { ref: CatalogRef; status: LibraryStatus };
 // Das referências (resultados de busca), as que já estão na biblioteca do
 // usuário e em que situação (Quero ver, Assistindo, Pausado, Abandonado ou
 // Assistido), para a tela mostrar o estado e a ação rápida certos. Referência
-// fora da biblioteca não aparece no resultado. Os ids do
-// catálogo vêm de fora da transação do usuário (a tabela de ids externos não
-// é legível por ele); título que ninguém abriu ainda não está na biblioteca.
+// fora da biblioteca não aparece no resultado. Os ids do catálogo vêm de fora
+// da transação do usuário (a tabela de ids externos não é legível por ele);
+// título que ninguém abriu ainda não está na biblioteca.
 export async function listRefsInLibrary(
   deps: {
     catalog: Pick<CatalogDeps, "store">;

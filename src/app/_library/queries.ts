@@ -67,8 +67,8 @@ export async function loadLibraryPreview(
 }
 
 // Das referências dadas (resultados de busca), as que o usuário já tem na
-// biblioteca e a situação de cada uma, numa consulta só. `null` quando não dá para ler; chamar só com
-// usuário logado.
+// biblioteca e a situação de cada uma, numa consulta só. `null` quando não dá
+// para ler; chamar só com usuário logado.
 export async function loadRefsInLibrary(
   user: CurrentUser,
   refs: CatalogRef[],

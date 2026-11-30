@@ -25,13 +25,16 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/buscar",
   useSearchParams: () => new URLSearchParams("q=x&midia=series"),
 }));
-vi.mock("@/app/_library/actions", () => ({
-  refsInLibrary: vi.fn(async () => ({ ok: true, value: [] })),
+const { refsInLibrary } = vi.hoisted(() => ({
+  refsInLibrary: vi.fn(async () => ({ ok: true, value: [] as unknown[] })),
 }));
+vi.mock("@/app/_library/actions", () => ({ refsInLibrary }));
 vi.mock("@/app/_people/actions", () => ({ suggestPeople }));
 vi.mock("@/app/_recent-search/actions", () => recentActions);
 vi.mock("@/components/catalog/quick-add-button", () => ({
-  QuickAddButton: () => null,
+  QuickAddButton: ({ inLibrary }: { inLibrary: boolean }) => (
+    <span data-testid="quick-add">{inLibrary ? "na-biblioteca" : "fora"}</span>
+  ),
 }));
 
 const labels = {
@@ -499,5 +502,34 @@ describe("SearchCombobox: buscas recentes (#414)", () => {
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.type(field, "r{Enter}");
     expect(push).toHaveBeenCalledWith(expect.stringContaining("q=dar"));
+  });
+
+  it("marca como na biblioteca o título que a leitura devolve com situação", async () => {
+    mockPeople([]);
+    refsInLibrary.mockResolvedValueOnce({
+      ok: true,
+      value: [
+        { ref: { mediaType: "tv", externalId: "1" }, status: "watchlist" },
+      ],
+    });
+    (fetch as ReturnType<typeof vi.fn>).mockImplementation(async () =>
+      Response.json({
+        items: [
+          {
+            mediaType: "tv",
+            externalId: "1",
+            title: "Dark",
+            year: "2017",
+            posterPath: null,
+          },
+        ],
+      }),
+    );
+    const field = renderRecent({ signedIn: true });
+    await userEvent.type(field, "dar");
+    await screen.findByText("Dark");
+    await waitFor(() =>
+      expect(screen.getByTestId("quick-add").textContent).toBe("na-biblioteca"),
+    );
   });
 });
