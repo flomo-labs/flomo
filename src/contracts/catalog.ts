@@ -221,11 +221,19 @@ export const catalogDiscoverInputSchema = z
       .number()
       .int()
       .min(DISCOVER_MIN_YEAR, "Ano inválido.")
-      .max(new Date().getFullYear() + 1, "Ano inválido.")
       .optional(),
     minRating: z.enum(DISCOVER_RATING_STEPS).optional(),
     sort: z.enum(DISCOVER_SORTS).default("votes"),
   })
+  // O teto do ano é conferido na hora de validar (e não ao carregar o módulo),
+  // para não ficar velho num servidor ou app aberto na virada do ano.
+  .refine(
+    (v) => v.year === undefined || v.year <= new Date().getFullYear() + 1,
+    {
+      message: "Ano inválido.",
+      path: ["year"],
+    },
+  )
   .refine((v) => v.yearBand === undefined || v.year === undefined, {
     message: "Escolha uma faixa de anos ou um ano, não os dois.",
     path: ["year"],

@@ -164,6 +164,18 @@ describe("busca por texto com filtros do Descobrir", () => {
     expect(provider.search).not.toHaveBeenCalled();
   });
 
+  it("valores vazios não contam como filtro", async () => {
+    const { deps, provider } = fakeDeps();
+    const result = await searchCatalog(deps, {
+      query: "dark",
+      genres: [],
+      sort: "",
+      providerId: " ",
+    });
+    expect(result.ok).toBe(true);
+    expect(provider.search).toHaveBeenCalledTimes(1);
+  });
+
   it("o tipo continua valendo na busca por texto", async () => {
     const { deps, provider } = fakeDeps();
     await searchCatalog(deps, { query: "dark", mediaType: "tv" });

@@ -503,8 +503,9 @@ const DISCOVER_YEAR_RANGE: Record<
 };
 
 // Nota mínima do Flomo (0 a 5 estrelas) -> nota do TMDB (0 a 10), com um piso
-// de votos: sem ele, um título com um voto só aparece no topo. "Mais votados"
-// e "Melhor nota" usam o mesmo piso mínimo.
+// de votos: sem ele, um título com um voto só aparece no topo. A nota mínima
+// usa 100 votos e "Melhor nota" 200 (vale o maior dos dois quando juntos);
+// "Mais votados" e "Popularidade" sem nota mínima não têm piso.
 const DISCOVER_MIN_VOTES = 100;
 const DISCOVER_MIN_VOTES_BY_RATING = 200;
 
@@ -578,10 +579,12 @@ function mapDiscoverRanked(
       const rank = { votes, rating: average, popularity }[sort];
       return [{ item, rank }];
     });
+  const totalPages = Math.min(raw.total_pages, DISCOVER_MAX_PAGE);
   return {
     items,
-    totalPages: Math.min(raw.total_pages, DISCOVER_MAX_PAGE),
-    totalResults: raw.total_results,
+    totalPages,
+    // Só conta o que as páginas alcançáveis mostram (20 itens por página).
+    totalResults: Math.min(raw.total_results, totalPages * 20),
   };
 }
 

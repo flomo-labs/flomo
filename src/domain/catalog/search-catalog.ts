@@ -13,6 +13,15 @@ export type SearchCatalogErrorCode = "INVALID_INPUT" | "CATALOG_UNAVAILABLE";
 export const CATALOG_UNAVAILABLE_MESSAGE =
   "O catálogo está indisponível no momento. Tente de novo em instantes.";
 
+// Valor vazio (lista vazia, texto em branco) não é filtro: formulário e URL
+// mandam isso quando nada foi escolhido.
+function isFilled(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "string") return value.trim() !== "";
+  return true;
+}
+
 // "  Breaking   BAD " e "breaking bad" são a mesma busca (e a mesma linha
 // de cache).
 export function normalizeSearchQuery(query: string): string {
@@ -34,8 +43,8 @@ export async function searchCatalog(
   if (
     input !== null &&
     typeof input === "object" &&
-    DISCOVER_FILTER_KEYS.some(
-      (key) => (input as Record<string, unknown>)[key] !== undefined,
+    DISCOVER_FILTER_KEYS.some((key) =>
+      isFilled((input as Record<string, unknown>)[key]),
     )
   ) {
     return fail(

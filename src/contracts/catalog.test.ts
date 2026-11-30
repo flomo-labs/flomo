@@ -48,6 +48,16 @@ describe("catalogDiscoverInputSchema", () => {
     }
   });
 
+  it("o ano máximo é o do ano seguinte, conferido na hora", () => {
+    const next = new Date().getFullYear() + 1;
+    expect(catalogDiscoverInputSchema.safeParse({ year: next }).success).toBe(
+      true,
+    );
+    expect(
+      catalogDiscoverInputSchema.safeParse({ year: next + 1 }).success,
+    ).toBe(false);
+  });
+
   it("faixa de anos e ano exato não se combinam", () => {
     expect(
       catalogDiscoverInputSchema.safeParse({ yearBand: "2010s", year: 2012 })
