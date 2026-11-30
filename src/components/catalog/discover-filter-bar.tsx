@@ -20,6 +20,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -288,21 +289,24 @@ export function DiscoverFilterBar({
           {sheetCount > 0 ? `${sheet.open} · ${sheetCount}` : sheet.open}
         </DialogTrigger>
         <DialogContent className="md:hidden">
-          <div className="flex items-center justify-between gap-3 pr-12">
+          <DialogHeader
+            actions={
+              filtered ? (
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 pointer-coarse:h-11"
+                  onClick={clearAll}
+                >
+                  {labels.clear}
+                </Button>
+              ) : null
+            }
+          >
             <DialogTitle>{sheet.title}</DialogTitle>
-            {filtered ? (
-              <Button
-                variant="ghost"
-                className="h-9 px-3 pointer-coarse:h-11"
-                onClick={clearAll}
-              >
-                {labels.clear}
-              </Button>
-            ) : null}
-          </div>
-          <DialogDescription className="sr-only">
-            {sheet.description}
-          </DialogDescription>
+            <DialogDescription className="sr-only">
+              {sheet.description}
+            </DialogDescription>
+          </DialogHeader>
           {refinements.map((r) => (
             <div key={r.key} className="flex flex-col items-start gap-2">
               <span className="text-xs font-medium text-muted-foreground">
