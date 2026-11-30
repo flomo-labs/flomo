@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   addTitleByRef,
@@ -77,6 +76,8 @@ export function TitleQuickActions({
   state,
   labels,
   onChange,
+  exclusive,
+  pending,
   className,
 }: {
   target: CatalogRef;
@@ -84,11 +85,14 @@ export function TitleQuickActions({
   state: TitleQuickActionsState;
   labels: TitleQuickActionsLabels;
   onChange: (next: TitleQuickActionsState | null) => void;
+  // Trava do dono do menu: o botão de situação ao lado usa a mesma, para uma
+  // ação não começar com outra em andamento (o "Desfazer" dos avisos também
+  // passa por ela). Devolve `null` sem rodar quando já há outra em andamento.
+  exclusive: (task: () => Promise<boolean>) => Promise<boolean | null>;
+  // Há uma ação rodando (do menu).
+  pending: boolean;
   className?: string;
 }) {
-  const [pending, setPending] = useState(false);
-  // Trava síncrona: o "Desfazer" também usa as ações fora do menu.
-  const busy = useRef(false);
   const toastId = `quick-actions-${target.mediaType}-${target.externalId}`;
   const { titleId } = state;
 
@@ -96,22 +100,18 @@ export function TitleQuickActions({
     toast.error(labels.failed, { id: toastId });
   }
 
-  // Roda uma ação sem deixar duas ao mesmo tempo; `false` = não deu certo
-  // (o aviso de erro já saiu).
+  // Roda uma ação pela trava do dono do menu (nunca duas ao mesmo tempo);
+  // `false` = não deu certo (o aviso de erro sai aqui) ou havia outra ação em
+  // andamento (nada acontece).
   async function guarded(task: () => Promise<boolean>): Promise<boolean> {
-    if (busy.current) return false;
-    busy.current = true;
-    setPending(true);
     try {
-      if (await task()) return true;
-      fail();
-      return false;
+      const done = await exclusive(task);
+      if (done === null) return false;
+      if (!done) fail();
+      return done;
     } catch {
       fail();
       return false;
-    } finally {
-      busy.current = false;
-      setPending(false);
     }
   }
 
@@ -211,13 +211,15 @@ export function TitleQuickActions({
             variant="outline"
             aria-label={name}
             title={name}
+            // Sem `disabled`: o menu devolve o foco ao gatilho ao fechar, e um
+            // botão desabilitado o perderia (teclado e leitor de tela). Uma
+            // ação nova enquanto outra roda é ignorada pela trava.
             aria-busy={pending}
-            disabled={pending}
             // Dentro de uma linha clicável (resultado): o clique é só do menu.
             onClick={(event) => event.stopPropagation()}
             className={cn(
               // Alvo de 44px no toque.
-              "size-9 pointer-coarse:size-11 disabled:opacity-100",
+              "size-9 pointer-coarse:size-11",
               className,
             )}
           />
