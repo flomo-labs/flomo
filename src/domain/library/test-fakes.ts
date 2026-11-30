@@ -207,8 +207,11 @@ export function createFakeLibrary(catalog: {
       else hiddenTitles.delete(key(userId, titleId));
       return true;
     },
-    async findTitleIdsInLibrary(userId, titleIds) {
-      return titleIds.filter((id) => statuses.has(key(userId, id)));
+    async findTitleStatusesInLibrary(userId, titleIds) {
+      return titleIds.flatMap((titleId) => {
+        const status = statuses.get(key(userId, titleId));
+        return status ? [{ titleId, status }] : [];
+      });
     },
     async removeTitle(userId, titleId) {
       statuses.delete(key(userId, titleId));

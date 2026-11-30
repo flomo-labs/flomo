@@ -183,7 +183,9 @@ async function Results({
         items.map((item) => item.ref),
       )) ?? [])
     : [];
-  const inLibrary = new Set(owned.map((r) => `${r.mediaType}-${r.externalId}`));
+  const inLibrary = new Set(
+    owned.map((r) => `${r.ref.mediaType}-${r.ref.externalId}`),
+  );
   const quickAdd = await getQuickAddLabels();
 
   return (

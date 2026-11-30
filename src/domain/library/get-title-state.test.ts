@@ -134,12 +134,33 @@ describe("listRefsInLibrary", () => {
     return { lib, deps };
   }
 
-  it("devolve só as referências que estão na biblioteca", async () => {
+  it("devolve só as referências que estão na biblioteca, com a situação", async () => {
     const { lib, deps } = setupRefs();
     await markMovieWatched(lib.deps, USER, { titleId: MOVIE });
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [MOVIE_REF],
+      value: [{ ref: MOVIE_REF, status: "watched" }],
+    });
+  });
+
+  it("devolve a situação de cada título (Quero ver, Pausado, Abandonado...)", async () => {
+    const { lib, deps } = setupRefs();
+    await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
+    await lib.deps.library.addTitleIfAbsent(USER.id, MOVIE, "dropped");
+    expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
+      ok: true,
+      value: [
+        { ref: SERIES_REF, status: "watchlist" },
+        { ref: MOVIE_REF, status: "dropped" },
+      ],
+    });
+  });
+
+  it("referência sem título no catálogo ou fora da biblioteca não aparece", async () => {
+    const { deps } = setupRefs();
+    expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
+      ok: true,
+      value: [],
     });
   });
 
@@ -148,7 +169,7 @@ describe("listRefsInLibrary", () => {
     await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [SERIES_REF],
+      value: [{ ref: SERIES_REF, status: "watchlist" }],
     });
   });
 
