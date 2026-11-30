@@ -57,7 +57,7 @@ describe("suggestTitles", () => {
     expect(result.ok && result.value).toHaveLength(5);
   });
 
-  it("busca filmes e séries por tipo e intercala os resultados", async () => {
+  it("busca filmes e séries por tipo e mantém a ordem do TMDB entre títulos de mesmo grau", async () => {
     const [base] = searchPage().items;
     const item = (mediaType: "movie" | "tv", id: string) => ({
       ...base,
@@ -115,5 +115,37 @@ describe("suggestTitles", () => {
       ok: false,
       error: { code: "CATALOG_UNAVAILABLE" },
     });
+  });
+
+  it("põe antes o título mais próximo do termo, mesmo sendo uma série", async () => {
+    const [base] = searchPage().items;
+    const item = (mediaType: "movie" | "tv", id: string, title: string) => ({
+      ...base,
+      title,
+      originalTitle: title,
+      ref: { mediaType, externalId: id },
+    });
+    const { deps } = fakeDeps({
+      provider: {
+        search: async (_q, _p, _l, mediaType) => ({
+          page: 1,
+          totalPages: 1,
+          totalResults: 2,
+          items:
+            mediaType === "movie"
+              ? [
+                  item("movie", "m1", "Lass Alone"),
+                  item("movie", "m2", "The Last Lass"),
+                ]
+              : [item("tv", "t1", "Ted Lasso")],
+        }),
+      },
+    });
+    const result = await suggestTitles(deps, { query: "Ted Lass" });
+    expect(result.ok && result.value.map((s) => s.externalId)).toEqual([
+      "t1",
+      "m1",
+      "m2",
+    ]);
   });
 });

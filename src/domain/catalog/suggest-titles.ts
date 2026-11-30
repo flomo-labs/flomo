@@ -5,8 +5,32 @@ import {
 } from "@/contracts/catalog";
 import { fail, ok, type Result } from "../result";
 import type { CatalogDeps } from "./ports";
-import type { SearchItem } from "./types";
+import { CATALOG_LOCALE, type SearchItem } from "./types";
 import { searchCatalog, type SearchCatalogErrorCode } from "./search-catalog";
+
+// Sem acento, em minúsculas e só com letras, números e espaços únicos, para
+// comparar o título com o que foi digitado.
+function foldForMatch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLocaleLowerCase(CATALOG_LOCALE)
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+// 0: título igual ao termo; 1: começa com o termo; 2: alguma palavra começa
+// com o termo; 3: o resto. Vale o melhor entre o título e o título original.
+function matchTier(item: SearchItem, term: string): number {
+  let best = 3;
+  for (const raw of [item.title, item.originalTitle]) {
+    const title = foldForMatch(raw);
+    if (title === term) return 0;
+    if (title.startsWith(term)) best = Math.min(best, 1);
+    else if (title.includes(` ${term}`)) best = Math.min(best, 2);
+  }
+  return best;
+}
 
 // Sugestões da busca: a primeira página da busca do catálogo por tipo (mesmo
 // cache e mesma fila do TMDB), reduzida ao que a lista mostra. Não usa a busca
@@ -30,13 +54,18 @@ export async function suggestTitles(
   const movieItems = movies.ok ? movies.value.items : [];
   const seriesItems = series.ok ? series.value.items : [];
 
-  // Intercala filmes e séries, na ordem de relevância de cada busca.
-  const items: SearchItem[] = [];
-  const longest = Math.max(movieItems.length, seriesItems.length);
-  for (let i = 0; i < longest; i++) {
-    if (movieItems[i]) items.push(movieItems[i]);
-    if (seriesItems[i]) items.push(seriesItems[i]);
-  }
+  // Quanto mais o título se aproxima do termo, mais alto ele fica; dentro do
+  // mesmo grau vale a ordem do TMDB em cada busca (filme antes de série).
+  const term = foldForMatch(parsed.data.query);
+  const items = [...movieItems, ...seriesItems]
+    .map((item, index) => ({
+      item,
+      tier: matchTier(item, term),
+      rank: index < movieItems.length ? index : index - movieItems.length,
+      type: index < movieItems.length ? 0 : 1,
+    }))
+    .sort((a, b) => a.tier - b.tier || a.rank - b.rank || a.type - b.type)
+    .map(({ item }) => item);
   return ok(
     items.slice(0, SUGGESTION_LIMIT).map((item) => ({
       mediaType: item.ref.mediaType,
