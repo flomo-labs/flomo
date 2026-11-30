@@ -45,7 +45,7 @@ export function GenreFilter({
         <span className="truncate">{active ? names.join(", ") : label}</span>
         <Icon name="chevronDown" className="size-3.5 shrink-0" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="max-h-80 w-56">
+      <DropdownMenuContent className="max-h-[min(18rem,var(--available-height))] w-56 md:max-h-none md:w-[26rem] md:grid-cols-2 md:grid">
         {genres.map((g) => {
           const checked = selected.includes(g.id);
           return (

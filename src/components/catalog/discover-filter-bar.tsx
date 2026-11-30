@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { FilterSelect } from "@/components/catalog/filter-select";
 import { GenreFilter } from "@/components/catalog/genre-filter";
 import { YearFilter } from "@/components/catalog/year-filter";
@@ -25,6 +25,7 @@ import {
   currentYearLimit,
   discoverHref,
   hasAnyFilter,
+  parseDiscoverParams,
   type DiscoverState,
 } from "@/lib/discover-url";
 import type { SearchMedia } from "@/lib/search-url";
@@ -62,7 +63,7 @@ export type DiscoverFilterLabels = {
 // histórico, os seguintes substituem a atual, para o Voltar sair do Descobrir
 // filtrado de uma vez.
 export function DiscoverFilterBar({
-  state,
+  state: urlState,
   labels,
 }: {
   state: DiscoverState;
@@ -70,11 +71,16 @@ export function DiscoverFilterBar({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // O servidor demora a devolver a página: a escolha aparece na hora (estado
+  // otimista) e vale até a navegação terminar, quando a URL assume.
+  const [state, setState] = useOptimistic(urlState);
 
   function go(change: Partial<DiscoverState>) {
-    const href = discoverHref({ ...state, ...change, page: 1 });
+    const next = { ...state, ...change, page: 1 };
+    const href = discoverHref(next);
     const first = !hasAnyFilter(state);
     startTransition(() => {
+      setState(next);
       if (first) router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     });
@@ -168,9 +174,10 @@ export function DiscoverFilterBar({
           variant="ghost"
           size="sm"
           onClick={() => {
-            startTransition(() =>
-              router.replace("/descobrir", { scroll: false }),
-            );
+            startTransition(() => {
+              setState(parseDiscoverParams({}));
+              router.replace("/descobrir", { scroll: false });
+            });
           }}
         >
           {labels.clear}
