@@ -8,6 +8,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // prazos ficam bem abaixo disso.
 export const SEARCH_TTL_MS = DAY_MS;
 
+// Descobrir com filtros (#237): as 5 primeiras páginas de cada combinação
+// mudam devagar e são as mais lidas (6 horas, como as prateleiras); páginas
+// mais fundas são raras e ficam só 15 minutos; resultado vazio, 10 minutos
+// (pode ser falha passageira do provedor).
+export const DISCOVER_TTL_MS = 6 * 60 * 60 * 1000;
+export const DISCOVER_DEEP_TTL_MS = 15 * 60 * 1000;
+export const DISCOVER_EMPTY_TTL_MS = 10 * 60 * 1000;
+export const DISCOVER_HOT_PAGES = 5;
+// Página vencida há mais que isto sai do banco (o dado guardado só serve para
+// responder enquanto atualiza).
+export const DISCOVER_PRUNE_AFTER_MS = 7 * DAY_MS;
+
 // Onde assistir muda com frequência (catálogos de streaming).
 export const WATCH_PROVIDERS_TTL_MS = DAY_MS;
 

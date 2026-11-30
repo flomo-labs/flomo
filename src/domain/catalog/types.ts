@@ -1,6 +1,6 @@
-import type { MediaType, ShelfQuery } from "@/contracts/catalog";
+import type { DiscoverQuery, MediaType, ShelfQuery } from "@/contracts/catalog";
 
-export type { MediaType, ShelfQuery };
+export type { DiscoverQuery, MediaType, ShelfQuery };
 
 // Idioma em que o catálogo é exibido. Título e idioma originais são
 // guardados à parte (Plano v2, decisão 11).
