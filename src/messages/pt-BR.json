@@ -327,7 +327,8 @@
         "popularity": "Popularidade"
       },
       "clear": "Limpar",
-      "clearAll": "Limpar filtros"
+      "clearAll": "Limpar filtros",
+      "media": "Tipo"
     },
     "grid": {
       "label": "Resultados do Descobrir",

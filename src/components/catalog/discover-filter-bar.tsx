@@ -5,7 +5,7 @@ import { useOptimistic, useTransition } from "react";
 import { FilterSelect } from "@/components/catalog/filter-select";
 import { GenreFilter } from "@/components/catalog/genre-filter";
 import { YearFilter } from "@/components/catalog/year-filter";
-import { SegmentedControl } from "@/components/segmented-control";
+import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
   DISCOVER_GENRES,
@@ -33,6 +33,7 @@ import type { SearchMedia } from "@/lib/search-url";
 export type DiscoverFilterLabels = {
   group: string;
   media: string;
+  mediaAria: string;
   mediaAll: string;
   mediaSeries: string;
   mediaMovies: string;
@@ -56,7 +57,8 @@ export type DiscoverFilterLabels = {
   clear: string;
 };
 
-// Barra de filtros do Descobrir: tipo (Tudo, Séries, Filmes), gênero (até 2),
+// Barra de filtros do Descobrir: tipo (Tudo, Séries, Filmes, um chip como os
+// outros), gênero (até 2),
 // serviço, ano (faixa ou exato), nota mínima e ordenação, mais "Limpar" quando
 // há algum filtro. O estado vive na URL (`discoverHref`): trocar um filtro
 // volta à primeira página; o primeiro filtro (URL limpa) cria uma entrada no
@@ -95,15 +97,16 @@ export function DiscoverFilterBar({
       aria-busy={pending}
       className="flex flex-wrap items-center gap-x-3 gap-y-3"
     >
-      <SegmentedControl<SearchMedia>
-        value={state.media}
-        ariaLabel={labels.media}
+      <FilterSelect
+        label={labels.media}
+        ariaLabel={labels.mediaAria}
+        allLabel={labels.mediaAll}
         options={[
-          { value: "tudo", label: labels.mediaAll },
           { value: "series", label: labels.mediaSeries },
           { value: "filmes", label: labels.mediaMovies },
         ]}
-        onChange={(media) => go({ media })}
+        value={state.media === "tudo" ? null : state.media}
+        onChange={(media) => go({ media: (media ?? "tudo") as SearchMedia })}
       />
       <GenreFilter
         label={labels.genre}
@@ -172,7 +175,7 @@ export function DiscoverFilterBar({
       {filtered ? (
         <Button
           variant="ghost"
-          size="sm"
+          className="h-9 gap-1 px-3 pointer-coarse:h-11"
           onClick={() => {
             startTransition(() => {
               setState(parseDiscoverParams({}));
@@ -180,6 +183,7 @@ export function DiscoverFilterBar({
             });
           }}
         >
+          <Icon name="close" className="size-3.5" />
           {labels.clear}
         </Button>
       ) : null}

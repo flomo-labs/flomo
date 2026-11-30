@@ -59,7 +59,8 @@ async function DiscoverBody({
 
   const labels: DiscoverFilterLabels = {
     group: t("filters.group"),
-    media: t("mediaNav"),
+    media: t("filters.media"),
+    mediaAria: t("mediaNav"),
     mediaAll: t("media.tudo"),
     mediaSeries: t("media.series"),
     mediaMovies: t("media.filmes"),

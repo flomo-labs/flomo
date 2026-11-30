@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 const labels: DiscoverFilterLabels = {
   group: "Filtros",
   media: "Tipo",
+  mediaAria: "Tipo de título",
   mediaAll: "Tudo",
   mediaSeries: "Séries",
   mediaMovies: "Filmes",
@@ -60,7 +61,12 @@ describe("DiscoverFilterBar", () => {
     render(
       <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
     );
-    await userEvent.click(screen.getByRole("tab", { name: "Séries" }));
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Tipo de título" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Séries" }),
+    );
     expect(push).toHaveBeenCalledWith("/descobrir?tipo=series", {
       scroll: false,
     });
@@ -74,7 +80,12 @@ describe("DiscoverFilterBar", () => {
         labels={labels}
       />,
     );
-    await userEvent.click(screen.getByRole("tab", { name: "Filmes" }));
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Tipo de título" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Filmes" }),
+    );
     expect(replace).toHaveBeenCalledWith("/descobrir?tipo=filmes", {
       scroll: false,
     });
