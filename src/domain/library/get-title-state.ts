@@ -8,6 +8,7 @@ import { CATALOG_COUNTRY, type CatalogRef } from "../catalog/types";
 import type { CatalogDeps } from "../catalog/ports";
 import type { LibraryDeps } from "./mark-watched";
 import type { TitleLibraryState } from "./ports";
+import type { LibraryStatus } from "./values";
 import { todayIn } from "./watch-date";
 
 // Leitura para as telas (Fase 1.4): o que o usuário já viu de um título.
@@ -42,8 +43,13 @@ export async function listUnwatchedEpisodes(
   );
 }
 
-// Quais das referências (resultados de busca) já estão na biblioteca do
-// usuário, para o atalho de adicionar mostrar o estado certo. Os ids do
+// Situação, na biblioteca do usuário, de uma referência de título.
+export type RefLibraryStatus = { ref: CatalogRef; status: LibraryStatus };
+
+// Das referências (resultados de busca), as que já estão na biblioteca do
+// usuário e em que situação (Quero ver, Assistindo, Pausado, Abandonado ou
+// Assistido), para a tela mostrar o estado e a ação rápida certos. Referência
+// fora da biblioteca não aparece no resultado. Os ids do
 // catálogo vêm de fora da transação do usuário (a tabela de ids externos não
 // é legível por ele); título que ninguém abriu ainda não está na biblioteca.
 export async function listRefsInLibrary(
@@ -55,18 +61,25 @@ export async function listRefsInLibrary(
   },
   user: AuthenticatedUser,
   input: unknown,
-): Promise<Result<CatalogRef[], "INVALID_INPUT">> {
+): Promise<Result<RefLibraryStatus[], "INVALID_INPUT">> {
   const parsed = refsInLibraryInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Dados inválidos.");
   const known = await deps.catalog.store.findTitlesByRefs(parsed.data.refs);
   if (known.length === 0) return ok([]);
-  const owned = new Set(
-    await deps.inLibrary((d) =>
-      d.library.findTitleIdsInLibrary(
-        user.id,
-        known.map((k) => k.id),
-      ),
-    ),
+  const statuses = new Map(
+    (
+      await deps.inLibrary((d) =>
+        d.library.findTitleStatusesInLibrary(
+          user.id,
+          known.map((k) => k.id),
+        ),
+      )
+    ).map((r) => [r.titleId, r.status]),
   );
-  return ok(known.filter((k) => owned.has(k.id)).map((k) => k.ref));
+  return ok(
+    known.flatMap((k) => {
+      const status = statuses.get(k.id);
+      return status ? [{ ref: k.ref, status }] : [];
+    }),
+  );
 }

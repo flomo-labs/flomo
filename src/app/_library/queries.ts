@@ -1,6 +1,9 @@
 import type { CurrentUser } from "@/app/_auth/session";
 import type { LibraryFilter } from "@/contracts/library";
-import { listRefsInLibrary } from "@/domain/library/get-title-state";
+import {
+  listRefsInLibrary,
+  type RefLibraryStatus,
+} from "@/domain/library/get-title-state";
 import type { CatalogRef } from "@/domain/catalog/types";
 import { listLibrary } from "@/domain/library/list-library";
 import type { LibraryPreview } from "@/domain/library/library-preview";
@@ -64,12 +67,12 @@ export async function loadLibraryPreview(
 }
 
 // Das referências dadas (resultados de busca), as que o usuário já tem na
-// biblioteca, numa consulta só. `null` quando não dá para ler; chamar só com
+// biblioteca e a situação de cada uma, numa consulta só. `null` quando não dá para ler; chamar só com
 // usuário logado.
 export async function loadRefsInLibrary(
   user: CurrentUser,
   refs: CatalogRef[],
-): Promise<CatalogRef[] | null> {
+): Promise<RefLibraryStatus[] | null> {
   try {
     const result = await listRefsInLibrary(
       libraryRefsDeps(user),
