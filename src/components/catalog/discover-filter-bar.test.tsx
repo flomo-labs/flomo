@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseDiscoverParams } from "@/lib/discover-url";
@@ -48,6 +48,14 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
+  sheet: {
+    open: "Filtros",
+    title: "Filtros",
+    description: "Escolhas valem na hora.",
+    apply: "Ver resultados",
+    applyCount: "Ver {count} resultados",
+    applyOne: "Ver 1 resultado",
+  },
 };
 
 afterEach(() => {
@@ -122,5 +130,42 @@ describe("DiscoverFilterBar", () => {
     expect(replace).toHaveBeenCalledWith("/descobrir?servico=8&ano=2015", {
       scroll: false,
     });
+  });
+
+  it("o botão da folha mostra quantos filtros estão ativos, sem contar o tipo", () => {
+    const { rerender } = render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ tipo: "series" })}
+        labels={labels}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
+    rerender(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ genero: "drama", servico: "8", nota: "4" })}
+        labels={labels}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Filtros · 3" })).toBeTruthy();
+  });
+
+  it("a folha reaproveita os controles, aplica pela URL e fecha em 'Ver resultados'", async () => {
+    render(
+      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeTruthy();
+    await userEvent.click(
+      within(dialog).getByRole("combobox", { name: "Nota mínima" }),
+    );
+    await userEvent.click(await screen.findByRole("option", { name: "4+" }));
+    expect(push).toHaveBeenCalledWith("/descobrir?nota=4", { scroll: false });
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Ver resultados",
+      }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

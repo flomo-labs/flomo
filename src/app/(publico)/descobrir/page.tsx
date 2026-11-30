@@ -9,6 +9,7 @@ import {
   DiscoverFilterBar,
   type DiscoverFilterLabels,
 } from "@/components/catalog/discover-filter-bar";
+import { DiscoverCountProvider } from "@/components/catalog/discover-result-count";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import {
@@ -91,16 +92,24 @@ async function DiscoverBody({
       DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
     ) as DiscoverFilterLabels["sorts"],
     clear: t("filters.clear"),
+    sheet: {
+      open: t("filters.sheet.open"),
+      title: t("filters.sheet.title"),
+      description: t("filters.sheet.description"),
+      apply: t("filters.sheet.apply"),
+      applyCount: t("filters.sheet.applyCount", { count: "{count}" }),
+      applyOne: t("filters.sheet.applyOne"),
+    },
   };
 
   return (
-    <>
+    <DiscoverCountProvider>
       <DiscoverFilterBar state={state} labels={labels} />
       {grid ? (
         <DiscoverGrid state={state} />
       ) : (
         <DiscoverShelves state={state} />
       )}
-    </>
+    </DiscoverCountProvider>
   );
 }

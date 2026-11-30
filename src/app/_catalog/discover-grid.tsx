@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { discoverCatalog } from "@/app/_catalog/gateway";
+import { DiscoverCountReporter } from "@/components/catalog/discover-result-count";
 import { PosterCard } from "@/components/catalog/poster-card";
 import { EmptyState } from "@/components/empty-state";
 import { PaginationNav } from "@/components/pagination-nav";
@@ -76,6 +77,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
 
   return (
     <section aria-label={t("grid.label")} className="flex flex-col gap-4">
+      <DiscoverCountReporter count={totalResults} />
       <p className="text-sm text-muted-foreground">
         {t("grid.count", { count: totalResults })}
       </p>

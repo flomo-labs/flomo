@@ -39,6 +39,25 @@ function DialogOverlay({
   );
 }
 
+// O `DialogHeader` leva o botão de fechar na própria linha do título (junto das
+// ações dele, se houver). Ele avisa o `DialogContent`, que então não desenha o
+// "x" solto no canto; sem `DialogHeader`, o "x" continua no canto.
+const HeaderContext = React.createContext<(has: boolean) => void>(() => {});
+
+function DialogCloseButton({ className }: { className?: string }) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      render={
+        <Button variant="outline" className={className} size="icon-sm" />
+      }
+    >
+      <Icon name="close" />
+      <span className="sr-only">Close</span>
+    </DialogPrimitive.Close>
+  );
+}
+
 // Arrastar a alça para baixo além deste limite fecha o sheet (#115).
 const SHEET_DRAG_CLOSE_PX = 80;
 
@@ -53,6 +72,7 @@ function DialogContent({
   const popupRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const dragStartY = React.useRef<number | null>(null);
+  const [hasHeader, setHasHeader] = React.useState(false);
 
   function onDragStart(event: React.PointerEvent<HTMLDivElement>) {
     dragStartY.current = event.clientY;
@@ -112,34 +132,52 @@ function DialogContent({
           aria-hidden
           className="hidden"
         />
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="outline"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <Icon name="close" />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+        <HeaderContext value={setHasHeader}>{children}</HeaderContext>
+        {showCloseButton && !hasHeader && (
+          <DialogCloseButton className="absolute top-2 right-2" />
         )}
       </DialogPrimitive.Popup>
     </DialogPortal>
   );
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+// Cabeçalho do diálogo e do bottom sheet: o título à esquerda e, na mesma
+// linha, as ações do cabeçalho (`actions`, ex.: "Limpar") e o botão de fechar
+// à direita; a descrição (e o que mais vier) fica abaixo, na largura toda.
+function DialogHeader({
+  className,
+  children,
+  actions,
+  showCloseButton = true,
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  actions?: React.ReactNode;
+  showCloseButton?: boolean;
+}) {
+  const setHasHeader = React.useContext(HeaderContext);
+  React.useLayoutEffect(() => {
+    if (!showCloseButton) return;
+    setHasHeader(true);
+    return () => setHasHeader(false);
+  }, [setHasHeader, showCloseButton]);
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 pr-12 pointer-coarse:min-h-11", className)}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 *:[&:not([data-slot=dialog-title],[data-slot=dialog-header-actions])]:col-span-full *:data-[slot=dialog-title]:col-start-1 *:data-[slot=dialog-title]:row-start-1 *:data-[slot=dialog-title]:self-center",
+        className,
+      )}
       {...props}
-    />
+    >
+      {children}
+      <div
+        data-slot="dialog-header-actions"
+        className="col-start-2 row-start-1 flex items-center gap-2"
+      >
+        {actions}
+        {showCloseButton && <DialogCloseButton />}
+      </div>
+    </div>
   );
 }
 
@@ -175,7 +213,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-heading text-lg leading-tight font-medium",
         className,
       )}
       {...props}

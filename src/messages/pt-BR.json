@@ -328,7 +328,15 @@
       },
       "clear": "Limpar",
       "clearAll": "Limpar filtros",
-      "media": "Tipo"
+      "media": "Tipo",
+      "sheet": {
+        "open": "Filtros",
+        "title": "Filtros",
+        "description": "Gênero, serviço, ano, nota e ordenação. As escolhas valem na hora.",
+        "apply": "Ver resultados",
+        "applyCount": "Ver {count} resultados",
+        "applyOne": "Ver 1 resultado"
+      }
     },
     "grid": {
       "label": "Resultados do Descobrir",
