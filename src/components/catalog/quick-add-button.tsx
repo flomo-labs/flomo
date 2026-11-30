@@ -97,7 +97,32 @@ export function QuickAddButton({
   );
   const [error, setError] = useState<string | null>(null);
   // Trava síncrona: o "Desfazer" do aviso chama `add`/`remove` fora do botão.
+  // O menu "⋯" usa a mesma, então o botão e o menu nunca agem ao mesmo tempo.
   const busy = useRef(false);
+  const [menuPending, setMenuPending] = useState(false);
+  // Depois de remover pelo menu, o gatilho some: o foco vai para o "+" que o
+  // substitui, em vez de cair no corpo da página.
+  const focusAddNext = useRef(false);
+
+  function onMenuChange(next: QuickAddState | null) {
+    if (next === null) focusAddNext.current = true;
+    setOverride(next);
+  }
+
+  // Roda uma ação do menu pela trava (devolve `null` sem rodar se há outra).
+  async function exclusive(
+    task: () => Promise<boolean>,
+  ): Promise<boolean | null> {
+    if (busy.current) return null;
+    busy.current = true;
+    setMenuPending(true);
+    try {
+      return await task();
+    } finally {
+      busy.current = false;
+      setMenuPending(false);
+    }
+  }
   const current = override === undefined ? state : override;
   const toastId = `quick-add-${target.mediaType}-${target.externalId}`;
 
@@ -229,7 +254,9 @@ export function QuickAddButton({
           title={title}
           state={current}
           labels={menu}
-          onChange={setOverride}
+          onChange={onMenuChange}
+          exclusive={exclusive}
+          pending={menuPending}
         />
       </div>
     );
@@ -245,7 +272,13 @@ export function QuickAddButton({
         aria-label={name}
         aria-busy={pending}
         title={name}
-        disabled={pending}
+        ref={(element) => {
+          if (element && focusAddNext.current) {
+            focusAddNext.current = false;
+            element.focus();
+          }
+        }}
+        disabled={pending || menuPending}
         // Dentro de uma linha clicável (sugestão, resultado): o clique é só
         // do botão.
         onClick={(event) => {
@@ -289,7 +322,9 @@ export function QuickAddButton({
         title={title}
         state={current}
         labels={menu}
-        onChange={setOverride}
+        onChange={onMenuChange}
+        exclusive={exclusive}
+        pending={menuPending}
       />
     </div>
   );

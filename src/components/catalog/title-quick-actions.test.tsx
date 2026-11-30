@@ -69,6 +69,8 @@ function setup(partial: Partial<TitleQuickActionsState> = {}) {
       state={state}
       labels={labels}
       onChange={onChange}
+      exclusive={async (task) => task()}
+      pending={false}
     />,
   );
 }

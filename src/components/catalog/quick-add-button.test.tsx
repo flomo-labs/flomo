@@ -4,19 +4,28 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuickAddButton, type QuickAddLabels } from "./quick-add-button";
 
-const { push, addTitleByRef, removeFromLibrary, refsInLibrary, toast } =
-  vi.hoisted(() => ({
-    push: vi.fn(),
-    refsInLibrary: vi.fn(),
-    addTitleByRef: vi.fn(),
-    removeFromLibrary: vi.fn(),
-    toast: { success: vi.fn(), error: vi.fn() },
-  }));
+const {
+  push,
+  addTitleByRef,
+  removeFromLibrary,
+  refsInLibrary,
+  changeTitleStatus,
+  toast,
+} = vi.hoisted(() => ({
+  push: vi.fn(),
+  refsInLibrary: vi.fn(),
+  changeTitleStatus: vi.fn(),
+  addTitleByRef: vi.fn(),
+  removeFromLibrary: vi.fn(),
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/app/_library/actions", () => ({
   addTitleByRef,
   removeFromLibrary,
   refsInLibrary,
+  changeTitleStatus,
+  changeTitleHidden: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast }));
 
@@ -176,5 +185,47 @@ describe("QuickAddButton", () => {
     renderButton(null);
     await userEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/entrar"));
+  });
+
+  it("com uma ação do menu em andamento, o botão fica travado", async () => {
+    let finish: (value: unknown) => void = () => {};
+    changeTitleStatus.mockReturnValue(new Promise((r) => (finish = r)));
+    render(
+      <QuickAddButton
+        target={target}
+        title="Dark"
+        state={{ status: "watchlist", titleId: "t1", hidden: false }}
+        variant="labeled"
+        labels={labels}
+        menu={{
+          trigger: "Mais ações para {title}",
+          current: "Situação: {status}",
+          hide: "Ocultar da lista",
+          unhide: "Mostrar de novo",
+          paused: "Pausado",
+          dropped: "Abandonado",
+          remove: "Remover da biblioteca",
+          statuses: labels.statuses,
+          hidden: "x",
+          unhidden: "x",
+          statusChanged: "x",
+          removed: "x",
+          undo: "Desfazer",
+          failed: "Falhou",
+        }}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Mais ações para Dark" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Pausado" }),
+    );
+    const button = screen.getByRole("button", {
+      name: "Remover Dark de Quero ver",
+    }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(true));
+    finish({ ok: true, value: {} });
+    await waitFor(() => expect(button.isConnected).toBe(false));
   });
 });
