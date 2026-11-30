@@ -970,6 +970,7 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
             ref: { mediaType: "tv", externalId: ref.externalId },
             titleId: added.value.titleId,
             status: "watchlist",
+            hidden: false,
           },
         ],
       });
