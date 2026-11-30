@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CatalogUnavailableError } from "./ports";
 import { suggestTitles } from "./suggest-titles";
 import { fakeDeps, searchPage } from "./test-fakes";
 
@@ -15,7 +16,14 @@ describe("suggestTitles", () => {
   });
 
   it("devolve só o que a lista mostra", async () => {
-    const { deps } = fakeDeps();
+    const { deps } = fakeDeps({
+      provider: {
+        search: async (_q, _p, _l, mediaType) =>
+          mediaType === "tv"
+            ? searchPage()
+            : { page: 1, totalPages: 1, totalResults: 0, items: [] },
+      },
+    });
     expect(await suggestTitles(deps, { query: "guerra" })).toEqual({
       ok: true,
       value: [
@@ -74,5 +82,38 @@ describe("suggestTitles", () => {
       "t1",
       "m2",
     ]);
+  });
+
+  it("mostra só os filmes quando a busca de séries falha", async () => {
+    const [base] = searchPage().items;
+    const { deps } = fakeDeps({
+      provider: {
+        search: async (_q, _p, _l, mediaType) => {
+          if (mediaType === "tv") throw new CatalogUnavailableError("fora");
+          return {
+            page: 1,
+            totalPages: 1,
+            totalResults: 1,
+            items: [{ ...base, ref: { mediaType: "movie", externalId: "m1" } }],
+          };
+        },
+      },
+    });
+    const result = await suggestTitles(deps, { query: "harr" });
+    expect(result.ok && result.value.map((s) => s.externalId)).toEqual(["m1"]);
+  });
+
+  it("falha quando as duas buscas falham", async () => {
+    const { deps } = fakeDeps({
+      provider: {
+        search: async () => {
+          throw new CatalogUnavailableError("fora");
+        },
+      },
+    });
+    expect(await suggestTitles(deps, { query: "harr" })).toMatchObject({
+      ok: false,
+      error: { code: "CATALOG_UNAVAILABLE" },
+    });
   });
 });

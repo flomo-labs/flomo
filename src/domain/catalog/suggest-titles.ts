@@ -24,29 +24,18 @@ export async function suggestTitles(
     searchCatalog(deps, { query: parsed.data.query, mediaType: "movie" }),
     searchCatalog(deps, { query: parsed.data.query, mediaType: "tv" }),
   ]);
-  if (!movies.ok) return movies;
-  if (!series.ok) return series;
+  // Se só uma das buscas falha, mostra o que a outra trouxe; erro só quando
+  // as duas falham.
+  if (!movies.ok && !series.ok) return movies;
+  const movieItems = movies.ok ? movies.value.items : [];
+  const seriesItems = series.ok ? series.value.items : [];
 
   // Intercala filmes e séries, na ordem de relevância de cada busca.
   const items: SearchItem[] = [];
-  const longest = Math.max(
-    movies.value.items.length,
-    series.value.items.length,
-  );
+  const longest = Math.max(movieItems.length, seriesItems.length);
   for (let i = 0; i < longest; i++) {
-    for (const list of [movies.value.items, series.value.items]) {
-      const item = list[i];
-      if (
-        item &&
-        !items.some(
-          (other) =>
-            other.ref.mediaType === item.ref.mediaType &&
-            other.ref.externalId === item.ref.externalId,
-        )
-      ) {
-        items.push(item);
-      }
-    }
+    if (movieItems[i]) items.push(movieItems[i]);
+    if (seriesItems[i]) items.push(seriesItems[i]);
   }
   return ok(
     items.slice(0, SUGGESTION_LIMIT).map((item) => ({
