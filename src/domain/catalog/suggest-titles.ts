@@ -48,11 +48,12 @@ export async function suggestTitles(
     searchCatalog(deps, { query: parsed.data.query, mediaType: "movie" }),
     searchCatalog(deps, { query: parsed.data.query, mediaType: "tv" }),
   ]);
-  // Se só uma das buscas falha, mostra o que a outra trouxe; erro só quando
-  // as duas falham.
-  if (!movies.ok && !series.ok) return movies;
-  const movieItems = movies.ok ? movies.value.items : [];
-  const seriesItems = series.ok ? series.value.items : [];
+  // Erro em qualquer das buscas é erro (503, que o cache da rota não guarda):
+  // uma lista pela metade ficaria um dia no cache compartilhado.
+  if (!movies.ok) return movies;
+  if (!series.ok) return series;
+  const movieItems = movies.value.items;
+  const seriesItems = series.value.items;
 
   // Quanto mais o título se aproxima do termo, mais alto ele fica; dentro do
   // mesmo grau vale a ordem do TMDB em cada busca (filme antes de série).

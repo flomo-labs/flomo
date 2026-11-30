@@ -84,7 +84,7 @@ describe("suggestTitles", () => {
     ]);
   });
 
-  it("mostra só os filmes quando a busca de séries falha", async () => {
+  it("falha quando só a busca de séries falha, sem lista pela metade", async () => {
     const [base] = searchPage().items;
     const { deps } = fakeDeps({
       provider: {
@@ -96,18 +96,6 @@ describe("suggestTitles", () => {
             totalResults: 1,
             items: [{ ...base, ref: { mediaType: "movie", externalId: "m1" } }],
           };
-        },
-      },
-    });
-    const result = await suggestTitles(deps, { query: "harr" });
-    expect(result.ok && result.value.map((s) => s.externalId)).toEqual(["m1"]);
-  });
-
-  it("falha quando as duas buscas falham", async () => {
-    const { deps } = fakeDeps({
-      provider: {
-        search: async () => {
-          throw new CatalogUnavailableError("fora");
         },
       },
     });
