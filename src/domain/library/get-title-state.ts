@@ -49,6 +49,8 @@ export type RefLibraryStatus = {
   // Id do título no catálogo: a ação rápida precisa dele para remover.
   titleId: string;
   status: LibraryStatus;
+  // Oculto da lista da biblioteca (o menu da busca oferece "Mostrar de novo").
+  hidden: boolean;
 };
 
 // Das referências (resultados de busca), as que já estão na biblioteca do
@@ -79,12 +81,21 @@ export async function listRefsInLibrary(
           known.map((k) => k.id),
         ),
       )
-    ).map((r) => [r.titleId, r.status]),
+    ).map((r) => [r.titleId, r]),
   );
   return ok(
     known.flatMap((k) => {
-      const status = statuses.get(k.id);
-      return status ? [{ ref: k.ref, titleId: k.id, status }] : [];
+      const found = statuses.get(k.id);
+      return found
+        ? [
+            {
+              ref: k.ref,
+              titleId: k.id,
+              status: found.status,
+              hidden: found.hidden,
+            },
+          ]
+        : [];
     }),
   );
 }

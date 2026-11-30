@@ -11,9 +11,13 @@ import {
   type QuickAddLabels,
   type QuickAddState,
 } from "@/components/catalog/quick-add-button";
-import { getQuickAddLabels } from "@/components/catalog/quick-add-labels";
+import {
+  getQuickAddLabels,
+  getTitleQuickActionsLabels,
+} from "@/components/catalog/quick-add-labels";
 import { BackLink } from "@/components/back-link";
 import { Poster } from "@/components/catalog/poster";
+import type { TitleQuickActionsLabels } from "@/components/catalog/title-quick-actions";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
 import { SearchForm } from "@/components/catalog/search-form";
@@ -187,10 +191,11 @@ async function Results({
   const states = new Map(
     owned.map((r) => [
       `${r.ref.mediaType}-${r.ref.externalId}`,
-      { status: r.status, titleId: r.titleId },
+      { status: r.status, titleId: r.titleId, hidden: r.hidden },
     ]),
   );
   const quickAdd = await getQuickAddLabels();
+  const quickActions = await getTitleQuickActionsLabels();
 
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4">
@@ -207,6 +212,7 @@ async function Results({
                 null
               }
               quickAdd={quickAdd}
+              quickActions={quickActions}
             />
           </li>
         ))}
@@ -230,10 +236,12 @@ async function ResultCard({
   item,
   state,
   quickAdd,
+  quickActions,
 }: {
   item: SearchItem;
   state: QuickAddState | null;
   quickAdd: QuickAddLabels;
+  quickActions: TitleQuickActionsLabels;
 }) {
   const t = await getTranslations();
   const year = item.releaseDate?.slice(0, 4) ?? t("Search.unknownYear");
@@ -273,6 +281,7 @@ async function ResultCard({
         state={state}
         variant="labeled"
         labels={quickAdd}
+        menu={quickActions}
         className="relative z-10 shrink-0"
       />
     </div>
