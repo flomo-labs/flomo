@@ -1,12 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
+import {
+  Fragment,
+  useOptimistic,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { useDiscoverCount } from "@/components/catalog/discover-result-count";
+import { filterChipClass } from "@/components/catalog/filter-chip";
 import { FilterSelect } from "@/components/catalog/filter-select";
 import { GenreFilter } from "@/components/catalog/genre-filter";
 import { YearFilter } from "@/components/catalog/year-filter";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   DISCOVER_GENRES,
   DISCOVER_MAX_GENRES,
@@ -28,6 +44,7 @@ import {
   parseDiscoverParams,
   type DiscoverState,
 } from "@/lib/discover-url";
+import { cn } from "@/lib/utils";
 import type { SearchMedia } from "@/lib/search-url";
 
 export type DiscoverFilterLabels = {
@@ -55,9 +72,30 @@ export type DiscoverFilterLabels = {
   sortAria: string;
   sorts: Record<DiscoverSort, string>;
   clear: string;
+  sheet: {
+    open: string;
+    title: string;
+    description: string;
+    // "Ver {count} resultados" / "Ver resultados" (sem total ainda).
+    apply: string;
+    applyCount: string;
+    applyOne: string;
+  };
 };
 
-// Barra de filtros do Descobrir: tipo (Tudo, Séries, Filmes, um chip como os
+// Filtros ativos além do tipo (o tipo fica sempre à vista, fora da folha):
+// gênero, serviço, ano, nota e ordenação fora do padrão contam um cada.
+export function activeSheetFilters(state: DiscoverState): number {
+  return [
+    state.genres.length > 0,
+    state.providerId !== undefined,
+    state.yearBand !== undefined || state.year !== undefined,
+    state.minRating !== undefined,
+    state.sort !== "votes",
+  ].filter(Boolean).length;
+}
+
+// Barra de filtros do Descobrir (celular: tipo e "Filtros · n", que abre a folha com o resto): tipo (Tudo, Séries, Filmes, um chip como os
 // outros), gênero (até 2),
 // serviço, ano (faixa ou exato), nota mínima e ordenação, mais "Limpar" quando
 // há algum filtro. O estado vive na URL (`discoverHref`): trocar um filtro
@@ -89,6 +127,123 @@ export function DiscoverFilterBar({
   }
 
   const filtered = hasAnyFilter(state);
+  const sheetCount = activeSheetFilters(state);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const total = useDiscoverCount();
+
+  function clearAll() {
+    startTransition(() => {
+      setState(parseDiscoverParams({}));
+      router.replace("/descobrir", { scroll: false });
+    });
+  }
+
+  // Os filtros além do tipo: uma linha de chips no desktop, a folha no celular.
+  // Os mesmos controles nos dois (a folha só os empilha com um título cada).
+  const refinements: { key: string; title: string; node: ReactNode }[] = [
+    {
+      key: "genre",
+      title: labels.genre,
+      node: (
+        <GenreFilter
+          label={labels.genre}
+          ariaLabel={labels.genreAria}
+          genres={DISCOVER_GENRES}
+          selected={state.genres}
+          max={DISCOVER_MAX_GENRES}
+          onChange={(genres) => go({ genres: genres as DiscoverGenreId[] })}
+        />
+      ),
+    },
+    {
+      key: "provider",
+      title: labels.provider,
+      node: (
+        <FilterSelect
+          label={labels.provider}
+          ariaLabel={labels.providerAria}
+          allLabel={labels.providerAll}
+          options={SHELF_PROVIDERS.map((p) => ({ value: p.id, label: p.name }))}
+          value={state.providerId ?? null}
+          onChange={(id) =>
+            go({ providerId: (id ?? undefined) as ShelfProviderId | undefined })
+          }
+        />
+      ),
+    },
+    {
+      key: "year",
+      title: labels.year,
+      node: (
+        <YearFilter
+          label={labels.year}
+          ariaLabel={labels.yearAria}
+          allLabel={labels.yearAll}
+          bands={DISCOVER_YEAR_BANDS.map((b) => ({
+            value: b,
+            label: labels.yearBands[b],
+          }))}
+          band={state.yearBand ?? null}
+          year={state.year ?? null}
+          exactLabel={labels.yearExact}
+          minYear={DISCOVER_MIN_YEAR}
+          maxYear={currentYearLimit()}
+          onChange={({ band, year }) =>
+            go({
+              yearBand: (band ?? undefined) as DiscoverYearBand | undefined,
+              year: year ?? undefined,
+            })
+          }
+        />
+      ),
+    },
+    {
+      key: "rating",
+      title: labels.rating,
+      node: (
+        <FilterSelect
+          label={labels.rating}
+          ariaLabel={labels.ratingAria}
+          allLabel={labels.ratingAll}
+          options={DISCOVER_RATING_STEPS.map((s) => ({
+            value: s,
+            label: labels.ratingSteps[s],
+          }))}
+          value={state.minRating ?? null}
+          onChange={(step) =>
+            go({
+              minRating: (step ?? undefined) as DiscoverRatingStep | undefined,
+            })
+          }
+        />
+      ),
+    },
+    {
+      key: "sort",
+      title: labels.sort,
+      node: (
+        <FilterSelect
+          label={labels.sort}
+          ariaLabel={labels.sortAria}
+          allLabel={labels.sorts.votes}
+          options={DISCOVER_SORTS.filter((s) => s !== "votes").map((s) => ({
+            value: s,
+            label: labels.sorts[s],
+          }))}
+          value={state.sort === "votes" ? null : state.sort}
+          onChange={(sort) => go({ sort: (sort ?? "votes") as DiscoverSort })}
+        />
+      ),
+    },
+  ];
+
+  const sheet = labels.sheet;
+  const applyLabel =
+    total === null || pending
+      ? sheet.apply
+      : total === 1
+        ? sheet.applyOne
+        : sheet.applyCount.replace("{count}", total.toLocaleString("pt-BR"));
 
   return (
     <div
@@ -108,85 +263,64 @@ export function DiscoverFilterBar({
         value={state.media === "tudo" ? null : state.media}
         onChange={(media) => go({ media: (media ?? "tudo") as SearchMedia })}
       />
-      <GenreFilter
-        label={labels.genre}
-        ariaLabel={labels.genreAria}
-        genres={DISCOVER_GENRES}
-        selected={state.genres}
-        max={DISCOVER_MAX_GENRES}
-        onChange={(genres) => go({ genres: genres as DiscoverGenreId[] })}
-      />
-      <FilterSelect
-        label={labels.provider}
-        ariaLabel={labels.providerAria}
-        allLabel={labels.providerAll}
-        options={SHELF_PROVIDERS.map((p) => ({ value: p.id, label: p.name }))}
-        value={state.providerId ?? null}
-        onChange={(id) =>
-          go({ providerId: (id ?? undefined) as ShelfProviderId | undefined })
-        }
-      />
-      <YearFilter
-        label={labels.year}
-        ariaLabel={labels.yearAria}
-        allLabel={labels.yearAll}
-        bands={DISCOVER_YEAR_BANDS.map((b) => ({
-          value: b,
-          label: labels.yearBands[b],
-        }))}
-        band={state.yearBand ?? null}
-        year={state.year ?? null}
-        exactLabel={labels.yearExact}
-        minYear={DISCOVER_MIN_YEAR}
-        maxYear={currentYearLimit()}
-        onChange={({ band, year }) =>
-          go({
-            yearBand: (band ?? undefined) as DiscoverYearBand | undefined,
-            year: year ?? undefined,
-          })
-        }
-      />
-      <FilterSelect
-        label={labels.rating}
-        ariaLabel={labels.ratingAria}
-        allLabel={labels.ratingAll}
-        options={DISCOVER_RATING_STEPS.map((s) => ({
-          value: s,
-          label: labels.ratingSteps[s],
-        }))}
-        value={state.minRating ?? null}
-        onChange={(step) =>
-          go({
-            minRating: (step ?? undefined) as DiscoverRatingStep | undefined,
-          })
-        }
-      />
-      <FilterSelect
-        label={labels.sort}
-        ariaLabel={labels.sortAria}
-        allLabel={labels.sorts.votes}
-        options={DISCOVER_SORTS.filter((s) => s !== "votes").map((s) => ({
-          value: s,
-          label: labels.sorts[s],
-        }))}
-        value={state.sort === "votes" ? null : state.sort}
-        onChange={(sort) => go({ sort: (sort ?? "votes") as DiscoverSort })}
-      />
+      <div className="hidden md:contents">
+        {refinements.map((r) => (
+          <Fragment key={r.key}>{r.node}</Fragment>
+        ))}
+      </div>
       {filtered ? (
         <Button
           variant="ghost"
-          className="h-9 gap-1 px-3 pointer-coarse:h-11"
-          onClick={() => {
-            startTransition(() => {
-              setState(parseDiscoverParams({}));
-              router.replace("/descobrir", { scroll: false });
-            });
-          }}
+          className="h-9 gap-1 px-3 pointer-coarse:h-11 max-md:hidden"
+          onClick={clearAll}
         >
           <Icon name="close" className="size-3.5" />
           {labels.clear}
         </Button>
       ) : null}
+      <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
+        <DialogTrigger
+          className={cn(
+            "inline-flex items-center gap-1 border text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden",
+            filterChipClass(sheetCount > 0),
+          )}
+        >
+          {sheetCount > 0 ? `${sheet.open} · ${sheetCount}` : sheet.open}
+        </DialogTrigger>
+        <DialogContent className="md:hidden">
+          <div className="flex items-center justify-between gap-3 pr-12">
+            <DialogTitle>{sheet.title}</DialogTitle>
+            {filtered ? (
+              <Button
+                variant="ghost"
+                className="h-9 px-3 pointer-coarse:h-11"
+                onClick={clearAll}
+              >
+                {labels.clear}
+              </Button>
+            ) : null}
+          </div>
+          <DialogDescription className="sr-only">
+            {sheet.description}
+          </DialogDescription>
+          {refinements.map((r) => (
+            <div key={r.key} className="flex flex-col items-start gap-2">
+              <span className="text-xs font-medium text-muted-foreground">
+                {r.title}
+              </span>
+              {r.node}
+            </div>
+          ))}
+          <DialogFooter className="sticky bottom-0 z-10 bg-popover">
+            <Button
+              className="h-11 w-full"
+              onClick={() => setSheetOpen(false)}
+            >
+              {applyLabel}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
