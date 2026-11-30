@@ -70,7 +70,10 @@ export function YearFilter({
         allLabel={allLabel}
         options={bands}
         value={band}
-        onChange={(next) => onChange({ band: next, year: null })}
+        onChange={(next) => {
+          setDraft("");
+          onChange({ band: next, year: null });
+        }}
       />
       <Input
         type="text"

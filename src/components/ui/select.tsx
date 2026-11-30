@@ -7,7 +7,7 @@ import { Icon } from "@/components/icon";
 const Select = SelectPrimitive.Root;
 
 // Gatilho neutro (campo com borda). Para o seletor embutido em um título,
-// passe as classes de link em `className` (ver ProviderShelf).
+// passe as classes do estilo desejado em `className` (ver FilterSelect).
 function SelectTrigger({
   className,
   children,
