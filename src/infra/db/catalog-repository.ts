@@ -1,4 +1,4 @@
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, like, lt, sql } from "drizzle-orm";
 import type { CatalogStore } from "@/domain/catalog/ports";
 import type {
   CatalogRef,
@@ -141,8 +141,8 @@ export function createCatalogStore(
         .where(
           and(
             eq(providerPayloads.provider, provider),
-            sql`${providerPayloads.resource} like 'discover:%'`,
-            sql`${providerPayloads.expiresAt} < ${before}`,
+            like(providerPayloads.resource, "discover:%"),
+            lt(providerPayloads.expiresAt, before),
           ),
         )
         .returning({ id: providerPayloads.resource });
