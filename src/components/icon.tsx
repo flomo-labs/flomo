@@ -57,6 +57,23 @@ const GLYPHS = {
     filled: stroke("m112 184 144 144 144-144", 48),
   },
   // Três pontos cheios (círculos): traço de comprimento quase zero some no Safari.
+  // Três pontos cheios na horizontal ("⋯"): menus de ações de uma linha.
+  ellipsisHorizontal: {
+    outline: (
+      <>
+        <circle cx="108" cy="256" r="40" fill="currentColor" />
+        <circle cx="256" cy="256" r="40" fill="currentColor" />
+        <circle cx="404" cy="256" r="40" fill="currentColor" />
+      </>
+    ),
+    filled: (
+      <>
+        <circle cx="108" cy="256" r="40" fill="currentColor" />
+        <circle cx="256" cy="256" r="40" fill="currentColor" />
+        <circle cx="404" cy="256" r="40" fill="currentColor" />
+      </>
+    ),
+  },
   ellipsisVertical: {
     outline: (
       <>

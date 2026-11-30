@@ -216,12 +216,12 @@ export interface LibraryRepository {
     hidden: boolean,
   ): Promise<boolean>;
   // Dentre os títulos dados, os que o usuário tem na biblioteca (ocultos
-  // inclusive), cada um com a situação atual. Uma consulta para a lista
+  // inclusive), cada um com a situação atual e se está oculto. Uma consulta para a lista
   // inteira.
   findTitleStatusesInLibrary(
     userId: string,
     titleIds: readonly string[],
-  ): Promise<{ titleId: string; status: LibraryStatus }[]>;
+  ): Promise<{ titleId: string; status: LibraryStatus; hidden: boolean }[]>;
   // Tira o título da biblioteca. O progresso e o histórico ficam guardados
   // (marcar de novo traz o título de volta com eles).
   removeTitle(userId: string, titleId: string): Promise<void>;

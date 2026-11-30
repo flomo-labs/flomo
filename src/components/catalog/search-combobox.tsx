@@ -285,7 +285,7 @@ export function SearchCombobox({
             new Map(
               owned.value.map((r) => [
                 `${r.ref.mediaType}-${r.ref.externalId}`,
-                { status: r.status, titleId: r.titleId },
+                { status: r.status, titleId: r.titleId, hidden: r.hidden },
               ]),
             ),
           );
