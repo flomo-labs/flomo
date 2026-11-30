@@ -7,6 +7,7 @@ import { refsInLibrary } from "@/app/_library/actions";
 import {
   QuickAddButton,
   type QuickAddLabels,
+  type QuickAddState,
 } from "@/components/catalog/quick-add-button";
 import { SearchPersonSuggestion } from "@/components/catalog/search-person-suggestion";
 import { useRecentSearches } from "@/components/catalog/use-recent-searches";
@@ -159,7 +160,9 @@ export function SearchCombobox({
   } | null>(null);
   // Sugestões que já estão na biblioteca ("mediaType-externalId"). Vem de uma
   // consulta para a lista toda, depois das sugestões; sem login fica vazio.
-  const [inLibrary, setInLibrary] = useState<ReadonlySet<string>>(new Set());
+  const [states, setStates] = useState<ReadonlyMap<string, QuickAddState>>(
+    new Map(),
+  );
   // Buscas recentes deste aparelho. Lidas ao focar o campo (e não na
   // montagem) para o servidor e o navegador renderizarem o mesmo HTML e para
   // valer o que outra aba ou o outro campo da página guardou.
@@ -278,11 +281,12 @@ export function SearchCombobox({
           })),
         });
         if (owned.ok && !controller.signal.aborted) {
-          setInLibrary(
-            new Set(
-              owned.value.map(
-                (r) => `${r.ref.mediaType}-${r.ref.externalId}`,
-              ),
+          setStates(
+            new Map(
+              owned.value.map((r) => [
+                `${r.ref.mediaType}-${r.ref.externalId}`,
+                { status: r.status, titleId: r.titleId },
+              ]),
             ),
           );
         }
@@ -721,9 +725,9 @@ export function SearchCombobox({
                       externalId: item.externalId,
                     }}
                     title={item.title}
-                    inLibrary={inLibrary.has(
-                      `${item.mediaType}-${item.externalId}`,
-                    )}
+                    state={
+                      states.get(`${item.mediaType}-${item.externalId}`) ?? null
+                    }
                     labels={labels.quickAdd}
                     className="mr-1 shrink-0"
                   />

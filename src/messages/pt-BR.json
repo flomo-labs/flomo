@@ -49,14 +49,14 @@
   },
   "QuickAdd": {
     "add": "Adicionar {title} à biblioteca",
-    "inLibrary": "{title} está na biblioteca",
+    "remove": "Remover {title} de Quero ver",
+    "state": "{title} está em {status}",
     "addShort": "Quero ver",
-    "inLibraryShort": "Na biblioteca",
     "added": "{title} guardado em “Quero ver”",
     "alreadyIn": "{title} já está na sua biblioteca",
+    "removed": "{title} saiu de “Quero ver”",
     "undo": "Desfazer",
-    "undone": "{title} saiu da biblioteca",
-    "failed": "Não foi possível adicionar. Tente de novo."
+    "failed": "Não foi possível concluir. Tente de novo."
   },
   "MediaType": {
     "movie": "Filme",

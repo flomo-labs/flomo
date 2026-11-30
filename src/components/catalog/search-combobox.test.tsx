@@ -32,8 +32,14 @@ vi.mock("@/app/_library/actions", () => ({ refsInLibrary }));
 vi.mock("@/app/_people/actions", () => ({ suggestPeople }));
 vi.mock("@/app/_recent-search/actions", () => recentActions);
 vi.mock("@/components/catalog/quick-add-button", () => ({
-  QuickAddButton: ({ inLibrary }: { inLibrary: boolean }) => (
-    <span data-testid="quick-add">{inLibrary ? "na-biblioteca" : "fora"}</span>
+  QuickAddButton: ({
+    state,
+  }: {
+    state: { status: string; titleId: string } | null;
+  }) => (
+    <span data-testid="quick-add">
+      {state ? `${state.status}:${state.titleId}` : "fora"}
+    </span>
   ),
 }));
 
@@ -504,12 +510,16 @@ describe("SearchCombobox: buscas recentes (#414)", () => {
     expect(push).toHaveBeenCalledWith(expect.stringContaining("q=dar"));
   });
 
-  it("marca como na biblioteca o título que a leitura devolve com situação", async () => {
+  it("passa à ação rápida a situação e o id que a leitura devolve", async () => {
     mockPeople([]);
     refsInLibrary.mockResolvedValueOnce({
       ok: true,
       value: [
-        { ref: { mediaType: "tv", externalId: "1" }, status: "watchlist" },
+        {
+          ref: { mediaType: "tv", externalId: "1" },
+          titleId: "t1",
+          status: "watchlist",
+        },
       ],
     });
     (fetch as ReturnType<typeof vi.fn>).mockImplementation(async () =>
@@ -529,7 +539,7 @@ describe("SearchCombobox: buscas recentes (#414)", () => {
     await userEvent.type(field, "dar");
     await screen.findByText("Dark");
     await waitFor(() =>
-      expect(screen.getByTestId("quick-add").textContent).toBe("na-biblioteca"),
+      expect(screen.getByTestId("quick-add").textContent).toBe("watchlist:t1"),
     );
   });
 });

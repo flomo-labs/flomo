@@ -44,7 +44,12 @@ export async function listUnwatchedEpisodes(
 }
 
 // Situação, na biblioteca do usuário, de uma referência de título.
-export type RefLibraryStatus = { ref: CatalogRef; status: LibraryStatus };
+export type RefLibraryStatus = {
+  ref: CatalogRef;
+  // Id do título no catálogo: a ação rápida precisa dele para remover.
+  titleId: string;
+  status: LibraryStatus;
+};
 
 // Das referências (resultados de busca), as que já estão na biblioteca do
 // usuário e em que situação (Quero ver, Assistindo, Pausado, Abandonado ou
@@ -79,7 +84,7 @@ export async function listRefsInLibrary(
   return ok(
     known.flatMap((k) => {
       const status = statuses.get(k.id);
-      return status ? [{ ref: k.ref, status }] : [];
+      return status ? [{ ref: k.ref, titleId: k.id, status }] : [];
     }),
   );
 }
