@@ -48,4 +48,31 @@ describe("suggestTitles", () => {
     const result = await suggestTitles(deps, { query: "oito" });
     expect(result.ok && result.value).toHaveLength(5);
   });
+
+  it("busca filmes e séries por tipo e intercala os resultados", async () => {
+    const [base] = searchPage().items;
+    const item = (mediaType: "movie" | "tv", id: string) => ({
+      ...base,
+      ref: { mediaType, externalId: id },
+    });
+    const { deps } = fakeDeps({
+      provider: {
+        search: async (_q, _p, _l, mediaType) => ({
+          page: 1,
+          totalPages: 1,
+          totalResults: 2,
+          items:
+            mediaType === "movie"
+              ? [item("movie", "m1"), item("movie", "m2")]
+              : [item("tv", "t1")],
+        }),
+      },
+    });
+    const result = await suggestTitles(deps, { query: "harr" });
+    expect(result.ok && result.value.map((s) => s.externalId)).toEqual([
+      "m1",
+      "t1",
+      "m2",
+    ]);
+  });
 });
