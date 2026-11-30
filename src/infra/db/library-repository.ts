@@ -426,7 +426,11 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
     async findTitleStatusesInLibrary(userId, titleIds) {
       if (titleIds.length === 0) return [];
       const rows = await tx
-        .select({ titleId: userTitles.titleId, status: userTitles.status })
+        .select({
+          titleId: userTitles.titleId,
+          status: userTitles.status,
+          hidden: userTitles.hidden,
+        })
         .from(userTitles)
         .where(
           and(
@@ -437,6 +441,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
       return rows.map((r) => ({
         titleId: r.titleId,
         status: r.status as LibraryStatus,
+        hidden: r.hidden,
       }));
     },
 

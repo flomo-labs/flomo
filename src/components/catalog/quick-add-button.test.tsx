@@ -41,7 +41,11 @@ const labels: QuickAddLabels = {
 const target = { mediaType: "tv", externalId: "1" } as const;
 
 function renderButton(
-  state: { status: "watchlist" | "watching"; titleId: string } | null,
+  state: {
+    status: "watchlist" | "watching";
+    titleId: string;
+    hidden: boolean;
+  } | null,
 ) {
   render(
     <QuickAddButton
@@ -60,7 +64,7 @@ beforeEach(() => {
   refsInLibrary.mockReset();
   refsInLibrary.mockResolvedValue({
     ok: true,
-    value: [{ ref: target, titleId: "t1", status: "watchlist" }],
+    value: [{ ref: target, titleId: "t1", status: "watchlist", hidden: false }],
   });
   toast.success.mockReset();
   push.mockReset();
@@ -94,7 +98,7 @@ describe("QuickAddButton", () => {
       ok: true,
       value: { titleId: "t1", added: true },
     });
-    renderButton({ status: "watchlist", titleId: "t1" });
+    renderButton({ status: "watchlist", titleId: "t1", hidden: false });
     await userEvent.click(
       screen.getByRole("button", { name: "Remover Dark de Quero ver" }),
     );
@@ -108,12 +112,33 @@ describe("QuickAddButton", () => {
   it("em Quero ver, mas já mudou de situação em outra aba: mostra a atual e não remove", async () => {
     refsInLibrary.mockResolvedValue({
       ok: true,
-      value: [{ ref: target, titleId: "t1", status: "watching" }],
+      value: [
+        { ref: target, titleId: "t1", status: "watching", hidden: false },
+      ],
     });
-    renderButton({ status: "watchlist", titleId: "t1" });
+    renderButton({ status: "watchlist", titleId: "t1", hidden: false });
     await userEvent.click(
       screen.getByRole("button", { name: "Remover Dark de Quero ver" }),
     );
+    await screen.findByRole("img", { name: "Dark está em Assistindo" });
+    expect(removeFromLibrary).not.toHaveBeenCalled();
+  });
+
+  it("Desfazer de adicionar, mas já mudou de situação em outra aba: mostra a atual e não remove", async () => {
+    addTitleByRef.mockResolvedValue({
+      ok: true,
+      value: { titleId: "t1", added: true },
+    });
+    refsInLibrary.mockResolvedValue({
+      ok: true,
+      value: [
+        { ref: target, titleId: "t1", status: "watching", hidden: false },
+      ],
+    });
+    renderButton(null);
+    await userEvent.click(screen.getByRole("button"));
+    await screen.findByRole("button", { name: "Remover Dark de Quero ver" });
+    toast.success.mock.calls[0][1].action.onClick();
     await screen.findByRole("img", { name: "Dark está em Assistindo" });
     expect(removeFromLibrary).not.toHaveBeenCalled();
   });
@@ -125,7 +150,9 @@ describe("QuickAddButton", () => {
     });
     refsInLibrary.mockResolvedValue({
       ok: true,
-      value: [{ ref: target, titleId: "t1", status: "watching" }],
+      value: [
+        { ref: target, titleId: "t1", status: "watching", hidden: false },
+      ],
     });
     renderButton(null);
     await userEvent.click(screen.getByRole("button"));
@@ -133,7 +160,7 @@ describe("QuickAddButton", () => {
   });
 
   it("outras situações: só o sinal com a situação, sem botão", () => {
-    renderButton({ status: "watching", titleId: "t1" });
+    renderButton({ status: "watching", titleId: "t1", hidden: false });
     expect(
       screen.getByRole("img", { name: "Dark está em Assistindo" }),
     ).toBeTruthy();

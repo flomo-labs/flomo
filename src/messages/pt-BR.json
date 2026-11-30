@@ -58,6 +58,21 @@
     "undo": "Desfazer",
     "failed": "Não foi possível concluir. Tente de novo."
   },
+  "QuickActions": {
+    "trigger": "Mais ações para {title}",
+    "current": "Situação: {status}",
+    "hide": "Ocultar da lista",
+    "unhide": "Mostrar de novo",
+    "paused": "Pausado",
+    "dropped": "Abandonado",
+    "remove": "Remover da biblioteca",
+    "hidden": "{title} oculto da lista",
+    "unhidden": "{title} voltou à lista",
+    "statusChanged": "{title} agora está em “{status}”",
+    "removed": "{title} saiu da biblioteca",
+    "undo": "Desfazer",
+    "failed": "Não foi possível concluir. Tente de novo."
+  },
   "MediaType": {
     "movie": "Filme",
     "tv": "Série"
