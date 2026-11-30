@@ -294,7 +294,8 @@ export function DiscoverFilterBar({
               filtered ? (
                 <Button
                   variant="outline"
-                  className="rounded-full px-4"
+                  size="sm"
+                  className="rounded-full px-4 text-sm"
                   onClick={clearAll}
                 >
                   {labels.clear}
