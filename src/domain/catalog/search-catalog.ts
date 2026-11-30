@@ -1,4 +1,7 @@
-import { catalogSearchInputSchema } from "@/contracts/catalog";
+import {
+  catalogSearchInputSchema,
+  DISCOVER_FILTER_KEYS,
+} from "@/contracts/catalog";
 import { fail, ok, type Result } from "../result";
 import { expiresAt, isExpired, SEARCH_TTL_MS } from "./freshness";
 import { CatalogUnavailableError, type CatalogDeps } from "./ports";
@@ -9,6 +12,15 @@ export type SearchCatalogErrorCode = "INVALID_INPUT" | "CATALOG_UNAVAILABLE";
 
 export const CATALOG_UNAVAILABLE_MESSAGE =
   "O catálogo está indisponível no momento. Tente de novo em instantes.";
+
+// Valor vazio (lista vazia, texto em branco) não é filtro: formulário e URL
+// mandam isso quando nada foi escolhido.
+function isFilled(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "string") return value.trim() !== "";
+  return true;
+}
 
 // "  Breaking   BAD " e "breaking bad" são a mesma busca (e a mesma linha
 // de cache).
@@ -26,6 +38,20 @@ export async function searchCatalog(
   deps: CatalogDeps,
   input: unknown,
 ): Promise<Result<SearchPage, SearchCatalogErrorCode>> {
+  // Filtros avançados só existem no Descobrir (sem texto): recusa em vez de
+  // ignorar o filtro em silêncio.
+  if (
+    input !== null &&
+    typeof input === "object" &&
+    DISCOVER_FILTER_KEYS.some((key) =>
+      isFilled((input as Record<string, unknown>)[key]),
+    )
+  ) {
+    return fail(
+      "INVALID_INPUT",
+      "A busca por texto não aceita esses filtros. Use o Descobrir para filtrar.",
+    );
+  }
   const parsed = catalogSearchInputSchema.safeParse(input);
   if (!parsed.success) {
     return fail("INVALID_INPUT", parsed.error.issues[0].message);

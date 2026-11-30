@@ -1,10 +1,12 @@
 import "server-only";
 import { after } from "next/server";
 import type {
+  CatalogDiscoverInput,
   CatalogRefInput,
   CatalogSearchInput,
   ShelfInput,
 } from "@/contracts/catalog";
+import { discoverCatalog as discoverCatalogUseCase } from "@/domain/catalog/discover-catalog";
 import { listShelf as listShelfUseCase } from "@/domain/catalog/list-shelf";
 import { searchCatalog as searchCatalogUseCase } from "@/domain/catalog/search-catalog";
 import { suggestTitles as suggestTitlesUseCase } from "@/domain/catalog/suggest-titles";
@@ -57,4 +59,8 @@ export function getWatchProviders(titleId: string) {
 
 export function listShelf(input: ShelfInput) {
   return listShelfUseCase(deps(), input);
+}
+
+export function discoverCatalog(input: CatalogDiscoverInput) {
+  return discoverCatalogUseCase(deps(), input);
 }

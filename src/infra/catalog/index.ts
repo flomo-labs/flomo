@@ -45,6 +45,8 @@ export function createCatalogDeps(
   // está no banco continua sendo servido.
   const provider: CatalogProvider = {
     search: (...args) => createTmdbProvider(getTmdbClient()).search(...args),
+    discover: (...args) =>
+      createTmdbProvider(getTmdbClient()).discover(...args),
     fetchTitle: (...args) =>
       createTmdbProvider(getTmdbClient()).fetchTitle(...args),
     fetchShelf: (...args) =>

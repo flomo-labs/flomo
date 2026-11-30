@@ -122,6 +122,16 @@ export function memoryStore() {
     async writeSearch(key, value, expiresAt) {
       searches.set(key, { value, expiresAt });
     },
+    async pruneDiscover(before) {
+      let removed = 0;
+      for (const [key, saved] of searches) {
+        if (key.startsWith("discover:") && saved.expiresAt < before) {
+          searches.delete(key);
+          removed += 1;
+        }
+      }
+      return removed;
+    },
     async readShelf(key) {
       return shelves.get(key) ?? null;
     },
@@ -210,6 +220,7 @@ export function fakeDeps(
 ) {
   const provider: CatalogProvider = {
     search: vi.fn(async () => searchPage()),
+    discover: vi.fn(async () => searchPage()),
     fetchTitle: vi.fn(async () => providerTitle()),
     fetchShelf: vi.fn(async () => shelfItems()),
     fetchWatchProviders: vi.fn(async () => watchProviders()),

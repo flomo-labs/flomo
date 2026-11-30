@@ -1,5 +1,11 @@
 import { z } from "zod";
 import {
+  DISCOVER_MAX_PAGE,
+  type DiscoverGenreId,
+  type DiscoverQuery,
+  type DiscoverYearBand,
+} from "@/contracts/catalog";
+import {
   CatalogUnavailableError,
   type CatalogProvider,
 } from "@/domain/catalog/ports";
@@ -457,6 +463,131 @@ export function mapWatchProviders(
   };
 }
 
+// Descobrir com filtros: gêneros do Flomo -> ids do TMDB, que são diferentes
+// em filme e em série (série junta Ação e Aventura, e Fantasia e Ficção
+// científica; não tem Terror, Romance, Suspense, Música nem História).
+// `null` = o tipo não tem esse gênero.
+const DISCOVER_GENRE_TMDB: Record<
+  DiscoverGenreId,
+  { movie: number | null; tv: number | null }
+> = {
+  acao: { movie: 28, tv: 10759 },
+  animacao: { movie: 16, tv: 16 },
+  aventura: { movie: 12, tv: 10759 },
+  comedia: { movie: 35, tv: 35 },
+  crime: { movie: 80, tv: 80 },
+  documentario: { movie: 99, tv: 99 },
+  drama: { movie: 18, tv: 18 },
+  familia: { movie: 10751, tv: 10751 },
+  fantasia: { movie: 14, tv: 10765 },
+  faroeste: { movie: 37, tv: 37 },
+  "ficcao-cientifica": { movie: 878, tv: 10765 },
+  guerra: { movie: 10752, tv: 10768 },
+  historia: { movie: 36, tv: null },
+  misterio: { movie: 9648, tv: 9648 },
+  musica: { movie: 10402, tv: null },
+  romance: { movie: 10749, tv: null },
+  suspense: { movie: 53, tv: null },
+  terror: { movie: 27, tv: null },
+};
+
+// Faixas de ano: intervalo de datas de lançamento (inclusive).
+const DISCOVER_YEAR_RANGE: Record<
+  DiscoverYearBand,
+  { gte?: string; lte?: string }
+> = {
+  "2020s": { gte: "2020-01-01", lte: "2029-12-31" },
+  "2010s": { gte: "2010-01-01", lte: "2019-12-31" },
+  "2000s": { gte: "2000-01-01", lte: "2009-12-31" },
+  before2000: { lte: "1999-12-31" },
+};
+
+// Nota mínima do Flomo (0 a 5 estrelas) -> nota do TMDB (0 a 10), com um piso
+// de votos: sem ele, um título com um voto só aparece no topo. A nota mínima
+// usa 100 votos e "Melhor nota" 200 (vale o maior dos dois quando juntos);
+// "Mais votados" e "Popularidade" sem nota mínima não têm piso.
+const DISCOVER_MIN_VOTES = 100;
+const DISCOVER_MIN_VOTES_BY_RATING = 200;
+
+const discoverRawSchema = z.looseObject({
+  vote_count: z.number().nullish(),
+  vote_average: z.number().nullish(),
+});
+
+function discoverParams(
+  query: DiscoverQuery,
+  type: "movie" | "tv",
+  country: string,
+): Record<string, string | number | boolean> | null {
+  const params: Record<string, string | number | boolean> = {
+    sort_by: {
+      votes: "vote_count.desc",
+      rating: "vote_average.desc",
+      popularity: "popularity.desc",
+    }[query.sort],
+  };
+  if (query.genres.length > 0) {
+    const ids = query.genres.map((g) => DISCOVER_GENRE_TMDB[g][type]);
+    // Gêneros se somam (E): se o tipo não tem um deles, não há resultado.
+    if (ids.some((id) => id === null)) return null;
+    params.with_genres = [...new Set(ids)].join(",");
+  }
+  if (query.providerId) {
+    params.watch_region = country;
+    params.with_watch_providers = query.providerId;
+    params.with_watch_monetization_types = "flatrate";
+  }
+  const field = type === "movie" ? "primary_release" : "first_air";
+  if (query.year !== undefined) {
+    params[type === "movie" ? "primary_release_year" : "first_air_date_year"] =
+      query.year;
+  } else if (query.yearBand) {
+    const range = DISCOVER_YEAR_RANGE[query.yearBand];
+    if (range.gte) params[`${field}_date.gte`] = range.gte;
+    if (range.lte) params[`${field}_date.lte`] = range.lte;
+  }
+  let minVotes = 0;
+  if (query.minRating) {
+    params["vote_average.gte"] = Number(query.minRating) * 2;
+    minVotes = DISCOVER_MIN_VOTES;
+  }
+  if (query.sort === "rating") {
+    minVotes = Math.max(minVotes, DISCOVER_MIN_VOTES_BY_RATING);
+  }
+  if (minVotes > 0) params["vote_count.gte"] = minVotes;
+  return params;
+}
+
+// Resposta de `discover/*` com os valores de ordenação de cada item, para
+// juntar filme e série na mesma página.
+function mapDiscoverRanked(
+  data: unknown,
+  type: "movie" | "tv",
+  sort: DiscoverQuery["sort"],
+) {
+  const raw = parse(searchResultSchema, data, `discover/${type}`);
+  const items = raw.results
+    .filter((result) => result.adult !== true)
+    .flatMap((result) => {
+      const item = mapListItem(result, type);
+      if (item === null) return [];
+      const extra = discoverRawSchema.safeParse(result);
+      const votes = extra.success ? (extra.data.vote_count ?? 0) : 0;
+      const average = extra.success ? (extra.data.vote_average ?? 0) : 0;
+      const popularity =
+        typeof result.popularity === "number" ? result.popularity : 0;
+      const rank = { votes, rating: average, popularity }[sort];
+      return [{ item, rank }];
+    });
+  const totalPages = Math.min(raw.total_pages, DISCOVER_MAX_PAGE);
+  return {
+    items,
+    totalPages,
+    // Só conta o que as páginas alcançáveis mostram (20 itens por página).
+    totalResults: Math.min(raw.total_results, totalPages * 20),
+  };
+}
+
 function seasonNumbersOf(details: unknown): number[] {
   return parse(tvSchema, details, "tv").seasons.map((s) => s.season_number);
 }
@@ -504,6 +635,42 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         throw new CatalogUnavailableError("Busca do TMDB indisponível.");
       }
       return mapSearch(data, mediaType);
+    },
+
+    async discover(query, country, locale) {
+      const types = query.mediaType
+        ? [query.mediaType]
+        : (["movie", "tv"] as const);
+      const lists = await Promise.all(
+        types.map(async (type) => {
+          const params = discoverParams(query, type, country);
+          if (params === null) {
+            return { items: [], totalPages: 0, totalResults: 0 };
+          }
+          const data = await client.get(`discover/${type}`, {
+            ...params,
+            language: locale,
+            include_adult: false,
+            page: query.page,
+          });
+          if (data === null) {
+            throw new CatalogUnavailableError(
+              "Descobrir do TMDB indisponível.",
+            );
+          }
+          return mapDiscoverRanked(data, type, query.sort);
+        }),
+      );
+      return {
+        page: query.page,
+        totalPages: Math.max(...lists.map((l) => l.totalPages)),
+        totalResults: lists.reduce((sum, l) => sum + l.totalResults, 0),
+        // Filme e série na mesma página, na ordem pedida.
+        items: lists
+          .flatMap((l) => l.items)
+          .sort((a, b) => b.rank - a.rank)
+          .map(({ item }) => item),
+      };
     },
 
     async fetchTitle(ref, locale) {

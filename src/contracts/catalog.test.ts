@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHELF_PROVIDERS } from "./catalog";
+import { catalogDiscoverInputSchema, SHELF_PROVIDERS } from "./catalog";
 
 describe("SHELF_PROVIDERS", () => {
   it("está em ordem alfabética, sem repetição", () => {
@@ -16,5 +16,52 @@ describe("SHELF_PROVIDERS", () => {
       (p) => p.name,
     );
     expect(feminine).toEqual(["HBO Max", "Netflix"]);
+  });
+});
+
+describe("catalogDiscoverInputSchema", () => {
+  it("usa os padrões: página 1, sem gêneros, mais votados", () => {
+    expect(catalogDiscoverInputSchema.parse({})).toEqual({
+      page: 1,
+      genres: [],
+      sort: "votes",
+    });
+  });
+
+  it("aceita os valores vindos da URL como texto", () => {
+    const parsed = catalogDiscoverInputSchema.parse({
+      page: "3",
+      year: "2019",
+      minRating: "3.5",
+    });
+    expect(parsed).toMatchObject({ page: 3, year: 2019, minRating: "3.5" });
+  });
+
+  it("recusa passo de nota, gênero e serviço fora das listas e mais de 2 gêneros", () => {
+    for (const input of [
+      { minRating: "2" },
+      { genres: ["x"] },
+      { providerId: "1" },
+      { genres: ["acao", "drama", "crime"] },
+    ]) {
+      expect(catalogDiscoverInputSchema.safeParse(input).success).toBe(false);
+    }
+  });
+
+  it("o ano máximo é o do ano seguinte, conferido na hora", () => {
+    const next = new Date().getFullYear() + 1;
+    expect(catalogDiscoverInputSchema.safeParse({ year: next }).success).toBe(
+      true,
+    );
+    expect(
+      catalogDiscoverInputSchema.safeParse({ year: next + 1 }).success,
+    ).toBe(false);
+  });
+
+  it("faixa de anos e ano exato não se combinam", () => {
+    expect(
+      catalogDiscoverInputSchema.safeParse({ yearBand: "2010s", year: 2012 })
+        .success,
+    ).toBe(false);
   });
 });
