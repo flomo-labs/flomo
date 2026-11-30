@@ -99,7 +99,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
           aria: t("grid.pagination"),
           previous: t("grid.previous"),
           next: t("grid.next"),
-          status: t("grid.page", { page, total: lastPage }),
+          goTo: (n) => t("grid.goToPage", { page: n }),
         }}
       />
       {notes.map((note) => (

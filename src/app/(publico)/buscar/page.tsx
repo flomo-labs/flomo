@@ -214,10 +214,7 @@ async function Results({
           aria: t("pagination"),
           previous: t("previous"),
           next: t("next"),
-          status: t("page", {
-            page: result.value.page,
-            total: Math.min(totalPages, SEARCH_MAX_PAGE),
-          }),
+          goTo: (n) => t("goToPage", { page: n }),
         }}
       />
     </section>
