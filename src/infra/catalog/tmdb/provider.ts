@@ -229,9 +229,17 @@ export function mapSearch(data: unknown, mediaType?: MediaType): SearchPage {
     mediaType ? `search/${mediaType}` : "search/multi",
   );
   // Pessoas também aparecem na busca multi; o catálogo ainda não tem pessoas.
-  const items = raw.results
-    .map((result) => mapListItem(result, mediaType ?? result.media_type))
-    .filter((item) => item !== null);
+  // A popularidade fica no item para desempatar a busca (opcional: só entra
+  // quando o TMDB a devolve).
+  const items = raw.results.flatMap((result) => {
+    const item = mapListItem(result, mediaType ?? result.media_type);
+    if (item === null) return [];
+    return [
+      typeof result.popularity === "number"
+        ? { ...item, popularity: result.popularity }
+        : item,
+    ];
+  });
   return {
     page: raw.page,
     totalPages: raw.total_pages,

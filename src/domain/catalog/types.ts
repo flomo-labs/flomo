@@ -30,6 +30,9 @@ export type SearchItem = {
   releaseDate: string | null; // AAAA-MM-DD
   overview: string | null;
   posterPath: string | null;
+  // Popularidade do provedor, só na busca. Opcional: linhas antigas do cache
+  // não têm o campo.
+  popularity?: number;
 };
 
 export type SearchPage = {
