@@ -203,11 +203,21 @@ export const DISCOVER_FILTER_KEYS = [
   "sort",
 ] as const;
 
+// Tipo do Descobrir com filtros: filmes e séries, mais "novelas" e "animes"
+// (mesma classificação das prateleiras, ver provider do TMDB). Sem tipo,
+// mistura filmes e séries.
+export const DISCOVER_MEDIA_TYPES = [
+  ...MEDIA_TYPES,
+  "novelas",
+  "animes",
+] as const;
+export type DiscoverMediaType = (typeof DISCOVER_MEDIA_TYPES)[number];
+
 export const catalogDiscoverInputSchema = z
   .object({
     page: z.coerce.number().int().min(1).max(DISCOVER_MAX_PAGE).default(1),
     // Sem `mediaType`, mistura filmes e séries.
-    mediaType: z.enum(MEDIA_TYPES).optional(),
+    mediaType: z.enum(DISCOVER_MEDIA_TYPES).optional(),
     genres: z
       .array(z.enum(DISCOVER_GENRE_IDS))
       .max(

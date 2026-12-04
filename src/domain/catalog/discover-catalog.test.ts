@@ -67,7 +67,23 @@ describe("discoverCatalog", () => {
     await discoverCatalog(deps, { sort: "rating" });
     await discoverCatalog(deps, { year: 2020 });
     await discoverCatalog(deps, { mediaType: "tv" });
-    expect(provider.discover).toHaveBeenCalledTimes(5);
+    await discoverCatalog(deps, { mediaType: "novelas" });
+    await discoverCatalog(deps, { mediaType: "animes" });
+    expect(provider.discover).toHaveBeenCalledTimes(7);
+  });
+
+  it("aceita novelas e animes e recusa tipo fora da lista", async () => {
+    const { deps, provider } = fakeDeps();
+    expect((await discoverCatalog(deps, { mediaType: "novelas" })).ok).toBe(
+      true,
+    );
+    expect(provider.discover).toHaveBeenCalledWith(
+      expect.objectContaining({ mediaType: "novelas" }),
+      "BR",
+      "pt-BR",
+    );
+    const bad = await discoverCatalog(deps, { mediaType: "soap" });
+    expect(bad.ok).toBe(false);
   });
 
   it("prazo por página: até a 5ª, 6 horas; mais fundo, 15 minutos; vazio, 10 minutos", async () => {
