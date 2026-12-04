@@ -76,7 +76,12 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
         title={t("grid.emptyTitle")}
         description={
           active.length > 0
-            ? t("grid.emptyDescription", { filters: active.join(" · ") })
+            ? t(
+                state.media === "tudo"
+                  ? "grid.emptyDescriptionAllTypes"
+                  : "grid.emptyDescription",
+                { filters: active.join(" · ") },
+              )
             : t("grid.emptyDescriptionNone")
         }
         action={

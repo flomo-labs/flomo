@@ -360,6 +360,7 @@
       "count": "{count, plural, one {# título} other {# títulos}}",
       "emptyTitle": "Nenhum título com esses filtros",
       "emptyDescription": "Nada combina com {filters}. Tire algum filtro ou troque o tipo para ver mais títulos.",
+      "emptyDescriptionAllTypes": "Nada combina com {filters}. Tire algum filtro para ver mais títulos.",
       "emptyDescriptionNone": "Tire algum filtro para ver mais títulos.",
       "tryAllTypes": "Ver em Tudo",
       "emptyPage": "Não há mais resultados nesta página.",
