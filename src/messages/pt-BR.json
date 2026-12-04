@@ -366,7 +366,6 @@
       "previous": "Anterior",
       "next": "Próxima",
       "noteBothGenres": "Com dois gêneros, só aparecem os títulos que têm os dois.",
-      "noteSeriesGenres": "Terror, Romance, Suspense, Música e História não existem para séries no TMDB: com um deles, só aparecem filmes.",
       "goToPage": "Ir para a página {page}"
     }
   },
