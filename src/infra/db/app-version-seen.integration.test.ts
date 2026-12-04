@@ -6,9 +6,11 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import type { AppVersionSeenRepository } from "@/domain/app-version/ports";
+import { createAppVersionSeenRepository } from "./app-version-seen-repository";
 import { appVersionSeen, profiles } from "./schema";
 
-// Exercita a migration 0039: tabela `app_version_seen` (RLS só do dono,
+// Exercita as migrations 0039 e 0040 e o repositório: tabela `app_version_seen` (RLS só do dono,
 // cascata a partir do perfil, formato da versão, updated_at e o gatilho que
 // impede o registro de voltar para uma versão menor).
 afterAll(closeTestDb);
@@ -154,6 +156,50 @@ describe("app_version_seen", () => {
       expect(await gravar("0.12.10")).toBe("0.12.10");
       expect(await gravar("0.12.9")).toBe("0.12.10");
       expect(await gravar("1.0.0")).toBe("1.0.0");
+      // Migration 0040: com os mesmos números, a final não volta para a de
+      // pré-lançamento.
+      expect(await gravar("1.0.0-rc.1")).toBe("1.0.0");
+      expect(await gravar("1.0.1-rc.1")).toBe("1.0.1-rc.1");
+      expect(await gravar("1.0.1")).toBe("1.0.1");
+    }));
+
+  it("o repositório lê, grava, inicializa e não retrocede", () =>
+    inRollback(async (tx) => {
+      const me = await createUser(tx);
+      const run = <T>(fn: (repo: AppVersionSeenRepository) => Promise<T>) =>
+        asUser(tx, me, (utx) => fn(createAppVersionSeenRepository(utx)));
+
+      expect(await run((r) => r.get(me))).toBeNull();
+      await run((r) => r.initialize(me, "0.12.4"));
+      expect(await run((r) => r.get(me))).toBe("0.12.4");
+      // Inicializar de novo não altera o existente.
+      await run((r) => r.initialize(me, "0.13.0"));
+      expect(await run((r) => r.get(me))).toBe("0.12.4");
+      await run((r) => r.markSeen(me, "0.13.0"));
+      expect(await run((r) => r.get(me))).toBe("0.13.0");
+      await run((r) => r.markSeen(me, "0.12.0"));
+      expect(await run((r) => r.get(me))).toBe("0.13.0");
+      await run((r) => r.markSeen(me, "0.13.0"));
+      expect(await run((r) => r.get(me))).toBe("0.13.0");
+    }));
+
+  it("o repositório de uma conta não enxerga a versão de outra", () =>
+    inRollback(async (tx) => {
+      const me = await createUser(tx);
+      const other = await createUser(tx);
+      await asUser(tx, other, (utx) =>
+        createAppVersionSeenRepository(utx).markSeen(other, "0.13.0"),
+      );
+      expect(
+        await asUser(tx, me, (utx) =>
+          createAppVersionSeenRepository(utx).get(other),
+        ),
+      ).toBeNull();
+      await expect(
+        asUser(tx, me, (utx) =>
+          createAppVersionSeenRepository(utx).markSeen(other, "9.9.9"),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
     }));
 
   it("o trigger atualiza updated_at ao alterar", () =>
