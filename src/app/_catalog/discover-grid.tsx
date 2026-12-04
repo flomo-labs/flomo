@@ -6,7 +6,11 @@ import { PosterCard } from "@/components/catalog/poster-card";
 import { EmptyState } from "@/components/empty-state";
 import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
-import { DISCOVER_MAX_PAGE } from "@/contracts/catalog";
+import {
+  DISCOVER_GENRES,
+  DISCOVER_MAX_PAGE,
+  SHELF_PROVIDERS,
+} from "@/contracts/catalog";
 import {
   discoverHref,
   discoverInputOf,
@@ -48,18 +52,61 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
         </div>
       );
     }
+    // Diz quais filtros ficaram sem resultado e, com um tipo escolhido
+    // (Séries, Filmes, Novelas, Animes), oferece o mesmo filtro em Tudo.
+    const active = [
+      state.media !== "tudo" ? t(`media.${state.media}`) : null,
+      ...state.genres.map(
+        (id) => DISCOVER_GENRES.find((g) => g.id === id)?.label ?? id,
+      ),
+      state.providerId
+        ? (SHELF_PROVIDERS.find((p) => p.id === state.providerId)?.name ?? null)
+        : null,
+      state.yearBand
+        ? t(`filters.yearBands.${state.yearBand}`)
+        : state.year
+          ? String(state.year)
+          : null,
+      state.minRating
+        ? t("filters.ratingStep", { stars: state.minRating.replace(".", ",") })
+        : null,
+    ].filter((label): label is string => label !== null);
     return (
       <EmptyState
         title={t("grid.emptyTitle")}
-        description={t("grid.emptyDescription")}
+        description={
+          active.length > 0
+            ? t(
+                state.media === "tudo"
+                  ? "grid.emptyDescriptionAllTypes"
+                  : "grid.emptyDescription",
+                { filters: active.join(" · ") },
+              )
+            : t("grid.emptyDescriptionNone")
+        }
         action={
-          <Button
-            variant="outline"
-            render={<Link href="/descobrir" />}
-            nativeButton={false}
-          >
-            {t("filters.clearAll")}
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            {state.media !== "tudo" ? (
+              <Button
+                variant="outline"
+                render={
+                  <Link
+                    href={discoverHref({ ...state, media: "tudo", page: 1 })}
+                  />
+                }
+                nativeButton={false}
+              >
+                {t("grid.tryAllTypes")}
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              render={<Link href="/descobrir" />}
+              nativeButton={false}
+            >
+              {t("filters.clearAll")}
+            </Button>
+          </div>
         }
       />
     );

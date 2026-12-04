@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Aviso de lista vazia no Descobrir: quando a combinação de filtros não tem resultado, o aviso diz quais filtros ficaram sem título (por exemplo, "Séries · Terror · 2020s") e oferece "Ver em Tudo" (mesmos filtros, sem o tipo) além de "Limpar filtros" (#453).
 - Gêneros no Descobrir valem também para séries: Terror, Romance, Suspense, Música e História deixam de dar lista vazia em Séries e passam a trazer séries (pelas palavras-chave do TMDB; Romance é a mais aproximada). Sem tipo, aparecem filmes e séries, e a nota "só aparecem filmes" saiu da tela (#430).
 - Novelas e Animes no Descobrir: o filtro de tipo ganha as opções Novelas e Animes (depois de Tudo, Séries e Filmes), que abrem direto a grade de resultados e combinam com gênero, serviço, ano, nota e ordenação. O tipo vai no endereço (`?tipo=novelas` ou `?tipo=animes`). No total de Novelas, o número de páginas é aproximado (#434, #433).
 - Menu "⋯" nos resultados da busca: título que já está na sua biblioteca ganha, ao lado do sinal da situação, um menu com Ocultar da lista (ou Mostrar de novo), Pausado, Abandonado e Remover da biblioteca, com a situação atual marcada e "Desfazer" no aviso de sucesso. O botão "✓ Quero ver" continua removendo com um toque (com "Desfazer"), e o menu também remove de qualquer situação; as outras situações seguem só como sinal; as sugestões do campo de busca continuam só com o "+" e o sinal. A leitura da biblioteca na busca também informa se o título está oculto (#439, #267).
