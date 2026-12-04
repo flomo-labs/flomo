@@ -25,6 +25,12 @@ const labels: CommentCardLabels = {
     unlike: "Remover curtida",
     failed: "Não foi possível curtir este comentário.",
   },
+  report: {
+    label: "Denunciar",
+    aria: "Denunciar comentário de {name}",
+    subject: "Denúncia de comentário no Flomo",
+    body: "Página: {url}\nAutor: {author}\nComentário: {id}",
+  },
 };
 
 const base: CommentCardData = {
@@ -40,13 +46,26 @@ const base: CommentCardData = {
 
 afterEach(cleanup);
 
+describe("CommentCard: denunciar", () => {
+  it("abre o e-mail de contato com o comentário e o autor", () => {
+    render(<CommentCard comment={base} labels={labels} />);
+    const link = screen.getByRole("link", {
+      name: "Denunciar comentário de Maria Souza",
+    });
+    const href = link.getAttribute("href") ?? "";
+    expect(href.startsWith("mailto:contato@flomo.com.br?")).toBe(true);
+    const body = decodeURIComponent(href.split("body=")[1]);
+    expect(body).toContain("Autor: @maria");
+    expect(body).toContain("Comentário: c1");
+  });
+});
+
 describe("CommentCard", () => {
   it("mostra autor com link para o perfil, data e texto", () => {
     render(<CommentCard comment={base} labels={labels} />);
-    expect(screen.getByRole("link", { name: /Maria Souza/ })).toHaveProperty(
-      "href",
-      expect.stringContaining("/@maria"),
-    );
+    expect(
+      screen.getByRole("link", { name: /^MSMaria Souza$/ }),
+    ).toHaveProperty("href", expect.stringContaining("/@maria"));
     expect(screen.getByText("Que final!")).toBeTruthy();
     expect(screen.getByText("17 de nov. de 2026")).toBeTruthy();
     expect(screen.queryByText("editado")).toBeNull();
@@ -70,7 +89,9 @@ describe("CommentCard", () => {
   it("autor sem perfil legível aparece como rótulo neutro, sem link", () => {
     render(<CommentCard comment={{ ...base, author: null }} labels={labels} />);
     expect(screen.getByText("Pessoa do Flomo")).toBeTruthy();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /^\?Pessoa do Flomo$/ }),
+    ).toBeNull();
   });
 
   it("esconde o texto com spoiler até a pessoa pedir", async () => {

@@ -507,5 +507,14 @@
     "sectionTitle": "Pessoas bloqueadas",
     "sectionDescription": "Quem você bloqueou não vê seu perfil e não pode seguir você. Só nome e @usuário aparecem aqui.",
     "empty": "Você não bloqueou ninguém."
+  },
+  "Report": {
+    "label": "Denunciar",
+    "commentAria": "Denunciar comentário de {name}",
+    "commentSubject": "Denúncia de comentário no Flomo",
+    "commentBody": "Olá! Quero denunciar um comentário no Flomo.\n\nPágina: {url}\nAutor: {author}\nComentário: {id}\n\nMotivo (conte o que aconteceu):\n",
+    "profileAria": "Denunciar o perfil de {name}",
+    "profileSubject": "Denúncia de perfil no Flomo",
+    "profileBody": "Olá! Quero denunciar um perfil no Flomo.\n\nPerfil: {url}\nNome de usuário: {handle}\n\nMotivo (conte o que aconteceu):\n"
   }
 }
