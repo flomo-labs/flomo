@@ -526,12 +526,22 @@ function discoverParams(
       popularity: "popularity.desc",
     }[query.sort],
   };
-  if (query.genres.length > 0) {
-    const ids = query.genres.map((g) => DISCOVER_GENRE_TMDB[g][type]);
+  const ids: number[] = [];
+  for (const genre of query.genres) {
+    const id = DISCOVER_GENRE_TMDB[genre][type];
     // Gêneros se somam (E): se o tipo não tem um deles, não há resultado.
-    if (ids.some((id) => id === null)) return null;
-    params.with_genres = [...new Set(ids)].join(",");
+    if (id === null) return null;
+    ids.push(id);
   }
+  if (query.mediaType === "animes") {
+    // Animes: Animação + origem Japão. Com o gênero Animação escolhido na
+    // barra, o id repete e o Set tira a duplicata.
+    ids.push(TMDB_GENRE_ANIMATION);
+    params.with_origin_country = ANIME_COUNTRY;
+  } else if (query.mediaType === "novelas") {
+    params.with_origin_country = NOVELA_COUNTRIES.join("|");
+  }
+  if (ids.length > 0) params.with_genres = [...new Set(ids)].join(",");
   if (query.providerId) {
     params.watch_region = country;
     params.with_watch_providers = query.providerId;
@@ -638,27 +648,60 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
     },
 
     async discover(query, country, locale) {
-      const types = query.mediaType
-        ? [query.mediaType]
-        : (["movie", "tv"] as const);
+      // Novelas só existem como série; animes, como série e filme.
+      const types: readonly ("movie" | "tv")[] =
+        query.mediaType === "movie"
+          ? ["movie"]
+          : query.mediaType === "tv" || query.mediaType === "novelas"
+            ? ["tv"]
+            : ["movie", "tv"];
+      const empty = { items: [], totalPages: 0, totalResults: 0 };
+      const fetchRanked = async (
+        type: "movie" | "tv",
+        params: Record<string, string | number | boolean>,
+      ) => {
+        const data = await client.get(`discover/${type}`, {
+          ...params,
+          language: locale,
+          include_adult: false,
+          page: query.page,
+        });
+        if (data === null) {
+          throw new CatalogUnavailableError("Descobrir do TMDB indisponível.");
+        }
+        return mapDiscoverRanked(data, type, query.sort);
+      };
       const lists = await Promise.all(
         types.map(async (type) => {
           const params = discoverParams(query, type, country);
-          if (params === null) {
-            return { items: [], totalPages: 0, totalResults: 0 };
-          }
-          const data = await client.get(`discover/${type}`, {
-            ...params,
-            language: locale,
-            include_adult: false,
-            page: query.page,
-          });
-          if (data === null) {
-            throw new CatalogUnavailableError(
-              "Descobrir do TMDB indisponível.",
-            );
-          }
-          return mapDiscoverRanked(data, type, query.sort);
+          if (params === null) return empty;
+          if (query.mediaType !== "novelas") return fetchRanked(type, params);
+          // Novelas: "Soap OU telenovela". Gênero e palavra-chave se somam (E)
+          // no `discover`, então são duas consultas e a união (sem repetir).
+          const genres = [TMDB_GENRE_SOAP, params.with_genres]
+            .filter((g) => g !== undefined)
+            .join(",");
+          const branches = await Promise.all([
+            fetchRanked(type, { ...params, with_genres: genres }),
+            fetchRanked(type, {
+              ...params,
+              with_keywords: TMDB_KEYWORD_TELENOVELA,
+            }),
+          ]);
+          const seen = new Set<string>();
+          return {
+            items: branches
+              .flatMap((b) => b.items)
+              .sort((a, b) => b.rank - a.rank)
+              .filter(({ item }) => {
+                if (seen.has(item.ref.externalId)) return false;
+                seen.add(item.ref.externalId);
+                return true;
+              }),
+            // A união é pelo menos tão grande quanto a maior das duas.
+            totalPages: Math.max(...branches.map((b) => b.totalPages)),
+            totalResults: Math.max(...branches.map((b) => b.totalResults)),
+          };
         }),
       );
       return {
