@@ -458,6 +458,19 @@ describe("createTmdbProvider", () => {
       );
     });
 
+    it("novelas com dois gêneros por palavra-chave: telenovela E a principal de cada", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "novelas", genres: ["terror", "suspense"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "199262,315058,316362" }),
+      );
+    });
+
     it("animes: filmes e séries com Animação e origem Japão; o gênero Animação não duplica", async () => {
       const get = vi.fn(async (path: string) =>
         path === "discover/movie"

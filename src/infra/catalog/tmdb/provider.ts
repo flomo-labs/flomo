@@ -531,6 +531,17 @@ const discoverRawSchema = z.looseObject({
   vote_average: z.number().nullish(),
 });
 
+// Grupos de palavras-chave dos gêneros escolhidos, para o tipo.
+function keywordGroupsOf(
+  query: DiscoverQuery,
+  type: "movie" | "tv",
+): (readonly number[])[] {
+  return query.genres.flatMap((genre) => {
+    const keywords = DISCOVER_GENRE_TMDB[genre][type].keywords;
+    return keywords ? [keywords] : [];
+  });
+}
+
 function discoverParams(
   query: DiscoverQuery,
   type: "movie" | "tv",
@@ -544,12 +555,11 @@ function discoverParams(
     }[query.sort],
   };
   const ids: number[] = [];
-  const keywordGroups: (readonly number[])[] = [];
   for (const genre of query.genres) {
-    const recipe = DISCOVER_GENRE_TMDB[genre][type];
-    if (recipe.genre !== undefined) ids.push(recipe.genre);
-    if (recipe.keywords) keywordGroups.push(recipe.keywords);
+    const id = DISCOVER_GENRE_TMDB[genre][type].genre;
+    if (id !== undefined) ids.push(id);
   }
+  const keywordGroups = keywordGroupsOf(query, type);
   if (query.mediaType === "animes") {
     // Animes: Animação + origem Japão. Com o gênero Animação escolhido na
     // barra, o id repete e o Set tira a duplicata.
@@ -697,6 +707,7 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
       const lists = await Promise.all(
         types.map(async (type) => {
           const params = discoverParams(query, type, country);
+          const keywordGroups = keywordGroupsOf(query, type);
           if (query.mediaType !== "novelas") return fetchRanked(type, params);
           // Novelas: "Soap OU telenovela". Gênero e palavra-chave se somam (E)
           // no `discover`, então são duas consultas e a união (sem repetir).
@@ -710,9 +721,12 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
               // Com gênero de série por palavra-chave, a telenovela soma (E)
               // à principal delas; as alternativas valem só no ramo do Soap.
               with_keywords:
-                params.with_keywords === undefined
+                keywordGroups.length === 0
                   ? TMDB_KEYWORD_TELENOVELA
-                  : `${TMDB_KEYWORD_TELENOVELA},${String(params.with_keywords).split(/[|,]/)[0]}`,
+                  : [
+                      TMDB_KEYWORD_TELENOVELA,
+                      ...keywordGroups.map((g) => g[0]),
+                    ].join(","),
             }),
           ]);
           const seen = new Set<string>();
