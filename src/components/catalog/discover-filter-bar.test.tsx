@@ -21,6 +21,8 @@ const labels: DiscoverFilterLabels = {
   mediaAll: "Tudo",
   mediaSeries: "Séries",
   mediaMovies: "Filmes",
+  mediaNovelas: "Novelas",
+  mediaAnimes: "Animes",
   genre: "Gênero",
   genreAria: "Gênero (até 2)",
   provider: "Serviço",
@@ -79,6 +81,24 @@ describe("DiscoverFilterBar", () => {
       scroll: false,
     });
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("oferece Novelas e Animes e leva o tipo para a URL", async () => {
+    render(
+      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+    );
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Tipo de título" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Novelas" }),
+    );
+    expect(push).toHaveBeenCalledWith("/descobrir?tipo=novelas", {
+      scroll: false,
+    });
+    expect(
+      screen.getByRole("combobox", { name: "Tipo de título" }),
+    ).toBeTruthy();
   });
 
   it("os seguintes substituem a URL e voltam à página 1", async () => {
@@ -142,7 +162,11 @@ describe("DiscoverFilterBar", () => {
     expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
     rerender(
       <DiscoverFilterBar
-        state={parseDiscoverParams({ genero: "drama", servico: "8", nota: "4" })}
+        state={parseDiscoverParams({
+          genero: "drama",
+          servico: "8",
+          nota: "4",
+        })}
         labels={labels}
       />,
     );

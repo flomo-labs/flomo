@@ -50,7 +50,7 @@ describe("parseDiscoverParams", () => {
   it("ignora valores fora das listas e limita gêneros a 2", () => {
     const s = parseDiscoverParams(
       {
-        tipo: "novelas",
+        tipo: "documentarios",
         genero: "drama,xxx,drama,crime,terror",
         servico: "999",
         nota: "5",
@@ -84,6 +84,15 @@ describe("hasGridFilters / hasAnyFilter", () => {
     expect(hasGridFilters(s)).toBe(false);
     expect(hasAnyFilter(s)).toBe(true);
     expect(hasAnyFilter(parseDiscoverParams({}, now))).toBe(false);
+  });
+
+  it("Novelas e Animes abrem direto a grade", () => {
+    for (const tipo of ["novelas", "animes"]) {
+      const s = parseDiscoverParams({ tipo }, now);
+      expect(s.media).toBe(tipo);
+      expect(hasGridFilters(s)).toBe(true);
+      expect(hasAnyFilter(s)).toBe(true);
+    }
   });
 
   it("qualquer outro filtro, ou ordem fora do padrão, abre a grade", () => {
@@ -126,5 +135,16 @@ describe("discoverInputOf", () => {
     expect(
       discoverInputOf(parseDiscoverParams({ tipo: "filmes" }, now)).mediaType,
     ).toBe("movie");
+    expect(
+      discoverInputOf(parseDiscoverParams({ tipo: "novelas" }, now)).mediaType,
+    ).toBe("novelas");
+    expect(
+      discoverInputOf(parseDiscoverParams({ tipo: "animes" }, now)).mediaType,
+    ).toBe("animes");
+  });
+
+  it("tipo desconhecido vale Tudo e Novelas volta na URL", () => {
+    expect(parseDiscoverParams({ tipo: "tv" }, now).media).toBe("tudo");
+    expect(discoverHref({ media: "animes" })).toBe("/descobrir?tipo=animes");
   });
 });
