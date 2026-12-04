@@ -85,6 +85,8 @@ function genreOf(phrase: string): DiscoverGenreId | undefined {
 export function parseDiscoverHint(
   query: string,
   now = new Date(),
+  // Tipo já escolhido na busca (`?midia=`): vale quando o texto não traz um.
+  defaultMedia: DiscoverMedia = "tudo",
 ): DiscoverHint | null {
   const words = query
     .split(/\s+/)
@@ -93,7 +95,7 @@ export function parseDiscoverHint(
   if (words.length === 0 || words.length > 8) return null;
 
   const genres: DiscoverGenreId[] = [];
-  let media: DiscoverMedia = "tudo";
+  let media: DiscoverMedia = defaultMedia;
   let mediaSeen = false;
   let year: number | undefined;
   let yearBand: DiscoverYearBand | undefined;

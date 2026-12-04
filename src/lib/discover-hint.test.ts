@@ -61,6 +61,16 @@ describe("parseDiscoverHint", () => {
     expect(parse("terror 2020s 2021")).toBeNull();
   });
 
+  it("usa o tipo da busca quando o texto não traz um", () => {
+    const now2 = now;
+    expect(parseDiscoverHint("terror 2020", now2, "filmes")?.href).toBe(
+      "/descobrir?tipo=filmes&genero=terror&ano=2020",
+    );
+    expect(parseDiscoverHint("series terror", now2, "filmes")?.media).toBe(
+      "series",
+    );
+  });
+
   it("texto vazio ou muito longo", () => {
     expect(parse("  ")).toBeNull();
     expect(parse("terror ".repeat(9))).toBeNull();

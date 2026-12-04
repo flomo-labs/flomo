@@ -164,7 +164,7 @@ async function Results({
   const { items, totalPages, totalResults } = result.value;
   // Texto que parece filtro ("terror 2020"): atalho para o Descobrir. Só na
   // primeira página e sem mudar a busca por título.
-  const hint = page === 1 ? parseDiscoverHint(query) : null;
+  const hint = page === 1 ? parseDiscoverHint(query, new Date(), media) : null;
   if (items.length === 0) {
     // Página além do fim (link antigo): não diz que não há nada.
     if (page > 1) {
@@ -181,7 +181,8 @@ async function Results({
         </div>
       );
     }
-    if (hint) {
+    // Com tipo escolhido vale a mensagem que cita o tipo e sugere Tudo.
+    if (hint && media === "tudo") {
       return (
         <EmptyState
           title={t("emptyHintTitle")}
