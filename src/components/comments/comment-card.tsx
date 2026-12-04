@@ -6,6 +6,7 @@ import { profileInitials } from "@/app/_profile/initials";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ReportLink, type ReportLabels } from "@/components/report/report-link";
 import {
   CommentLikeButton,
   type CommentLikeLabels,
@@ -21,6 +22,7 @@ export type CommentCardLabels = {
   hideSpoiler: string;
   edited: string;
   likes: CommentLikeLabels;
+  report: ReportLabels;
 };
 
 export type CommentCardData = {
@@ -114,11 +116,24 @@ export function CommentCard({
           ) : null}
         </>
       )}
-      <CommentLikeButton
-        commentId={comment.id}
-        initial={{ likeCount: comment.likeCount, likedByMe: comment.likedByMe }}
-        labels={labels.likes}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CommentLikeButton
+          commentId={comment.id}
+          initial={{
+            likeCount: comment.likeCount,
+            likedByMe: comment.likedByMe,
+          }}
+          labels={labels.likes}
+        />
+        <ReportLink
+          labels={labels.report}
+          name={name}
+          values={{
+            id: comment.id,
+            author: author ? author.handle : labels.anonymousAuthor,
+          }}
+        />
+      </div>
     </article>
   );
 }

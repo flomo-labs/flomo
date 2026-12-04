@@ -16,6 +16,7 @@ import { LibraryPreview } from "@/app/_profile/library-preview";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { FollowCounts } from "@/components/follow/follow-counts";
 import { BlockButton } from "@/components/block/block-button";
+import { ReportLink } from "@/components/report/report-link";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
@@ -69,6 +70,7 @@ async function ProfileContent({
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
+  const tr = await getTranslations("Report");
   const name = profile.displayName ?? `@${profile.handle}`;
   // Quem bloqueou vê só nome e handle da pessoa (o cartão já vem sem bio nem
   // números); no lugar de Seguir, o botão Desbloquear. Perfil próprio não tem
@@ -187,6 +189,16 @@ async function ProfileContent({
               name={name}
               blocked={isBlocked}
               labels={blockLabels}
+            />
+            <ReportLink
+              name={name}
+              labels={{
+                label: tr("label"),
+                aria: tr.raw("profileAria") as string,
+                subject: tr("profileSubject"),
+                body: tr.raw("profileBody") as string,
+              }}
+              values={{ handle: profile.handle }}
             />
           </div>
         )}

@@ -24,6 +24,12 @@ const labels: CommentListLabels = {
       unlike: "Remover curtida",
       failed: "Não foi possível curtir este comentário.",
     },
+    report: {
+      label: "Denunciar",
+      aria: "Denunciar comentário de {name}",
+      subject: "Denúncia",
+      body: "{url}",
+    },
   },
   empty: "Ninguém comentou ainda.",
   loadMore: "Carregar mais",
