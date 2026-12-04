@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Gêneros no Descobrir valem também para séries: Terror, Romance, Suspense, Música e História deixam de dar lista vazia em Séries e passam a trazer séries (pelas palavras-chave do TMDB; Romance é a mais aproximada). Sem tipo, aparecem filmes e séries, e a nota "só aparecem filmes" saiu da tela (#430).
 - Novelas e Animes no Descobrir: o filtro de tipo ganha as opções Novelas e Animes (depois de Tudo, Séries e Filmes), que abrem direto a grade de resultados e combinam com gênero, serviço, ano, nota e ordenação. O tipo vai no endereço (`?tipo=novelas` ou `?tipo=animes`). No total de Novelas, o número de páginas é aproximado (#434, #433).
 - Menu "⋯" nos resultados da busca: título que já está na sua biblioteca ganha, ao lado do sinal da situação, um menu com Ocultar da lista (ou Mostrar de novo), Pausado, Abandonado e Remover da biblioteca, com a situação atual marcada e "Desfazer" no aviso de sucesso. O botão "✓ Quero ver" continua removendo com um toque (com "Desfazer"), e o menu também remove de qualquer situação; as outras situações seguem só como sinal; as sugestões do campo de busca continuam só com o "+" e o sinal. A leitura da biblioteca na busca também informa se o título está oculto (#439, #267).
 - Diálogos e folhas: o título, as ações do cabeçalho (como o "Limpar" da folha de filtros) e o botão de fechar ficam na mesma linha, em todos os diálogos do app (#416).

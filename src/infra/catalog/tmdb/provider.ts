@@ -463,32 +463,49 @@ export function mapWatchProviders(
   };
 }
 
-// Descobrir com filtros: gêneros do Flomo -> ids do TMDB, que são diferentes
-// em filme e em série (série junta Ação e Aventura, e Fantasia e Ficção
-// científica; não tem Terror, Romance, Suspense, Música nem História).
-// `null` = o tipo não tem esse gênero.
+// Descobrir com filtros: gêneros do Flomo -> "receita" do TMDB por tipo. Os
+// ids de gênero são diferentes em filme e em série (série junta Ação e
+// Aventura, e Fantasia e Ficção científica) e a série não tem Terror,
+// Romance, Suspense, Música nem História. Nesses cinco, a série usa
+// palavras-chave do TMDB (medidas em 2026-12-04, #430): `keywords` são
+// alternativas (OU) entre si e se somam (E) ao resto do filtro. Terror e
+// Suspense dão bons resultados; Romance é mais ruidoso (a palavra-chave é
+// frouxa). O contrato do Flomo não muda se um dia outra fonte entrar.
+type GenreRecipe = { genre?: number; keywords?: readonly number[] };
 const DISCOVER_GENRE_TMDB: Record<
   DiscoverGenreId,
-  { movie: number | null; tv: number | null }
+  { movie: GenreRecipe; tv: GenreRecipe }
 > = {
-  acao: { movie: 28, tv: 10759 },
-  animacao: { movie: 16, tv: 16 },
-  aventura: { movie: 12, tv: 10759 },
-  comedia: { movie: 35, tv: 35 },
-  crime: { movie: 80, tv: 80 },
-  documentario: { movie: 99, tv: 99 },
-  drama: { movie: 18, tv: 18 },
-  familia: { movie: 10751, tv: 10751 },
-  fantasia: { movie: 14, tv: 10765 },
-  faroeste: { movie: 37, tv: 37 },
-  "ficcao-cientifica": { movie: 878, tv: 10765 },
-  guerra: { movie: 10752, tv: 10768 },
-  historia: { movie: 36, tv: null },
-  misterio: { movie: 9648, tv: 9648 },
-  musica: { movie: 10402, tv: null },
-  romance: { movie: 10749, tv: null },
-  suspense: { movie: 53, tv: null },
-  terror: { movie: 27, tv: null },
+  acao: { movie: { genre: 28 }, tv: { genre: 10759 } },
+  animacao: { movie: { genre: 16 }, tv: { genre: 16 } },
+  aventura: { movie: { genre: 12 }, tv: { genre: 10759 } },
+  comedia: { movie: { genre: 35 }, tv: { genre: 35 } },
+  crime: { movie: { genre: 80 }, tv: { genre: 80 } },
+  documentario: { movie: { genre: 99 }, tv: { genre: 99 } },
+  drama: { movie: { genre: 18 }, tv: { genre: 18 } },
+  familia: { movie: { genre: 10751 }, tv: { genre: 10751 } },
+  fantasia: { movie: { genre: 14 }, tv: { genre: 10765 } },
+  faroeste: { movie: { genre: 37 }, tv: { genre: 37 } },
+  "ficcao-cientifica": { movie: { genre: 878 }, tv: { genre: 10765 } },
+  guerra: { movie: { genre: 10752 }, tv: { genre: 10768 } },
+  historia: {
+    movie: { genre: 36 },
+    // history, historical drama, period drama
+    tv: { keywords: [282633, 192772, 15060] },
+  },
+  misterio: { movie: { genre: 9648 }, tv: { genre: 9648 } },
+  musica: {
+    movie: { genre: 10402 },
+    // music, musical
+    tv: { keywords: [283297, 4344] },
+  },
+  romance: { movie: { genre: 10749 }, tv: { keywords: [9840] } },
+  suspense: {
+    movie: { genre: 53 },
+    // thriller, suspense
+    tv: { keywords: [316362, 288394] },
+  },
+  terror: { movie: { genre: 27 }, tv: { keywords: [315058] } },
 };
 
 // Faixas de ano: intervalo de datas de lançamento (inclusive).
@@ -514,11 +531,22 @@ const discoverRawSchema = z.looseObject({
   vote_average: z.number().nullish(),
 });
 
+// Grupos de palavras-chave dos gêneros escolhidos, para o tipo.
+function keywordGroupsOf(
+  query: DiscoverQuery,
+  type: "movie" | "tv",
+): (readonly number[])[] {
+  return query.genres.flatMap((genre) => {
+    const keywords = DISCOVER_GENRE_TMDB[genre][type].keywords;
+    return keywords ? [keywords] : [];
+  });
+}
+
 function discoverParams(
   query: DiscoverQuery,
   type: "movie" | "tv",
   country: string,
-): Record<string, string | number | boolean> | null {
+): Record<string, string | number | boolean> {
   const params: Record<string, string | number | boolean> = {
     sort_by: {
       votes: "vote_count.desc",
@@ -528,11 +556,10 @@ function discoverParams(
   };
   const ids: number[] = [];
   for (const genre of query.genres) {
-    const id = DISCOVER_GENRE_TMDB[genre][type];
-    // Gêneros se somam (E): se o tipo não tem um deles, não há resultado.
-    if (id === null) return null;
-    ids.push(id);
+    const id = DISCOVER_GENRE_TMDB[genre][type].genre;
+    if (id !== undefined) ids.push(id);
   }
+  const keywordGroups = keywordGroupsOf(query, type);
   if (query.mediaType === "animes") {
     // Animes: Animação + origem Japão. Com o gênero Animação escolhido na
     // barra, o id repete e o Set tira a duplicata.
@@ -542,6 +569,13 @@ function discoverParams(
     params.with_origin_country = NOVELA_COUNTRIES.join("|");
   }
   if (ids.length > 0) params.with_genres = [...new Set(ids)].join(",");
+  // O TMDB não combina "(a OU b) E (c OU d)": com um grupo, as alternativas
+  // valem (OU); com dois, só a palavra-chave principal (a primeira) de cada.
+  if (keywordGroups.length === 1) {
+    params.with_keywords = keywordGroups[0].join("|");
+  } else if (keywordGroups.length > 1) {
+    params.with_keywords = keywordGroups.map((g) => g[0]).join(",");
+  }
   if (query.providerId) {
     params.watch_region = country;
     params.with_watch_providers = query.providerId;
@@ -655,7 +689,6 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
           : query.mediaType === "tv" || query.mediaType === "novelas"
             ? ["tv"]
             : ["movie", "tv"];
-      const empty = { items: [], totalPages: 0, totalResults: 0 };
       const fetchRanked = async (
         type: "movie" | "tv",
         params: Record<string, string | number | boolean>,
@@ -674,7 +707,7 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
       const lists = await Promise.all(
         types.map(async (type) => {
           const params = discoverParams(query, type, country);
-          if (params === null) return empty;
+          const keywordGroups = keywordGroupsOf(query, type);
           if (query.mediaType !== "novelas") return fetchRanked(type, params);
           // Novelas: "Soap OU telenovela". Gênero e palavra-chave se somam (E)
           // no `discover`, então são duas consultas e a união (sem repetir).
@@ -685,7 +718,15 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
             fetchRanked(type, { ...params, with_genres: genres }),
             fetchRanked(type, {
               ...params,
-              with_keywords: TMDB_KEYWORD_TELENOVELA,
+              // Com gênero de série por palavra-chave, a telenovela soma (E)
+              // à principal delas; as alternativas valem só no ramo do Soap.
+              with_keywords:
+                keywordGroups.length === 0
+                  ? TMDB_KEYWORD_TELENOVELA
+                  : [
+                      TMDB_KEYWORD_TELENOVELA,
+                      ...keywordGroups.map((g) => g[0]),
+                    ].join(","),
             }),
           ]);
           const seen = new Set<string>();

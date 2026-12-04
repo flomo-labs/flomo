@@ -168,12 +168,3 @@ export function discoverInputOf(state: DiscoverState) {
     sort: state.sort,
   };
 }
-
-// Gêneros que o TMDB não tem para séries: com um deles, só filmes respondem.
-export const GENRES_WITHOUT_SERIES: readonly DiscoverGenreId[] = [
-  "terror",
-  "romance",
-  "suspense",
-  "musica",
-  "historia",
-];

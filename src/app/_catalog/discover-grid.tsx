@@ -10,7 +10,6 @@ import { DISCOVER_MAX_PAGE } from "@/contracts/catalog";
 import {
   discoverHref,
   discoverInputOf,
-  GENRES_WITHOUT_SERIES,
   type DiscoverState,
 } from "@/lib/discover-url";
 import { titleRefPath } from "@/lib/title-paths";
@@ -67,12 +66,8 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
   }
 
   const lastPage = Math.min(totalPages, DISCOVER_MAX_PAGE);
-  const missingInSeries =
-    state.media !== "filmes" &&
-    state.genres.some((g) => GENRES_WITHOUT_SERIES.includes(g));
   const notes = [
     state.genres.length === 2 ? t("grid.noteBothGenres") : null,
-    missingInSeries ? t("grid.noteSeriesGenres") : null,
   ].filter((note): note is string => note !== null);
 
   return (
