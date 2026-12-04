@@ -37,12 +37,12 @@ Migrations desta entrega: `0026` a `0040` (a pasta `drizzle/` da `develop` é a 
 
 - [ ] **Banco do zero:** `pnpm db:migrate` seguido de `pnpm test:integration` num banco vazio passam (o CI faz isso; conferir também num `flomo-dev` recriado).
 - [ ] **Atualização a partir da `main`:** um banco no estado da `main` (v0.12.4), com dados sintéticos, recebe as migrations `0026` a `0040` sem erro e sem perder dados. Hoje o CI não cobre esse caminho (#457). Se a #457 não estiver pronta, a verificação é manual, num banco de teste descartável, nunca na produção.
-- [ ] **Migrations aditivas e compatíveis:** nenhum `drop` ou `rename` que o código da `main` ainda use durante a janela entre a migration e o deploy. Revisar cada arquivo de `0026` a `0040`.
+- [ ] **Migrations compatíveis com o código da `main`:** nenhum `drop` ou `rename` que o código da `main` ainda use durante a janela entre a migration e o deploy. Revisar cada arquivo de `0026` a `0040`. A única incompatibilidade conhecida é a `0029` (próximo item), aceita como exceção com a mitigação descrita.
 - [ ] **Revisão cruzada** de todo `security definer`, de todo `grant` para `flomo_app` e de toda mudança de RLS nessas migrations (regra do `AGENTS.md`).
 - [ ] **Grants de banco novo:** as tabelas anteriores à `0035` têm grant explícito (migration `0038`, #427), de modo que um banco criado do zero não dá `permission denied`.
 - [ ] **Workflow de produção entendido antes de mesclar:** o merge na `main` dispara "Migrations (produção)" (`drizzle/**`). Confirmar que o segredo e o ambiente `supabase-prod` estão válidos e que quem mescla vai acompanhar a execução até o fim.
-- [ ] **Migration `0029` e o código antigo:** ela troca o código de erro da recusa por bloqueio (de `42501` para `FL003`). Entre a migration e o deploy novo, o código da `main` trata essa recusa como erro inesperado. Acompanhar o deploy logo depois da migration e confirmar que seguir uma pessoa bloqueada mostra a mensagem correta.
-- [ ] **Plano de volta:** antes de mesclar, registrar no PR como voltar atrás (backup do `flomo-prod` feito e conferido; qual migration é irreversível, se houver). Nenhum acesso à produção sem o ok escrito do Renato.
+- [ ] **Exceção conhecida, migration `0029` e o código antigo:** ela troca o código de erro da recusa por bloqueio (de `42501` para `FL003`). Entre a migration e o deploy novo, o código da `main` trata essa recusa como erro inesperado. A janela dura até o deploy novo entrar; a exceção é aceita porque o efeito se limita a uma mensagem de erro genérica nesse caso. Mescle em horário de pouco uso, acompanhe o deploy logo depois da migration e confirme que seguir uma pessoa bloqueada mostra a mensagem correta.
+- [ ] **Plano de volta:** antes de mesclar, registrar no PR como voltar atrás (backup do `flomo-prod` feito e conferido; qual migration é irreversível, se houver). Nenhum acesso à produção sem o ok escrito de quem decide a release.
 
 ### 1.3 Segurança e dependências
 
@@ -59,14 +59,14 @@ Migrations desta entrega: `0026` a `0040` (a pasta `drizzle/` da `develop` é a 
 - [ ] **Regressões conhecidas fechadas:** Novelas e Animes alcançáveis no Descobrir (#433, #434) e gêneros de séries sem lista vazia ou com aviso (#430, #453). Evidência: o item está no changelog e funciona no preview.
 - [ ] **Privacidade testada com 3 contas** (pública, privada e bloqueada) no ambiente de dev: perfil de quem bloqueou, listas de seguidores, comentários de autor privado e curtidas. Nenhuma conta enxerga o que não deveria, inclusive chamando a API direto.
 - [ ] **Bug crítico:** nenhuma issue com label `bug` de severidade crítica aberta (perda de dado, falha de login, vazamento de dado de outra pessoa, tela principal quebrada). Bug não crítico pode seguir, com issue. O beta (#84) deixa de ser fase prévia fechada e vira o acesso antecipado abaixo.
-- [ ] **Teste em dev concluído:** a `develop` rodou no ambiente fixo de teste (`beta.flomo.com.br`, #451) ou no `flomo-dev`, usada por quem desenvolve, por alguns dias sem bug crítico aberto. Os bugs encontrados viraram issue.
-- [ ] **O que a `develop` já tem vai para todos no merge** (decisão do Renato, 2026-12-04), depois do teste em dev acima. Não é preciso proteger essas funcionalidades por acesso antecipado.
+- [ ] **Teste em dev concluído:** a `develop` rodou no ambiente fixo de testes (`beta.flomo.com.br`, #451, que usa o `flomo-dev` e não é o acesso antecipado em produção) ou no `flomo-dev` local, usada por quem desenvolve, por alguns dias sem bug crítico aberto. Os bugs encontrados viraram issue.
+- [ ] **O que a `develop` já tem vai para todos no merge** (decisão de 2026-12-04), depois do teste em dev acima. Não é preciso proteger essas funcionalidades por acesso antecipado.
 - [ ] **A regra de acesso antecipado vale para as funcionalidades novas**, depois da #449 e da #450: cada uma que possa conter bug relevante chega à `main` desligada por padrão e liberada só ao grupo beta, com a decisão tomada no servidor, e segue o item 1.6.
 - [ ] **Acessibilidade e responsividade** das telas novas conferidas em celular e desktop, com "reduzir movimento" respeitado.
 
 ### 1.5 Versão, changelog e documentação
 
-- [ ] **Tags e numeração:** conferir as tags beta da `develop` (`git tag --sort=-creatordate`) e ajustar para que fiquem coerentes com a versão escolhida. O Renato decide o número ao mesclar (perguntar nesse momento). Tags novas sem `v`.
+- [ ] **Tags e numeração:** conferir as tags beta da `develop` (`git tag --sort=-creatordate`) e checar que a versão escolhida é maior que todas elas. Quem decide a release escolhe o número ao mesclar (perguntar nesse momento). Tags publicadas não são movidas nem apagadas: se algo estiver incoerente, cria-se uma tag nova. Tags novas sem `v`.
 - [ ] **Changelog:** `## [Não lançado]` cobre tudo o que o usuário percebe; entradas no formato de [versionamento.md](versionamento.md), sem nome antigo do produto, sem segredo.
 - [ ] **PR de release separado** (`chore: release X.Y.Z`), depois do merge: sobe `version` no `package.json`, renomeia `[Não lançado]` e atualiza os links do rodapé. O workflow `release` cria a tag e o GitHub Release ao mesclar esse PR; a tag e o Release são conferidos em seguida.
 - [ ] **Lista de fechamento:** o corpo do PR traz `Closes #N` para cada issue entregue pela `develop` (#455), conferida com o board. O PR não fecha issue que ficou pela metade.
@@ -122,7 +122,7 @@ Só começa com o portão 1 concluído. Itens legais e de negócio são sempre b
 
 - [ ] **Sem bug crítico aberto** e o acesso antecipado sem regressão desde o portão 1.
 - [ ] **Medição** de uso funcionando de acordo com o consentimento (#456, #429).
-- [ ] **Reavaliar desempenho e escalabilidade** se o número de usuários ativos tiver crescido desde a última medição (relatório em `defesa/`). A decisão de remedir é do Renato.
+- [ ] **Reavaliar desempenho e escalabilidade** se o número de usuários ativos tiver crescido desde a última medição (relatório em `defesa/`). A decisão de remedir é de quem decide a release.
 
 ### 2.5 Versão
 
