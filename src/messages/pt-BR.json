@@ -37,6 +37,11 @@
     "mediaSeries": "Séries",
     "mediaMovies": "Filmes",
     "emptyFiltered": "Não encontramos {media, select, series {nenhuma série} filmes {nenhum filme} other {nenhum título}} para “{query}”. Confira a grafia, tente outro nome ou veja em Tudo.",
+    "hintAria": "Ver no Descobrir",
+    "hintText": "Parece que você quer filtrar: {filters}. O Descobrir mostra esses títulos em grade, com filtros.",
+    "hintAction": "Ver no Descobrir",
+    "emptyHintTitle": "Nenhum título com esse nome",
+    "emptyHintDescription": "Não achamos um título chamado “{query}”, mas dá para explorar {filters} no Descobrir.",
     "emptyPage": "Não há mais resultados nesta página.",
     "backToFirst": "Voltar à primeira página",
     "goToPage": "Ir para a página {page}"
