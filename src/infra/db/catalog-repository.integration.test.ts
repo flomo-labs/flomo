@@ -12,6 +12,7 @@ import {
   closeTestDb,
   createUser,
   inRollback,
+  expectNoAccess,
 } from "./integration-test-utils";
 import { episodes, externalIds, providerPayloads, titles } from "./schema";
 
@@ -248,25 +249,23 @@ describe("RLS do catálogo", () => {
         expect(eps.length).toBeGreaterThan(0);
       });
 
-      // Sem grant para authenticated (#427): o privilégio barra antes do RLS,
-      // no cache do provedor, nos ids externos e na escrita do catálogo.
-      const negado = expect.objectContaining({
-        cause: expect.objectContaining({ code: "42501" }),
-      });
-      await expect(
+      // Sem acesso para authenticated no cache do provedor, nos ids externos e
+      // na escrita do catálogo (#427): 42501 ou 0 linhas, conforme o banco.
+      await expectNoAccess(() =>
         asUser(tx, user, (utx) => utx.select().from(providerPayloads)),
-      ).rejects.toEqual(negado);
-      await expect(
+      );
+      await expectNoAccess(() =>
         asUser(tx, user, (utx) => utx.select().from(externalIds)),
-      ).rejects.toEqual(negado);
-      await expect(
+      );
+      await expectNoAccess(() =>
         asUser(tx, user, (utx) =>
           utx
             .update(titles)
             .set({ originalTitle: "Invasor" })
-            .where(eq(titles.id, id)),
+            .where(eq(titles.id, id))
+            .returning({ id: titles.id }),
         ),
-      ).rejects.toEqual(negado);
+      );
 
       await expect(
         asUser(tx, user, (utx) =>

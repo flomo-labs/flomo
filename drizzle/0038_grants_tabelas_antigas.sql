@@ -4,6 +4,8 @@
 -- tabelas dependiam dos grants padrão: num banco criado do zero o app falharia
 -- com `permission denied`. Em produção e no flomo-dev os grants já existem; os
 -- comandos abaixo só os reafirmam (GRANT é idempotente e nada é revogado).
+-- Por isso o enxugamento vale só para banco novo: bancos antigos mantêm os
+-- grants padrão que já tinham (o RLS continua barrando o resto).
 -- Escrita à mão: o drizzle-kit não gera GRANT.
 --
 -- Critério: só o que as policies de RLS e o código usam, só para

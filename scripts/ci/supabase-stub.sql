@@ -2,7 +2,8 @@
 -- Postgres puro. NUNCA rodar no Supabase de verdade: lá tudo isto já existe.
 -- Cobre só o que as migrations e os testes usam: os papéis anon,
 -- authenticated e service_role, a tabela auth.users, a função auth.uid() e
--- os grants padrão que o Supabase dá no schema public. O banco real pode
+-- o USAGE no schema public (sem grants padrão em tabelas novas, como o
+-- Supabase desde 30/10/2026). O banco real pode
 -- divergir, por isso `pnpm test:integration` no flomo-dev continua valendo.
 
 do $$
