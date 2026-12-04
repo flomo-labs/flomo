@@ -311,7 +311,9 @@
     "media": {
       "tudo": "Tudo",
       "series": "Séries",
-      "filmes": "Filmes"
+      "filmes": "Filmes",
+      "novelas": "Novelas",
+      "animes": "Animes"
     },
     "providerNote": "Popularidade geral do TMDB entre os títulos de assinatura do serviço, não é o ranking dele. Dados de onde assistir por",
     "shelfUnavailable": "Não foi possível carregar esta lista agora.",

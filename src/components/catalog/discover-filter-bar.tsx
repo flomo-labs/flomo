@@ -41,12 +41,12 @@ import {
 import {
   currentYearLimit,
   discoverHref,
+  type DiscoverMedia,
   hasAnyFilter,
   parseDiscoverParams,
   type DiscoverState,
 } from "@/lib/discover-url";
 import { cn } from "@/lib/utils";
-import type { SearchMedia } from "@/lib/search-url";
 
 export type DiscoverFilterLabels = {
   group: string;
@@ -55,6 +55,8 @@ export type DiscoverFilterLabels = {
   mediaAll: string;
   mediaSeries: string;
   mediaMovies: string;
+  mediaNovelas: string;
+  mediaAnimes: string;
   genre: string;
   genreAria: string;
   provider: string;
@@ -96,7 +98,7 @@ export function activeSheetFilters(state: DiscoverState): number {
   ].filter(Boolean).length;
 }
 
-// Barra de filtros do Descobrir (celular: tipo e "Filtros · n", que abre a folha com o resto): tipo (Tudo, Séries, Filmes, um chip como os
+// Barra de filtros do Descobrir (celular: tipo e "Filtros · n", que abre a folha com o resto): tipo (Tudo, Séries, Filmes, Novelas, Animes, um chip como os
 // outros), gênero (até 2),
 // serviço, ano (faixa ou exato), nota mínima e ordenação, mais "Limpar" quando
 // há algum filtro. O estado vive na URL (`discoverHref`): trocar um filtro
@@ -260,9 +262,11 @@ export function DiscoverFilterBar({
         options={[
           { value: "series", label: labels.mediaSeries },
           { value: "filmes", label: labels.mediaMovies },
+          { value: "novelas", label: labels.mediaNovelas },
+          { value: "animes", label: labels.mediaAnimes },
         ]}
         value={state.media === "tudo" ? null : state.media}
-        onChange={(media) => go({ media: (media ?? "tudo") as SearchMedia })}
+        onChange={(media) => go({ media: (media ?? "tudo") as DiscoverMedia })}
       />
       <div className="hidden md:contents">
         {refinements.map((r) => (
@@ -317,10 +321,7 @@ export function DiscoverFilterBar({
             </div>
           ))}
           <DialogFooter className="sticky bottom-0 z-10 mt-2 bg-popover">
-            <Button
-              className="h-11 w-full"
-              onClick={() => setSheetOpen(false)}
-            >
+            <Button className="h-11 w-full" onClick={() => setSheetOpen(false)}>
               {applyLabel}
             </Button>
           </DialogFooter>

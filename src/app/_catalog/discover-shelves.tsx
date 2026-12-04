@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ShelfSkeleton } from "@/components/catalog/shelf";
 import { SectionHeader } from "@/components/section-header";
 import type { DiscoverState } from "@/lib/discover-url";
-import { MEDIA_SEGMENTS } from "./segments";
+import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
 import { ShelfItems } from "./shelf-items";
 
 // Prateleiras da tela Descobrir sem filtro: em alta e nos cinemas, do tipo
@@ -15,7 +15,12 @@ export async function DiscoverShelves({ state }: { state: DiscoverState }) {
   // prateleiras no build, sem banco, e as gravaria no HTML estático.
   await connection();
   const t = await getTranslations("Discover");
-  const mediaType = MEDIA_SEGMENTS[state.media];
+  // Novelas e Animes não chegam aqui (abrem a grade); o `tudo` é só garantia.
+  const media: MediaSegment =
+    state.media === "novelas" || state.media === "animes"
+      ? "tudo"
+      : state.media;
+  const mediaType = MEDIA_SEGMENTS[media];
   return (
     <div className="flex flex-col gap-10 md:gap-12">
       <section className="flex flex-col gap-3" aria-labelledby="trending">

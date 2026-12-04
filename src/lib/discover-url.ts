@@ -8,18 +8,54 @@ import {
   DISCOVER_YEAR_BANDS,
   SHELF_PROVIDER_IDS,
   type DiscoverGenreId,
+  type DiscoverMediaType,
   type DiscoverRatingStep,
   type DiscoverSort,
   type DiscoverYearBand,
   type ShelfProviderId,
 } from "@/contracts/catalog";
-import { mediaTypeOf, parseMedia, type SearchMedia } from "./search-url";
+
+// Tipo do Descobrir na URL (`tipo`): Tudo não leva parâmetro; os outros levam
+// o nome em português. É a lista da busca (`SearchMedia`) mais Novelas e
+// Animes, que a busca por texto não tem.
+export const DISCOVER_MEDIA_PARAMS = [
+  "tudo",
+  "series",
+  "filmes",
+  "novelas",
+  "animes",
+] as const;
+export type DiscoverMedia = (typeof DISCOVER_MEDIA_PARAMS)[number];
+
+const DISCOVER_MEDIA_TYPE_OF: Record<
+  Exclude<DiscoverMedia, "tudo">,
+  DiscoverMediaType
+> = {
+  series: "tv",
+  filmes: "movie",
+  novelas: "novelas",
+  animes: "animes",
+};
+
+// Qualquer valor fora da lista (inclusive ausente) vale Tudo.
+export function parseDiscoverMedia(
+  value: string | null | undefined,
+): DiscoverMedia {
+  return DISCOVER_MEDIA_PARAMS.find((m) => m === value) ?? "tudo";
+}
+
+// Tipo de catálogo do filtro; `undefined` em Tudo (filmes e séries juntos).
+export function discoverMediaTypeOf(
+  media: DiscoverMedia,
+): DiscoverMediaType | undefined {
+  return media === "tudo" ? undefined : DISCOVER_MEDIA_TYPE_OF[media];
+}
 
 // Estado do Descobrir na URL (`/descobrir?tipo=series&genero=drama,crime&...`).
 // Todo valor vem de lista fixa: o que não está na lista é ignorado, nunca vai
 // para o catálogo. Valor padrão (Tudo, Mais votados, página 1) não vai na URL.
 export type DiscoverState = {
-  media: SearchMedia;
+  media: DiscoverMedia;
   genres: DiscoverGenreId[];
   providerId?: ShelfProviderId;
   yearBand?: DiscoverYearBand;
@@ -73,7 +109,7 @@ export function parseDiscoverParams(
   const requestedPage = Math.trunc(Number(first(params.pagina))) || 1;
 
   return {
-    media: parseMedia(first(params.tipo)),
+    media: parseDiscoverMedia(first(params.tipo)),
     genres,
     providerId: oneOf(SHELF_PROVIDER_IDS, first(params.servico)),
     yearBand,
@@ -84,10 +120,13 @@ export function parseDiscoverParams(
   };
 }
 
-// Algum filtro além do tipo (ou ordem fora do padrão): troca as prateleiras
-// pela grade de resultados. Só o tipo continua mostrando as prateleiras.
+// Troca as prateleiras pela grade de resultados: qualquer filtro além do tipo,
+// ordem fora do padrão, ou o tipo Novelas ou Animes (que não têm prateleira
+// própria, decisão da #434). Tudo, Séries e Filmes mostram as prateleiras.
 export function hasGridFilters(state: DiscoverState): boolean {
   return (
+    state.media === "novelas" ||
+    state.media === "animes" ||
     state.genres.length > 0 ||
     state.providerId !== undefined ||
     state.yearBand !== undefined ||
@@ -120,7 +159,7 @@ export function discoverHref(state: Partial<DiscoverState>): string {
 export function discoverInputOf(state: DiscoverState) {
   return {
     page: state.page,
-    mediaType: mediaTypeOf(state.media),
+    mediaType: discoverMediaTypeOf(state.media),
     genres: state.genres,
     providerId: state.providerId,
     yearBand: state.yearBand,
