@@ -1,3 +1,4 @@
+import { expect } from "vitest";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -87,4 +88,21 @@ export async function asUser<T>(
 ) {
   await ensureFollowLimits(tx);
   return withUser({ sub: userId, role: "authenticated" }, fn, tx);
+}
+
+// Sem acesso de verdade: ou o privilégio barra (42501, banco sem grant padrão,
+// como o CI e um banco novo do Supabase), ou o RLS devolve 0 linhas (bancos
+// antigos, que ainda têm os grants padrão). A 0038 só acrescenta grants e não
+// revoga os antigos, então os dois são válidos. `run` deve devolver as linhas
+// afetadas (select ou `.returning()`).
+export async function expectNoAccess(run: () => Promise<unknown[]>) {
+  let rows: unknown[];
+  try {
+    rows = await run();
+  } catch (error) {
+    const code = (error as { cause?: { code?: string } }).cause?.code;
+    expect(code).toBe("42501");
+    return;
+  }
+  expect(rows).toHaveLength(0);
 }

@@ -6,6 +6,7 @@ import {
   closeTestDb,
   createUser,
   inRollback,
+  expectNoAccess,
 } from "./integration-test-utils";
 import { profiles } from "./schema";
 
@@ -147,13 +148,16 @@ describe("policies de profiles", () => {
 
       await tx.insert(profiles).values({ id: owner, handle: "dono.handle" });
 
-      const deleted = await asUser(tx, owner, (utx) =>
-        utx
-          .delete(profiles)
-          .where(eq(profiles.id, owner))
-          .returning({ id: profiles.id }),
+      // Sem grant de delete (#427): 42501, ou 0 linhas pelo RLS em bancos
+      // antigos que ainda têm os grants padrão.
+      await expectNoAccess(() =>
+        asUser(tx, owner, (utx) =>
+          utx
+            .delete(profiles)
+            .where(eq(profiles.id, owner))
+            .returning({ id: profiles.id }),
+        ),
       );
-      expect(deleted).toHaveLength(0);
     }));
 
   it("anon não vê perfis", () =>
