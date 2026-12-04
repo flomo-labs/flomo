@@ -23,10 +23,17 @@ import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
 import { SearchForm } from "@/components/catalog/search-form";
 import { SearchKindTabs } from "@/components/catalog/search-kind-tabs";
 import { SearchMediaFilter } from "@/components/catalog/search-media-filter";
+import { DiscoverHint } from "@/components/catalog/discover-hint";
+import {
+  DiscoverHintLink,
+  discoverHintSummary,
+} from "@/components/catalog/discover-hint-link";
+import { EmptyState } from "@/components/empty-state";
 import { PeopleResults } from "@/app/_people/people-results";
 import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
 import { SEARCH_MAX_PAGE } from "@/contracts/catalog";
+import { parseDiscoverHint } from "@/lib/discover-hint";
 import type { SearchItem } from "@/domain/catalog/types";
 import {
   mediaTypeOf,
@@ -155,6 +162,9 @@ async function Results({
     );
   }
   const { items, totalPages, totalResults } = result.value;
+  // Texto que parece filtro ("terror 2020"): atalho para o Descobrir. Só na
+  // primeira página e sem mudar a busca por título.
+  const hint = page === 1 ? parseDiscoverHint(query, new Date(), media) : null;
   if (items.length === 0) {
     // Página além do fim (link antigo): não diz que não há nada.
     if (page > 1) {
@@ -169,6 +179,19 @@ async function Results({
             {t("backToFirst")}
           </Button>
         </div>
+      );
+    }
+    // Com tipo escolhido vale a mensagem que cita o tipo e sugere Tudo.
+    if (hint && media === "tudo") {
+      return (
+        <EmptyState
+          title={t("emptyHintTitle")}
+          description={t("emptyHintDescription", {
+            query,
+            filters: await discoverHintSummary(hint),
+          })}
+          action={<DiscoverHintLink hint={hint} />}
+        />
       );
     }
     return (
@@ -199,6 +222,7 @@ async function Results({
 
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4">
+      {hint ? <DiscoverHint hint={hint} /> : null}
       <p className="text-sm text-muted-foreground">
         {t("results", { count: totalResults, query })}
       </p>
