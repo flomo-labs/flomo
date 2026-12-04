@@ -48,11 +48,8 @@ as $$
 $$;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
--- Grants padrão do Supabase no schema public; quem barra é o RLS.
+-- Schema public como no Supabase atual (desde 30/10/2026): só o USAGE. Tabelas,
+-- sequências e funções novas NÃO recebem grants padrão; cada migration precisa
+-- conceder o que usa (AGENTS.md, "Grants on new tables"). Assim o CI pega a
+-- tabela sem grant, como acontece num `supabase db reset` ou projeto novo.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on functions to anon, authenticated, service_role;

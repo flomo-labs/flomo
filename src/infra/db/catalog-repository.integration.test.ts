@@ -246,17 +246,27 @@ describe("RLS do catálogo", () => {
         expect(seen).toHaveLength(1);
         const eps = await utx.select({ id: episodes.id }).from(episodes);
         expect(eps.length).toBeGreaterThan(0);
-
-        expect(await utx.select().from(providerPayloads)).toHaveLength(0);
-        expect(await utx.select().from(externalIds)).toHaveLength(0);
-
-        const updated = await utx
-          .update(titles)
-          .set({ originalTitle: "Invasor" })
-          .where(eq(titles.id, id))
-          .returning({ id: titles.id });
-        expect(updated).toHaveLength(0);
       });
+
+      // Sem grant para authenticated (#427): o privilégio barra antes do RLS,
+      // no cache do provedor, nos ids externos e na escrita do catálogo.
+      const negado = expect.objectContaining({
+        cause: expect.objectContaining({ code: "42501" }),
+      });
+      await expect(
+        asUser(tx, user, (utx) => utx.select().from(providerPayloads)),
+      ).rejects.toEqual(negado);
+      await expect(
+        asUser(tx, user, (utx) => utx.select().from(externalIds)),
+      ).rejects.toEqual(negado);
+      await expect(
+        asUser(tx, user, (utx) =>
+          utx
+            .update(titles)
+            .set({ originalTitle: "Invasor" })
+            .where(eq(titles.id, id)),
+        ),
+      ).rejects.toEqual(negado);
 
       await expect(
         asUser(tx, user, (utx) =>

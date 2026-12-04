@@ -147,13 +147,12 @@ describe("policies de profiles", () => {
 
       await tx.insert(profiles).values({ id: owner, handle: "dono.handle" });
 
-      const deleted = await asUser(tx, owner, (utx) =>
-        utx
-          .delete(profiles)
-          .where(eq(profiles.id, owner))
-          .returning({ id: profiles.id }),
-      );
-      expect(deleted).toHaveLength(0);
+      // Sem grant de delete (#427): o privilégio barra antes do RLS.
+      await expect(
+        asUser(tx, owner, (utx) =>
+          utx.delete(profiles).where(eq(profiles.id, owner)),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
     }));
 
   it("anon não vê perfis", () =>
