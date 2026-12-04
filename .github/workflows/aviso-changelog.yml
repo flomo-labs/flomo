@@ -4,6 +4,7 @@ name: Aviso de changelog
 # CHANGELOG.md. Fora da verificação: PR de release e PR sem código em src/.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read

@@ -2,7 +2,8 @@ name: Release
 
 # Cria a tag anotada X.Y.Z (sem "v") e o GitHub Release quando um PR que muda a
 # versão do package.json é mesclado na main (docs/versionamento.md). Se a versão
-# já tem tag (ex.: PR de dependência que só mexeu no package.json), não faz nada.
+# já saiu (tag ou Release existente, ex.: PR de dependência que só mexeu no
+# package.json), não faz nada.
 on:
   push:
     branches: [main]
@@ -28,24 +29,28 @@ jobs:
         with:
           node-version: 22
 
-      - name: Versão e notas do changelog
-        id: versao
-        run: |
-          version="$(node scripts/release/preparar.mjs "$RUNNER_TEMP/notas.md")"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
       - name: Tag e GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.versao.outputs.version }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
-            echo "::notice::A tag $VERSION já existe; nada a fazer."
+          VERSION="$(node -p "require('./package.json').version")"
+          # Versão que já saiu com tag antiga (prefixo "v") ou com release publicado.
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::notice::A versão $VERSION já tem a tag v$VERSION; nada a fazer."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$VERSION" -m "Flomo $VERSION" "$GITHUB_SHA"
-          git push origin "refs/tags/$VERSION"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "::notice::A versão $VERSION já tem GitHub Release; nada a fazer."
+            exit 0
+          fi
+          # Valida a versão e extrai as notas; falha sem criar nada se não der.
+          node scripts/release/preparar.mjs "$RUNNER_TEMP/notas.md"
+          # Tag pode já existir se uma execução anterior parou antes do Release.
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$VERSION" -m "Flomo $VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/$VERSION"
+          fi
           gh release create "$VERSION" --verify-tag --title "Flomo $VERSION" \
             --notes-file "$RUNNER_TEMP/notas.md"
