@@ -194,11 +194,11 @@ async function ProfileContent({
               name={name}
               labels={{
                 label: tr("label"),
-                aria: tr("profileAria"),
+                aria: tr.raw("profileAria") as string,
                 subject: tr("profileSubject"),
-                body: tr("profileBody"),
+                body: tr.raw("profileBody") as string,
               }}
-              values={{ handle: `@${profile.handle}` }}
+              values={{ handle: profile.handle }}
             />
           </div>
         )}

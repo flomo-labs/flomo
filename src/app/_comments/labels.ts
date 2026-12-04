@@ -52,9 +52,9 @@ export async function getCommentLabels(): Promise<CommentLabels> {
         likes,
         report: {
           label: tr("label"),
-          aria: tr("commentAria"),
+          aria: tr.raw("commentAria") as string,
           subject: tr("commentSubject"),
-          body: tr("commentBody"),
+          body: tr.raw("commentBody") as string,
         },
       },
       empty: t("othersEmpty"),

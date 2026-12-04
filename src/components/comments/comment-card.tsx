@@ -130,7 +130,7 @@ export function CommentCard({
           name={name}
           values={{
             id: comment.id,
-            author: author ? `@${author.handle}` : labels.anonymousAuthor,
+            author: author ? author.handle : labels.anonymousAuthor,
           }}
         />
       </div>

@@ -55,7 +55,7 @@ describe("CommentCard: denunciar", () => {
     const href = link.getAttribute("href") ?? "";
     expect(href.startsWith("mailto:contato@flomo.com.br?")).toBe(true);
     const body = decodeURIComponent(href.split("body=")[1]);
-    expect(body).toContain("Autor: @maria");
+    expect(body).toContain("Autor: maria");
     expect(body).toContain("Comentário: c1");
   });
 });
@@ -89,9 +89,9 @@ describe("CommentCard", () => {
   it("autor sem perfil legível aparece como rótulo neutro, sem link", () => {
     render(<CommentCard comment={{ ...base, author: null }} labels={labels} />);
     expect(screen.getByText("Pessoa do Flomo")).toBeTruthy();
-    expect(
-      screen.queryByRole("link", { name: /^\?Pessoa do Flomo$/ }),
-    ).toBeNull();
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toMatch(/^mailto:/);
   });
 
   it("esconde o texto com spoiler até a pessoa pedir", async () => {

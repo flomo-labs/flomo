@@ -1,5 +1,6 @@
 "use client";
 
+import type { SyntheticEvent } from "react";
 import { Icon } from "@/components/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,12 @@ export function ReportLink({
       fillReportTemplate(labels.body, { ...values, url }),
     );
 
+  // Preenche o endereço da página antes de qualquer uso do link (clique, clique
+  // do meio, menu de contexto, foco), para o e-mail sempre sair com ele.
+  const fillUrl = (event: SyntheticEvent<HTMLAnchorElement>) => {
+    event.currentTarget.href = build(window.location.href);
+  };
+
   return (
     <a
       href={build("")}
@@ -45,9 +52,11 @@ export function ReportLink({
         buttonVariants({ variant: "ghost", size: "sm" }),
         "text-muted-foreground",
       )}
-      onClick={(event) => {
-        event.currentTarget.href = build(window.location.href);
-      }}
+      onClick={fillUrl}
+      onAuxClick={fillUrl}
+      onContextMenu={fillUrl}
+      onMouseEnter={fillUrl}
+      onFocus={fillUrl}
     >
       <Icon name="flag" />
       {labels.label}
