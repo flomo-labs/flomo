@@ -1,4 +1,8 @@
-import { compareAppVersions } from "@/contracts/app-version";
+import {
+  compareAppVersions,
+  hasNewerVersion,
+  type AppVersionState,
+} from "@/contracts/app-version";
 
 // Conteúdo do diálogo "O que há de novo" (#230), uma entrada por versão, em
 // português e só com o que a pessoa nota no uso (sem estratégia, datas nem
@@ -81,4 +85,20 @@ export function latestWhatsNew(
   return [...whatsNew]
     .filter((entry) => compareAppVersions(entry.version, currentVersion) <= 0)
     .sort((a, b) => compareAppVersions(b.version, a.version))[0];
+}
+
+// O que abre sozinho: só com versão vista menor que a atual (`hasNewerVersion`)
+// e a entrada mais recente que não passa da versão atual, desde que seja mais
+// nova que a vista. Assim, quem pulou uma versão ainda vê as novidades dela,
+// mesmo que a versão atual (uma correção) não tenha entrada própria.
+export function whatsNewToOpen(
+  state: AppVersionState,
+): WhatsNewEntry | undefined {
+  if (!hasNewerVersion(state) || state.lastSeenVersion === null)
+    return undefined;
+  const entry = latestWhatsNew(state.currentVersion);
+  if (!entry) return undefined;
+  return compareAppVersions(entry.version, state.lastSeenVersion) > 0
+    ? entry
+    : undefined;
 }

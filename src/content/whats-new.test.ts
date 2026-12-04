@@ -5,6 +5,7 @@ import {
   latestWhatsNew,
   whatsNew,
   whatsNewFor,
+  whatsNewToOpen,
 } from "./whats-new";
 
 describe("whatsNew", () => {
@@ -42,5 +43,38 @@ describe("whatsNewFor e latestWhatsNew", () => {
   it("devolve a mais recente que não passa da versão atual", () => {
     expect(latestWhatsNew("99.0.0")).toBeDefined();
     expect(latestWhatsNew("0.0.1")).toBeUndefined();
+  });
+});
+
+describe("whatsNewToOpen", () => {
+  const first = whatsNew[0].version;
+
+  it("abre quando a versão vista é menor e há entrada nova", () => {
+    expect(
+      whatsNewToOpen({ currentVersion: first, lastSeenVersion: "0.0.1" })
+        ?.version,
+    ).toBe(first);
+  });
+
+  it("não abre para conta sem registro nem com a versão já vista", () => {
+    expect(
+      whatsNewToOpen({ currentVersion: first, lastSeenVersion: null }),
+    ).toBeUndefined();
+    expect(
+      whatsNewToOpen({ currentVersion: first, lastSeenVersion: first }),
+    ).toBeUndefined();
+  });
+
+  it("quem pulou uma versão vê a entrada anterior, mesmo numa versão de correção", () => {
+    expect(
+      whatsNewToOpen({ currentVersion: "99.9.9", lastSeenVersion: "0.0.1" })
+        ?.version,
+    ).toBe(whatsNew[whatsNew.length - 1].version);
+  });
+
+  it("não repete a entrada já vista quando a versão atual não tem entrada nova", () => {
+    expect(
+      whatsNewToOpen({ currentVersion: "99.9.9", lastSeenVersion: first }),
+    ).toBeUndefined();
   });
 });
