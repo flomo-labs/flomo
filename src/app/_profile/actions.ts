@@ -53,19 +53,22 @@ async function runChangeHandle(formData: FormData) {
 
 // Configuração inicial concluída: a conta começa com a versão atual como vista,
 // para não ver "O que há de novo" junto do tour (#231). Não mexe em registro que
-// já existe. Falha aqui não pode barrar a configuração: no pior caso a conta vê
-// o diálogo uma vez a mais.
+// já existe. Falha aqui não pode barrar a configuração, mas fica registrada: sem
+// o registro, `hasNewerVersion` é falso e a conta não recebe o diálogo.
 async function markVersionSeenOnSetup() {
   try {
     const user = await getCurrentUser();
     if (!user) return;
-    await withUser(user.claims, (tx) =>
+    const result = await withUser(user.claims, (tx) =>
       initializeAppVersionSeen(
         { appVersions: createAppVersionSeenRepository(tx) },
         { id: user.id },
         currentAppVersion(),
       ),
     );
+    if (!result.ok) {
+      console.error("app_version_seen: versão atual inválida", result.error);
+    }
   } catch (error) {
     console.error("app_version_seen: falha ao iniciar a versão vista", error);
   }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getCurrentUser, withUser, repo } = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
@@ -24,6 +24,10 @@ describe("última versão vista: ações do servidor", () => {
     withUser.mockImplementation((_claims, fn) => fn({}));
     for (const fn of Object.values(repo)) fn.mockReset();
     vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "0.13.0");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("visitante recebe UNAUTHENTICATED e o banco nem é aberto", async () => {
