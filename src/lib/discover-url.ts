@@ -120,10 +120,9 @@ export function parseDiscoverParams(
   };
 }
 
-// Algum filtro além do tipo (ou ordem fora do padrão): troca as prateleiras
-// pela grade de resultados. Tudo, Séries e Filmes continuam mostrando as
-// prateleiras; Novelas e Animes não têm prateleira própria e abrem direto a
-// grade (decisão da #434).
+// Troca as prateleiras pela grade de resultados: qualquer filtro além do tipo,
+// ordem fora do padrão, ou o tipo Novelas ou Animes (que não têm prateleira
+// própria, decisão da #434). Tudo, Séries e Filmes mostram as prateleiras.
 export function hasGridFilters(state: DiscoverState): boolean {
   return (
     state.media === "novelas" ||

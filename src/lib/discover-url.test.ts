@@ -143,8 +143,10 @@ describe("discoverInputOf", () => {
     ).toBe("animes");
   });
 
-  it("tipo desconhecido vale Tudo e Novelas volta na URL", () => {
+  it("tipo desconhecido vale Tudo e Novelas e Animes voltam na URL", () => {
     expect(parseDiscoverParams({ tipo: "tv" }, now).media).toBe("tudo");
+    expect(discoverHref({ media: "novelas" })).toBe("/descobrir?tipo=novelas");
     expect(discoverHref({ media: "animes" })).toBe("/descobrir?tipo=animes");
+    expect(discoverHref({ media: "tudo" })).toBe("/descobrir");
   });
 });
