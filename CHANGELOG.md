@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Sugestões da busca: entre títulos igualmente próximos do que foi digitado, o mais popular no TMDB aparece primeiro (antes valia só a ordem do TMDB, com filme antes de série). A tela de resultados da busca não mudou (#447).
 - "Ver no Descobrir" na busca: quando o texto da busca parece filtros (por exemplo "terror 2020", "filmes de comédia" ou "novelas romance"), os resultados por título continuam e, acima deles, um aviso mostra os filtros entendidos ("Filmes · Comédia") com o botão "Ver no Descobrir", que abre o Descobrir já com tipo, gênero (até 2), ano ou década. Se o texto parece filtro e a busca não acha título nenhum, a lista vazia traz o mesmo botão. Só vale quando todas as palavras são reconhecidas ("Breaking Bad 2008" não ativa o aviso); Enter continua buscando pelo título (#419).
 - Aviso de lista vazia no Descobrir: quando a combinação de filtros não tem resultado, o aviso diz quais filtros ficaram sem título (por exemplo, "Séries · Terror · 2020s") e oferece "Ver em Tudo" (mesmos filtros, sem o tipo) além de "Limpar filtros" (#453).
 - Gêneros no Descobrir valem também para séries: Terror, Romance, Suspense, Música e História deixam de dar lista vazia em Séries e passam a trazer séries (pelas palavras-chave do TMDB; Romance é a mais aproximada). Sem tipo, aparecem filmes e séries, e a nota "só aparecem filmes" saiu da tela (#430).

@@ -25,7 +25,7 @@ const SEARCH = {
       first_air_date: "2008-01-20",
       overview: "",
       poster_path: "/bb.jpg",
-      popularity: 1, // campo não usado: fica de fora
+      popularity: 1,
     },
     {
       media_type: "movie",
@@ -111,6 +111,7 @@ describe("mapSearch", () => {
           releaseDate: "2008-01-20",
           overview: null,
           posterPath: "/bb.jpg",
+          popularity: 1,
         },
         {
           ref: { mediaType: "movie", externalId: "559969" },

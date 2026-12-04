@@ -56,16 +56,24 @@ export async function suggestTitles(
   const seriesItems = series.value.items;
 
   // Quanto mais o título se aproxima do termo, mais alto ele fica; dentro do
-  // mesmo grau vale a ordem do TMDB em cada busca (filme antes de série).
+  // mesmo grau vale a popularidade (maior primeiro; sem o campo, como 0) e, em
+  // empate, a ordem do TMDB em cada busca (filme antes de série).
   const term = foldForMatch(parsed.data.query);
   const items = [...movieItems, ...seriesItems]
     .map((item, index) => ({
       item,
       tier: matchTier(item, term),
+      popularity: item.popularity ?? 0,
       rank: index < movieItems.length ? index : index - movieItems.length,
       type: index < movieItems.length ? 0 : 1,
     }))
-    .sort((a, b) => a.tier - b.tier || a.rank - b.rank || a.type - b.type)
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        b.popularity - a.popularity ||
+        a.rank - b.rank ||
+        a.type - b.type,
+    )
     .map(({ item }) => item);
   return ok(
     items.slice(0, SUGGESTION_LIMIT).map((item) => ({

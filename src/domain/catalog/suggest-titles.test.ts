@@ -136,4 +136,39 @@ describe("suggestTitles", () => {
       "m2",
     ]);
   });
+
+  it("entre títulos do mesmo grau, o mais popular vem antes; sem popularidade, vale a ordem do TMDB", async () => {
+    const [base] = searchPage().items;
+    const item = (
+      mediaType: "movie" | "tv",
+      id: string,
+      popularity?: number,
+    ) => ({
+      ...base,
+      title: "Harry",
+      originalTitle: "Harry",
+      ref: { mediaType, externalId: id },
+      ...(popularity === undefined ? {} : { popularity }),
+    });
+    const { deps } = fakeDeps({
+      provider: {
+        search: async (_q, _p, _l, mediaType) => ({
+          page: 1,
+          totalPages: 1,
+          totalResults: 3,
+          items:
+            mediaType === "movie"
+              ? [item("movie", "m1", 5), item("movie", "m2", 50)]
+              : [item("tv", "t1", 20), item("tv", "t2")],
+        }),
+      },
+    });
+    const result = await suggestTitles(deps, { query: "harry" });
+    expect(result.ok && result.value.map((s) => s.externalId)).toEqual([
+      "m2",
+      "t1",
+      "m1",
+      "t2",
+    ]);
+  });
 });
