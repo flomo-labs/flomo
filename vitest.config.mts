@@ -11,7 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: ["src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.mjs"],
     // Testes contra o banco rodam com `pnpm test:integration`.
     // Testes de componente pedem `// @vitest-environment jsdom` no topo do arquivo.
     exclude: ["src/**/*.integration.test.ts"],
