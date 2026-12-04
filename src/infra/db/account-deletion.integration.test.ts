@@ -8,6 +8,7 @@ import {
   inRollback,
 } from "./integration-test-utils";
 import {
+  appVersionSeen,
   blocks,
   commentLikes,
   comments,
@@ -112,6 +113,7 @@ async function seedEverything(tx: Tx, userId: string) {
     await utx
       .insert(discoverPreferences)
       .values({ userId, hiddenIds: ["now_playing"] });
+    await utx.insert(appVersionSeen).values({ userId, version: "0.12.4" });
   });
 }
 
