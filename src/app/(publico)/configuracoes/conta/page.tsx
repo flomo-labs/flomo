@@ -4,6 +4,7 @@ import { SettingsSection } from "@/components/settings-section";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { isProvisionalHandle } from "@/contracts/profile";
+import { WhatsNewSection } from "@/app/_app-version/whats-new-section";
 import { DeleteAccountDialog } from "@/app/_account/delete-account-dialog";
 import { SignInMethods } from "@/app/_account/sign-in-methods";
 import { getRequestAuth, requireUser } from "@/app/_auth/session";
@@ -30,6 +31,7 @@ export default function ContaPage({
           <SignInMethodsSection searchParams={searchParams} />
         </Suspense>
       </SettingsSection>
+      <WhatsNewSection />
       <SettingsSection
         title="Conta"
         description="Apaga seu perfil, biblioteca, notas, histórico e comentários. Não tem volta."
