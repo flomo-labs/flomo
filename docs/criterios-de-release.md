@@ -58,6 +58,7 @@ Migrations desta entrega: `0026` a `0040` (a pasta `drizzle/` da `develop` é a 
 - [ ] **Sem regressão em relação à `main`** nas áreas que a `main` já tinha: login e recuperação de senha, busca, página do título, biblioteca, nota, perfil. Roteiro manual no preview do PR, com o resultado anotado.
 - [ ] **Regressões conhecidas fechadas:** Novelas e Animes alcançáveis no Descobrir (#433, #434) e gêneros de séries sem lista vazia ou com aviso (#430, #453). Evidência: o item está no changelog e funciona no preview.
 - [ ] **Privacidade testada com 3 contas** (pública, privada e bloqueada) no ambiente de dev: perfil de quem bloqueou, listas de seguidores, comentários de autor privado e curtidas. Nenhuma conta enxerga o que não deveria, inclusive chamando a API direto.
+- [ ] **Canal mínimo de denúncia:** os comentários e as curtidas chegam a todos pela primeira vez neste merge. Antes dele existe ao menos um contato de denúncia visível no app (e-mail ou formulário) e um jeito documentado de remover conteúdo abusivo. A moderação completa (#89) fica no portão 2.
 - [ ] **Bug crítico:** nenhuma issue com label `bug` de severidade crítica aberta (perda de dado, falha de login, vazamento de dado de outra pessoa, tela principal quebrada). Bug não crítico pode seguir, com issue. O beta (#84) deixa de ser fase prévia fechada e vira o acesso antecipado abaixo.
 - [ ] **Teste em dev concluído:** a `develop` rodou no ambiente fixo de testes (`beta.flomo.com.br`, #451, que usa o `flomo-dev` e não é o acesso antecipado em produção) ou no `flomo-dev` local, usada por quem desenvolve, por alguns dias sem bug crítico aberto. Os bugs encontrados viraram issue.
 - [ ] **O que a `develop` já tem vai para todos no merge** (decisão de 2026-12-04), depois do teste em dev acima. Não é preciso proteger essas funcionalidades por acesso antecipado.
@@ -99,7 +100,7 @@ Só começa com o portão 1 concluído. Itens legais e de negócio são sempre b
 
 - [ ] **Verificação etária e vínculo com responsável no cadastro** (ECA Digital): regra registrada em `docs/regras-de-negocio.md` e telas entregues (#388, #389). Hoje o app já está aberto, então este item bloqueia a divulgação ampla e os anúncios, não o portão 1.
 - [ ] **Consentimento LGPD** para anúncios e cookies não essenciais registrado antes de ligar qualquer um deles (#390). Sem publicidade comportamental para menores. Replay e funis (#429) só depois deste item.
-- [ ] **Moderação:** denúncia, fila e ações de remoção de conteúdo de outras pessoas (#89). Conteúdo de usuário já aparece, então um canal de denúncia é pré-requisito.
+- [ ] **Moderação completa:** denúncia, fila e ações de remoção de conteúdo de outras pessoas (#89). O canal mínimo de denúncia já é exigido no portão 1; aqui entra o fluxo completo.
 - [ ] **Exportação de dados e registros de acesso** (#90), conforme LGPD e Marco Civil.
 - [ ] **Termos e Política de Privacidade** (`/termos`, `/privacidade`) revisados e coerentes com o que o app coleta e com os provedores usados.
 - [ ] **Marca:** consulta no INPI feita e registrada (#157). Se houver conflito, a decisão fica anotada no PR.
