@@ -20,6 +20,15 @@ describe("buildSentryOptions", () => {
     });
   });
 
+  it("envia a versão do package.json como release", () => {
+    const base = { SENTRY_DSN: "https://chave@o0.ingest.sentry.io/1" };
+    expect(
+      buildSentryOptions({ ...base, NEXT_PUBLIC_APP_VERSION: "1.0.0" })
+        ?.release,
+    ).toBe("1.0.0");
+    expect(buildSentryOptions(base)?.release).toBeUndefined();
+  });
+
   it("usa NODE_ENV quando não há VERCEL_ENV", () => {
     const options = buildSentryOptions({
       SENTRY_DSN: "https://chave@o0.ingest.sentry.io/1",
