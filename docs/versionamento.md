@@ -26,7 +26,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), em portugu�
 6. **Não entra:** refatoração, testes, CI, dependências sem efeito visível, ajuste de documentação. Se o PR só tem isso, escrever "sem mudança no changelog" na descrição.
 7. **Quebra de compatibilidade:** item começa com **"Atenção:"** e explica o que fazer.
 8. Sem segredos, e-mails pessoais, caminhos locais, estratégia ou valores de proteção; sem o nome antigo do produto.
-9. Cada versão tem link de comparação no rodapé (`compare/vA...vB`).
+9. Cada versão tem link de comparação no rodapé (`compare/A...B`, com o "v" só nas tags antigas, de `v0.9.0` a `v0.12.4`).
 
 ## Como fazer uma release
 
@@ -35,11 +35,19 @@ Por release, não por PR: os PRs só alimentam "Não lançado". A release é um 
 1. sobe `version` no `package.json`;
 2. renomeia `[Não lançado]` para `[X.Y.Z] - AAAA-MM-DD`, abre um novo `[Não lançado]` vazio e atualiza os links do rodapé.
 
-Depois do merge, cria-se a tag anotada `vX.Y.Z` sobre o merge commit na `main` e o GitHub Release com o trecho do changelog como notas. Quem decide a release é a dupla de desenvolvimento.
+Ao mesclar na `main`, o workflow **Release** (`.github/workflows/release.yml`) faz o resto sozinho: lê a versão do `package.json`, extrai do `CHANGELOG.md` o trecho dela, cria a tag anotada `X.Y.Z` sobre o merge commit e publica o GitHub Release com esse trecho como notas. Quem decide o número é quem mescla o PR de release; o workflow nunca escolhe nem incrementa versão.
+
+- **Tag sem "v".** A tag oficial é o número puro (`1.0.0`), igual ao `package.json`. As tags antigas (`v0.9.0` a `v0.12.4`) e as pré-releases da `develop` (`v0.13.0-beta.N`) continuam como estão.
+- **Falha em vez de adivinhar.** O workflow falha, sem criar nada, se a versão não for `X.Y.Z` ou se o changelog não tiver a seção da versão (ou ela estiver vazia). Se a versão já saiu (existe a tag `X.Y.Z`, a tag antiga `vX.Y.Z` ou o Release), por exemplo num PR de dependência que só mexeu no `package.json`, ele apenas avisa e termina; se a tag existe mas o Release não, ele cria o Release que faltou.
+- **Tag criada à mão.** O workflow **Verificar tag** roda em tag `X.Y.Z` criada fora do workflow Release (tags criadas com o token do Actions não disparam outros workflows; o Release já faz a mesma verificação) e falha se ela não bater com o `package.json` do commit marcado ou se o changelog não tiver a seção.
+- **Aviso de changelog.** O workflow **Aviso de changelog** mostra um aviso (não bloqueia) quando o PR altera código em `src/` e não toca o `CHANGELOG.md`. PR de release e PR sem código em `src/` (docs, testes, CI) ficam de fora.
+- **Sentry.** O erro enviado ao Sentry leva a versão do `package.json` como `release` (o mesmo valor de `NEXT_PUBLIC_APP_VERSION`, definido em `next.config.ts` no build; não há variável nova na Vercel). Envio de mapas de código não existe hoje e não faz parte do fluxo.
+- **Proteção das tags** (configuração do repositório, não de código): em Settings > Rules > Rulesets, um ruleset de tags para `refs/tags/[0-9]*` e `refs/tags/v*` com "Restrict deletions" e "Block force pushes" (e "Restrict updates"). O workflow Release só cria tags novas, então a proteção não atrapalha. Se a proteção também restringir criação, libere o GitHub Actions como bypass.
+- **Pré-releases da `develop`** (`vX.Y.Z-beta.N`) continuam manuais, com ok de quem decide.
 
 ## Hotfix
 
-Branch `fix/curto-nome` a partir da `main`, PR normal, entrada em "Corrigido", release com PATCH (`0.9.0` → `0.9.1`) logo em seguida. Não há branch de manutenção: só existe uma versão em produção.
+Branch `fix/curto-nome` a partir da `main`, PR normal, entrada em "Corrigido", release com PATCH (`0.9.0` → `0.9.1`) logo em seguida, pelo mesmo fluxo de release acima (tag e GitHub Release saem ao mesclar). Não há branch de manutenção: só existe uma versão em produção.
 
 ## Onde a versão aparece
 

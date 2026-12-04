@@ -39,6 +39,7 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
 export type SentryOptions = {
   dsn: string;
   environment: string;
+  release?: string;
   sendDefaultPii: false;
   tracesSampleRate: 0;
   beforeSend: typeof scrubEvent;
@@ -54,6 +55,8 @@ export function buildSentryOptions(
     dsn,
     // Vercel define VERCEL_ENV (production | preview | development).
     environment: env.VERCEL_ENV ?? env.NODE_ENV ?? "development",
+    // Versão do package.json, a mesma de NEXT_PUBLIC_APP_VERSION (next.config.ts).
+    release: env.NEXT_PUBLIC_APP_VERSION?.trim() || undefined,
     // Sem IP, cookies nem cabeçalhos do usuário: a política de privacidade
     // só promete o que está aqui. Sem tracing, replay nem logs.
     sendDefaultPii: false,
