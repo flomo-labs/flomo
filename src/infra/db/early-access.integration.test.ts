@@ -435,6 +435,7 @@ describe("acesso antecipado: resgate de código", () => {
   it("limite de tentativas: acima dele dá EA001; sem limite configurado dá EA002", () =>
     inRollback(async (tx) => {
       const pessoa = await createUser(tx);
+      await tx.execute(sql`delete from public.early_access_limits`);
       await expect(falha(tx, () => resgatar(tx, pessoa, "x"))).rejects.toEqual(
         pgError("EA002"),
       );
