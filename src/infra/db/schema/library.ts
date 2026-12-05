@@ -7,15 +7,19 @@ import {
   primaryKey,
   smallint,
   text,
+  uniqueIndex,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { IMPORT_EXTERNAL_REF_MAX } from "@/domain/import/values";
 import {
   LIBRARY_STATUSES,
   WATCH_EVENT_SOURCES,
   WATCHED_AT_PRECISIONS,
 } from "@/domain/library/values";
 import { episodes, titles } from "./catalog";
+import { inList } from "./in-list";
+import { importBatches } from "./import";
 import { profiles } from "./profiles";
 import { ownRowsOnly } from "./rls";
 
@@ -33,10 +37,6 @@ import { ownRowsOnly } from "./rls";
 // RLS: cada usuário só lê e escreve as próprias linhas. Ninguém vê a
 // biblioteca de outro por enquanto (perfil público com biblioteca: Fase 2.1).
 
-function inList(column: unknown, values: readonly string[]) {
-  return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
-}
-
 export const userTitles = pgTable(
   "user_titles",
   {
@@ -50,6 +50,11 @@ export const userTitles = pgTable(
     // Escondido da lista da biblioteca, sem perder a situação nem o que foi
     // marcado. Só a tela da biblioteca lê.
     hidden: boolean("hidden").notNull().default(false),
+    // Lote de importação que criou a linha (#221); nulo se não veio de
+    // importação. `set null` para apagar o lote não levar a biblioteca junto.
+    importBatchId: uuid("import_batch_id").references(() => importBatches.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -68,6 +73,9 @@ export const userTitles = pgTable(
       // (`nulls last`) impediria o índice de entregar a ordem pronta.
       t.updatedAt.desc().nullsFirst(),
     ),
+    index("user_titles_import_batch_idx")
+      .on(t.importBatchId)
+      .where(sql`${t.importBatchId} is not null`),
     ownRowsOnly("user_titles", t.userId),
   ],
 );
@@ -91,6 +99,11 @@ export const userEpisodeProgress = pgTable(
     // Data mais recente do histórico com dia conhecido (precisão `exact` ou
     // `day`); nulo se não houver. Datas por mês ou ano ficam só no histórico.
     watchedAt: timestamp("watched_at", { withTimezone: true }),
+    // Lote de importação que criou a linha (#221); nulo se não veio de
+    // importação. `set null` para apagar o lote não levar a biblioteca junto.
+    importBatchId: uuid("import_batch_id").references(() => importBatches.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -98,6 +111,9 @@ export const userEpisodeProgress = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.episodeId] }),
     index("user_episode_progress_user_title_idx").on(t.userId, t.titleId),
+    index("user_episode_progress_import_batch_idx")
+      .on(t.importBatchId)
+      .where(sql`${t.importBatchId} is not null`),
     ownRowsOnly("user_episode_progress", t.userId),
   ],
 );
@@ -127,6 +143,15 @@ export const watchEvents = pgTable(
     watchedAt: timestamp("watched_at", { withTimezone: true }),
     watchedAtPrecision: text("watched_at_precision").notNull(),
     source: text("source").notNull(),
+    // Lote de importação que criou a linha (#221); nulo se não veio de
+    // importação. `set null` para apagar o lote não levar a biblioteca junto.
+    importBatchId: uuid("import_batch_id").references(() => importBatches.id, {
+      onDelete: "set null",
+    }),
+    // Chave de origem do item importado (ex.: `tvtime:ep:123`), única por
+    // usuário: reimportar o mesmo item, do mesmo arquivo ou de outro formato
+    // com o mesmo id, não duplica. Nula fora de importação.
+    externalRef: text("external_ref"),
     // Check-in (Plano v2, decisão 21): nota do episódio ou filme, 1 a 10
     // (7 = 3,5★). Emoção e personagem favorito entram com as tabelas deles.
     ratingHalfStars: smallint("rating_half_stars"),
@@ -146,6 +171,17 @@ export const watchEvents = pgTable(
       sql`(${t.watchedAt} is null) = (${t.watchedAtPrecision} = 'unknown')`,
     ),
     check("watch_events_source", inList(t.source, WATCH_EVENT_SOURCES)),
+    check(
+      "watch_events_external_ref",
+      sql`${t.externalRef} is null or char_length(${t.externalRef}) between 1 and ${sql.raw(String(IMPORT_EXTERNAL_REF_MAX))}`,
+    ),
+    uniqueIndex("watch_events_user_external_ref_uniq")
+      .on(t.userId, t.externalRef)
+      .where(sql`${t.externalRef} is not null`),
+    // Desfazer um lote acha o que ele criou.
+    index("watch_events_import_batch_idx")
+      .on(t.importBatchId)
+      .where(sql`${t.importBatchId} is not null`),
     check(
       "watch_events_rating",
       sql`${t.ratingHalfStars} is null or ${t.ratingHalfStars} between 1 and 10`,

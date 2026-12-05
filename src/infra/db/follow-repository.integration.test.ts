@@ -123,9 +123,7 @@ describe("seguir contra o banco", () => {
         followUser(deps(t), { id: me }, { profileId: owner.id }),
       );
       const remove = (by: string, followerId = me) =>
-        run(tx, by, (t) =>
-          removeFollower(deps(t), { id: by }, { followerId }),
-        );
+        run(tx, by, (t) => removeFollower(deps(t), { id: by }, { followerId }));
       // Pendente não é seguidor: nada some.
       expect(await remove(owner.id)).toMatchObject({
         value: { removed: false },
