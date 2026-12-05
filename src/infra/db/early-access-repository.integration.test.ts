@@ -117,7 +117,18 @@ describe("acesso antecipado nos casos de uso, com o banco real", () => {
       await tx
         .insert(earlyAccessMembers)
         .values([a, b, c].map((userId) => ({ userId, source: "manual" })));
-      for (const id of [a, b, c]) {
+      // Quem já está no programa não gera pedido: os pedidos vêm de outras
+      // três pessoas, uma delas de perfil privado.
+      const solicitantes = [
+        await createUser(tx),
+        await createUser(tx),
+        await createUser(tx),
+      ];
+      await tx
+        .update(profiles)
+        .set({ isPrivate: true })
+        .where(eq(profiles.id, solicitantes[0]));
+      for (const id of solicitantes) {
         await com(tx, id, (d) => requestAccess(d, { id }));
       }
 
