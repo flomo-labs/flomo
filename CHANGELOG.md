@@ -51,6 +51,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- "O que há de novo": contas criadas antes do recurso, que já tinham concluído a configuração, passam a ver o diálogo na primeira entrada depois da atualização; antes elas nunca o viam (#491).
 - Sugestões da busca: digitar "harr" mostrava "Nenhum título encontrado" porque a primeira página da busca trazia sobretudo pessoas. As sugestões agora buscam filmes e séries separadamente e ordenam pelo título mais próximo do que foi digitado, depois pela ordem do TMDB (#442).
 - Menu "⋯" dos resultados da busca: o foco do teclado e do leitor de tela não se perde mais depois de uma ação (ele volta ao menu, ou ao "+" quando o título sai da biblioteca), e o botão de situação e o menu não agem mais ao mesmo tempo (#444).
 - Comentários de outras pessoas: o nome e a foto de quem comenta aparecem também quando o perfil é privado e você já foi aceito como seguidor; quem não segue continua sem ver o comentário (#382).
