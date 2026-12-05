@@ -1,3 +1,4 @@
+import type { ProfileSummary } from "@/domain/early-access/ports";
 import type messages from "@/messages/pt-BR.json";
 
 export type AdminLabels = (typeof messages)["acessoAntecipado"]["admin"];
@@ -10,11 +11,13 @@ export function fill(text: string, values: Record<string, string | number>) {
   );
 }
 
-// Nome de quem aparece nas listas da administração. Perfil privado não mostra
-// handle a quem administra: o começo do id diferencia as linhas.
+// Nome para o leitor de tela e os avisos: nome exibido, senão nome de usuário;
+// sem perfil, o começo do id (para as linhas não ficarem idênticas).
 export function personName(
-  person: { userId: string; handle: string | null },
+  person: { userId: string; profile: ProfileSummary | null },
   labels: AdminLabels,
 ) {
-  return person.handle ?? `${labels.noHandle} (${person.userId.slice(0, 8)})`;
+  const { profile } = person;
+  if (profile) return profile.displayName ?? profile.handle;
+  return `${labels.noHandle} (${person.userId.slice(0, 8)})`;
 }

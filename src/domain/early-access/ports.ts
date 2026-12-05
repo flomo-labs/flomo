@@ -2,10 +2,18 @@ import type { FeatureState } from "@/contracts/early-access";
 
 export type AccessRequestStatus = "pending" | "approved" | "denied";
 
+// Resumo de perfil para quem administra: o mínimo para saber quem é a pessoa
+// (nunca bio, e-mail ou outros campos). Vale também para perfil privado.
+export type ProfileSummary = {
+  handle: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+};
+
 export type AccessRequest = {
   userId: string;
-  // Só quando o perfil é visível a quem administra (RLS); senão `null`.
-  handle: string | null;
+  // `null` só se a conta já não tem perfil.
+  profile: ProfileSummary | null;
   status: AccessRequestStatus;
   createdAt: Date;
 };
@@ -14,8 +22,7 @@ export type MemberSource = "manual" | "request" | "invite";
 
 export type EarlyAccessMember = {
   userId: string;
-  // Só quando o perfil é visível a quem administra (RLS); senão `null`.
-  handle: string | null;
+  profile: ProfileSummary | null;
   source: MemberSource;
   createdAt: Date;
 };

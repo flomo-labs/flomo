@@ -2,13 +2,15 @@
 
 import { toast } from "sonner";
 import { decideRequest } from "@/app/_early-access/actions";
+import type { ProfileSummary } from "@/domain/early-access/ports";
 import { Button } from "@/components/ui/button";
+import { PersonIdentity } from "./person-identity";
 import { fill, personName, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type RequestItem = {
   userId: string;
-  handle: string | null;
+  profile: ProfileSummary | null;
   createdAt: Date;
 };
 
@@ -48,9 +50,7 @@ export function RequestQueue({
             key={item.userId}
             className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
           >
-            <span className="min-w-0 flex-1 font-medium break-words">
-              {name}
-            </span>
+            <PersonIdentity profile={item.profile} fallbackName={name} />
             <span className="flex gap-2">
               <Button
                 size="sm"

@@ -2,13 +2,15 @@
 
 import { toast } from "sonner";
 import { revokeAccess } from "@/app/_early-access/actions";
+import type { ProfileSummary } from "@/domain/early-access/ports";
 import { Button } from "@/components/ui/button";
+import { PersonIdentity } from "./person-identity";
 import { fill, personName, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type MemberItem = {
   userId: string;
-  handle: string | null;
+  profile: ProfileSummary | null;
   source: "manual" | "request" | "invite";
   createdAt: Date;
 };
@@ -43,12 +45,11 @@ export function MemberList({
             key={member.userId}
             className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
           >
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium break-words">{name}</span>
+            <PersonIdentity profile={member.profile} fallbackName={name}>
               <span className="text-sm text-muted-foreground">
                 {sourceLabel[member.source]}
               </span>
-            </span>
+            </PersonIdentity>
             <Button
               size="sm"
               variant="outline"

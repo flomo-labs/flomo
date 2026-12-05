@@ -4,6 +4,7 @@ import type {
   AccessRequestStatus,
   EarlyAccessRepository,
   MemberSource,
+  ProfileSummary,
 } from "@/domain/early-access/ports";
 import type { Tx } from "./client";
 import {
@@ -11,7 +12,6 @@ import {
   earlyAccessFeatures,
   earlyAccessMembers,
   earlyAccessRequests,
-  profiles,
 } from "./schema";
 
 // Sem letras e números que se confundem (0/O, 1/I), 32 símbolos: um byte
@@ -35,6 +35,33 @@ function pgCode(error: unknown): string | undefined {
   const e = error as { code?: unknown; cause?: { code?: unknown } };
   const code = e.cause?.code ?? e.code;
   return typeof code === "string" ? code : undefined;
+}
+
+// Nome, nome de usuário e foto que quem administra vê de qualquer perfil,
+// também privado (`app.admin_profile_summaries`, migration 0045, só admin; no
+// máximo 200 ids por chamada, por isso em lotes).
+async function loadProfileSummaries(
+  tx: Tx,
+  ids: string[],
+): Promise<Map<string, ProfileSummary>> {
+  const map = new Map<string, ProfileSummary>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const batch = ids.slice(i, i + 200);
+    const rows = await tx.execute<{
+      id: string;
+      handle: string;
+      display_name: string | null;
+      avatar_url: string | null;
+    }>(sql`select * from app.admin_profile_summaries(${batch}::uuid[])`);
+    for (const r of rows) {
+      map.set(r.id, {
+        handle: r.handle,
+        displayName: r.display_name,
+        avatarUrl: r.avatar_url,
+      });
+    }
+  }
+  return map;
 }
 
 // Recebe a transação do `withUser`, nunca o cliente direto (ADR-003). Quem pode
@@ -120,14 +147,16 @@ export function createEarlyAccessRepository(tx: Tx): EarlyAccessRepository {
           userId: earlyAccessMembers.userId,
           source: earlyAccessMembers.source,
           createdAt: earlyAccessMembers.createdAt,
-          handle: profiles.handle,
         })
         .from(earlyAccessMembers)
-        .leftJoin(profiles, eq(profiles.id, earlyAccessMembers.userId))
         .orderBy(desc(earlyAccessMembers.createdAt));
+      const profilesById = await loadProfileSummaries(
+        tx,
+        rows.map((r) => r.userId),
+      );
       return rows.map((r) => ({
         userId: r.userId,
-        handle: r.handle,
+        profile: profilesById.get(r.userId) ?? null,
         source: r.source as MemberSource,
         createdAt: r.createdAt,
       }));
@@ -164,15 +193,17 @@ export function createEarlyAccessRepository(tx: Tx): EarlyAccessRepository {
           userId: earlyAccessRequests.userId,
           status: earlyAccessRequests.status,
           createdAt: earlyAccessRequests.createdAt,
-          handle: profiles.handle,
         })
         .from(earlyAccessRequests)
-        .leftJoin(profiles, eq(profiles.id, earlyAccessRequests.userId))
         .where(eq(earlyAccessRequests.status, "pending"))
         .orderBy(earlyAccessRequests.createdAt);
+      const profilesById = await loadProfileSummaries(
+        tx,
+        rows.map((r) => r.userId),
+      );
       return rows.map((r) => ({
         userId: r.userId,
-        handle: r.handle,
+        profile: profilesById.get(r.userId) ?? null,
         status: r.status as AccessRequestStatus,
         createdAt: r.createdAt,
       }));
