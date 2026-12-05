@@ -44,6 +44,9 @@ export const createInviteCodeInputSchema = z.object({
   expiresAt: z.iso
     .datetime({ offset: true })
     .transform((value) => new Date(value))
+    .refine((date) => date.getTime() > Date.now(), {
+      message: "A validade precisa ser no futuro.",
+    })
     .optional(),
 });
 

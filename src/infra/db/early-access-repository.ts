@@ -28,8 +28,12 @@ function hashCode(normalized: string): string {
   return createHash("sha256").update(normalized).digest("hex");
 }
 
+// O código do Postgres vem em `cause` (erro do Drizzle) ou no próprio erro.
 function pgCode(error: unknown): string | undefined {
-  return (error as { cause?: { code?: string } }).cause?.code;
+  if (typeof error !== "object" || error === null) return undefined;
+  const e = error as { code?: unknown; cause?: { code?: unknown } };
+  const code = e.cause?.code ?? e.code;
+  return typeof code === "string" ? code : undefined;
 }
 
 // Recebe a transação do `withUser`, nunca o cliente direto (ADR-003). Quem pode
@@ -107,6 +111,15 @@ export function createEarlyAccessRepository(tx: Tx): EarlyAccessRepository {
       await tx
         .delete(earlyAccessMembers)
         .where(eq(earlyAccessMembers.userId, userId));
+    },
+
+    async isMember(userId) {
+      const [row] = await tx
+        .select({ userId: earlyAccessMembers.userId })
+        .from(earlyAccessMembers)
+        .where(eq(earlyAccessMembers.userId, userId))
+        .limit(1);
+      return Boolean(row);
     },
 
     async getRequest(userId) {

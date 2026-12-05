@@ -52,6 +52,8 @@ export interface EarlyAccessRepository {
   grantByEmail(email: string): Promise<void>;
   revoke(userId: string): Promise<void>;
 
+  // Quem está no programa só enxerga a própria linha (RLS).
+  isMember(userId: string): Promise<boolean>;
   getRequest(userId: string): Promise<AccessRequestStatus | null>;
   // Um pedido por pessoa; repetir não cria outro.
   createRequest(userId: string): Promise<void>;

@@ -160,6 +160,16 @@ describe("pedido de acesso", () => {
     ).toMatchObject({ ok: false, error: { code: "ALREADY_DECIDED" } });
   });
 
+  it("quem já está no programa não cria pedido", async () => {
+    const { deps, state } = mundo(PESSOA);
+    state.members.add(PESSOA);
+    expect(await requestAccess(deps, { id: PESSOA })).toEqual({
+      ok: true,
+      value: { status: "approved" },
+    });
+    expect(state.requests.has(PESSOA)).toBe(false);
+  });
+
   it("admin não decide o próprio pedido", async () => {
     const { deps } = mundo(ADMIN);
     expect(
@@ -236,6 +246,7 @@ describe("código de convite", () => {
       { maxUses: 0 },
       { maxUses: 5000 },
       { maxUses: 1, expiresAt: "ontem" },
+      { maxUses: 1, expiresAt: "2020-01-01T00:00:00Z" },
     ]) {
       expect(await createInviteCode(deps, { id: ADMIN }, input)).toMatchObject({
         ok: false,

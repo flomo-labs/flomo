@@ -75,6 +75,9 @@ export function createFakeEarlyAccess(world: {
       async revoke(userId) {
         members.delete(userId);
       },
+      async isMember(userId) {
+        return members.has(userId);
+      },
       async getRequest(userId) {
         return requests.get(userId) ?? null;
       },

@@ -155,6 +155,10 @@ export async function requestAccess(
 ): Promise<Result<{ status: AccessRequestStatus }, never>> {
   const current = await deps.earlyAccess.getRequest(user.id);
   if (current) return ok({ status: current });
+  // Quem já está no programa (liberado ou por código) não precisa pedir.
+  if (await deps.earlyAccess.isMember(user.id)) {
+    return ok({ status: "approved" });
+  }
   await deps.earlyAccess.createRequest(user.id);
   return ok({ status: "pending" });
 }
