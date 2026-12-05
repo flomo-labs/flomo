@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Para quem desenvolve
+
+- Migration nova (`0042`, base do acesso antecipado por usuário: papéis, funcionalidades, programa, pedidos, códigos de convite e auditoria; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração. Em produção, o workflow "Migrations (produção)" aplica ao mesclar na `main` (#449).
+
 ## [0.13.0] - 2026-12-05
 
 ### Adicionado
