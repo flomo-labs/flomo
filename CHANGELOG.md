@@ -10,6 +10,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Migration nova (`0042`, base do acesso antecipado por usuário: papéis, funcionalidades, programa, pedidos, códigos de convite e auditoria; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração. Em produção, o workflow "Migrations (produção)" aplica ao mesclar na `main` (#449).
 - Migration nova (`0043`, resgate de código, liberação por e-mail, limite de tentativas e auditoria das funcionalidades; aditiva). Cada ambiente grava por SQL os valores de `early_access_limits` (sem linha, o resgate é recusado); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração (#449).
+- Migration nova (`0044`, ajustes do resgate de código e da liberação por e-mail; só troca o corpo de duas funções); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração (#449).
 
 ## [0.13.0] - 2026-12-05
 

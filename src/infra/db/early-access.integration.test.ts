@@ -467,6 +467,46 @@ describe("acesso antecipado: resgate de código", () => {
     }));
 });
 
+describe("acesso antecipado: ajustes da 0044", () => {
+  it("resgate aceita o hash em maiúsculas e responde false para quem não tem perfil", () =>
+    inRollback(async (tx) => {
+      await limite(tx);
+      const pessoa = await createUser(tx);
+      await tx
+        .insert(earlyAccessCodes)
+        .values({ codeHash: sha("bom"), maxUses: 1 });
+      const rows = await asUser(tx, pessoa, (utx) =>
+        utx.execute(
+          sql`select app.early_access_redeem(${" " + sha("bom").toUpperCase() + " "}) as ok`,
+        ),
+      );
+      expect((rows[0] as { ok: boolean }).ok).toBe(true);
+      // Sem perfil: nada de erro de chave estrangeira.
+      const semPerfil = "00000000-0000-4000-8000-000000000999";
+      const r = await asUser(tx, semPerfil, (utx) =>
+        utx.execute(sql`select app.early_access_redeem(${sha("bom")}) as ok`),
+      );
+      expect((r[0] as { ok: boolean }).ok).toBe(false);
+    }));
+
+  it("e-mail sem conta deixa registro de auditoria sem o e-mail", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      await asUser(tx, adm, (utx) =>
+        utx.execute(
+          sql`select app.early_access_grant_by_email('ninguem@nao-existe.test')`,
+        ),
+      );
+      const linhas = await tx.select().from(earlyAccessAudit);
+      expect(linhas).toHaveLength(1);
+      expect(linhas[0]).toMatchObject({
+        action: "grant_by_email_no_account",
+        actorId: adm,
+        ref: null,
+      });
+    }));
+});
+
 describe("acesso antecipado: liberação por e-mail e ajustes", () => {
   it("só admin libera por e-mail; e-mail inexistente não faz nada nem avisa", () =>
     inRollback(async (tx) => {
