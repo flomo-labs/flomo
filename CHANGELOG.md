@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.13.0] - 2026-12-05
+
 ### Adicionado
 
 - Denunciar: cada comentário e cada perfil de outra pessoa ganham o botão "Denunciar", que abre um e-mail ao contato do Flomo já com assunto, endereço da página e identificação do conteúdo preenchidos; é o canal mínimo até a moderação completa (#483).
@@ -183,7 +185,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/v0.12.4...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.13.0...HEAD
+[0.13.0]: https://github.com/flomo-labs/flomo/compare/v0.12.4...0.13.0
 [0.12.4]: https://github.com/flomo-labs/flomo/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/flomo-labs/flomo/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/flomo-labs/flomo/compare/v0.12.1...v0.12.2
