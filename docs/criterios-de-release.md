@@ -12,8 +12,8 @@ Fluxo de uma funcionalidade nova:
 
 Dois portões de release, nesta ordem:
 
-1. **Portão 1: PR único `develop` para `main`** (ponte). Leva à produção o que já existe, sem regressão. Referências: #393, #394.
-2. **Portão 2: lançamento 1.0.0.** Marco de produto com os itens legais e de negócio (idade, consentimento, licença, moderação) que precisam estar prontos antes de anúncios, assinaturas e divulgação ampla. Só depois do portão 1.
+1. **Portão 1: PR único `develop` para `main`** (ponte). Leva à produção o que já existe, sem regressão. Referências: #393, #394. Já cumprido; desde 2026-12-05 a lista abaixo é só histórico.
+2. **Portão 2: lançamento 1.0.0.** Marco de produto com os itens legais e de negócio (idade, consentimento, licença, moderação) que precisam estar prontos antes de anúncios, assinaturas e divulgação ampla. Só depois do portão 1, que já foi cumprido.
 
 O número da versão **não** é definido aqui: quem decide a release o escolhe na hora de mesclar (ver [versionamento.md](versionamento.md)). Tags oficiais novas não têm prefixo `v` (por exemplo `1.0.0`); as tags antigas (`v0.12.4`, `v0.13.0-beta.N`) ficam como estão.
 
