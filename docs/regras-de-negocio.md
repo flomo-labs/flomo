@@ -93,6 +93,7 @@ Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem est�
 - **Resgate de código:** a pessoa envia o código; código inexistente, desativado, vencido ou esgotado dão a mesma resposta, e quem já está no programa não gasta uso. Há limite de tentativas por pessoa (o valor fica no banco de cada ambiente, não no repositório); sem limite configurado o resgate é recusado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Liberação por e-mail:** só quem administra; e-mail sem conta não faz nada e não é revelado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Quem fez consta:** liberar, decidir pedido e criar código só valem em nome de quem está logado; mudar o estado de uma funcionalidade também é auditado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
+- **Telas (#450):** a administração fica em `/admin` (seção Acesso antecipado), só para quem tem cargo; quem não tem recebe "não encontrado". Cada página e cada ação conferem o cargo no servidor, além do banco. Lá se muda o estado de cada funcionalidade, se vê quem está no programa (e se revoga), se aprovam ou recusam pedidos e se criam e desativam códigos. A pessoa comum pede acesso e resgata código em Configurações > Acesso antecipado, com mensagem única para código recusado. [`src/app/_early-access/`](../src/app/_early-access/)
 
 ## Moderação e segurança entre usuários _(prevista)_
 

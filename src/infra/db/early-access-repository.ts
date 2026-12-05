@@ -3,6 +3,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import type {
   AccessRequestStatus,
   EarlyAccessRepository,
+  MemberSource,
 } from "@/domain/early-access/ports";
 import type { Tx } from "./client";
 import {
@@ -111,6 +112,25 @@ export function createEarlyAccessRepository(tx: Tx): EarlyAccessRepository {
       await tx
         .delete(earlyAccessMembers)
         .where(eq(earlyAccessMembers.userId, userId));
+    },
+
+    async listMembers() {
+      const rows = await tx
+        .select({
+          userId: earlyAccessMembers.userId,
+          source: earlyAccessMembers.source,
+          createdAt: earlyAccessMembers.createdAt,
+          handle: profiles.handle,
+        })
+        .from(earlyAccessMembers)
+        .leftJoin(profiles, eq(profiles.id, earlyAccessMembers.userId))
+        .orderBy(desc(earlyAccessMembers.createdAt));
+      return rows.map((r) => ({
+        userId: r.userId,
+        handle: r.handle,
+        source: r.source as MemberSource,
+        createdAt: r.createdAt,
+      }));
     },
 
     async isMember(userId) {

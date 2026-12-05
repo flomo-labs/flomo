@@ -10,6 +10,16 @@ export type AccessRequest = {
   createdAt: Date;
 };
 
+export type MemberSource = "manual" | "request" | "invite";
+
+export type EarlyAccessMember = {
+  userId: string;
+  // Só quando o perfil é visível a quem administra (RLS); senão `null`.
+  handle: string | null;
+  source: MemberSource;
+  createdAt: Date;
+};
+
 export type EarlyAccessFeature = {
   key: string;
   name: string;
@@ -52,6 +62,8 @@ export interface EarlyAccessRepository {
   grantByEmail(email: string): Promise<void>;
   revoke(userId: string): Promise<void>;
 
+  // Quem está no programa (só quem administra enxerga todos; RLS).
+  listMembers(): Promise<EarlyAccessMember[]>;
   // Quem está no programa só enxerga a própria linha (RLS).
   isMember(userId: string): Promise<boolean>;
   getRequest(userId: string): Promise<AccessRequestStatus | null>;

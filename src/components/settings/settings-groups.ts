@@ -18,4 +18,9 @@ export const SETTINGS_GROUPS = [
     label: "Privacidade",
     description: "Pessoas bloqueadas",
   },
+  {
+    href: "/configuracoes/acesso-antecipado",
+    label: "Acesso antecipado",
+    description: "Pedir acesso ou usar um código de convite",
+  },
 ] as const;

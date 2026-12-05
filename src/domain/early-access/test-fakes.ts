@@ -75,6 +75,14 @@ export function createFakeEarlyAccess(world: {
       async revoke(userId) {
         members.delete(userId);
       },
+      async listMembers() {
+        return [...members].map((userId) => ({
+          userId,
+          handle: null,
+          source: "manual" as const,
+          createdAt: new Date(0),
+        }));
+      },
       async isMember(userId) {
         return members.has(userId);
       },

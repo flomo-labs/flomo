@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Acesso antecipado, telas: área de administração em `/admin` (só para quem tem cargo) com o estado de cada funcionalidade, as pessoas do programa, os pedidos de acesso e os códigos de convite; e, em Configurações, "Acesso antecipado" para pedir acesso e usar um código de convite. Sem selo no restante do app (#450).
+
 ### Para quem desenvolve
 
 - Acesso antecipado por usuário, camada de back: regra de decisão, contratos, casos de uso e repositório (sem tela nem rota ainda); a funcionalidade nova passa a poder entrar na `main` desligada (#449).
