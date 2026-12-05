@@ -309,6 +309,13 @@
       "when": 1796456661093,
       "tag": "0043_acesso_antecipado_funcoes",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796487410660,
+      "tag": "0044_acesso_antecipado_ajustes",
+      "breakpoints": true
     }
   ]
 }
