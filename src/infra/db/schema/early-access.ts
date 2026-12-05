@@ -1,0 +1,283 @@
+import { sql } from "drizzle-orm";
+import {
+  bigserial,
+  boolean,
+  check,
+  index,
+  integer,
+  pgPolicy,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { authenticatedRole } from "drizzle-orm/supabase";
+import { profiles } from "./profiles";
+import { currentUserId } from "./rls";
+
+// Ponteiros para quem fez algo (`granted_by`, `decided_by`, `created_by` e,
+// na auditoria, `actor_id` e `target_user_id`) são uuid sem chave estrangeira,
+// como os registros de retenção do ADR-003, seção 9: com FK em cascata, apagar
+// a conta de quem administra apagaria o que a pessoa criou e o histórico; com
+// `set null`, o teste de exclusão de conta exige cascata. O id fica solto, sem
+// dado pessoal ligado a ele depois da exclusão.
+//
+// Acesso antecipado por usuário (#449): funcionalidade nova entra na `main`
+// desligada e só quem está no programa a vê, com a mesma conta e os mesmos
+// dados de produção. Modelo de programa único (decisão do Renato,
+// 2026-12-05): cada funcionalidade tem um estado (`off`, `early_access` ou
+// `all`) e quem está em `early_access_members` vê todas as de
+// `early_access`. Sem selo para o usuário.
+//
+// A decisão "está liberada para esta pessoa?" é de `app.feature_enabled(key)`,
+// que lê as tabelas abaixo (security definer); as policies fecham o acesso
+// direto, então só quem administra lê ou grava, e a pessoa comum só lê a
+// própria linha de membro e a de pedido.
+
+// Quem administra: `app.is_admin()` (security definer, ver a migration).
+// Sempre como subquery, como `currentUserId`.
+export const isAdmin = sql`(select app.is_admin())`;
+
+// Papéis de quem administra o Flomo (ADR-003, seção 8). Sem policy de escrita:
+// o papel é concedido à mão, por SQL na produção (sem dado pessoal no
+// repositório). A #468 e a moderação (#89) reaproveitam a tabela.
+export const userRoles = pgTable(
+  "user_roles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("user_roles_role", sql`${t.role} in ('admin')`),
+    pgPolicy("user_roles_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+  ],
+);
+
+// Funcionalidades com acesso antecipado. `key` é a chave usada no código.
+export const earlyAccessFeatures = pgTable(
+  "early_access_features",
+  {
+    key: text("key").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    // `off` (padrão): ninguém vê; `early_access`: só o programa; `all`:
+    // liberada a todos (fim da janela de 14 dias).
+    state: text("state").notNull().default("off"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Mantido pelo trigger app.set_updated_at.
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "early_access_features_key",
+      sql`${t.key} ~ '^[a-z][a-z0-9-]{1,39}$'`,
+    ),
+    check(
+      "early_access_features_name",
+      sql`char_length(${t.name}) between 1 and 80`,
+    ),
+    check(
+      "early_access_features_description",
+      sql`${t.description} is null or char_length(${t.description}) between 1 and 300`,
+    ),
+    check(
+      "early_access_features_state",
+      sql`${t.state} in ('off', 'early_access', 'all')`,
+    ),
+    pgPolicy("early_access_features_admin_all", {
+      for: "all",
+      to: authenticatedRole,
+      using: isAdmin,
+      withCheck: isAdmin,
+    }),
+  ],
+);
+
+// Quem está no programa. `source` diz como entrou; `granted_by` é quem
+// liberou (nulo se foi por código de convite ou se a pessoa saiu).
+export const earlyAccessMembers = pgTable(
+  "early_access_members",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    grantedBy: uuid("granted_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "early_access_members_source",
+      sql`${t.source} in ('manual', 'request', 'invite')`,
+    ),
+    pgPolicy("early_access_members_select_own_or_admin", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
+    }),
+    pgPolicy("early_access_members_admin_insert", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: isAdmin,
+    }),
+    pgPolicy("early_access_members_admin_delete", {
+      for: "delete",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
+  ],
+);
+
+// Pedidos de acesso: um por pessoa. Nasce `pending`; quem administra aprova
+// ou recusa, nunca o próprio pedido.
+export const earlyAccessRequests = pgTable(
+  "early_access_requests",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("pending"),
+    decidedBy: uuid("decided_by"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "early_access_requests_status",
+      sql`${t.status} in ('pending', 'approved', 'denied')`,
+    ),
+    // Pendente não tem decisão; decidido tem data.
+    check(
+      "early_access_requests_decided",
+      sql`(${t.status} = 'pending') = (${t.decidedAt} is null)`,
+    ),
+    pgPolicy("early_access_requests_select_own_or_admin", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
+    }),
+    pgPolicy("early_access_requests_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId} and ${t.status} = 'pending' and ${t.decidedBy} is null and ${t.decidedAt} is null`,
+    }),
+    pgPolicy("early_access_requests_admin_update", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${isAdmin} and ${t.userId} <> ${currentUserId}`,
+      withCheck: sql`${isAdmin} and ${t.userId} <> ${currentUserId}`,
+    }),
+  ],
+);
+
+// Códigos de convite. Só o hash (SHA-256 em hexadecimal) do código é
+// guardado; o texto aparece uma única vez, na criação, para quem administra.
+export const earlyAccessCodes = pgTable(
+  "early_access_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    codeHash: text("code_hash").notNull().unique(),
+    maxUses: integer("max_uses").notNull(),
+    usedCount: integer("used_count").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    active: boolean("active").notNull().default(true),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("early_access_codes_hash", sql`${t.codeHash} ~ '^[0-9a-f]{64}$'`),
+    check("early_access_codes_max_uses", sql`${t.maxUses} between 1 and 1000`),
+    check(
+      "early_access_codes_used_count",
+      sql`${t.usedCount} between 0 and ${t.maxUses}`,
+    ),
+    pgPolicy("early_access_codes_admin_select", {
+      for: "select",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
+    pgPolicy("early_access_codes_admin_insert", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: isAdmin,
+    }),
+    // Só dá para desativar ou mudar limite e validade; o resgate (contagem)
+    // passa por função própria.
+    pgPolicy("early_access_codes_admin_update", {
+      for: "update",
+      to: authenticatedRole,
+      using: isAdmin,
+      withCheck: isAdmin,
+    }),
+  ],
+);
+
+// Quem resgatou qual código. Gravado só pela função de resgate; leitura de
+// quem administra.
+export const earlyAccessRedemptions = pgTable(
+  "early_access_redemptions",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    codeId: uuid("code_id")
+      .notNull()
+      .references(() => earlyAccessCodes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("early_access_redemptions_code_idx").on(t.codeId),
+    pgPolicy("early_access_redemptions_admin_select", {
+      for: "select",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
+  ],
+);
+
+// Auditoria simples: quem liberou, revogou, decidiu ou criou o quê e quando.
+// Preenchida por gatilhos (security definer); só quem administra lê. `actor`
+// nulo = ação do sistema (ex.: resgate de código).
+export const earlyAccessAudit = pgTable(
+  "early_access_audit",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    actorId: uuid("actor_id"),
+    action: text("action").notNull(),
+    targetUserId: uuid("target_user_id"),
+    ref: text("ref"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("early_access_audit_created_idx").on(t.createdAt),
+    pgPolicy("early_access_audit_admin_select", {
+      for: "select",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
+  ],
+);

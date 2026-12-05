@@ -79,6 +79,18 @@ Na dúvida, não entra: registre no plano privado e decida com a dupla. Quem rev
 - **Privacidade:** cada usuário só vê e altera a própria biblioteca, o próprio progresso e o próprio histórico; ainda não há biblioteca visível no perfil. Policies em [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
 - **Catálogo protegido:** o banco recusa apagar título ou episódio que esteja na biblioteca ou no histórico de alguém. [`drizzle/0004_library.sql`](../drizzle/0004_library.sql)
 
+## Acesso antecipado (#449)
+
+Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem está no programa de acesso antecipado, com a mesma conta e os mesmos dados de produção; depois da janela de testes, a todos. Não há selo nem etiqueta para o usuário.
+
+- **Desligada por padrão:** cada funcionalidade tem um estado (`off`, `early_access` ou `all`). Sem linha, ou em `off`, ninguém a vê, nem quem administra. Em `early_access` vê quem está no programa; em `all`, todas as pessoas. A decisão é do banco (`app.feature_enabled`), não da interface. [`drizzle/0042_acesso_antecipado.sql`](../drizzle/0042_acesso_antecipado.sql)
+- **Programa único:** quem está no programa vê todas as funcionalidades em `early_access`; não há liberação por funcionalidade. Revogar vale na consulta seguinte. [`drizzle/0042_acesso_antecipado.sql`](../drizzle/0042_acesso_antecipado.sql)
+- **Quem administra:** só o papel `admin` libera, revoga, decide pedidos e cria ou desativa códigos; a pessoa comum não lê nem grava essas tabelas, só o próprio papel, a própria linha de programa e o próprio pedido. O papel é concedido à mão, por SQL, em cada ambiente. [`src/infra/db/schema/early-access.ts`](../src/infra/db/schema/early-access.ts)
+- **Pedido de acesso:** um por pessoa, nasce pendente; quem administra aprova ou recusa, nunca o próprio pedido. [`src/infra/db/schema/early-access.ts`](../src/infra/db/schema/early-access.ts)
+- **Código de convite:** só o hash do código é guardado; tem limite de usos e validade opcional. A contagem de usos não é editável por fora do resgate. [`src/infra/db/schema/early-access.ts`](../src/infra/db/schema/early-access.ts)
+- **Auditoria:** liberar, revogar, pedido e código geram registro de quem fez e quando, lido só por quem administra; os ids ficam sem chave estrangeira, para sobreviverem à exclusão de conta de quem administra. [`drizzle/0042_acesso_antecipado.sql`](../drizzle/0042_acesso_antecipado.sql)
+- _(prevista)_ Resgate de código com resposta genérica para código inválido, vencido ou esgotado, liberação por e-mail e limite de tentativas.
+
 ## Moderação e segurança entre usuários _(prevista)_
 
 - Qualquer usuário pode denunciar review, comentário, perfil ou lista, com motivo.

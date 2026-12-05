@@ -295,6 +295,13 @@
       "when": 1796442228570,
       "tag": "0041_backfill_versao_vista_contas_antigas",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796455808183,
+      "tag": "0042_acesso_antecipado",
+      "breakpoints": true
     }
   ]
 }

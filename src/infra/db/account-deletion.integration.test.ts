@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Tx } from "./client";
@@ -13,6 +14,10 @@ import {
   commentLikes,
   comments,
   discoverPreferences,
+  earlyAccessCodes,
+  earlyAccessMembers,
+  earlyAccessRedemptions,
+  earlyAccessRequests,
   episodes,
   follows,
   ratings,
@@ -20,6 +25,7 @@ import {
   seasons,
   titles,
   userEpisodeProgress,
+  userRoles,
   userTitles,
   watchEvents,
 } from "./schema";
@@ -114,7 +120,18 @@ async function seedEverything(tx: Tx, userId: string) {
       .insert(discoverPreferences)
       .values({ userId, hiddenIds: ["now_playing"] });
     await utx.insert(appVersionSeen).values({ userId, version: "0.12.4" });
+    await utx.insert(earlyAccessRequests).values({ userId });
   });
+
+  // Acesso antecipado: papel, programa e resgate de código só são gravados
+  // por quem administra ou pelo sistema, então entram direto na transação.
+  await tx.insert(userRoles).values({ userId, role: "admin" });
+  await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
+  const [code] = await tx
+    .insert(earlyAccessCodes)
+    .values({ codeHash: randomBytes(32).toString("hex"), maxUses: 5 })
+    .returning({ id: earlyAccessCodes.id });
+  await tx.insert(earlyAccessRedemptions).values({ codeId: code.id, userId });
 }
 
 // Os dois se seguem: cobre as duas colunas de `follows` (seguidor e seguido).
