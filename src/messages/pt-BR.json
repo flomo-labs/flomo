@@ -519,8 +519,6 @@
   },
   "acessoAntecipado": {
     "me": {
-      "sectionTitle": "Acesso antecipado",
-      "sectionDescription": "Algumas pessoas recebem funcionalidades novas antes das demais. Peça acesso ou use um código de convite.",
       "memberTitle": "Você está no acesso antecipado",
       "memberDescription": "Você já recebe as funcionalidades em teste. Elas aparecem sozinhas quando existirem.",
       "requestTitle": "Pedir acesso",
@@ -541,7 +539,6 @@
     },
     "admin": {
       "pageTitle": "Acesso antecipado",
-      "back": "Administração",
       "featuresTitle": "Funcionalidades",
       "featuresDescription": "Desligada: ninguém vê. Acesso antecipado: só quem está no programa vê. Para todos: todo mundo vê. A mudança vale na próxima requisição.",
       "featuresEmpty": "Nenhuma funcionalidade cadastrada ainda. Cada uma entra por migration quando é entregue.",
@@ -556,7 +553,7 @@
       "grantLabel": "Nome de usuário ou e-mail",
       "grantPlaceholder": "nome de usuário ou e-mail",
       "grantButton": "Liberar",
-      "granted": "Pedido de liberação enviado. Por e-mail, a resposta é a mesma exista ou não a conta.",
+      "granted": "Liberação registrada.",
       "grantNotFound": "Perfil não encontrado.",
       "grantInvalid": "Informe um nome de usuário ou e-mail válido.",
       "revoke": "Revogar",
@@ -595,7 +592,8 @@
       "deactivateAria": "Desativar código criado em {date}",
       "deactivated": "Código desativado.",
       "invalidCodeInput": "Informe um limite de usos entre 1 e 1000 e, se quiser, uma validade futura.",
-      "failed": "Não foi possível concluir agora. Tente de novo."
+      "failed": "Não foi possível concluir agora. Tente de novo.",
+      "close": "Fechar"
     }
   }
 }

@@ -24,7 +24,10 @@ export type InviteCodeItem = {
 };
 
 const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" }).format(date);
+  new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(date);
 
 // "AAAA BBBB CCCC": o código aparece em grupos de 4.
 const groupCode = (code: string) => code.match(/.{1,4}/g)?.join(" ") ?? code;
@@ -120,9 +123,18 @@ export function InviteCodeManager({
               {groupCode(newCode)}
             </code>
           </span>
-          <Button size="sm" variant="outline" onClick={() => copy(newCode)}>
-            {labels.copy}
-          </Button>
+          <span className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => copy(newCode)}>
+              {labels.copy}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setNewCode(null)}
+            >
+              {labels.close}
+            </Button>
+          </span>
         </div>
       ) : null}
 

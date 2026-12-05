@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { revokeAccess } from "@/app/_early-access/actions";
 import { Button } from "@/components/ui/button";
-import { fill, type AdminLabels } from "./labels";
+import { fill, personName, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type MemberItem = {
@@ -37,7 +37,7 @@ export function MemberList({
   return (
     <ul className="flex flex-col gap-2">
       {members.map((member) => {
-        const name = member.handle ?? labels.noHandle;
+        const name = personName(member, labels);
         return (
           <li
             key={member.userId}

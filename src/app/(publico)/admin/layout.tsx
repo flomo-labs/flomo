@@ -6,7 +6,7 @@ import { sectionsForRoles } from "@/domain/admin/sections";
 import { loadRoles } from "@/app/_early-access/admin";
 
 // Área de administração: sem cache, fora dos buscadores e só para quem tem
-// cargo. Quem não tem recebe "não encontrado", como numa rota inexistente.
+// cargo. Quem não tem vê a tela de "não encontrado" (o status HTTP pode ser 200, porque a checagem roda durante o streaming; nenhum dado de administração é enviado).
 // Cada página e cada ação conferem o cargo de novo (o layout sozinho não
 // protege Server Actions).
 export const metadata: Metadata = {

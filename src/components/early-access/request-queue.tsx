@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { decideRequest } from "@/app/_early-access/actions";
 import { Button } from "@/components/ui/button";
-import { fill, type AdminLabels } from "./labels";
+import { fill, personName, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type RequestItem = {
@@ -28,7 +28,7 @@ export function RequestQueue({
     );
   }
   function decide(item: RequestItem, decision: "approved" | "denied") {
-    const name = item.handle ?? labels.noHandle;
+    const name = personName(item, labels);
     run(
       () => decideRequest({ userId: item.userId, decision }),
       () =>
@@ -42,7 +42,7 @@ export function RequestQueue({
   return (
     <ul className="flex flex-col gap-2">
       {requests.map((item) => {
-        const name = item.handle ?? labels.noHandle;
+        const name = personName(item, labels);
         return (
           <li
             key={item.userId}
