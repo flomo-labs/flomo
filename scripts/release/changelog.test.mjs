@@ -38,6 +38,24 @@ describe("releaseNotes", () => {
     );
   });
 
+  it("não confunde versões com o mesmo prefixo", () => {
+    const text = "## [1.2.30] - x\n- errada\n\n## [1.2.3] - y\n- certa";
+    expect(releaseNotes(text, "1.2.3")).toBe("- certa");
+    expect(() => releaseNotes("## [1.2.3-rc.1] - x\n- a", "1.2.3")).toThrow(
+      /não tem a seção/,
+    );
+  });
+
+  it("aceita o título sem data e finais de linha CRLF", () => {
+    expect(releaseNotes("## [1.2.3]\r\n- a\r\n", "1.2.3")).toBe("- a");
+  });
+
+  it("rejeita versão fora do formato X.Y.Z", () => {
+    for (const version of ["", "1.2", "v1.2.3", "1.2.x", undefined]) {
+      expect(() => releaseNotes(changelog, version)).toThrow(/formato X\.Y\.Z/);
+    }
+  });
+
   it("falha quando a seção não existe ou está vazia", () => {
     expect(() => releaseNotes(changelog, "2.0.0")).toThrow(/não tem a seção/);
     expect(() =>

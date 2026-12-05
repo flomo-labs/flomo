@@ -13,6 +13,9 @@ export function isOfficialVersion(value) {
  * Lança erro se a seção não existe ou está vazia.
  */
 export function releaseNotes(changelog, version) {
+  if (!isOfficialVersion(version)) {
+    throw new Error(`A versão "${version}" não está no formato X.Y.Z.`);
+  }
   const lines = changelog.split(/\r?\n/);
   // Comparação de texto (sem RegExp): a versão não precisa de escape.
   const prefix = `## [${version}]`;
