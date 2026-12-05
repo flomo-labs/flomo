@@ -192,47 +192,54 @@ describe("exclusão de conta", () => {
       expect(columns.filter((col) => col.onDelete !== "c")).toEqual([]);
     }));
 
-  it("apagar o usuário não deixa nenhuma linha dele e preserva a de outro", () =>
-    inRollback(async (tx) => {
-      const owner = await createUser(tx);
-      const other = await createUser(tx);
-      await seedEverything(tx, owner);
-      await seedEverything(tx, other);
-      const bystander = await createUser(tx);
-      await followEachOther(tx, owner, other);
-      await followEachOther(tx, other, bystander);
-      const blocked = await createUser(tx);
-      await blockEachOther(tx, owner, blocked);
-      await blockEachOther(tx, other, blocked);
-      // Buscas recentes: o dono busca o outro e vice-versa; o outro e uma
-      // terceira pessoa também se buscam, para sobrar linha dele depois.
-      await searchedPeople(tx, [
-        [owner, other],
-        [other, owner],
-        [other, bystander],
-        [bystander, other],
-      ]);
-      const columns = await userColumns(tx);
+  // Monta duas contas completas por rede (cada insert é uma ida e volta ao
+  // banco remoto): o limite padrão de 5 s não basta desde que o acesso
+  // antecipado entrou na montagem (#450).
+  it(
+    "apagar o usuário não deixa nenhuma linha dele e preserva a de outro",
+    () =>
+      inRollback(async (tx) => {
+        const owner = await createUser(tx);
+        const other = await createUser(tx);
+        await seedEverything(tx, owner);
+        await seedEverything(tx, other);
+        const bystander = await createUser(tx);
+        await followEachOther(tx, owner, other);
+        await followEachOther(tx, other, bystander);
+        const blocked = await createUser(tx);
+        await blockEachOther(tx, owner, blocked);
+        await blockEachOther(tx, other, blocked);
+        // Buscas recentes: o dono busca o outro e vice-versa; o outro e uma
+        // terceira pessoa também se buscam, para sobrar linha dele depois.
+        await searchedPeople(tx, [
+          [owner, other],
+          [other, owner],
+          [other, bystander],
+          [bystander, other],
+        ]);
+        const columns = await userColumns(tx);
 
-      // O preparo cobre todas as tabelas: sem isso, "zero depois" não prova
-      // nada sobre uma tabela que nunca teve linha.
-      const before = await countsByTable(tx, columns, owner);
-      for (const [table, n] of Object.entries(before)) {
-        expect(n, `sem linha de teste em ${table}`).toBeGreaterThan(0);
-      }
+        // O preparo cobre todas as tabelas: sem isso, "zero depois" não prova
+        // nada sobre uma tabela que nunca teve linha.
+        const before = await countsByTable(tx, columns, owner);
+        for (const [table, n] of Object.entries(before)) {
+          expect(n, `sem linha de teste em ${table}`).toBeGreaterThan(0);
+        }
 
-      await tx.execute(sql`delete from auth.users where id = ${owner}`);
+        await tx.execute(sql`delete from auth.users where id = ${owner}`);
 
-      const after = await countsByTable(tx, columns, owner);
-      expect(after).toEqual(
-        Object.fromEntries(Object.keys(before).map((table) => [table, 0])),
-      );
-
-      const otherRows = await countsByTable(tx, columns, other);
-      for (const [table, n] of Object.entries(otherRows)) {
-        expect(n, `linha de outro usuário sumiu em ${table}`).toBeGreaterThan(
-          0,
+        const after = await countsByTable(tx, columns, owner);
+        expect(after).toEqual(
+          Object.fromEntries(Object.keys(before).map((table) => [table, 0])),
         );
-      }
-    }));
+
+        const otherRows = await countsByTable(tx, columns, other);
+        for (const [table, n] of Object.entries(otherRows)) {
+          expect(n, `linha de outro usuário sumiu em ${table}`).toBeGreaterThan(
+            0,
+          );
+        }
+      }),
+    30_000,
+  );
 });
