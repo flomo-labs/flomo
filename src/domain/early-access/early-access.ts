@@ -16,6 +16,7 @@ import type {
   AccessRequestStatus,
   EarlyAccessDeps,
   EarlyAccessFeature,
+  EarlyAccessMember,
   InviteCodeSummary,
 } from "./ports";
 
@@ -105,6 +106,15 @@ export async function setFeatureState(
     return fail("NOT_FOUND", "Funcionalidade não encontrada.");
   }
   return ok({});
+}
+
+// Quem está no programa (só para quem administra).
+export async function listMembers(
+  deps: EarlyAccessDeps,
+): Promise<Result<{ members: EarlyAccessMember[] }, "FORBIDDEN">> {
+  const denied = await adminOnly(deps);
+  if (denied) return denied;
+  return ok({ members: await deps.earlyAccess.listMembers() });
 }
 
 // Liberar por handle ou por e-mail. Por e-mail a resposta é a mesma exista

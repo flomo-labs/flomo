@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Acesso antecipado, telas: área de administração em `/admin` (só para quem tem cargo) com o estado de cada funcionalidade, as pessoas do programa, os pedidos de acesso e os códigos de convite; e, em Configurações, "Acesso antecipado" para pedir acesso e usar um código de convite. Sem selo no restante do app (#450).
+
 ### Para quem desenvolve
 
 - Migration nova (`0045`, função `app.admin_profile_summaries`: quem administra lê nome, nome de usuário e foto de qualquer perfil, inclusive privado; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` e `pnpm test:integration` antes de mesclar (#450).

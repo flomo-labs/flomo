@@ -75,6 +75,14 @@ export function createFakeEarlyAccess(world: {
       async revoke(userId) {
         members.delete(userId);
       },
+      async listMembers() {
+        return [...members].map((userId) => ({
+          userId,
+          profile: null,
+          source: "manual" as const,
+          createdAt: new Date(0),
+        }));
+      },
       async isMember(userId) {
         return members.has(userId);
       },
@@ -89,7 +97,7 @@ export function createFakeEarlyAccess(world: {
           .filter(([, status]) => status === "pending")
           .map(([userId, status]) => ({
             userId,
-            handle: null,
+            profile: null,
             status,
             createdAt: new Date(0),
           }));

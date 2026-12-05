@@ -7,6 +7,7 @@ import {
   grantAccess,
   isFeatureEnabled,
   listFeatures,
+  listMembers,
   redeemInviteCode,
   requestAccess,
   revokeAccess,
@@ -253,5 +254,17 @@ describe("código de convite", () => {
         error: { code: "INVALID_INPUT" },
       });
     }
+  });
+});
+
+describe("listMembers", () => {
+  it("só quem administra lista; a lista inclui quem foi liberado", async () => {
+    const comum = mundo(PESSOA);
+    const negado = await listMembers(comum.deps);
+    expect(negado.ok).toBe(false);
+    const adm = mundo(ADMIN);
+    adm.state.members.add(PESSOA);
+    const r = await listMembers(adm.deps);
+    expect(r.ok && r.value.members.map((m) => m.userId)).toEqual([PESSOA]);
   });
 });
