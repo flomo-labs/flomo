@@ -14,8 +14,11 @@ export function isOfficialVersion(value) {
  */
 export function releaseNotes(changelog, version) {
   const lines = changelog.split(/\r?\n/);
-  const heading = new RegExp(`^## \\[${version.replace(/\./g, "\\.")}\\]( |$)`);
-  const start = lines.findIndex((line) => heading.test(line));
+  // Comparação de texto (sem RegExp): a versão não precisa de escape.
+  const prefix = `## [${version}]`;
+  const start = lines.findIndex(
+    (line) => line === prefix || line.startsWith(`${prefix} `),
+  );
   if (start === -1) {
     throw new Error(`CHANGELOG.md não tem a seção [${version}].`);
   }
