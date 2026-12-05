@@ -2,11 +2,11 @@
 
 Este documento define o que precisa estar verdadeiro antes de cada portão de release. Um item não cumprido **bloqueia** o portão: não se mescla nem se lança até resolver, ou até a pessoa que decide a release registrar a exceção no PR, com o motivo e a issue de acompanhamento.
 
-O Flomo em produção já está aberto ao público. Por isso o beta não é um ambiente à parte: é o **acesso antecipado em produção**, em que algumas pessoas usam funcionalidades novas, com a mesma conta e os mesmos dados de produção, antes das demais (#449, #450). Os testes feitos por quem desenvolve acontecem antes, no ambiente da `develop` com o `flomo-dev` (#451).
+O Flomo em produção já está aberto ao público. Por isso o beta não é um ambiente à parte: é o **acesso antecipado em produção**, em que algumas pessoas usam funcionalidades novas, com a mesma conta e os mesmos dados de produção, antes das demais (#449, #450). Os testes feitos por quem desenvolve acontecem antes, no ambiente local e na preview do PR, com o `flomo-dev`. Desde 2026-12-05 não há branch intermediária: o PR da funcionalidade vai direto para a `main`. A `develop` continua existindo, mas não é usada enquanto houver uma só pessoa implementando.
 
 Fluxo de uma funcionalidade nova:
 
-1. **Teste em dev** (alguns dias, por quem desenvolve), na `develop` com o `flomo-dev`. Quanto mais arriscada a funcionalidade, mais dias.
+1. **Teste em dev** (alguns dias, por quem desenvolve), no ambiente local ou na preview do PR, com o `flomo-dev`. A migration do PR é aplicada no `flomo-dev` antes do merge. Quanto mais arriscada a funcionalidade, mais dias.
 2. **Acesso antecipado em produção:** o código vai para a `main` com a funcionalidade desligada por padrão e liberada só para o grupo beta. Duração mínima: **14 dias** sem bug crítico aberto.
 3. **Liberação para todos:** a funcionalidade é ligada para todas as pessoas.
 
@@ -22,6 +22,8 @@ Como usar: copie a lista do portão para o corpo do PR e marque cada item com a 
 ---
 
 ## Portão 1: PR único `develop` para `main`
+
+> Histórico: lista do PR ponte, usada enquanto a `develop` era o caminho dos PRs. Desde 2026-12-05 os PRs vão direto para a `main`, então os itens abaixo ficam como referência e só voltam a valer se a `develop` for retomada.
 
 ### 1.1 Código e automação (bloqueiam sempre)
 

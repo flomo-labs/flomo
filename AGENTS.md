@@ -38,7 +38,7 @@ Before coding a new or changed screen, check which elements (list, card, standar
 
 ## Git and PRs
 
-- Never push to `main`; everything goes through a PR with green CI. Branch: `type/short-desc` (`feat/`, `fix/`, `chore/`, `docs/`).
+- Never push to `main`; everything goes through a PR with green CI. Branch: `type/short-desc` (`feat/`, `fix/`, `chore/`, `docs/`), short-lived, cut from `main`, PR straight to `main` (no `develop` in between; the branch still exists but is unused while there is a single developer). A feature that is not ready stays in an open PR (draft) until it is, or ships off by default behind a flag.
 - Commits: Conventional Commits in Portuguese (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, optional scope), one purpose each, no "wip"/duplicates (they land on `main`).
 - Merge strategy: "Create a merge commit". Never squash or rebase to merge.
 - Update a branch with `git merge origin/main`, not rebase; rebase only on never-pushed local branches. Never `git push --force` on shared branches or `main`.
@@ -49,6 +49,7 @@ Before coding a new or changed screen, check which elements (list, card, standar
 ### Migrations
 
 - Schema change: `pnpm db:generate`, review the SQL, then `pnpm db:migrate`. Never edit an applied migration.
+- Before merging a migration PR, apply it on `flomo-dev` and run `pnpm test:integration`: merging to `main` applies it to production.
 - Migration PR is separate from the code using it, and must be compatible with the code in production (add before remove/rename; `drop`/`rename` only once no code uses the column).
 - `flomo-prod`: workflow **Migrations (produção)** applies it on merge touching `drizzle/`. Each dev's `flomo-dev` is manual (`pnpm db:migrate`); a reviewer of a migration PR runs `pnpm db:migrate` and `pnpm test:integration` on their own `flomo-dev`.
 - **Grants on new tables (#98).** Since 2026-10-30 Supabase no longer grants privileges on new `public` tables (applies to `supabase db reset`, preview branches and new projects; existing tables are unchanged). The app runs `set local role authenticated`, so a table without a grant fails with `permission denied`, and `scripts/ci/supabase-stub.sql` still grants by default, so CI would not catch it. In the **same migration** that creates the table, add by hand (after `pnpm db:generate`) `grant ... on table public.x to authenticated`, only the commands the RLS policies and code use; catalog tables also get a grant and policy for `flomo_app`. Never grant to `anon` (visitors read through `app.*` functions); `service_role` is not used. Internal tables reached only by `security definer` functions use `revoke all on table public.x from authenticated, anon` instead. Same principle for new sequences and functions. `src/infra/db/migrations-grants.test.ts` fails if a migration after 0036 creates a table with neither.
