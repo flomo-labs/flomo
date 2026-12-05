@@ -190,3 +190,67 @@ $$;
 --> statement-breakpoint
 comment on function app.feature_enabled(text) is
   'Funcionalidade em estado `all` devolve true também sem usuário (visitante); hoje só `authenticated` tem execute.';
+--> statement-breakpoint
+-- Correção dos privilégios da 0042. Em projetos Supabase antigos (como o
+-- `flomo-dev`), tabelas, sequências e funções novas do schema public já nascem
+-- com privilégios padrão amplos para `anon` e `authenticated` (ex.: UPDATE em
+-- nível de tabela), e um GRANT por coluna só soma a eles: não restringe nada.
+-- Aqui se tira tudo e se concede de novo só o necessário, o que também vale
+-- onde não há grant padrão (CI, projetos novos). A 0042 só concedeu, então o
+-- REVOKE precisa vir antes dos GRANTs.
+revoke all on table
+  public.user_roles,
+  public.early_access_features,
+  public.early_access_members,
+  public.early_access_requests,
+  public.early_access_codes,
+  public.early_access_redemptions,
+  public.early_access_audit
+from authenticated, anon;
+--> statement-breakpoint
+grant select on table public.user_roles to authenticated;
+--> statement-breakpoint
+grant select, insert, update, delete on table public.early_access_features to authenticated;
+--> statement-breakpoint
+grant select, insert, delete on table public.early_access_members to authenticated;
+--> statement-breakpoint
+grant select, insert on table public.early_access_requests to authenticated;
+--> statement-breakpoint
+grant update (status, decided_by, decided_at) on table public.early_access_requests to authenticated;
+--> statement-breakpoint
+grant select, insert on table public.early_access_codes to authenticated;
+--> statement-breakpoint
+grant update (max_uses, expires_at, active) on table public.early_access_codes to authenticated;
+--> statement-breakpoint
+grant select on table public.early_access_redemptions to authenticated;
+--> statement-breakpoint
+grant select on table public.early_access_audit to authenticated;
+--> statement-breakpoint
+-- Sequências das tabelas acima e das internas desta migration: só os
+-- gatilhos e funções (security definer) inserem.
+revoke all on sequence
+  public.early_access_audit_id_seq,
+  public.early_access_redemptions_id_seq,
+  public.early_access_attempts_id_seq
+from authenticated, anon;
+--> statement-breakpoint
+-- Funções: sem execute para `anon` (os grants padrão do Supabase o dariam) e
+-- sem execute direto nos gatilhos.
+revoke execute on function
+  app.is_admin(),
+  app.feature_enabled(text),
+  app.early_access_audit_members(),
+  app.early_access_audit_requests(),
+  app.early_access_audit_codes(),
+  app.early_access_audit_features(),
+  app.early_access_redeem(text),
+  app.early_access_grant_by_email(text)
+from anon, authenticated;
+--> statement-breakpoint
+grant execute on function app.is_admin() to authenticated;
+--> statement-breakpoint
+grant execute on function app.feature_enabled(text) to authenticated;
+--> statement-breakpoint
+grant execute on function app.early_access_redeem(text) to authenticated;
+--> statement-breakpoint
+grant execute on function app.early_access_grant_by_email(text) to authenticated;
