@@ -938,12 +938,13 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
       expect(rows).toEqual([{ status: "watching" }]);
     }));
 
-  it("informa quais referências já estão na biblioteca, numa consulta só", () =>
+  it("informa quais referências já estão na biblioteca e a situação, numa consulta só", () =>
     inRollback(async (tx) => {
       const a = await createUser(tx);
       const b = await createUser(tx);
       const { deps } = setupAdd(tx, a);
-      await addTitleToLibraryByRef(deps, { id: a }, ref);
+      const added = await addTitleToLibraryByRef(deps, { id: a }, ref);
+      if (!added.ok) throw new Error("não guardou");
       const wanted: CatalogRef[] = [
         { mediaType: "tv", externalId: ref.externalId },
         { mediaType: "movie", externalId: ref.externalId },
@@ -964,7 +965,14 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
         );
       expect(await listFor(a)).toEqual({
         ok: true,
-        value: [{ mediaType: "tv", externalId: ref.externalId }],
+        value: [
+          {
+            ref: { mediaType: "tv", externalId: ref.externalId },
+            titleId: added.value.titleId,
+            status: "watchlist",
+            hidden: false,
+          },
+        ],
       });
       // Outra pessoa não vê o que não guardou.
       expect(await listFor(b)).toEqual({ ok: true, value: [] });

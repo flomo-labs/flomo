@@ -12,6 +12,7 @@ import {
   closeTestDb,
   createUser,
   inRollback,
+  expectNoAccess,
 } from "./integration-test-utils";
 import { episodes, externalIds, providerPayloads, titles } from "./schema";
 
@@ -189,6 +190,20 @@ describe("catalog store", () => {
       });
     }));
 
+  it("apaga só as páginas do Descobrir vencidas antes do limite", () =>
+    inRollback(async (tx) => {
+      const store = createCatalogStore(tx, PROVIDER);
+      const old = new Date("2026-01-01T00:00:00Z");
+      const cutoff = new Date("2026-06-01T00:00:00Z");
+      await store.writeSearch("discover:old", searchPage(), old);
+      await store.writeSearch("discover:fresh", searchPage(), EXPIRES);
+      await store.writeSearch("search:old", searchPage(), old);
+      expect(await store.pruneDiscover(cutoff)).toBe(1);
+      expect(await store.readSearch("discover:old")).toBeNull();
+      expect(await store.readSearch("discover:fresh")).not.toBeNull();
+      expect(await store.readSearch("search:old")).not.toBeNull();
+    }));
+
   it("grava, lê e substitui prateleiras", () =>
     inRollback(async (tx) => {
       const store = createCatalogStore(tx, PROVIDER);
@@ -232,17 +247,25 @@ describe("RLS do catálogo", () => {
         expect(seen).toHaveLength(1);
         const eps = await utx.select({ id: episodes.id }).from(episodes);
         expect(eps.length).toBeGreaterThan(0);
-
-        expect(await utx.select().from(providerPayloads)).toHaveLength(0);
-        expect(await utx.select().from(externalIds)).toHaveLength(0);
-
-        const updated = await utx
-          .update(titles)
-          .set({ originalTitle: "Invasor" })
-          .where(eq(titles.id, id))
-          .returning({ id: titles.id });
-        expect(updated).toHaveLength(0);
       });
+
+      // Sem acesso para authenticated no cache do provedor, nos ids externos e
+      // na escrita do catálogo (#427): 42501 ou 0 linhas, conforme o banco.
+      await expectNoAccess(() =>
+        asUser(tx, user, (utx) => utx.select().from(providerPayloads)),
+      );
+      await expectNoAccess(() =>
+        asUser(tx, user, (utx) => utx.select().from(externalIds)),
+      );
+      await expectNoAccess(() =>
+        asUser(tx, user, (utx) =>
+          utx
+            .update(titles)
+            .set({ originalTitle: "Invasor" })
+            .where(eq(titles.id, id))
+            .returning({ id: titles.id }),
+        ),
+      );
 
       await expect(
         asUser(tx, user, (utx) =>
@@ -285,9 +308,9 @@ describe("nota do TMDB no título", () => {
         providerTitle({ voteAverage: 8, voteCount: 1300 }),
         EXPIRES,
       );
-      expect((await store.readTitle(id, "pt-BR"))?.value.title.tmdbRating).toEqual(
-        { average: 8, count: 1300 },
-      );
+      expect(
+        (await store.readTitle(id, "pt-BR"))?.value.title.tmdbRating,
+      ).toEqual({ average: 8, count: 1300 });
       await store.writeTitle(
         providerTitle({ voteAverage: null, voteCount: null }),
         EXPIRES,

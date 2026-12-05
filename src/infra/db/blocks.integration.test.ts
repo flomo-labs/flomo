@@ -1,6 +1,8 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { followUser } from "@/domain/follow/follow";
 import type { Tx } from "./client";
+import { createFollowRepository } from "./follow-repository";
 import {
   asUser,
   closeTestDb,
@@ -16,6 +18,7 @@ import { blocks, follows, profiles } from "./schema";
 afterAll(closeTestDb);
 
 const INSUFFICIENT_PRIVILEGE = "42501";
+const FOLLOW_BLOCKED = "FL003";
 const CHECK_VIOLATION = "23514";
 const UNIQUE_VIOLATION = "23505";
 
@@ -62,6 +65,11 @@ function cardOf(tx: Tx, handle: string) {
     can_see_details: boolean;
   }>(sql`select handle, bio, can_see_details from app.profile_card(${handle})`);
 }
+
+// Só os bloqueios de quem foi criado no teste, sem depender de linhas
+// residuais de uso manual no flomo-dev.
+const blocksBy = (tx: Tx, blockerId: string) =>
+  tx.select().from(blocks).where(eq(blocks.blockerId, blockerId));
 
 describe("blocks: RLS", () => {
   it("anônimo não toca na tabela", () =>
@@ -135,10 +143,10 @@ describe("blocks: RLS", () => {
 
       for (const intruder of [target, stranger]) {
         await asUser(tx, intruder, (utx) => utx.delete(blocks));
-        expect(await tx.select().from(blocks)).toHaveLength(1);
+        expect(await blocksBy(tx, me)).toHaveLength(1);
       }
       await asUser(tx, me, (utx) => utx.delete(blocks));
-      expect(await tx.select().from(blocks)).toHaveLength(0);
+      expect(await blocksBy(tx, me)).toHaveLength(0);
     }));
 });
 
@@ -175,9 +183,45 @@ describe("blocks: vínculo de seguir", () => {
       await asUser(tx, priv.id, (utx) => block(utx, priv.id, them.id));
       await expect(
         asUser(tx, them.id, (utx) => follow(utx, them.id, me.id)),
-      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      ).rejects.toEqual(pgError(FOLLOW_BLOCKED));
       await expect(
         asUser(tx, them.id, (utx) => follow(utx, them.id, priv.id)),
+      ).rejects.toEqual(pgError(FOLLOW_BLOCKED));
+    }));
+
+  it("followUser: quem bloqueou recebe BLOCKED; o bloqueado recebe o mesmo erro de perfil inexistente", () =>
+    inRollback(async (tx) => {
+      const me = await createProfile(tx);
+      const them = await createProfile(tx, true);
+      await asUser(tx, me.id, (utx) => block(utx, me.id, them.id));
+      const run = (from: string, to: string) =>
+        asUser(tx, from, (utx) =>
+          followUser(
+            { follows: createFollowRepository(utx) },
+            { id: from },
+            { profileId: to },
+          ),
+        );
+      const byBlocked = await run(them.id, me.id);
+      const byBlocker = await run(me.id, them.id);
+      expect(byBlocker).toMatchObject({ ok: false, error: { code: "BLOCKED" } });
+      expect(byBlocked).toMatchObject({
+        ok: false,
+        error: { code: "PROFILE_NOT_FOUND" },
+      });
+      expect(await linksBetween(tx, me.id, them.id)).toHaveLength(0);
+    }));
+
+  it("o repositório só lê FL003 como bloqueio: policy negada (42501) sobe como erro", () =>
+    inRollback(async (tx) => {
+      const me = await createProfile(tx);
+      const other = await createProfile(tx);
+      const them = await createProfile(tx);
+      // Insert em nome de outra pessoa: a policy de `follows` nega com 42501.
+      await expect(
+        asUser(tx, me.id, (utx) =>
+          createFollowRepository(utx).insert(other.id, them.id),
+        ),
       ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
     }));
 
@@ -188,7 +232,7 @@ describe("blocks: vínculo de seguir", () => {
       await asUser(tx, me.id, (utx) => block(utx, me.id, them.id));
       await expect(
         asUser(tx, me.id, (utx) => follow(utx, me.id, them.id)),
-      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      ).rejects.toEqual(pgError(FOLLOW_BLOCKED));
     }));
 
   it("desbloquear não restaura o vínculo, mas libera seguir de novo", () =>
@@ -330,5 +374,75 @@ describe("app.blocked_profiles", () => {
           ),
         ),
       ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+    }));
+});
+
+describe("blocks: listas e contagens de terceiros", () => {
+  const listOf = (tx: Tx, fn: "followers_of" | "following_of", id: string) =>
+    tx.execute<{ profile_id: string }>(
+      fn === "followers_of"
+        ? sql`select profile_id from app.followers_of(${id}::uuid)`
+        : sql`select profile_id from app.following_of(${id}::uuid)`,
+    );
+  const countsOf = (tx: Tx, id: string) =>
+    tx.execute<{ followers_count: number; following_count: number }>(
+      sql`select * from app.follow_counts(${id}::uuid)`,
+    );
+
+  it("o bloqueado não vê quem o bloqueou em followers_of, following_of nem follow_counts", () =>
+    inRollback(async (tx) => {
+      const blocker = await createProfile(tx);
+      const blocked = await createProfile(tx);
+      const third = await createProfile(tx);
+      const other = await createProfile(tx);
+      // blocker segue third e é seguido por third; other também segue third.
+      await asUser(tx, blocker.id, (utx) => follow(utx, blocker.id, third.id));
+      await asUser(tx, third.id, (utx) => follow(utx, third.id, blocker.id));
+      await asUser(tx, other.id, (utx) => follow(utx, other.id, third.id));
+      await asUser(tx, third.id, (utx) => follow(utx, third.id, other.id));
+      await asUser(tx, blocker.id, (utx) => block(utx, blocker.id, blocked.id));
+
+      await asUser(tx, blocked.id, async (utx) => {
+        expect(
+          [...(await listOf(utx, "followers_of", third.id))].map(
+            (r) => r.profile_id,
+          ),
+        ).toEqual([other.id]);
+        expect(
+          [...(await listOf(utx, "following_of", third.id))].map(
+            (r) => r.profile_id,
+          ),
+        ).toEqual([other.id]);
+        expect([...(await countsOf(utx, third.id))]).toEqual([
+          { followers_count: 1, following_count: 1 },
+        ]);
+      });
+    }));
+
+  it("quem bloqueou e terceiros continuam vendo tudo", () =>
+    inRollback(async (tx) => {
+      const blocker = await createProfile(tx);
+      const blocked = await createProfile(tx);
+      const third = await createProfile(tx);
+      const other = await createProfile(tx);
+      await asUser(tx, blocker.id, (utx) => follow(utx, blocker.id, third.id));
+      await asUser(tx, third.id, (utx) => follow(utx, third.id, blocker.id));
+      await asUser(tx, other.id, (utx) => follow(utx, other.id, third.id));
+      await asUser(tx, third.id, (utx) => follow(utx, third.id, other.id));
+      await asUser(tx, blocker.id, (utx) => block(utx, blocker.id, blocked.id));
+
+      for (const viewer of [blocker.id, other.id]) {
+        await asUser(tx, viewer, async (utx) => {
+          expect(
+            [...(await listOf(utx, "followers_of", third.id))],
+          ).toHaveLength(2);
+          expect(
+            [...(await listOf(utx, "following_of", third.id))],
+          ).toHaveLength(2);
+          expect([...(await countsOf(utx, third.id))]).toEqual([
+            { followers_count: 2, following_count: 2 },
+          ]);
+        });
+      }
     }));
 });

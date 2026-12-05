@@ -25,7 +25,7 @@ const SEARCH = {
       first_air_date: "2008-01-20",
       overview: "",
       poster_path: "/bb.jpg",
-      popularity: 1, // campo não usado: fica de fora
+      popularity: 1,
     },
     {
       media_type: "movie",
@@ -111,6 +111,7 @@ describe("mapSearch", () => {
           releaseDate: "2008-01-20",
           overview: null,
           posterPath: "/bb.jpg",
+          popularity: 1,
         },
         {
           ref: { mediaType: "movie", externalId: "559969" },
@@ -190,6 +191,337 @@ describe("createTmdbProvider", () => {
       page: 2,
       language: "pt-BR",
       include_adult: false,
+    });
+  });
+
+  it("busca por tipo: usa search/movie ou search/tv e marca o tipo", async () => {
+    const get = vi.fn(async () => ({
+      page: 1,
+      total_pages: 1,
+      total_results: 2,
+      results: [
+        { id: 7, name: "Dark", original_name: "Dark" },
+        { id: 0, name: "inválido" },
+      ],
+    }));
+    const page = await createTmdbProvider({ get }).search(
+      "dark",
+      1,
+      "pt-BR",
+      "tv",
+    );
+    expect(get).toHaveBeenCalledWith("search/tv", {
+      query: "dark",
+      page: 1,
+      language: "pt-BR",
+      include_adult: false,
+    });
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0].ref).toEqual({ mediaType: "tv", externalId: "7" });
+  });
+
+  describe("discover", () => {
+    const base = { sort: "votes" as const, genres: [], page: 1 };
+    const list = (
+      type: "movie" | "tv",
+      id: number,
+      votes: number,
+      extra: Record<string, unknown> = {},
+    ) => ({
+      id,
+      ...(type === "movie"
+        ? { title: `F${id}`, original_title: `F${id}` }
+        : { name: `S${id}`, original_name: `S${id}` }),
+      vote_count: votes,
+      vote_average: 7,
+      popularity: votes / 10,
+      poster_path: null,
+      ...extra,
+    });
+    const page = (results: unknown[], totalPages = 3) => ({
+      page: 1,
+      total_pages: totalPages,
+      total_results: results.length,
+      results,
+    });
+
+    it("filmes: traduz gênero, serviço, faixa de ano, nota e ordenação", async () => {
+      const get = vi.fn(async () => page([list("movie", 1, 10)]));
+      await createTmdbProvider({ get }).discover(
+        {
+          ...base,
+          mediaType: "movie",
+          genres: ["acao", "terror"],
+          providerId: "8",
+          yearBand: "2010s",
+          minRating: "3.5",
+          sort: "votes",
+        },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledWith("discover/movie", {
+        sort_by: "vote_count.desc",
+        with_genres: "28,27",
+        watch_region: "BR",
+        with_watch_providers: "8",
+        with_watch_monetization_types: "flatrate",
+        "primary_release_date.gte": "2010-01-01",
+        "primary_release_date.lte": "2019-12-31",
+        "vote_average.gte": 7,
+        "vote_count.gte": 100,
+        language: "pt-BR",
+        include_adult: false,
+        page: 1,
+      });
+    });
+
+    it("séries: ids de gênero de série, ano exato e piso de votos na melhor nota", async () => {
+      const get = vi.fn(async () => page([list("tv", 2, 10)]));
+      await createTmdbProvider({ get }).discover(
+        {
+          ...base,
+          mediaType: "tv",
+          genres: ["acao", "aventura"],
+          year: 2015,
+          sort: "rating",
+          page: 2,
+        },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith("discover/tv", {
+        sort_by: "vote_average.desc",
+        with_genres: "10759",
+        first_air_date_year: 2015,
+        "vote_count.gte": 200,
+        language: "pt-BR",
+        include_adult: false,
+        page: 2,
+      });
+    });
+
+    it("antes de 2000 só tem data final", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "movie", yearBand: "before2000" },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/movie",
+        expect.objectContaining({ "primary_release_date.lte": "1999-12-31" }),
+      );
+      const call = get.mock.calls[0] as unknown as [string, object];
+      expect(call[1]).not.toHaveProperty("primary_release_date.gte");
+    });
+
+    it("gênero que série não tem no TMDB: usa palavra-chave (OU entre as alternativas)", async () => {
+      const get = vi.fn(async () => page([list("tv", 1, 5)]));
+      const result = await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "tv", genres: ["terror"] },
+        "BR",
+        "pt-BR",
+      );
+      const tv = get.mock.calls[0] as unknown as [string, object];
+      expect(tv[1]).toMatchObject({ with_keywords: "315058" });
+      expect(tv[1]).not.toHaveProperty("with_genres");
+      expect(result.items).toHaveLength(1);
+
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "tv", genres: ["suspense"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenLastCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "316362|288394" }),
+      );
+    });
+
+    it("gênero por palavra-chave junto de gênero comum: os dois se somam (E)", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "tv", genres: ["terror", "drama"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_genres: "18", with_keywords: "315058" }),
+      );
+    });
+
+    it("dois gêneros por palavra-chave: só a principal de cada, com E", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "tv", genres: ["terror", "suspense"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "315058,316362" }),
+      );
+    });
+
+    it("sem tipo: junta filmes e séries na ordem pedida, sem adulto, e limita as páginas", async () => {
+      const get = vi.fn(async (path: string) =>
+        path === "discover/movie"
+          ? page(
+              [list("movie", 1, 50), list("movie", 2, 5, { adult: true })],
+              900,
+            )
+          : page([list("tv", 3, 80), list("tv", 4, 10)], 4),
+      );
+      const result = await createTmdbProvider({ get }).discover(
+        base,
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(result.items.map((i) => i.ref.externalId)).toEqual([
+        "3",
+        "1",
+        "4",
+      ]);
+      expect(result.totalPages).toBe(20);
+    });
+
+    it("sem tipo e com gênero de palavra-chave: consulta filmes (gênero) e séries (palavra-chave)", async () => {
+      const get = vi.fn(async () => page([list("movie", 1, 5)]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, genres: ["terror"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/movie",
+        expect.objectContaining({ with_genres: "27" }),
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "315058" }),
+      );
+    });
+
+    it("novelas: só séries, Soap OU telenovela, países da lista, sem repetir", async () => {
+      const get = vi.fn(
+        async (_path: string, params?: Record<string, unknown>) =>
+          params?.with_keywords
+            ? page([list("tv", 1, 50), list("tv", 2, 20)], 2)
+            : page([list("tv", 1, 50), list("tv", 3, 30)], 5),
+      );
+      const result = await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "novelas", genres: ["drama"], providerId: "307" },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({
+          with_genres: "10766,18",
+          with_origin_country: "BR|MX|AR|CO|CL|PE|VE|PT|ES",
+          with_watch_providers: "307",
+        }),
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_genres: "18", with_keywords: 199262 }),
+      );
+      expect(result.items.map((i) => i.ref.externalId)).toEqual([
+        "1",
+        "3",
+        "2",
+      ]);
+      expect(result.totalPages).toBe(5);
+    });
+
+    it("novelas com gênero de palavra-chave: Soap com a palavra-chave, e telenovela E a principal", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "novelas", genres: ["suspense"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({
+          with_genres: "10766",
+          with_keywords: "316362|288394",
+        }),
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "199262,316362" }),
+      );
+    });
+
+    it("novelas com dois gêneros por palavra-chave: telenovela E a principal de cada", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "novelas", genres: ["terror", "suspense"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_keywords: "199262,315058,316362" }),
+      );
+    });
+
+    it("animes: filmes e séries com Animação e origem Japão; o gênero Animação não duplica", async () => {
+      const get = vi.fn(async (path: string) =>
+        path === "discover/movie"
+          ? page([list("movie", 1, 50)])
+          : page([list("tv", 2, 80)]),
+      );
+      const result = await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "animes", genres: ["animacao", "acao"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/movie",
+        expect.objectContaining({
+          with_genres: "16,28",
+          with_origin_country: "JP",
+        }),
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({
+          with_genres: "16,10759",
+          with_origin_country: "JP",
+        }),
+      );
+      expect(result.items.map((i) => i.ref.externalId)).toEqual(["2", "1"]);
+    });
+
+    it("animes com gênero de palavra-chave: filmes por gênero, séries por palavra-chave", async () => {
+      const get = vi.fn(async () => page([]));
+      await createTmdbProvider({ get }).discover(
+        { ...base, mediaType: "animes", genres: ["terror"] },
+        "BR",
+        "pt-BR",
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/movie",
+        expect.objectContaining({ with_genres: "27,16" }),
+      );
+      expect(get).toHaveBeenCalledWith(
+        "discover/tv",
+        expect.objectContaining({ with_genres: "16", with_keywords: "315058" }),
+      );
+    });
+
+    it("TMDB fora do ar: indisponível", async () => {
+      const provider = createTmdbProvider({ get: vi.fn(async () => null) });
+      await expect(provider.discover(base, "BR", "pt-BR")).rejects.toThrow(
+        CatalogUnavailableError,
+      );
     });
   });
 

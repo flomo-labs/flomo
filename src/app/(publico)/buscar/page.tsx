@@ -9,16 +9,38 @@ import { loadRefsInLibrary } from "@/app/_library/queries";
 import {
   QuickAddButton,
   type QuickAddLabels,
+  type QuickAddState,
 } from "@/components/catalog/quick-add-button";
-import { getQuickAddLabels } from "@/components/catalog/quick-add-labels";
+import {
+  getQuickAddLabels,
+  getTitleQuickActionsLabels,
+} from "@/components/catalog/quick-add-labels";
 import { BackLink } from "@/components/back-link";
 import { Poster } from "@/components/catalog/poster";
+import type { TitleQuickActionsLabels } from "@/components/catalog/title-quick-actions";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
 import { SearchForm } from "@/components/catalog/search-form";
+import { SearchKindTabs } from "@/components/catalog/search-kind-tabs";
+import { SearchMediaFilter } from "@/components/catalog/search-media-filter";
+import { DiscoverHint } from "@/components/catalog/discover-hint";
+import {
+  DiscoverHintLink,
+  discoverHintSummary,
+} from "@/components/catalog/discover-hint-link";
+import { EmptyState } from "@/components/empty-state";
+import { PeopleResults } from "@/app/_people/people-results";
+import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
 import { SEARCH_MAX_PAGE } from "@/contracts/catalog";
+import { parseDiscoverHint } from "@/lib/discover-hint";
 import type { SearchItem } from "@/domain/catalog/types";
+import {
+  mediaTypeOf,
+  parseMedia,
+  type SearchMedia,
+  searchHref,
+} from "@/lib/search-url";
 import { titleRefPath } from "@/lib/title-paths";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,12 +55,14 @@ function firstValue(value: string | string[] | undefined): string {
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   return (
     <>
-      <BackLink fallbackHref="/descobrir" />
-      <SearchHeading />
+      <header className="flex items-center gap-3">
+        <BackLink fallbackHref="/descobrir" variant="icon" />
+        <SearchHeading />
+      </header>
       <Suspense
         fallback={
           <LoadingRegion>
-            <PosterRowSkeleton className="flex max-w-reading flex-col gap-3" />
+            <PosterRowSkeleton className="flex flex-col gap-3" />
           </LoadingRegion>
         }
       >
@@ -58,8 +82,11 @@ async function SearchBody({
 }: {
   searchParams: PageProps<"/buscar">["searchParams"];
 }) {
+  const t = await getTranslations("Search");
   const params = await searchParams;
+  const kind = firstValue(params.tipo) === "pessoas" ? "pessoas" : "titulos";
   const query = firstValue(params.q).trim();
+  const media = parseMedia(firstValue(params.midia));
   // Página fora do intervalo vira a mais próxima (o TMDB só vai até a 500).
   const requested = Math.trunc(Number(firstValue(params.pagina))) || 1;
   const page = Math.min(Math.max(requested, 1), SEARCH_MAX_PAGE);
@@ -67,17 +94,65 @@ async function SearchBody({
   // Sem termo não há o que mostrar: as listas ficam em Descobrir.
   if (!query) redirect("/descobrir");
 
+  const canSearchPeople = Boolean(await getCurrentUser());
+
   return (
     <>
-      <SearchForm query={query} />
-      <Results query={query} page={page} />
+      <SearchForm query={query} people={kind === "pessoas"} media={media} />
+      {/* Abas à esquerda e filtro de tipo à direita; no celular, sem espaço,
+          o filtro desce para a linha de baixo. */}
+      {canSearchPeople || kind === "titulos" ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <SearchKindTabs
+            query={query}
+            kind={kind}
+            canSearchPeople={canSearchPeople}
+            labels={{
+              aria: t("kindLabel"),
+              titles: t("kindTitles"),
+              people: t("kindPeople"),
+            }}
+          />
+          {kind === "titulos" ? (
+            <div className={canSearchPeople ? "sm:ml-auto" : undefined}>
+              <SearchMediaFilter
+                query={query}
+                media={media}
+                labels={{
+                  aria: t("mediaLabel"),
+                  all: t("mediaAll"),
+                  series: t("mediaSeries"),
+                  movies: t("mediaMovies"),
+                }}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {kind === "pessoas" ? (
+        <PeopleResults query={query} />
+      ) : (
+        <Results query={query} page={page} media={media} />
+      )}
     </>
   );
 }
 
-async function Results({ query, page }: { query: string; page: number }) {
+async function Results({
+  query,
+  page,
+  media,
+}: {
+  query: string;
+  page: number;
+  media: SearchMedia;
+}) {
   const t = await getTranslations("Search");
-  const result = await searchCatalog({ query, page });
+  const result = await searchCatalog({
+    query,
+    page,
+    mediaType: mediaTypeOf(media),
+  });
 
   if (!result.ok) {
     return (
@@ -87,8 +162,45 @@ async function Results({ query, page }: { query: string; page: number }) {
     );
   }
   const { items, totalPages, totalResults } = result.value;
+  // Texto que parece filtro ("terror 2020"): atalho para o Descobrir. Só na
+  // primeira página e sem mudar a busca por título.
+  const hint = page === 1 ? parseDiscoverHint(query, new Date(), media) : null;
   if (items.length === 0) {
-    return <p className="text-muted-foreground">{t("empty", { query })}</p>;
+    // Página além do fim (link antigo): não diz que não há nada.
+    if (page > 1) {
+      return (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground">{t("emptyPage")}</p>
+          <Button
+            variant="outline"
+            render={<Link href={searchHref({ query, media })} />}
+            nativeButton={false}
+          >
+            {t("backToFirst")}
+          </Button>
+        </div>
+      );
+    }
+    // Com tipo escolhido vale a mensagem que cita o tipo e sugere Tudo.
+    if (hint && media === "tudo") {
+      return (
+        <EmptyState
+          title={t("emptyHintTitle")}
+          description={t("emptyHintDescription", {
+            query,
+            filters: await discoverHintSummary(hint),
+          })}
+          action={<DiscoverHintLink hint={hint} />}
+        />
+      );
+    }
+    return (
+      <p className="text-muted-foreground">
+        {media === "tudo"
+          ? t("empty", { query })
+          : t("emptyFiltered", { query, media })}
+      </p>
+    );
   }
 
   // Quais resultados já estão na biblioteca: uma consulta para a página toda.
@@ -99,31 +211,46 @@ async function Results({ query, page }: { query: string; page: number }) {
         items.map((item) => item.ref),
       )) ?? [])
     : [];
-  const inLibrary = new Set(owned.map((r) => `${r.mediaType}-${r.externalId}`));
+  const states = new Map(
+    owned.map((r) => [
+      `${r.ref.mediaType}-${r.ref.externalId}`,
+      { status: r.status, titleId: r.titleId, hidden: r.hidden },
+    ]),
+  );
   const quickAdd = await getQuickAddLabels();
+  const quickActions = await getTitleQuickActionsLabels();
 
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4">
+      {hint ? <DiscoverHint hint={hint} /> : null}
       <p className="text-sm text-muted-foreground">
         {t("results", { count: totalResults, query })}
       </p>
-      <ul className="flex max-w-reading flex-col gap-3">
+      <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
             <ResultCard
               item={item}
-              inLibrary={inLibrary.has(
-                `${item.ref.mediaType}-${item.ref.externalId}`,
-              )}
+              state={
+                states.get(`${item.ref.mediaType}-${item.ref.externalId}`) ??
+                null
+              }
               quickAdd={quickAdd}
+              quickActions={quickActions}
             />
           </li>
         ))}
       </ul>
-      <Pagination
-        query={query}
+      <PaginationNav
         page={result.value.page}
-        totalPages={totalPages}
+        lastPage={Math.min(totalPages, SEARCH_MAX_PAGE)}
+        hrefOf={(target) => searchHref({ query, media, page: target })}
+        labels={{
+          aria: t("pagination"),
+          previous: t("previous"),
+          next: t("next"),
+          goTo: (n) => t("goToPage", { page: n }),
+        }}
       />
     </section>
   );
@@ -131,12 +258,14 @@ async function Results({ query, page }: { query: string; page: number }) {
 
 async function ResultCard({
   item,
-  inLibrary,
+  state,
   quickAdd,
+  quickActions,
 }: {
   item: SearchItem;
-  inLibrary: boolean;
+  state: QuickAddState | null;
   quickAdd: QuickAddLabels;
+  quickActions: TitleQuickActionsLabels;
 }) {
   const t = await getTranslations();
   const year = item.releaseDate?.slice(0, 4) ?? t("Search.unknownYear");
@@ -144,7 +273,7 @@ async function ResultCard({
   // O card inteiro leva ao título (link estendido por `after:inset-0`) e o
   // botão de adicionar fica por cima, sem aninhar interativos.
   return (
-    <div className="relative flex min-h-11 items-center gap-4 rounded-card border border-border p-2.5 transition-colors focus-within:bg-muted/50 hover:bg-muted/50">
+    <div className="relative flex min-h-11 items-center gap-4 rounded-card border border-border p-2.5 transition-colors has-[a:focus-visible]:bg-muted/50 hover:bg-muted/50">
       <Poster
         path={item.posterPath}
         size="w185"
@@ -173,59 +302,12 @@ async function ResultCard({
       <QuickAddButton
         target={item.ref}
         title={item.title}
-        inLibrary={inLibrary}
+        state={state}
         variant="labeled"
         labels={quickAdd}
+        menu={quickActions}
         className="relative z-10 shrink-0"
       />
     </div>
-  );
-}
-
-async function Pagination({
-  query,
-  page,
-  totalPages,
-}: {
-  query: string;
-  page: number;
-  totalPages: number;
-}) {
-  const t = await getTranslations("Search");
-  const lastPage = Math.min(totalPages, SEARCH_MAX_PAGE);
-  if (lastPage <= 1) return null;
-  const href = (target: number) =>
-    `/buscar?${new URLSearchParams({ q: query, pagina: String(target) })}`;
-  return (
-    <nav
-      aria-label={t("pagination")}
-      className="flex items-center justify-between gap-3"
-    >
-      {page > 1 ? (
-        <Button
-          variant="outline"
-          render={<Link href={href(page - 1)} />}
-          nativeButton={false}
-        >
-          {t("previous")}
-        </Button>
-      ) : (
-        <span />
-      )}
-      <span className="text-sm text-muted-foreground">
-        {t("page", { page, total: lastPage })}
-      </span>
-      {page < lastPage ? (
-        <Button
-          variant="outline"
-          render={<Link href={href(page + 1)} />}
-          nativeButton={false}
-        >
-          {t("next")}
-        </Button>
-      ) : (
-        <span />
-      )}
-    </nav>
   );
 }

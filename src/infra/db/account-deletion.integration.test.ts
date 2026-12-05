@@ -8,11 +8,15 @@ import {
   inRollback,
 } from "./integration-test-utils";
 import {
+  appVersionSeen,
   blocks,
+  commentLikes,
   comments,
+  discoverPreferences,
   episodes,
   follows,
   ratings,
+  recentSearches,
   seasons,
   titles,
   userEpisodeProgress,
@@ -99,9 +103,17 @@ async function seedEverything(tx: Tx, userId: string) {
     await utx
       .insert(ratings)
       .values({ userId, titleId: movie.id, halfStars: 7 });
-    await utx
+    const [comment] = await utx
       .insert(comments)
-      .values({ userId, titleId: movie.id, body: "Comentário de teste" });
+      .values({ userId, titleId: movie.id, body: "Comentário de teste" })
+      .returning({ id: comments.id });
+    // Curtida no próprio comentário (permitida): cobre a coluna `user_id` de
+    // `comment_likes`.
+    await utx.insert(commentLikes).values({ commentId: comment.id, userId });
+    await utx
+      .insert(discoverPreferences)
+      .values({ userId, hiddenIds: ["now_playing"] });
+    await utx.insert(appVersionSeen).values({ userId, version: "0.12.4" });
   });
 }
 
@@ -126,6 +138,18 @@ async function blockEachOther(tx: Tx, a: string, b: string) {
   await asUser(tx, b, (utx) =>
     utx.insert(blocks).values({ blockerId: b, blockedId: a }),
   );
+}
+
+// Cada par (a, b) é "a buscou b" no histórico de buscas recentes: cobre as duas
+// colunas de `recent_searches` (quem buscou e a pessoa buscada).
+async function searchedPeople(tx: Tx, pairs: [string, string][]) {
+  for (const [searcher, searched] of pairs) {
+    await asUser(tx, searcher, (utx) =>
+      utx
+        .insert(recentSearches)
+        .values({ userId: searcher, kind: "person", profileId: searched }),
+    );
+  }
 }
 
 async function countsByTable(tx: Tx, columns: UserColumn[], userId: string) {
@@ -161,6 +185,14 @@ describe("exclusão de conta", () => {
       const blocked = await createUser(tx);
       await blockEachOther(tx, owner, blocked);
       await blockEachOther(tx, other, blocked);
+      // Buscas recentes: o dono busca o outro e vice-versa; o outro e uma
+      // terceira pessoa também se buscam, para sobrar linha dele depois.
+      await searchedPeople(tx, [
+        [owner, other],
+        [other, owner],
+        [other, bystander],
+        [bystander, other],
+      ]);
       const columns = await userColumns(tx);
 
       // O preparo cobre todas as tabelas: sem isso, "zero depois" não prova

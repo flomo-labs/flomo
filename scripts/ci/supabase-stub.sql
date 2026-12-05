@@ -2,7 +2,8 @@
 -- Postgres puro. NUNCA rodar no Supabase de verdade: lá tudo isto já existe.
 -- Cobre só o que as migrations e os testes usam: os papéis anon,
 -- authenticated e service_role, a tabela auth.users, a função auth.uid() e
--- os grants padrão que o Supabase dá no schema public. O banco real pode
+-- o USAGE no schema public (sem grants padrão em tabelas novas, como o
+-- Supabase desde 30/10/2026). O banco real pode
 -- divergir, por isso `pnpm test:integration` no flomo-dev continua valendo.
 
 do $$
@@ -48,11 +49,8 @@ as $$
 $$;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
--- Grants padrão do Supabase no schema public; quem barra é o RLS.
+-- Schema public como no Supabase atual (desde 30/10/2026): só o USAGE. Tabelas,
+-- sequências e funções novas NÃO recebem grants padrão; cada migration precisa
+-- conceder o que usa (AGENTS.md, "Grants on new tables"). Assim o CI pega a
+-- tabela sem grant, como acontece num `supabase db reset` ou projeto novo.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public
-  grant all on functions to anon, authenticated, service_role;

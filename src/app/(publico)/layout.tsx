@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { WhatsNewHost } from "@/app/_app-version/whats-new-host";
 import { MobileNav, SiteHeader } from "@/components/site-header";
 
 export default function PublicLayout({ children }: LayoutProps<"/">) {
@@ -11,6 +12,9 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       </main>
       <Suspense>
         <MobileNav />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WhatsNewHost />
       </Suspense>
     </>
   );

@@ -16,7 +16,7 @@ import { follows, profiles } from "./schema";
 afterAll(closeTestDb);
 
 const INSUFFICIENT_PRIVILEGE = "42501";
-const PAGE = { limit: 30, offset: 0 };
+const PAGE = { limit: 30, after: null };
 
 async function person(tx: Tx, isPrivate: boolean) {
   const id = await createUser(tx, { full_name: "Pessoa de Teste" });
@@ -148,7 +148,10 @@ describe("contagens e listas de seguidores (migration 0023)", () => {
         s.accepted.id,
       ]);
       const second = await asUser(tx, s.owner.id, (t) =>
-        repo(t).listFollowers(s.owner.id, { limit: 1, offset: 1 }),
+        repo(t).listFollowers(s.owner.id, {
+          limit: 1,
+          after: { at: all[0]!.cursorAt, id: all[0]!.profileId },
+        }),
       );
       expect(second.map((p) => p.profileId)).toEqual([s.accepted.id]);
     }));
@@ -185,5 +188,31 @@ describe("contagens e listas de seguidores (migration 0023)", () => {
           cause: expect.objectContaining({ code: INSUFFICIENT_PRIVILEGE }),
         }),
       );
+    }));
+
+  it("relationsWith diz como o usuário logado se liga a cada pessoa da lista", () =>
+    inRollback(async (tx) => {
+      const s = await scene(tx);
+      // `accepted` segue o dono (aceito); o dono segue `followed`; `pending`
+      // pediu para seguir o dono.
+      const ids = [s.accepted.id, s.pending.id, s.followed.id, s.stranger.id];
+      const fromOwner = await asUser(tx, s.owner.id, (t) =>
+        createFollowRepository(t).relationsWith(s.owner.id, ids),
+      );
+      expect(fromOwner).toEqual([
+        { profileId: s.accepted.id, following: null, followsViewer: true },
+        { profileId: s.pending.id, following: null, followsViewer: false },
+        {
+          profileId: s.followed.id,
+          following: "accepted",
+          followsViewer: false,
+        },
+        { profileId: s.stranger.id, following: null, followsViewer: false },
+      ]);
+      expect(
+        await asUser(tx, s.owner.id, (t) =>
+          createFollowRepository(t).relationsWith(s.owner.id, []),
+        ),
+      ).toEqual([]);
     }));
 });

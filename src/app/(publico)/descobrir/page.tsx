@@ -1,22 +1,117 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { DiscoverGrid } from "@/app/_catalog/discover-grid";
 import { DiscoverShelves } from "@/app/_catalog/discover-shelves";
+import { ShelfSkeleton } from "@/components/catalog/shelf";
 import { SearchForm } from "@/components/catalog/search-form";
+import {
+  DiscoverFilterBar,
+  type DiscoverFilterLabels,
+} from "@/components/catalog/discover-filter-bar";
+import { DiscoverCountProvider } from "@/components/catalog/discover-result-count";
+import { LoadingRegion } from "@/components/loading/loading-region";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
+import {
+  DISCOVER_RATING_STEPS,
+  DISCOVER_SORTS,
+  DISCOVER_YEAR_BANDS,
+} from "@/contracts/catalog";
+import { hasGridFilters, parseDiscoverParams } from "@/lib/discover-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Discover");
   return { title: `${t("title")} · Flomo`, description: t("description") };
 }
 
-export default async function DescobrirPage() {
+export default async function DescobrirPage({
+  searchParams,
+}: PageProps<"/descobrir">) {
   const t = await getTranslations("Discover");
   return (
     <>
       <h1 className="text-page-title">{t("title")}</h1>
       <SearchForm />
-      <DiscoverShelves />
+      <Suspense
+        fallback={
+          <LoadingRegion>
+            <ShelfSkeleton />
+          </LoadingRegion>
+        }
+      >
+        <DiscoverBody searchParams={searchParams} />
+      </Suspense>
       <RoadmapTeaser />
     </>
+  );
+}
+
+// O estado dos filtros vem da URL: sem filtro (além do tipo), as prateleiras;
+// com algum, a grade de resultados no lugar delas.
+async function DiscoverBody({
+  searchParams,
+}: {
+  searchParams: PageProps<"/descobrir">["searchParams"];
+}) {
+  const t = await getTranslations("Discover");
+  const params = await searchParams;
+  const state = parseDiscoverParams(params);
+  const grid = hasGridFilters(state);
+
+  const labels: DiscoverFilterLabels = {
+    group: t("filters.group"),
+    media: t("filters.media"),
+    mediaAria: t("mediaNav"),
+    mediaAll: t("media.tudo"),
+    mediaSeries: t("media.series"),
+    mediaMovies: t("media.filmes"),
+    mediaNovelas: t("media.novelas"),
+    mediaAnimes: t("media.animes"),
+    genre: t("filters.genre"),
+    genreAria: t("filters.genreAria"),
+    provider: t("filters.provider"),
+    providerAria: t("providerNav"),
+    providerAll: t("allProviders"),
+    year: t("filters.year"),
+    yearAria: t("filters.yearAria"),
+    yearAll: t("filters.yearAll"),
+    yearExact: t("filters.yearExact"),
+    yearBands: Object.fromEntries(
+      DISCOVER_YEAR_BANDS.map((b) => [b, t(`filters.yearBands.${b}`)]),
+    ) as DiscoverFilterLabels["yearBands"],
+    rating: t("filters.rating"),
+    ratingAria: t("filters.ratingAria"),
+    ratingAll: t("filters.ratingAll"),
+    ratingSteps: Object.fromEntries(
+      DISCOVER_RATING_STEPS.map((s) => [
+        s,
+        t("filters.ratingStep", { stars: s.replace(".", ",") }),
+      ]),
+    ) as DiscoverFilterLabels["ratingSteps"],
+    sort: t("filters.sort"),
+    sortAria: t("filters.sortAria"),
+    sorts: Object.fromEntries(
+      DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
+    ) as DiscoverFilterLabels["sorts"],
+    clear: t("filters.clear"),
+    sheet: {
+      open: t("filters.sheet.open"),
+      title: t("filters.sheet.title"),
+      description: t("filters.sheet.description"),
+      apply: t("filters.sheet.apply"),
+      applyCount: t("filters.sheet.applyCount", { count: "{count}" }),
+      applyOne: t("filters.sheet.applyOne"),
+    },
+  };
+
+  return (
+    <DiscoverCountProvider>
+      <DiscoverFilterBar state={state} labels={labels} />
+      {grid ? (
+        <DiscoverGrid state={state} />
+      ) : (
+        <DiscoverShelves state={state} />
+      )}
+    </DiscoverCountProvider>
   );
 }

@@ -1,0 +1,30 @@
+name: Aviso de changelog
+
+# Aviso (não bloqueia o merge) quando o PR altera src/ e não toca o
+# CHANGELOG.md. Fora da verificação: PR de release e PR sem código em src/.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Conferir changelog
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: node scripts/release/aviso-changelog.mjs "$BASE_SHA" "$PR_TITLE" "$HEAD_REF"

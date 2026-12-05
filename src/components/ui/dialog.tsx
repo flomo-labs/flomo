@@ -31,11 +31,30 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none!",
         className,
       )}
       {...props}
     />
+  );
+}
+
+// O `DialogHeader` leva o botão de fechar na própria linha do título (junto das
+// ações dele, se houver). Ele avisa o `DialogContent`, que então não desenha o
+// "x" solto no canto; sem `DialogHeader`, o "x" continua no canto.
+const HeaderContext = React.createContext<(has: boolean) => void>(() => {});
+
+function DialogCloseButton({ className }: { className?: string }) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      render={
+        <Button variant="outline" className={className} size="icon-sm" />
+      }
+    >
+      <Icon name="close" />
+      <span className="sr-only">Close</span>
+    </DialogPrimitive.Close>
   );
 }
 
@@ -53,6 +72,7 @@ function DialogContent({
   const popupRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const dragStartY = React.useRef<number | null>(null);
+  const [hasHeader, setHasHeader] = React.useState(false);
 
   function onDragStart(event: React.PointerEvent<HTMLDivElement>) {
     dragStartY.current = event.clientY;
@@ -90,7 +110,7 @@ function DialogContent({
           // total, topo arredondado e área segura do iPhone. De sm para cima:
           // centralizado (#115). Altura limitada a `dvh` e rolagem própria, para
           // caber com o teclado aberto e no zoom de 200%.
-          "fixed z-50 grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-2xl max-sm:pt-6 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95",
+          "fixed z-50 grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-2xl max-sm:pt-6 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95 motion-reduce:animate-none!",
           className,
         )}
         {...props}
@@ -112,34 +132,52 @@ function DialogContent({
           aria-hidden
           className="hidden"
         />
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="outline"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <Icon name="close" />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+        <HeaderContext value={setHasHeader}>{children}</HeaderContext>
+        {showCloseButton && !hasHeader && (
+          <DialogCloseButton className="absolute top-2 right-2" />
         )}
       </DialogPrimitive.Popup>
     </DialogPortal>
   );
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+// Cabeçalho do diálogo e do bottom sheet: o título à esquerda e, na mesma
+// linha, as ações do cabeçalho (`actions`, ex.: "Limpar") e o botão de fechar
+// à direita; a descrição (e o que mais vier) fica abaixo, na largura toda.
+function DialogHeader({
+  className,
+  children,
+  actions,
+  showCloseButton = true,
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  actions?: React.ReactNode;
+  showCloseButton?: boolean;
+}) {
+  const setHasHeader = React.useContext(HeaderContext);
+  React.useLayoutEffect(() => {
+    if (!showCloseButton) return;
+    setHasHeader(true);
+    return () => setHasHeader(false);
+  }, [setHasHeader, showCloseButton]);
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 pr-12 pointer-coarse:min-h-11", className)}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 *:[&:not([data-slot=dialog-title],[data-slot=dialog-header-actions])]:col-span-full *:data-[slot=dialog-title]:col-start-1 *:data-[slot=dialog-title]:row-start-1 *:data-[slot=dialog-title]:self-center",
+        className,
+      )}
       {...props}
-    />
+    >
+      {children}
+      <div
+        data-slot="dialog-header-actions"
+        className="col-start-2 row-start-1 flex items-center gap-2"
+      >
+        {actions}
+        {showCloseButton && <DialogCloseButton />}
+      </div>
+    </div>
   );
 }
 
@@ -175,7 +213,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-heading text-lg leading-tight font-medium",
         className,
       )}
       {...props}

@@ -10,7 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
-import { currentUserId } from "./rls";
+import { currentUserId, ownRowsOnly } from "./rls";
 
 // Perfil público do usuário. Nasce pelo trigger em auth.users e morre em
 // cascata quando a conta é apagada (ADR-003, seções 6, 7 e 9).
@@ -62,6 +62,16 @@ export const profiles = pgTable(
       to: authenticatedRole,
       using: sql`not ${t.isPrivate} or ${t.id} = ${currentUserId}`,
     }),
+    // Restritiva (soma-se à policy acima com AND): quem foi bloqueado não lê a
+    // linha de quem o bloqueou (#317). A função é security definer porque a
+    // policy de `blocks` esconde do bloqueado a linha do bloqueio; ela vive na
+    // migration 0026, escrita à mão.
+    pgPolicy("profiles_select_hide_blocker", {
+      as: "restrictive",
+      for: "select",
+      to: authenticatedRole,
+      using: sql`not app.is_blocked_by(${t.id})`,
+    }),
     pgPolicy("profiles_update_own", {
       for: "update",
       to: authenticatedRole,
@@ -69,5 +79,39 @@ export const profiles = pgTable(
       withCheck: sql`${t.id} = ${currentUserId}`,
     }),
     // Sem policy de insert (o trigger cria) nem de delete (cascata).
+  ],
+);
+
+// Última versão do app que a conta viu no diálogo "O que há de novo" (#231).
+// Tabela própria, e não coluna em `profiles`, porque o perfil público é lido
+// por outras contas e este registro é só do dono. Uma linha por conta, criada
+// ao concluir a configuração inicial (a versão atual entra como vista, para a
+// conta nova não ver o diálogo) ou ao fechar o diálogo pela primeira vez. Sem
+// linha = nunca viu nenhuma versão. `version` é `X.Y.Z` do package.json, com
+// sufixo de pré-lançamento opcional; a ordem usa só os três números e o gatilho
+// `app_version_seen_keep_newest` impede o registro de voltar para uma versão
+// menor (rollback de deploy). Morre em cascata com o perfil (ADR-003, seção 9);
+// RLS: só o dono lê e escreve a própria linha.
+export const appVersionSeen = pgTable(
+  "app_version_seen",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    version: text("version").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Mantido pelo trigger app.set_updated_at.
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "app_version_seen_version_format",
+      sql`${t.version} ~ '^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(-[0-9A-Za-z.-]{1,30})?$'`,
+    ),
+    ownRowsOnly("app_version_seen", t.userId),
   ],
 );

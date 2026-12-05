@@ -1,5 +1,5 @@
-import { eq, sql } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { eq, inArray, sql } from "drizzle-orm";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { followUser, unfollowUser } from "@/domain/follow/follow";
 import { withUser, type Tx } from "./client";
 import { createFollowRepository } from "./follow-repository";
@@ -32,6 +32,14 @@ async function people(tx: Tx, count: number) {
   return ids;
 }
 
+// Só as tentativas das pessoas criadas no teste, sem depender de linhas
+// residuais de uso manual no flomo-dev.
+const attemptsOf = (tx: Tx, ...personIds: string[]) =>
+  tx
+    .select()
+    .from(followAttempts)
+    .where(inArray(followAttempts.followerId, personIds));
+
 describe("limite de pedidos de seguir no banco", () => {
   it("abaixo do limite segue; acima, recusa com RATE_LIMITED e nada é criado", () =>
     inRollback(async (tx) => {
@@ -53,7 +61,7 @@ describe("limite de pedidos de seguir no banco", () => {
       const [me, a] = await people(tx, 2);
       await follow(tx, me, a);
       expect(await follow(tx, me, a)).toMatchObject({ ok: true });
-      expect(await tx.select().from(followAttempts)).toHaveLength(1);
+      expect(await attemptsOf(tx, me)).toHaveLength(1);
     }));
 
   it("seguir e desfazer em ciclo também conta", () =>
@@ -98,10 +106,10 @@ describe("limite de pedidos de seguir no banco", () => {
       const [me, a, b] = await people(tx, 3);
       await follow(tx, me, a);
       await tx.execute(
-        sql`update public.follow_attempts set created_at = now() - interval '2 hours'`,
+        sql`update public.follow_attempts set created_at = now() - interval '2 hours' where follower_id = ${me}`,
       );
       expect(await follow(tx, me, b)).toMatchObject({ ok: true });
-      expect(await tx.select().from(followAttempts)).toHaveLength(1);
+      expect(await attemptsOf(tx, me)).toHaveLength(1);
     }));
 
   it("sem configuração, criar vínculo falha com erro claro (falha fechada)", () =>
@@ -109,13 +117,24 @@ describe("limite de pedidos de seguir no banco", () => {
       const [me, a] = await people(tx, 2);
       await setFollowLimits(tx, []);
       // Sem `asUser` de propósito: ele repõe uma configuração de folga.
-      await expect(
-        withUser(
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const result = await withUser(
           { sub: me, role: "authenticated" },
           (t) => followUser(deps(t), { id: me }, { profileId: a }),
           tx,
-        ),
-      ).rejects.toThrow(/follow_limits/);
+        );
+        expect(result).toMatchObject({
+          ok: false,
+          error: { code: "FOLLOW_LIMITS_NOT_CONFIGURED" },
+        });
+        expect(spy).toHaveBeenCalledWith(
+          expect.stringContaining("follow_limits"),
+          expect.anything(),
+        );
+      } finally {
+        spy.mockRestore();
+      }
     }));
 
   it("o cliente não lê nem altera a configuração nem os registros", () =>
@@ -135,6 +154,6 @@ describe("limite de pedidos de seguir no banco", () => {
       const [a, b, c] = await people(tx, 3);
       await tx.insert(follows).values({ followerId: a, followeeId: b });
       await tx.insert(follows).values({ followerId: a, followeeId: c });
-      expect(await tx.select().from(followAttempts)).toHaveLength(0);
+      expect(await attemptsOf(tx, a)).toHaveLength(0);
     }));
 });

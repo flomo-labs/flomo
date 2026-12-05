@@ -1,11 +1,9 @@
-// Tipos do filtro do Descobrir e o tipo de catálogo de cada um. Todos, séries
-// e filmes sempre existem; novelas e animes só onde o serviço tiver títulos.
+// Tipos do Descobrir que têm prateleiras ("Em alta" e "Nos cinemas") e o tipo de
+// catálogo de cada um. Novelas e Animes não entram: abrem direto a grade de
+// resultados (ver `hasGridFilters`).
 export const MEDIA_SEGMENTS = {
   tudo: "all",
   series: "tv",
   filmes: "movie",
-  novelas: "novelas",
-  animes: "animes",
 } as const;
 export type MediaSegment = keyof typeof MEDIA_SEGMENTS;
-export const BASE_SEGMENTS = ["tudo", "series", "filmes"] as const;

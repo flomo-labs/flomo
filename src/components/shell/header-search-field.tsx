@@ -1,9 +1,13 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
+import { SearchStateFields } from "@/components/catalog/search-state-fields";
+import { parseMedia } from "@/lib/search-url";
 import {
   SearchCombobox,
   type SearchComboboxLabels,
+  type SearchPeopleLabels,
+  type SearchRecentLabels,
 } from "@/components/catalog/search-combobox";
 
 // Campo do cabeçalho. Em /buscar vem preenchido com o termo da URL (e a
@@ -13,22 +17,35 @@ import {
 export function HeaderSearchField({
   ariaLabel,
   labels,
+  peopleLabels,
+  recentLabels,
 }: {
   ariaLabel: string;
   labels: SearchComboboxLabels;
+  peopleLabels?: SearchPeopleLabels;
+  recentLabels?: SearchRecentLabels;
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = pathname === "/buscar" ? (params.get("q") ?? "") : "";
+  const onSearch = pathname === "/buscar";
   return (
-    <SearchCombobox
-      key={`${pathname}|${query}`}
-      defaultValue={query}
-      withIcon
-      ariaLabel={ariaLabel}
-      className="h-9 rounded-full pl-9"
-      listClassName="right-0 left-auto w-[22rem]"
-      labels={labels}
-    />
+    <>
+      <SearchStateFields
+        people={onSearch && params.get("tipo") === "pessoas"}
+        media={onSearch ? parseMedia(params.get("midia")) : "tudo"}
+      />
+      <SearchCombobox
+        key={`${pathname}|${query}|${onSearch ? params.get("tipo") : ""}`}
+        defaultValue={query}
+        withIcon
+        ariaLabel={ariaLabel}
+        className="h-9 rounded-full pl-9"
+        listClassName="right-0 left-auto w-[22rem]"
+        labels={labels}
+        peopleLabels={peopleLabels}
+        recentLabels={recentLabels}
+      />
+    </>
   );
 }

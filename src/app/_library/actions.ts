@@ -16,8 +16,10 @@ import {
   unmarkMovieWatched,
   type MarkWatchedErrorCode,
 } from "@/domain/library/mark-watched";
-import { listRefsInLibrary } from "@/domain/library/get-title-state";
-import type { CatalogRef } from "@/domain/catalog/types";
+import {
+  listRefsInLibrary,
+  type RefLibraryStatus,
+} from "@/domain/library/get-title-state";
 import {
   addTitleToLibraryByRef,
   type AddByRefErrorCode,
@@ -190,12 +192,16 @@ export async function addTitleByRef(
   return result;
 }
 
-// Quais resultados de busca já estão na biblioteca (sugestões do campo de
-// busca). Leitura, sem revalidar nada; sem login, o atalho convida a entrar.
+// Quais resultados de busca já estão na biblioteca e em que situação
+// (sugestões do campo de busca). Leitura, sem revalidar nada; sem login, o
+// atalho convida a entrar.
 export async function refsInLibrary(
   input: unknown,
 ): Promise<
-  Result<CatalogRef[], "INVALID_INPUT" | "UNAUTHENTICATED" | "UNAVAILABLE">
+  Result<
+    RefLibraryStatus[],
+    "INVALID_INPUT" | "UNAUTHENTICATED" | "UNAVAILABLE"
+  >
 > {
   const user = await getCurrentUser();
   if (!user) {

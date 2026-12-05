@@ -7,7 +7,7 @@ import { Icon } from "@/components/icon";
 const Select = SelectPrimitive.Root;
 
 // Gatilho neutro (campo com borda). Para o seletor embutido em um título,
-// passe as classes de link em `className` (ver ProviderShelf).
+// passe as classes do estilo desejado em `className` (ver FilterSelect).
 function SelectTrigger({
   className,
   children,
@@ -103,7 +103,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none duration-200 ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-top-2 motion-reduce:animate-none",
+            "z-50 max-h-[min(18rem,var(--available-height))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none duration-200 ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-top-2 motion-reduce:animate-none",
             className,
           )}
           {...props}

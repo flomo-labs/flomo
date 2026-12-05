@@ -6,7 +6,9 @@ import {
   getFollowCounts,
   listFollowers,
   listFollowing,
+  countFollowRequests,
   listFollowRequests,
+  removeFollower,
   unfollowUser,
 } from "./follow";
 import { createFakeFollows } from "./test-fakes";
@@ -104,6 +106,57 @@ describe("followUser: limite de volume", () => {
   });
 });
 
+describe("followUser: bloqueio vigente", () => {
+  it("quem bloqueou recebe BLOCKED e não cria vínculo", async () => {
+    const s = createFakeFollows({
+      profiles: [ME.id, PUBLIC],
+      blockedPairs: [[ME.id, PUBLIC]],
+    });
+    expect(await followUser(s.deps, ME, { profileId: PUBLIC })).toMatchObject({
+      ok: false,
+      error: {
+        code: "BLOCKED",
+        message: "Você bloqueou esta pessoa. Desbloqueie para seguir.",
+      },
+    });
+    expect(s.rows).toHaveLength(0);
+  });
+
+  it("o bloqueado recebe o mesmo erro de perfil inexistente, sem revelar o bloqueio", async () => {
+    const s = createFakeFollows({
+      profiles: [ME.id, PUBLIC],
+      blockedPairs: [[PUBLIC, ME.id]],
+    });
+    const byBlocked = await followUser(s.deps, ME, { profileId: PUBLIC });
+    const missing = await followUser(s.deps, ME, {
+      profileId: "99999999-9999-4999-8999-999999999999",
+    });
+    expect(byBlocked).toEqual(missing);
+    expect(byBlocked).toMatchObject({ error: { code: "PROFILE_NOT_FOUND" } });
+    expect(s.rows).toHaveLength(0);
+  });
+});
+
+describe("followUser: ambiente sem limite configurado", () => {
+  it("devolve FOLLOW_LIMITS_NOT_CONFIGURED com mensagem clara e não cria vínculo", async () => {
+    const s = createFakeFollows({
+      profiles: [ME.id, PUBLIC],
+      limitsNotConfigured: true,
+    });
+    const result = await followUser(s.deps, ME, { profileId: PUBLIC });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: "FOLLOW_LIMITS_NOT_CONFIGURED" },
+    });
+    expect(result).toMatchObject({
+      error: {
+        message: "Não foi possível seguir agora. Tente de novo mais tarde.",
+      },
+    });
+    expect(s.rows).toHaveLength(0);
+  });
+});
+
 describe("unfollowUser", () => {
   it("deixa de seguir e cancela solicitação pendente; sem vínculo não falha", async () => {
     const s = setup();
@@ -164,6 +217,50 @@ describe("acceptFollowRequest e declineFollowRequest", () => {
   });
 });
 
+describe("removeFollower", () => {
+  it("o dono remove um seguidor aceito e o ex-seguidor pode seguir de novo", async () => {
+    const s = setup();
+    const owner = { id: PUBLIC };
+    await followUser(s.deps, ME, { profileId: PUBLIC });
+    expect(
+      await removeFollower(s.deps, owner, { followerId: ME.id }),
+    ).toEqual({ ok: true, value: { removed: true } });
+    expect(s.rows).toHaveLength(0);
+    expect(await followUser(s.deps, ME, { profileId: PUBLIC })).toMatchObject({
+      value: { status: "accepted" },
+    });
+  });
+
+  it("quem não segue ou só tem solicitação pendente não perde nada e vem removed false", async () => {
+    const s = setup();
+    const owner = { id: PRIVATE };
+    expect(
+      await removeFollower(s.deps, owner, { followerId: ME.id }),
+    ).toEqual({ ok: true, value: { removed: false } });
+    await followUser(s.deps, ME, { profileId: PRIVATE });
+    expect(
+      await removeFollower(s.deps, owner, { followerId: ME.id }),
+    ).toEqual({ ok: true, value: { removed: false } });
+    expect(s.rows).toHaveLength(1);
+  });
+
+  it("só remove quem segue o próprio dono, não o vínculo de outro", async () => {
+    const s = setup();
+    await followUser(s.deps, ME, { profileId: PUBLIC });
+    expect(
+      await removeFollower(s.deps, { id: PRIVATE }, { followerId: ME.id }),
+    ).toEqual({ ok: true, value: { removed: false } });
+    expect(s.rows).toHaveLength(1);
+  });
+
+  it("rejeita entrada inválida", async () => {
+    const s = setup();
+    expect(
+      await removeFollower(s.deps, ME, { followerId: "x" }),
+    ).toMatchObject({ error: { code: "INVALID_INPUT" } });
+  });
+});
+
 describe("listFollowRequests", () => {
   const A = "55555555-5555-4555-8555-555555555555";
   const B = "66666666-6666-4666-8666-666666666666";
@@ -211,6 +308,38 @@ describe("listFollowRequests", () => {
     await followUser(s.deps, { id: A }, { profileId: ME.id });
     const result = await listFollowRequests(s.deps, { id: B });
     expect(result).toEqual({ ok: true, value: { requests: [] } });
+  });
+});
+
+describe("countFollowRequests", () => {
+  const A = "55555555-5555-4555-8555-555555555555";
+  const B = "66666666-6666-4666-8666-666666666666";
+
+  it("conta só as pendentes do próprio dono", async () => {
+    const s = createFakeFollows({
+      profiles: [ME.id, A, B, PUBLIC],
+      privateIds: [ME.id],
+    });
+    expect(await countFollowRequests(s.deps, ME)).toEqual({
+      ok: true,
+      value: { count: 0 },
+    });
+    await followUser(s.deps, { id: A }, { profileId: ME.id });
+    await followUser(s.deps, { id: B }, { profileId: ME.id });
+    await followUser(s.deps, ME, { profileId: PUBLIC });
+    expect(await countFollowRequests(s.deps, ME)).toEqual({
+      ok: true,
+      value: { count: 2 },
+    });
+    await acceptFollowRequest(s.deps, ME, { followerId: A });
+    expect(await countFollowRequests(s.deps, ME)).toEqual({
+      ok: true,
+      value: { count: 1 },
+    });
+    expect(await countFollowRequests(s.deps, { id: B })).toEqual({
+      ok: true,
+      value: { count: 0 },
+    });
   });
 });
 
@@ -308,10 +437,23 @@ describe("contagens e listas de seguidores", () => {
     const s = await build(OWNER);
     await followUser(s.deps, { id: STRANGER }, { profileId: OWNER });
     await acceptFollowRequest(s.deps, { id: OWNER }, { followerId: STRANGER });
+    const first = await listFollowers(
+      s.deps,
+      { id: OWNER },
+      { profileId: OWNER, limit: 1 },
+    );
     const page = await listFollowers(
       s.deps,
       { id: OWNER },
-      { profileId: OWNER, limit: 1, offset: 1 },
+      {
+        profileId: OWNER,
+        limit: 1,
+        after: {
+          // O cursor é o do primeiro item (o vínculo mais recente).
+          at: first.ok ? first.value.people[0]!.cursorAt : "",
+          id: first.ok ? first.value.people[0]!.profileId : "",
+        },
+      },
     );
     expect(page.ok && page.value.people.map((p) => p.profileId)).toEqual([F1]);
     expect(

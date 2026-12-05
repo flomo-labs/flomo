@@ -1,0 +1,56 @@
+name: Release
+
+# Cria a tag anotada X.Y.Z (sem "v") e o GitHub Release quando um PR que muda a
+# versão do package.json é mesclado na main (docs/versionamento.md). Se a versão
+# já saiu (tag ou Release existente, ex.: PR de dependência que só mexeu no
+# package.json), não faz nada.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Tag e GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          # Versão que já saiu com tag antiga (prefixo "v") ou com release publicado.
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::notice::A versão $VERSION já tem a tag v$VERSION; nada a fazer."
+            exit 0
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "::notice::A versão $VERSION já tem GitHub Release; nada a fazer."
+            exit 0
+          fi
+          # Valida a versão e extrai as notas; falha sem criar nada se não der.
+          node scripts/release/preparar.mjs "$RUNNER_TEMP/notas.md"
+          # Tag pode já existir se uma execução anterior parou antes do Release.
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$VERSION" -m "Flomo $VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/$VERSION"
+          fi
+          gh release create "$VERSION" --verify-tag --title "Flomo $VERSION" \
+            --notes-file "$RUNNER_TEMP/notas.md"

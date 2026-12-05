@@ -1,10 +1,17 @@
 import { z } from "zod";
 import {
+  DISCOVER_MAX_PAGE,
+  type DiscoverGenreId,
+  type DiscoverQuery,
+  type DiscoverYearBand,
+} from "@/contracts/catalog";
+import {
   CatalogUnavailableError,
   type CatalogProvider,
 } from "@/domain/catalog/ports";
 import type {
   CatalogRef,
+  MediaType,
   ProviderEpisode,
   ProviderSeason,
   ProviderTitle,
@@ -213,12 +220,26 @@ function mapListItem(
   return null;
 }
 
-export function mapSearch(data: unknown): SearchPage {
-  const raw = parse(searchResultSchema, data, "search/multi");
+// Na busca por tipo (`search/movie`, `search/tv`) os itens não trazem
+// `media_type`: o tipo vem da própria consulta.
+export function mapSearch(data: unknown, mediaType?: MediaType): SearchPage {
+  const raw = parse(
+    searchResultSchema,
+    data,
+    mediaType ? `search/${mediaType}` : "search/multi",
+  );
   // Pessoas também aparecem na busca multi; o catálogo ainda não tem pessoas.
-  const items = raw.results
-    .map((result) => mapListItem(result, result.media_type))
-    .filter((item) => item !== null);
+  // A popularidade fica no item para desempatar a busca (opcional: só entra
+  // quando o TMDB a devolve).
+  const items = raw.results.flatMap((result) => {
+    const item = mapListItem(result, mediaType ?? result.media_type);
+    if (item === null) return [];
+    return [
+      typeof result.popularity === "number"
+        ? { ...item, popularity: result.popularity }
+        : item,
+    ];
+  });
   return {
     page: raw.page,
     totalPages: raw.total_pages,
@@ -450,6 +471,175 @@ export function mapWatchProviders(
   };
 }
 
+// Descobrir com filtros: gêneros do Flomo -> "receita" do TMDB por tipo. Os
+// ids de gênero são diferentes em filme e em série (série junta Ação e
+// Aventura, e Fantasia e Ficção científica) e a série não tem Terror,
+// Romance, Suspense, Música nem História. Nesses cinco, a série usa
+// palavras-chave do TMDB (medidas em 2026-12-04, #430): `keywords` são
+// alternativas (OU) entre si e se somam (E) ao resto do filtro. Terror e
+// Suspense dão bons resultados; Romance é mais ruidoso (a palavra-chave é
+// frouxa). O contrato do Flomo não muda se um dia outra fonte entrar.
+type GenreRecipe = { genre?: number; keywords?: readonly number[] };
+const DISCOVER_GENRE_TMDB: Record<
+  DiscoverGenreId,
+  { movie: GenreRecipe; tv: GenreRecipe }
+> = {
+  acao: { movie: { genre: 28 }, tv: { genre: 10759 } },
+  animacao: { movie: { genre: 16 }, tv: { genre: 16 } },
+  aventura: { movie: { genre: 12 }, tv: { genre: 10759 } },
+  comedia: { movie: { genre: 35 }, tv: { genre: 35 } },
+  crime: { movie: { genre: 80 }, tv: { genre: 80 } },
+  documentario: { movie: { genre: 99 }, tv: { genre: 99 } },
+  drama: { movie: { genre: 18 }, tv: { genre: 18 } },
+  familia: { movie: { genre: 10751 }, tv: { genre: 10751 } },
+  fantasia: { movie: { genre: 14 }, tv: { genre: 10765 } },
+  faroeste: { movie: { genre: 37 }, tv: { genre: 37 } },
+  "ficcao-cientifica": { movie: { genre: 878 }, tv: { genre: 10765 } },
+  guerra: { movie: { genre: 10752 }, tv: { genre: 10768 } },
+  historia: {
+    movie: { genre: 36 },
+    // history, historical drama, period drama
+    tv: { keywords: [282633, 192772, 15060] },
+  },
+  misterio: { movie: { genre: 9648 }, tv: { genre: 9648 } },
+  musica: {
+    movie: { genre: 10402 },
+    // music, musical
+    tv: { keywords: [283297, 4344] },
+  },
+  romance: { movie: { genre: 10749 }, tv: { keywords: [9840] } },
+  suspense: {
+    movie: { genre: 53 },
+    // thriller, suspense
+    tv: { keywords: [316362, 288394] },
+  },
+  terror: { movie: { genre: 27 }, tv: { keywords: [315058] } },
+};
+
+// Faixas de ano: intervalo de datas de lançamento (inclusive).
+const DISCOVER_YEAR_RANGE: Record<
+  DiscoverYearBand,
+  { gte?: string; lte?: string }
+> = {
+  "2020s": { gte: "2020-01-01", lte: "2029-12-31" },
+  "2010s": { gte: "2010-01-01", lte: "2019-12-31" },
+  "2000s": { gte: "2000-01-01", lte: "2009-12-31" },
+  before2000: { lte: "1999-12-31" },
+};
+
+// Nota mínima do Flomo (0 a 5 estrelas) -> nota do TMDB (0 a 10), com um piso
+// de votos: sem ele, um título com um voto só aparece no topo. A nota mínima
+// usa 100 votos e "Melhor nota" 200 (vale o maior dos dois quando juntos);
+// "Mais votados" e "Popularidade" sem nota mínima não têm piso.
+const DISCOVER_MIN_VOTES = 100;
+const DISCOVER_MIN_VOTES_BY_RATING = 200;
+
+const discoverRawSchema = z.looseObject({
+  vote_count: z.number().nullish(),
+  vote_average: z.number().nullish(),
+});
+
+// Grupos de palavras-chave dos gêneros escolhidos, para o tipo.
+function keywordGroupsOf(
+  query: DiscoverQuery,
+  type: "movie" | "tv",
+): (readonly number[])[] {
+  return query.genres.flatMap((genre) => {
+    const keywords = DISCOVER_GENRE_TMDB[genre][type].keywords;
+    return keywords ? [keywords] : [];
+  });
+}
+
+function discoverParams(
+  query: DiscoverQuery,
+  type: "movie" | "tv",
+  country: string,
+): Record<string, string | number | boolean> {
+  const params: Record<string, string | number | boolean> = {
+    sort_by: {
+      votes: "vote_count.desc",
+      rating: "vote_average.desc",
+      popularity: "popularity.desc",
+    }[query.sort],
+  };
+  const ids: number[] = [];
+  for (const genre of query.genres) {
+    const id = DISCOVER_GENRE_TMDB[genre][type].genre;
+    if (id !== undefined) ids.push(id);
+  }
+  const keywordGroups = keywordGroupsOf(query, type);
+  if (query.mediaType === "animes") {
+    // Animes: Animação + origem Japão. Com o gênero Animação escolhido na
+    // barra, o id repete e o Set tira a duplicata.
+    ids.push(TMDB_GENRE_ANIMATION);
+    params.with_origin_country = ANIME_COUNTRY;
+  } else if (query.mediaType === "novelas") {
+    params.with_origin_country = NOVELA_COUNTRIES.join("|");
+  }
+  if (ids.length > 0) params.with_genres = [...new Set(ids)].join(",");
+  // O TMDB não combina "(a OU b) E (c OU d)": com um grupo, as alternativas
+  // valem (OU); com dois, só a palavra-chave principal (a primeira) de cada.
+  if (keywordGroups.length === 1) {
+    params.with_keywords = keywordGroups[0].join("|");
+  } else if (keywordGroups.length > 1) {
+    params.with_keywords = keywordGroups.map((g) => g[0]).join(",");
+  }
+  if (query.providerId) {
+    params.watch_region = country;
+    params.with_watch_providers = query.providerId;
+    params.with_watch_monetization_types = "flatrate";
+  }
+  const field = type === "movie" ? "primary_release" : "first_air";
+  if (query.year !== undefined) {
+    params[type === "movie" ? "primary_release_year" : "first_air_date_year"] =
+      query.year;
+  } else if (query.yearBand) {
+    const range = DISCOVER_YEAR_RANGE[query.yearBand];
+    if (range.gte) params[`${field}_date.gte`] = range.gte;
+    if (range.lte) params[`${field}_date.lte`] = range.lte;
+  }
+  let minVotes = 0;
+  if (query.minRating) {
+    params["vote_average.gte"] = Number(query.minRating) * 2;
+    minVotes = DISCOVER_MIN_VOTES;
+  }
+  if (query.sort === "rating") {
+    minVotes = Math.max(minVotes, DISCOVER_MIN_VOTES_BY_RATING);
+  }
+  if (minVotes > 0) params["vote_count.gte"] = minVotes;
+  return params;
+}
+
+// Resposta de `discover/*` com os valores de ordenação de cada item, para
+// juntar filme e série na mesma página.
+function mapDiscoverRanked(
+  data: unknown,
+  type: "movie" | "tv",
+  sort: DiscoverQuery["sort"],
+) {
+  const raw = parse(searchResultSchema, data, `discover/${type}`);
+  const items = raw.results
+    .filter((result) => result.adult !== true)
+    .flatMap((result) => {
+      const item = mapListItem(result, type);
+      if (item === null) return [];
+      const extra = discoverRawSchema.safeParse(result);
+      const votes = extra.success ? (extra.data.vote_count ?? 0) : 0;
+      const average = extra.success ? (extra.data.vote_average ?? 0) : 0;
+      const popularity =
+        typeof result.popularity === "number" ? result.popularity : 0;
+      const rank = { votes, rating: average, popularity }[sort];
+      return [{ item, rank }];
+    });
+  const totalPages = Math.min(raw.total_pages, DISCOVER_MAX_PAGE);
+  return {
+    items,
+    totalPages,
+    // Só conta o que as páginas alcançáveis mostram (20 itens por página).
+    totalResults: Math.min(raw.total_results, totalPages * 20),
+  };
+}
+
 function seasonNumbersOf(details: unknown): number[] {
   return parse(tvSchema, details, "tv").seasons.map((s) => s.season_number);
 }
@@ -486,8 +676,8 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
   }
 
   return {
-    async search(query, page, locale) {
-      const data = await client.get("search/multi", {
+    async search(query, page, locale, mediaType) {
+      const data = await client.get(`search/${mediaType ?? "multi"}`, {
         query,
         page,
         language: locale,
@@ -496,7 +686,83 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
       if (data === null) {
         throw new CatalogUnavailableError("Busca do TMDB indisponível.");
       }
-      return mapSearch(data);
+      return mapSearch(data, mediaType);
+    },
+
+    async discover(query, country, locale) {
+      // Novelas só existem como série; animes, como série e filme.
+      const types: readonly ("movie" | "tv")[] =
+        query.mediaType === "movie"
+          ? ["movie"]
+          : query.mediaType === "tv" || query.mediaType === "novelas"
+            ? ["tv"]
+            : ["movie", "tv"];
+      const fetchRanked = async (
+        type: "movie" | "tv",
+        params: Record<string, string | number | boolean>,
+      ) => {
+        const data = await client.get(`discover/${type}`, {
+          ...params,
+          language: locale,
+          include_adult: false,
+          page: query.page,
+        });
+        if (data === null) {
+          throw new CatalogUnavailableError("Descobrir do TMDB indisponível.");
+        }
+        return mapDiscoverRanked(data, type, query.sort);
+      };
+      const lists = await Promise.all(
+        types.map(async (type) => {
+          const params = discoverParams(query, type, country);
+          const keywordGroups = keywordGroupsOf(query, type);
+          if (query.mediaType !== "novelas") return fetchRanked(type, params);
+          // Novelas: "Soap OU telenovela". Gênero e palavra-chave se somam (E)
+          // no `discover`, então são duas consultas e a união (sem repetir).
+          const genres = [TMDB_GENRE_SOAP, params.with_genres]
+            .filter((g) => g !== undefined)
+            .join(",");
+          const branches = await Promise.all([
+            fetchRanked(type, { ...params, with_genres: genres }),
+            fetchRanked(type, {
+              ...params,
+              // Com gênero de série por palavra-chave, a telenovela soma (E)
+              // à principal delas; as alternativas valem só no ramo do Soap.
+              with_keywords:
+                keywordGroups.length === 0
+                  ? TMDB_KEYWORD_TELENOVELA
+                  : [
+                      TMDB_KEYWORD_TELENOVELA,
+                      ...keywordGroups.map((g) => g[0]),
+                    ].join(","),
+            }),
+          ]);
+          const seen = new Set<string>();
+          return {
+            items: branches
+              .flatMap((b) => b.items)
+              .sort((a, b) => b.rank - a.rank)
+              .filter(({ item }) => {
+                if (seen.has(item.ref.externalId)) return false;
+                seen.add(item.ref.externalId);
+                return true;
+              }),
+            // A união é pelo menos tão grande quanto a maior das duas.
+            totalPages: Math.max(...branches.map((b) => b.totalPages)),
+            totalResults: Math.max(...branches.map((b) => b.totalResults)),
+          };
+        }),
+      );
+      return {
+        page: query.page,
+        totalPages: Math.max(...lists.map((l) => l.totalPages)),
+        totalResults: lists.reduce((sum, l) => sum + l.totalResults, 0),
+        // Filme e série na mesma página, na ordem pedida.
+        items: lists
+          .flatMap((l) => l.items)
+          .sort((a, b) => b.rank - a.rank)
+          .map(({ item }) => item),
+      };
     },
 
     async fetchTitle(ref, locale) {

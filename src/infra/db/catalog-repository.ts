@@ -1,4 +1,4 @@
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, like, lt, sql } from "drizzle-orm";
 import type { CatalogStore } from "@/domain/catalog/ports";
 import type {
   CatalogRef,
@@ -133,6 +133,20 @@ export function createCatalogStore(
 
     async writeSearch(key, page, expiresAt) {
       await upsertPayload(db, key, page, expiresAt);
+    },
+
+    async pruneDiscover(before) {
+      const removed = await db
+        .delete(providerPayloads)
+        .where(
+          and(
+            eq(providerPayloads.provider, provider),
+            like(providerPayloads.resource, "discover:%"),
+            lt(providerPayloads.expiresAt, before),
+          ),
+        )
+        .returning({ id: providerPayloads.resource });
+      return removed.length;
     },
 
     async readShelf(key) {

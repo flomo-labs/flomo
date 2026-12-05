@@ -7,7 +7,10 @@ import {
   changeHandle,
   type ChangeHandleErrorCode,
 } from "@/domain/profile/change-handle";
+import { initializeAppVersionSeen } from "@/domain/app-version/app-version";
 import { withUser } from "@/infra/db/client";
+import { createAppVersionSeenRepository } from "@/infra/db/app-version-seen-repository";
+import { currentAppVersion } from "../_app-version/current-version";
 import { updateProfile } from "@/domain/profile/profile-page";
 import { createProfileRepository } from "@/infra/db/profile-repository";
 import { safeNextPath } from "../_auth/redirect";
@@ -48,6 +51,29 @@ async function runChangeHandle(formData: FormData) {
   );
 }
 
+// Configuração inicial concluída: a conta começa com a versão atual como vista,
+// para não ver "O que há de novo" junto do tour (#231). Não mexe em registro que
+// já existe. Falha aqui não pode barrar a configuração, mas fica registrada: sem
+// o registro, `hasNewerVersion` é falso e a conta não recebe o diálogo.
+async function markVersionSeenOnSetup() {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return;
+    const result = await withUser(user.claims, (tx) =>
+      initializeAppVersionSeen(
+        { appVersions: createAppVersionSeenRepository(tx) },
+        { id: user.id },
+        currentAppVersion(),
+      ),
+    );
+    if (!result.ok) {
+      console.error("app_version_seen: versão atual inválida", result.error);
+    }
+  } catch (error) {
+    console.error("app_version_seen: falha ao iniciar a versão vista", error);
+  }
+}
+
 // Primeiro acesso: salva o handle definitivo e segue para onde o usuário ia.
 export async function chooseHandle(
   _prev: HandleFormState,
@@ -56,6 +82,7 @@ export async function chooseHandle(
   const result = await runChangeHandle(formData);
   if (!result.ok)
     return { error: result.error, submitted: submittedHandle(formData) };
+  await markVersionSeenOnSetup();
   redirect(safeNextPath(formData.get("next")));
 }
 

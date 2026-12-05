@@ -134,12 +134,52 @@ describe("listRefsInLibrary", () => {
     return { lib, deps };
   }
 
-  it("devolve só as referências que estão na biblioteca", async () => {
+  it("devolve só as referências que estão na biblioteca, com a situação", async () => {
     const { lib, deps } = setupRefs();
     await markMovieWatched(lib.deps, USER, { titleId: MOVIE });
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [MOVIE_REF],
+      value: [
+        { ref: MOVIE_REF, titleId: MOVIE, status: "watched", hidden: false },
+      ],
+    });
+  });
+
+  it("devolve a situação de cada título (Quero ver, Pausado, Abandonado...)", async () => {
+    const { lib, deps } = setupRefs();
+    await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
+    await lib.deps.library.addTitleIfAbsent(USER.id, MOVIE, "dropped");
+    expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
+      ok: true,
+      value: [
+        {
+          ref: SERIES_REF,
+          titleId: SERIES,
+          status: "watchlist",
+          hidden: false,
+        },
+        { ref: MOVIE_REF, titleId: MOVIE, status: "dropped", hidden: false },
+      ],
+    });
+  });
+
+  it("informa se o título está oculto", async () => {
+    const { lib, deps } = setupRefs();
+    await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
+    await lib.deps.library.setTitleHidden(USER.id, SERIES, true);
+    expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
+      ok: true,
+      value: [
+        { ref: SERIES_REF, titleId: SERIES, status: "watchlist", hidden: true },
+      ],
+    });
+  });
+
+  it("referência sem título no catálogo ou fora da biblioteca não aparece", async () => {
+    const { deps } = setupRefs();
+    expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
+      ok: true,
+      value: [],
     });
   });
 
@@ -148,7 +188,14 @@ describe("listRefsInLibrary", () => {
     await lib.deps.library.addTitleIfAbsent(USER.id, SERIES, "watchlist");
     expect(await listRefsInLibrary(deps, USER, { refs })).toEqual({
       ok: true,
-      value: [SERIES_REF],
+      value: [
+        {
+          ref: SERIES_REF,
+          titleId: SERIES,
+          status: "watchlist",
+          hidden: false,
+        },
+      ],
     });
   });
 
