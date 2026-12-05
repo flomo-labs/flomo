@@ -93,6 +93,7 @@ Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem est�
 - **Resgate de código:** a pessoa envia o código; código inexistente, desativado, vencido ou esgotado dão a mesma resposta, e quem já está no programa não gasta uso. Há limite de tentativas por pessoa (o valor fica no banco de cada ambiente, não no repositório); sem limite configurado o resgate é recusado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Liberação por e-mail:** só quem administra; e-mail sem conta não faz nada e não é revelado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Quem fez consta:** liberar, decidir pedido e criar código só valem em nome de quem está logado; mudar o estado de uma funcionalidade também é auditado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
+- **Quem administra vê o resumo de qualquer perfil (#450):** nome de usuário, nome exibido e foto, inclusive de perfil privado e de quem bloqueou a pessoa, só para saber a quem está dando acesso; nunca bio, e-mail ou outros campos. Só o cargo `admin` chama a função; moderação (#89) reaproveita. [`drizzle/0045_admin_resumo_perfis.sql`](../drizzle/0045_admin_resumo_perfis.sql)
 
 ## Moderação e segurança entre usuários _(prevista)_
 

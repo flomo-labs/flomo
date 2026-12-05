@@ -6,7 +6,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import { profiles, userRoles } from "./schema";
+import { blocks, profiles, userRoles } from "./schema";
 
 // app.admin_profile_summaries (migration 0045): quem administra vê o resumo
 // de qualquer perfil, também privado; a pessoa comum não chama a função.
@@ -57,6 +57,37 @@ describe("app.admin_profile_summaries", () => {
             ),
           ),
         ),
-      ).rejects.toThrow();
+      ).rejects.toSatisfy(
+        (e: { code?: string; cause?: { code?: string } }) =>
+          (e.cause?.code ?? e.code) === "42501",
+      );
+    }));
+
+  it("admin também vê quem o bloqueou, e mais de 200 ids são recusados", () =>
+    inRollback(async (tx) => {
+      const adm = await createUser(tx);
+      await tx.insert(userRoles).values({ userId: adm, role: "admin" });
+      const alvo = await createUser(tx);
+      await tx.insert(blocks).values({ blockerId: alvo, blockedId: adm });
+
+      const rows = await asUser(tx, adm, (utx) =>
+        utx.execute(
+          sql`select * from app.admin_profile_summaries(array[${alvo}]::uuid[])`,
+        ),
+      );
+      expect(rows).toHaveLength(1);
+
+      await expect(
+        asUser(tx, adm, (utx) =>
+          utx.transaction((sp) =>
+            sp.execute(
+              sql`select * from app.admin_profile_summaries(array(select gen_random_uuid() from generate_series(1, 201)))`,
+            ),
+          ),
+        ),
+      ).rejects.toSatisfy(
+        (e: { code?: string; cause?: { code?: string } }) =>
+          (e.cause?.code ?? e.code) === "22023",
+      );
     }));
 });
