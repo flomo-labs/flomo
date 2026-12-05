@@ -28,6 +28,8 @@ import {
   userEpisodeProgress,
   userRoles,
   userTitles,
+  importBatches,
+  importUnmatched,
   watchEvents,
 } from "./schema";
 
@@ -122,6 +124,17 @@ async function seedEverything(tx: Tx, userId: string) {
       .values({ userId, hiddenIds: ["now_playing"] });
     await utx.insert(appVersionSeen).values({ userId, version: "0.12.4" });
     await utx.insert(earlyAccessRequests).values({ userId });
+    const [batch] = await utx
+      .insert(importBatches)
+      .values({ userId, source: "tvtime", fileFormat: "tvtime_gdpr" })
+      .returning({ id: importBatches.id });
+    await utx.insert(importUnmatched).values({
+      userId,
+      batchId: batch.id,
+      kind: "movie",
+      rawTitle: "Filme sem par",
+      reason: "no_match",
+    });
   });
 
   // Acesso antecipado: papel, programa e resgate de código só são gravados
