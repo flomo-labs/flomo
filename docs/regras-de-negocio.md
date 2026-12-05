@@ -94,6 +94,7 @@ Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem est�
 - **Liberação por e-mail:** só quem administra; e-mail sem conta não faz nada e não é revelado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Quem fez consta:** liberar, decidir pedido e criar código só valem em nome de quem está logado; mudar o estado de uma funcionalidade também é auditado. [`drizzle/0043_acesso_antecipado_funcoes.sql`](../drizzle/0043_acesso_antecipado_funcoes.sql)
 - **Telas (#450):** a administração fica em `/admin` (seção Acesso antecipado), só para quem tem cargo; quem não tem recebe "não encontrado". Cada página e cada ação conferem o cargo no servidor, além do banco. Lá se muda o estado de cada funcionalidade, se vê quem está no programa (e se revoga), se aprovam ou recusam pedidos e se criam e desativam códigos. A pessoa comum pede acesso e resgata código em Configurações > Acesso antecipado, com mensagem única para código recusado. [`src/app/_early-access/`](../src/app/_early-access/)
+- **Quem administra vê o resumo de qualquer perfil (#450):** nome de usuário, nome exibido e foto, inclusive de perfil privado e de quem bloqueou a pessoa, só para saber a quem está dando acesso; nunca bio, e-mail ou outros campos. Só o cargo `admin` chama a função; moderação (#89) reaproveita. [`drizzle/0045_admin_resumo_perfis.sql`](../drizzle/0045_admin_resumo_perfis.sql)
 
 ## Moderação e segurança entre usuários _(prevista)_
 

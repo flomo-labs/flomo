@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Para quem desenvolve
 
+- Migration nova (`0045`, função `app.admin_profile_summaries`: quem administra lê nome, nome de usuário e foto de qualquer perfil, inclusive privado; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` e `pnpm test:integration` antes de mesclar (#450).
 - Acesso antecipado por usuário, camada de back: regra de decisão, contratos, casos de uso e repositório (sem tela nem rota ainda); a funcionalidade nova passa a poder entrar na `main` desligada (#449).
 - Migration nova (`0042`, base do acesso antecipado por usuário: papéis, funcionalidades, programa, pedidos, códigos de convite e auditoria; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração. Em produção, o workflow "Migrations (produção)" aplica ao mesclar na `main` (#449).
 - Migration nova (`0043`, resgate de código, liberação por e-mail, limite de tentativas e auditoria das funcionalidades; aditiva). Cada ambiente grava por SQL os valores de `early_access_limits` (sem linha, o resgate é recusado); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração (#449).
