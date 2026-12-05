@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -9,13 +10,14 @@ import {
 import {
   earlyAccessAudit,
   earlyAccessCodes,
+  earlyAccessRedemptions,
   earlyAccessFeatures,
   earlyAccessMembers,
   earlyAccessRequests,
   userRoles,
 } from "./schema";
 
-// Exercita a migration 0042 (#449): papel de administração, decisão de
+// Exercita as migrations 0042 e 0043 (#449): papel de administração, decisão de
 // liberação (`app.feature_enabled`), RLS das tabelas do acesso antecipado e
 // auditoria.
 afterAll(closeTestDb);
@@ -299,7 +301,7 @@ describe("acesso antecipado: membros, pedidos e códigos", () => {
           asUser(tx, adm, (utx) =>
             utx
               .insert(earlyAccessCodes)
-              .values({ codeHash: "curto", maxUses: 1 }),
+              .values({ codeHash: "curto", maxUses: 1, createdBy: adm }),
           ),
         ),
       ).rejects.toEqual(pgError(CHECK_VIOLATION));
@@ -362,5 +364,211 @@ describe("acesso antecipado: membros, pedidos e códigos", () => {
           ),
         ),
       ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+    }));
+});
+
+const sha = (code: string) => createHash("sha256").update(code).digest("hex");
+
+async function limite(
+  tx: Parameters<Parameters<typeof inRollback>[0]>[0],
+  max = 100,
+) {
+  // O ambiente pode ter limites reais gravados: dentro da transação do teste
+  // (desfeita no fim), parte-se de uma tabela vazia.
+  await tx.execute(sql`delete from public.early_access_limits`);
+  await tx.execute(
+    sql`insert into public.early_access_limits (window_seconds, max_count) values (3600, ${max})`,
+  );
+}
+
+async function resgatar(
+  tx: Parameters<Parameters<typeof inRollback>[0]>[0],
+  user: string,
+  code: string,
+) {
+  const rows = await asUser(tx, user, (utx) =>
+    utx.execute(sql`select app.early_access_redeem(${sha(code)}) as ok`),
+  );
+  return (rows[0] as { ok: boolean }).ok;
+}
+
+describe("acesso antecipado: resgate de código", () => {
+  it("resgata, entra no programa, conta o uso e dá a mesma resposta para código ruim", () =>
+    inRollback(async (tx) => {
+      await limite(tx);
+      const adm = await admin(tx);
+      const um = await createUser(tx);
+      const dois = await createUser(tx);
+      const tres = await createUser(tx);
+      await tx.insert(earlyAccessCodes).values([
+        { codeHash: sha("bom"), maxUses: 2, createdBy: adm },
+        {
+          codeHash: sha("vencido"),
+          maxUses: 2,
+          expiresAt: new Date(Date.now() - 1000),
+        },
+        { codeHash: sha("inativo"), maxUses: 2, active: false },
+        { codeHash: sha("esgotado"), maxUses: 1, usedCount: 1 },
+      ]);
+      for (const ruim of ["inexistente", "vencido", "inativo", "esgotado"]) {
+        expect(await resgatar(tx, um, ruim)).toBe(false);
+      }
+      expect(await tx.select().from(earlyAccessMembers)).toHaveLength(0);
+      expect(await resgatar(tx, um, "bom")).toBe(true);
+      expect(await resgatar(tx, um, "bom")).toBe(true); // já no programa: não gasta uso
+      expect(await resgatar(tx, dois, "bom")).toBe(true);
+      expect(await resgatar(tx, tres, "bom")).toBe(false); // limite de usos
+      const [c] = await tx
+        .select()
+        .from(earlyAccessCodes)
+        .where(eq(earlyAccessCodes.codeHash, sha("bom")));
+      expect(c?.usedCount).toBe(2);
+      expect(await tx.select().from(earlyAccessRedemptions)).toHaveLength(2);
+      const membros = await tx.select().from(earlyAccessMembers);
+      expect(membros.every((m) => m.source === "invite")).toBe(true);
+      await tx
+        .insert(earlyAccessFeatures)
+        .values({ key: "nova", name: "Nova", state: "early_access" });
+      expect(await habilitada(tx, um, "nova")).toBe(true);
+    }));
+
+  it("limite de tentativas: acima dele dá EA001; sem limite configurado dá EA002", () =>
+    inRollback(async (tx) => {
+      const pessoa = await createUser(tx);
+      await tx.execute(sql`delete from public.early_access_limits`);
+      await expect(falha(tx, () => resgatar(tx, pessoa, "x"))).rejects.toEqual(
+        pgError("EA002"),
+      );
+      await limite(tx, 2);
+      await resgatar(tx, pessoa, "a");
+      await resgatar(tx, pessoa, "b");
+      await expect(falha(tx, () => resgatar(tx, pessoa, "c"))).rejects.toEqual(
+        pgError("EA001"),
+      );
+    }));
+
+  it("as tabelas de limite e tentativa são fechadas ao cliente", () =>
+    inRollback(async (tx) => {
+      const pessoa = await createUser(tx);
+      await expect(
+        falha(tx, () =>
+          asUser(tx, pessoa, (utx) =>
+            utx.execute(sql`select * from public.early_access_attempts`),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      await expect(
+        falha(tx, () =>
+          asUser(tx, pessoa, (utx) =>
+            utx.execute(sql`select * from public.early_access_limits`),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+    }));
+});
+
+describe("acesso antecipado: liberação por e-mail e ajustes", () => {
+  it("só admin libera por e-mail; e-mail inexistente não faz nada nem avisa", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      const alvo = await createUser(tx);
+      const comum = await createUser(tx);
+      const [{ email }] = (await tx.execute(
+        sql`select email from auth.users where id = ${alvo}`,
+      )) as unknown as { email: string }[];
+      await expect(
+        falha(tx, () =>
+          asUser(tx, comum, (utx) =>
+            utx.execute(sql`select app.early_access_grant_by_email(${email})`),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      await asUser(tx, adm, (utx) =>
+        utx.execute(
+          sql`select app.early_access_grant_by_email('ninguem@nao-existe.test')`,
+        ),
+      );
+      expect(await tx.select().from(earlyAccessMembers)).toHaveLength(0);
+      await asUser(tx, adm, (utx) =>
+        utx.execute(
+          sql`select app.early_access_grant_by_email(${email.toUpperCase()})`,
+        ),
+      );
+      const [m] = await tx.select().from(earlyAccessMembers);
+      expect(m).toMatchObject({
+        userId: alvo,
+        source: "manual",
+        grantedBy: adm,
+      });
+    }));
+
+  it("código nasce com contagem zero e o autor é quem criou; decisão consta quem decidiu", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      const outro = await createUser(tx);
+      await expect(
+        falha(tx, () =>
+          asUser(tx, adm, (utx) =>
+            utx.insert(earlyAccessCodes).values({
+              codeHash: sha("a"),
+              maxUses: 3,
+              usedCount: 3,
+              createdBy: adm,
+            }),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      await expect(
+        falha(tx, () =>
+          asUser(tx, adm, (utx) =>
+            utx
+              .insert(earlyAccessCodes)
+              .values({ codeHash: sha("b"), maxUses: 3, createdBy: outro }),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      await tx.insert(earlyAccessRequests).values({ userId: outro });
+      await expect(
+        falha(tx, () =>
+          asUser(tx, adm, (utx) =>
+            utx
+              .update(earlyAccessRequests)
+              .set({
+                status: "approved",
+                decidedBy: outro,
+                decidedAt: new Date(),
+              })
+              .where(eq(earlyAccessRequests.userId, outro)),
+          ),
+        ),
+      ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+    }));
+
+  it("auditoria registra mudança de estado e não registra remoção por exclusão de conta", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      const membro = await createUser(tx);
+      await asUser(tx, adm, (utx) =>
+        utx.insert(earlyAccessFeatures).values({ key: "nova", name: "Nova" }),
+      );
+      await asUser(tx, adm, (utx) =>
+        utx
+          .update(earlyAccessFeatures)
+          .set({ state: "all" })
+          .where(eq(earlyAccessFeatures.key, "nova")),
+      );
+      await tx
+        .insert(earlyAccessMembers)
+        .values({ userId: membro, source: "manual" });
+      await tx.execute(sql`delete from auth.users where id = ${membro}`);
+      const linhas = await tx
+        .select()
+        .from(earlyAccessAudit)
+        .orderBy(earlyAccessAudit.id);
+      expect(linhas.map((l) => [l.action, l.ref])).toEqual([
+        ["feature_created", "nova:off"],
+        ["feature_state_changed", "nova:off->all"],
+        ["member_added", "manual"],
+      ]);
     }));
 });
