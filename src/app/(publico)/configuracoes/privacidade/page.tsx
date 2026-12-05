@@ -28,7 +28,7 @@ export default function PrivacidadePage() {
   );
 }
 
-// Pessoas que o usuário bloqueou, com Desbloquear. Só nome e @usuário.
+// Pessoas que o usuário bloqueou, com Desbloquear. Só nome e nome de usuário.
 async function BlockedPeople() {
   const user = await requireUser("/configuracoes/privacidade");
   const [people, t] = await Promise.all([

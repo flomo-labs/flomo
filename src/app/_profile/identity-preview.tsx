@@ -11,7 +11,7 @@ type Preview = Identity & {
   setHandle: (value: string) => void;
 };
 
-// Os dois formulários (nome exibido e @usuário) são separados, mas o cartão
+// Os dois formulários (nome exibido e nome de usuário) são separados, mas o cartão
 // "Você aparece assim" mostra os dois ao mesmo tempo: o que se digita num
 // campo chega ao cartão por este contexto. Fora do provedor (ex.: /cadastro),
 // os formulários seguem normalmente, sem cartão.
@@ -41,7 +41,7 @@ export function useIdentityPreview() {
   return useContext(IdentityPreviewContext);
 }
 
-// "Você aparece assim": iniciais, nome e @usuário como saem no perfil.
+// "Você aparece assim": iniciais, nome e nome de usuário como saem no perfil.
 export function IdentityPreviewCard({ label }: { label: string }) {
   const preview = useIdentityPreview();
   if (!preview) return null;

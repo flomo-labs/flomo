@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     resolveSiteUrl(process.env, request.nextUrl.host) ?? request.nextUrl.origin;
   // Link de redefinição de senha: sem sessão, a própria tela explica que o
   // link venceu e deixa pedir outro. Com sessão, vai direto para a senha nova
-  // (mesmo com o @usuário provisório: antes de tudo, a conta é recuperada).
+  // (mesmo com o nome de usuário provisório: antes de tudo, a conta é recuperada).
   const isReset = next === RESET_PASSWORD_PATH;
   const failure = NextResponse.redirect(
     new URL(

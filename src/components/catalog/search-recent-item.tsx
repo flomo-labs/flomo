@@ -5,7 +5,7 @@ import type { RecentSearch } from "@/lib/recent-searches";
 
 // Conteúdo de uma recente no menu da busca (#414) e um "×" que remove só esse
 // item. Termo buscado: relógio e o termo. Sugestão aceita: igual à sugestão
-// (pôster, título e tipo · ano; ou foto, nome e @usuário). O `li` (clique,
+// (pôster, título e tipo · ano; ou foto, nome e nome de usuário). O `li` (clique,
 // destaque, teclado) é do `SearchCombobox`; o clique no "×" não abre o item.
 export function SearchRecentItem({
   item,
