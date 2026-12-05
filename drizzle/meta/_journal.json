@@ -316,6 +316,13 @@
       "when": 1796487410660,
       "tag": "0044_acesso_antecipado_ajustes",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796494339959,
+      "tag": "0045_admin_resumo_perfis",
+      "breakpoints": true
     }
   ]
 }
