@@ -7,6 +7,8 @@ import {
   grantAccess,
   isFeatureEnabled,
   listInviteCodes,
+  listMembers,
+  listPendingRequests,
   redeemInviteCode,
   requestAccess,
   revokeAccess,
@@ -20,7 +22,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import { profiles, userRoles } from "./schema";
+import { earlyAccessMembers, profiles, userRoles } from "./schema";
 
 // Casos de uso do acesso antecipado sobre o repositório real (migrations 0042 a
 // 0044): o que o banco garante aparece como o resultado do caso de uso.
@@ -100,6 +102,53 @@ describe("acesso antecipado nos casos de uso, com o banco real", () => {
       expect(
         await com(tx, comum, (d) => isFeatureEnabled(d, { id: comum }, "nova")),
       ).toBe(true);
+    }));
+
+  it("admin lista vários membros e pedidos com nome, handle e foto, inclusive de perfil privado", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      const a = await createUser(tx);
+      const b = await createUser(tx);
+      const c = await createUser(tx);
+      await tx
+        .update(profiles)
+        .set({ displayName: "Pessoa Privada", isPrivate: true })
+        .where(eq(profiles.id, b));
+      await tx
+        .insert(earlyAccessMembers)
+        .values([a, b, c].map((userId) => ({ userId, source: "manual" })));
+      // Quem já está no programa não gera pedido: os pedidos vêm de outras
+      // três pessoas, uma delas de perfil privado.
+      const solicitantes = [
+        await createUser(tx),
+        await createUser(tx),
+        await createUser(tx),
+      ];
+      await tx
+        .update(profiles)
+        .set({ isPrivate: true })
+        .where(eq(profiles.id, solicitantes[0]));
+      for (const id of solicitantes) {
+        await com(tx, id, (d) => requestAccess(d, { id }));
+      }
+
+      const members = await com(tx, adm, (d) => listMembers(d));
+      expect(members.ok).toBe(true);
+      if (!members.ok) return;
+      expect(members.value.members.map((m) => m.userId).sort()).toEqual(
+        [a, b, c].sort(),
+      );
+      const privado = members.value.members.find((m) => m.userId === b);
+      expect(privado?.profile?.displayName).toBe("Pessoa Privada");
+      expect(privado?.profile?.handle).toBeTruthy();
+
+      const requests = await com(tx, adm, (d) => listPendingRequests(d));
+      expect(requests.ok).toBe(true);
+      if (!requests.ok) return;
+      expect(requests.value.requests).toHaveLength(3);
+      expect(requests.value.requests.every((r) => r.profile !== null)).toBe(
+        true,
+      );
     }));
 
   it("pessoa comum recebe FORBIDDEN nas ações de quem administra", () =>

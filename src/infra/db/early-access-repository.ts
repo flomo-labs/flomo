@@ -39,7 +39,9 @@ function pgCode(error: unknown): string | undefined {
 
 // Nome, nome de usuário e foto que quem administra vê de qualquer perfil,
 // também privado (`app.admin_profile_summaries`, migration 0045, só admin; no
-// máximo 200 ids por chamada, por isso em lotes).
+// máximo 200 ids por chamada, por isso em lotes). Os ids entram como
+// `array[$1::uuid, $2::uuid]`: passar o array JS direto vira `($1, $2)::uuid[]`,
+// que só funciona com um id e quebra com dois ou mais.
 async function loadProfileSummaries(
   tx: Tx,
   ids: string[],
@@ -52,7 +54,12 @@ async function loadProfileSummaries(
       handle: string;
       display_name: string | null;
       avatar_url: string | null;
-    }>(sql`select * from app.admin_profile_summaries(${batch}::uuid[])`);
+    }>(
+      sql`select * from app.admin_profile_summaries(array[${sql.join(
+        batch.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )}]::uuid[])`,
+    );
     for (const r of rows) {
       map.set(r.id, {
         handle: r.handle,
