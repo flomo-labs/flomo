@@ -85,8 +85,9 @@ Modelo de dados; os parsers (#222), os conflitos (#223) e a tela (#224) vêm dep
 
 - **Só a própria conta:** lotes e pendências são de quem importa, e cada pessoa só os vê e altera (RLS). [`src/infra/db/schema/import.ts`](../src/infra/db/schema/import.ts)
 - **Arquivo bruto nunca é guardado:** o banco só tem o lote (origem, formato detectado, contagens e situação), o que não casou com o catálogo (texto original, tipo, ano, motivo e o que a pessoa decidiu) e a ligação dos registros criados com o lote. [`drizzle/0046_importacao_modelo_de_dados.sql`](../drizzle/0046_importacao_modelo_de_dados.sql)
+- **Lote não se apaga:** desfazer marca o lote como desfeito (com a data); a pessoa não tem permissão de apagar lote, para os registros não perderem o vínculo com ele.
 - **Desfazer o lote:** `watch_events`, `user_episode_progress` e `user_titles` guardam o lote que os criou (`import_batch_id`), então desfazer remove só o que o lote criou, sem tocar no que a pessoa já tinha.
-- **Sem duplicar:** cada registro importado tem uma chave de origem (`external_ref`), única por pessoa; reimportar o mesmo item não grava de novo. Registros fora de importação não têm chave e seguem podendo repetir (rever). [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
+- **Sem duplicar:** cada registro do histórico importado (`watch_events`) tem uma chave de origem (`external_ref`), única por pessoa; reimportar o mesmo item não grava de novo. Registros fora de importação não têm chave e seguem podendo repetir (rever). Biblioteca e progresso já são únicos pela chave primária deles; reimportar não os recria, e a regra de qual lote fica ligado a eles é da #223. [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
 
 ## Acesso antecipado (#449)
 

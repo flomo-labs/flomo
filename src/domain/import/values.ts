@@ -41,3 +41,5 @@ export type ImportUnmatchedResolution =
 export const IMPORT_RAW_TITLE_MAX = 300;
 // Tamanho máximo da chave de origem (ex.: `tvtime:ep:12345`).
 export const IMPORT_EXTERNAL_REF_MAX = 120;
+// Tamanho máximo do nome do formato detectado (ex.: `tvtime_gdpr`).
+export const IMPORT_FILE_FORMAT_MAX = 40;

@@ -1,5 +1,5 @@
 {
-  "id": "e663495d-e9fa-4fde-99a6-f5c3cd4ab9ef",
+  "id": "2cf38e28-7a8d-434d-9a3e-72a3bba2c384",
   "prevId": "2c8f558d-db33-4b8a-aeb4-4d490a65814b",
   "version": "7",
   "dialect": "postgresql",
@@ -1126,6 +1126,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "user_episode_progress_import_batch_idx": {
+          "name": "user_episode_progress_import_batch_idx",
+          "columns": [
+            {
+              "expression": "import_batch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"user_episode_progress\".\"import_batch_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1281,6 +1297,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "user_titles_import_batch_idx": {
+          "name": "user_titles_import_batch_idx",
+          "columns": [
+            {
+              "expression": "import_batch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"user_titles\".\"import_batch_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3662,6 +3694,10 @@
           "name": "import_batches_file_format",
           "value": "char_length(\"import_batches\".\"file_format\") between 1 and 40"
         },
+        "import_batches_undone_at": {
+          "name": "import_batches_undone_at",
+          "value": "(\"import_batches\".\"status\" = 'undone') = (\"import_batches\".\"undone_at\" is not null)"
+        },
         "import_batches_counts": {
           "name": "import_batches_counts",
           "value": "\"import_batches\".\"imported_count\" >= 0 and \"import_batches\".\"merged_count\" >= 0 and \"import_batches\".\"ignored_count\" >= 0 and \"import_batches\".\"unmatched_count\" >= 0"
@@ -3718,7 +3754,7 @@
         },
         "episode_number": {
           "name": "episode_number",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -3744,6 +3780,21 @@
         }
       },
       "indexes": {
+        "import_unmatched_batch_idx": {
+          "name": "import_unmatched_batch_idx",
+          "columns": [
+            {
+              "expression": "batch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "import_unmatched_user_batch_idx": {
           "name": "import_unmatched_user_batch_idx",
           "columns": [
@@ -3830,6 +3881,10 @@
         "import_unmatched_raw_title": {
           "name": "import_unmatched_raw_title",
           "value": "char_length(\"import_unmatched\".\"raw_title\") between 1 and 300"
+        },
+        "import_unmatched_numbers": {
+          "name": "import_unmatched_numbers",
+          "value": "(\"import_unmatched\".\"season_number\" is null or \"import_unmatched\".\"season_number\" >= 0) and (\"import_unmatched\".\"episode_number\" is null or \"import_unmatched\".\"episode_number\" >= 0)"
         },
         "import_unmatched_year": {
           "name": "import_unmatched_year",

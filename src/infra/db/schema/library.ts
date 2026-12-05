@@ -11,12 +11,14 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { IMPORT_EXTERNAL_REF_MAX } from "@/domain/import/values";
 import {
   LIBRARY_STATUSES,
   WATCH_EVENT_SOURCES,
   WATCHED_AT_PRECISIONS,
 } from "@/domain/library/values";
 import { episodes, titles } from "./catalog";
+import { inList } from "./in-list";
 import { importBatches } from "./import";
 import { profiles } from "./profiles";
 import { ownRowsOnly } from "./rls";
@@ -34,10 +36,6 @@ import { ownRowsOnly } from "./rls";
 //
 // RLS: cada usuário só lê e escreve as próprias linhas. Ninguém vê a
 // biblioteca de outro por enquanto (perfil público com biblioteca: Fase 2.1).
-
-function inList(column: unknown, values: readonly string[]) {
-  return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
-}
 
 export const userTitles = pgTable(
   "user_titles",
@@ -75,6 +73,9 @@ export const userTitles = pgTable(
       // (`nulls last`) impediria o índice de entregar a ordem pronta.
       t.updatedAt.desc().nullsFirst(),
     ),
+    index("user_titles_import_batch_idx")
+      .on(t.importBatchId)
+      .where(sql`${t.importBatchId} is not null`),
     ownRowsOnly("user_titles", t.userId),
   ],
 );
@@ -110,6 +111,9 @@ export const userEpisodeProgress = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.episodeId] }),
     index("user_episode_progress_user_title_idx").on(t.userId, t.titleId),
+    index("user_episode_progress_import_batch_idx")
+      .on(t.importBatchId)
+      .where(sql`${t.importBatchId} is not null`),
     ownRowsOnly("user_episode_progress", t.userId),
   ],
 );
@@ -169,7 +173,7 @@ export const watchEvents = pgTable(
     check("watch_events_source", inList(t.source, WATCH_EVENT_SOURCES)),
     check(
       "watch_events_external_ref",
-      sql`${t.externalRef} is null or char_length(${t.externalRef}) between 1 and 120`,
+      sql`${t.externalRef} is null or char_length(${t.externalRef}) between 1 and ${sql.raw(String(IMPORT_EXTERNAL_REF_MAX))}`,
     ),
     uniqueIndex("watch_events_user_external_ref_uniq")
       .on(t.userId, t.externalRef)

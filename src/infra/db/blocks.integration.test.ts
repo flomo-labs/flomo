@@ -204,7 +204,10 @@ describe("blocks: vínculo de seguir", () => {
         );
       const byBlocked = await run(them.id, me.id);
       const byBlocker = await run(me.id, them.id);
-      expect(byBlocker).toMatchObject({ ok: false, error: { code: "BLOCKED" } });
+      expect(byBlocker).toMatchObject({
+        ok: false,
+        error: { code: "BLOCKED" },
+      });
       expect(byBlocked).toMatchObject({
         ok: false,
         error: { code: "PROFILE_NOT_FOUND" },
@@ -433,12 +436,12 @@ describe("blocks: listas e contagens de terceiros", () => {
 
       for (const viewer of [blocker.id, other.id]) {
         await asUser(tx, viewer, async (utx) => {
-          expect(
-            [...(await listOf(utx, "followers_of", third.id))],
-          ).toHaveLength(2);
-          expect(
-            [...(await listOf(utx, "following_of", third.id))],
-          ).toHaveLength(2);
+          expect([
+            ...(await listOf(utx, "followers_of", third.id)),
+          ]).toHaveLength(2);
+          expect([
+            ...(await listOf(utx, "following_of", third.id)),
+          ]).toHaveLength(2);
           expect([...(await countsOf(utx, third.id))]).toEqual([
             { followers_count: 2, following_count: 2 },
           ]);

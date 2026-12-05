@@ -11,12 +11,14 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   IMPORT_BATCH_STATUSES,
+  IMPORT_FILE_FORMAT_MAX,
   IMPORT_RAW_TITLE_MAX,
   IMPORT_SOURCES,
   IMPORT_UNMATCHED_KINDS,
   IMPORT_UNMATCHED_REASONS,
   IMPORT_UNMATCHED_RESOLUTIONS,
 } from "@/domain/import/values";
+import { inList } from "./in-list";
 import { profiles } from "./profiles";
 import { ownRowsOnly } from "./rls";
 
@@ -30,10 +32,6 @@ import { ownRowsOnly } from "./rls";
 //
 // Dados do usuário morrem em cascata com o perfil (ADR-003, seção 9). RLS:
 // cada pessoa só vê e altera os próprios lotes e pendências.
-
-function inList(column: unknown, values: readonly string[]) {
-  return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
-}
 
 export const importBatches = pgTable(
   "import_batches",
@@ -61,7 +59,12 @@ export const importBatches = pgTable(
     check("import_batches_status", inList(t.status, IMPORT_BATCH_STATUSES)),
     check(
       "import_batches_file_format",
-      sql`char_length(${t.fileFormat}) between 1 and 40`,
+      sql`char_length(${t.fileFormat}) between 1 and ${sql.raw(String(IMPORT_FILE_FORMAT_MAX))}`,
+    ),
+    // Desfeito se e só se tem a data de quando foi desfeito.
+    check(
+      "import_batches_undone_at",
+      sql`(${t.status} = 'undone') = (${t.undoneAt} is not null)`,
     ),
     check(
       "import_batches_counts",
@@ -88,7 +91,7 @@ export const importUnmatched = pgTable(
     rawTitle: text("raw_title").notNull(),
     year: smallint("year"),
     seasonNumber: smallint("season_number"),
-    episodeNumber: smallint("episode_number"),
+    episodeNumber: integer("episode_number"),
     reason: text("reason").notNull(),
     resolution: text("resolution").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -110,10 +113,16 @@ export const importUnmatched = pgTable(
       sql`char_length(${t.rawTitle}) between 1 and ${sql.raw(String(IMPORT_RAW_TITLE_MAX))}`,
     ),
     check(
+      "import_unmatched_numbers",
+      sql`(${t.seasonNumber} is null or ${t.seasonNumber} >= 0) and (${t.episodeNumber} is null or ${t.episodeNumber} >= 0)`,
+    ),
+    check(
       "import_unmatched_year",
       sql`${t.year} is null or ${t.year} between 1870 and 2200`,
     ),
     // Fila de revisão da pessoa: pendentes do lote.
+    // Apagar o lote leva as pendências em cascata.
+    index("import_unmatched_batch_idx").on(t.batchId),
     index("import_unmatched_user_batch_idx").on(
       t.userId,
       t.batchId,

@@ -7,13 +7,23 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import { importBatches, importUnmatched, titles, watchEvents } from "./schema";
+import {
+  episodes,
+  importBatches,
+  importUnmatched,
+  seasons,
+  titles,
+  userEpisodeProgress,
+  userTitles,
+  watchEvents,
+} from "./schema";
 
 // Exercita a migration 0046: lotes de importação, pendências e a chave de
 // origem única por usuário em `watch_events` (#221).
 afterAll(closeTestDb);
 
 const UNIQUE_VIOLATION = "23505";
+const CHECK_VIOLATION = "23514";
 
 function pgError(code: string) {
   return expect.objectContaining({
@@ -138,6 +148,74 @@ describe("importação: modelo de dados (0046)", () => {
         expect(left).toHaveLength(1);
         expect(left[0].source).toBe("live");
       });
+    });
+  });
+
+  it("desfazer apaga também biblioteca e progresso criados pelo lote", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const [series] = await tx
+        .insert(titles)
+        .values({ mediaType: "tv", originalTitle: "Série de Teste" })
+        .returning({ id: titles.id });
+      const [season] = await tx
+        .insert(seasons)
+        .values({ titleId: series.id, seasonNumber: 1 })
+        .returning({ id: seasons.id });
+      const [ep1, ep2] = await tx
+        .insert(episodes)
+        .values([
+          { seasonId: season.id, episodeNumber: 1 },
+          { seasonId: season.id, episodeNumber: 2 },
+        ])
+        .returning({ id: episodes.id });
+      await asUser(tx, a, async (utx) => {
+        const id = await batch(utx, a);
+        await utx.insert(userTitles).values({
+          userId: a,
+          titleId: series.id,
+          status: "watching",
+          importBatchId: id,
+        });
+        await utx.insert(userEpisodeProgress).values([
+          { userId: a, episodeId: ep1.id, titleId: series.id },
+          {
+            userId: a,
+            episodeId: ep2.id,
+            titleId: series.id,
+            importBatchId: id,
+          },
+        ]);
+        await utx
+          .delete(userEpisodeProgress)
+          .where(eq(userEpisodeProgress.importBatchId, id));
+        await utx.delete(userTitles).where(eq(userTitles.importBatchId, id));
+        expect(await utx.select().from(userEpisodeProgress)).toHaveLength(1);
+        expect(await utx.select().from(userTitles)).toHaveLength(0);
+      });
+    });
+  });
+
+  it("lote só é desfeito com a data do desfazer", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const id = await asUser(tx, a, (utx) => batch(utx, a));
+      await expect(
+        asUser(tx, a, (utx) =>
+          utx.transaction((sp) =>
+            sp
+              .update(importBatches)
+              .set({ status: "undone" })
+              .where(eq(importBatches.id, id)),
+          ),
+        ),
+      ).rejects.toEqual(pgError(CHECK_VIOLATION));
+      await asUser(tx, a, (utx) =>
+        utx
+          .update(importBatches)
+          .set({ status: "undone", undoneAt: new Date() })
+          .where(eq(importBatches.id, id)),
+      );
     });
   });
 });
