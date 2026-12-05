@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -236,5 +238,46 @@ describe("app_version_seen", () => {
           .from(appVersionSeen)
           .where(eq(appVersionSeen.userId, me)),
       ).toHaveLength(0);
+    }));
+
+  // Migration 0041 (#491): contas que já concluíram a configuração ganham a
+  // 0.12.4 como vista; as que ainda têm o handle provisório ficam de fora.
+  it("o backfill da 0041 cobre só contas com handle definitivo e não altera linhas existentes", () =>
+    inRollback(async (tx) => {
+      const antiga = await createUser(tx);
+      const comLinha = await createUser(tx);
+      const semConfiguracao = await createUser(tx);
+      await tx
+        .update(profiles)
+        .set({ handle: `antiga${antiga.slice(0, 8)}` })
+        .where(eq(profiles.id, antiga));
+      await tx
+        .update(profiles)
+        .set({ handle: `comlinha${comLinha.slice(0, 8)}` })
+        .where(eq(profiles.id, comLinha));
+      await tx
+        .insert(appVersionSeen)
+        .values({ userId: comLinha, version: "0.13.0" });
+
+      const migration = readFileSync(
+        join(
+          process.cwd(),
+          "drizzle",
+          "0041_backfill_versao_vista_contas_antigas.sql",
+        ),
+        "utf8",
+      );
+      await tx.execute(sql.raw(migration));
+      await tx.execute(sql.raw(migration)); // idempotente
+
+      const versions = Object.fromEntries(
+        (await tx.select().from(appVersionSeen)).map((r) => [
+          r.userId,
+          r.version,
+        ]),
+      );
+      expect(versions[antiga]).toBe("0.12.4");
+      expect(versions[comLinha]).toBe("0.13.0");
+      expect(versions[semConfiguracao]).toBeUndefined();
     }));
 });

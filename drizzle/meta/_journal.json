@@ -288,6 +288,13 @@
       "when": 1796369226173,
       "tag": "0040_versao_vista_sufixo_e_execute",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796442228570,
+      "tag": "0041_backfill_versao_vista_contas_antigas",
+      "breakpoints": true
     }
   ]
 }
