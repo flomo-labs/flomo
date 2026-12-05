@@ -373,6 +373,9 @@ async function limite(
   tx: Parameters<Parameters<typeof inRollback>[0]>[0],
   max = 100,
 ) {
+  // O ambiente pode ter limites reais gravados: dentro da transação do teste
+  // (desfeita no fim), parte-se de uma tabela vazia.
+  await tx.execute(sql`delete from public.early_access_limits`);
   await tx.execute(
     sql`insert into public.early_access_limits (window_seconds, max_count) values (3600, ${max})`,
   );
