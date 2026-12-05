@@ -1,0 +1,446 @@
+# Componentes do Flomo
+
+Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/components/ui/`, shadcn + Base UI) e os componentes compartilhados (`src/components/`). Tokens, temas, tipografia, ícones, estados e voz do texto estão no arquivo principal.
+
+**Como ler:** cada componente tem "Para quê" e "Detalhes". Os detalhes dos componentes existentes ainda misturam visual e comportamento; cada PR que tocar um componente separa os dois em **Visual** e **Comportamento** nas entradas dele. Regras marcadas "Em transição (#N)" ainda não estão no código; vale o "Hoje".
+
+**Em transição (#462, #463) para todos os componentes:** tamanhos de controle da escala nova, raios nomeados, tokens de cor novos nos dois temas e fim de `dark:` e cor fixa. As entradas abaixo descrevem o estado atual e não repetem essa mudança a cada linha.
+
+## Primitivos (`src/components/ui/`, shadcn + Base UI)
+- **Button**: variantes `default` (magenta), `outline`, `secondary`, `ghost`, `destructive` (translúcido), `link`. Tamanhos: `xs` 24, `sm` 28, `default` 32, `lg` 36, `icon`/`icon-xs/sm/lg`. No toque vira 44px. **Todo botão é pílula (`rounded-full`) por padrão, em todos os tamanhos** (#162); não repetir `rounded-full` na tela. Dentro de `button-group` os botões voltam a `rounded-lg`. Ícone dentro: `data-icon="inline-start|inline-end"`.
+- **Badge**: pílula `h-5`, variantes `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`.
+- **Input / Textarea / Checkbox / RadioGroup / Label**: altura 32, `rounded-lg`, borda `input`, fundo `input/30`, foco com ring 3px, erro via `aria-invalid`.
+- **Tabs**: lista `bg-muted` com `p-[3px]`, altura 32 (50 no toque), gatilho ativo `bg-background` + `shadow-sm` (escuro: `input/30`); variante `line` com sublinhado.
+- **Dialog**: `rounded-xl bg-popover`, `max-w-sm`, botão de fechar ("x") `variant="outline"` `icon-sm` (mesmo contorno do Cancelar; #191). **Cabeçalho (#416):** `DialogHeader` é uma grade de duas colunas: o `DialogTitle` à esquerda e, na mesma linha, à direita, as ações do cabeçalho (prop `actions`, ex.: "Limpar" `outline` `sm` `rounded-full`, mesma altura do "x" (28px no mouse, 44px no toque), na folha de filtros do Descobrir) seguidas do "x" de fechar, que o próprio cabeçalho desenha (a linha acompanha a altura de 44px dos botões no toque e o título, `text-lg`, fica centrado nela); a descrição e o que mais vier ficam abaixo, na largura toda. Vale para todo diálogo e bottom sheet; o `DialogContent` só desenha o "x" solto no canto quando não há `DialogHeader`. Botões de editar/excluir registro (`WatchRecordsDialog`): `size-8` no desktop, 44px no toque. No toque, os itens de `DropdownMenuCheckboxItem` (como o gênero do Descobrir) têm `min-h-11`, como os do `Select`. Todo `DialogContent` é **bottom sheet no celular** (abaixo de `sm`: colado na base, largura total, `rounded-t-2xl`, alça no topo que fecha ao arrastar para baixo, respeita a área segura, desliza de baixo) e centralizado de `sm` para cima (#115); sem prop, todos herdam. Altura máxima `90dvh` no celular e `100dvh − 2rem` no desktop, com rolagem própria (teclado aberto, zoom 200%). Rodapé: botões empilhados no celular, em linha no desktop. **Cancelar** é sempre `Button variant="outline"` com `rounded-full` no rodapé.
+- **Ação destrutiva sem volta** (`DeleteAccountDialog`, #73): botão `destructive` na página que abre um `Dialog`; o botão de confirmar só habilita depois de digitar uma palavra (o próprio @handle) e fica em `destructive`; se a entrada for antiga, o mesmo diálogo troca para o pedido de nova entrada, conforme as formas de entrar da conta (#200): campo "Senha" + botão `destructive` "Confirmar e continuar" para quem tem e-mail, botão do Google para quem tem Google, e os dois separados por "ou" quando tem ambos.
+- **Listas longas em `Select` e `DropdownMenu`:** o popup tem no máximo 18rem de altura (ou o espaço disponível, o que for menor) e rola por dentro, com barra fina e discreta (`scrollbar-width: thin`, `scrollbar-color` borda sobre transparente, o mesmo da faixa rolável do perfil), não a barra nativa. O filtro de gêneros do Descobrir mostra os itens em duas colunas de `md` para cima (sem rolagem) e uma coluna rolável no celular. Os filtros do Descobrir mostram a escolha na hora (`useOptimistic`), sem esperar o servidor devolver a página.
+- **Select** (#145): Base UI `Select`. Animação (200ms, `ease-out`): o menu abre deslizando de cima, aparecendo e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`) e fecha no caminho inverso; a seta do gatilho (`SelectChevron`, dois traços que se encontram no centro) passa de "v" a "—" e a "^" com o menu aberto (`data-popup-open` do gatilho): cada traço gira 90° em volta do centro, sem mudar a espessura, e o grupo sobe junto para ficar centrado (400ms `ease-in-out`, mais lenta que o menu de propósito, para a passagem por "—" ser vista). Com `prefers-reduced-motion`, sem animação. Gatilho neutro `h-8` (44px no toque) com `chevronDown`; popup `rounded-lg bg-popover`, item `min-h-8` (44px no toque) com check no selecionado. Dentro de um título, o gatilho ganha as classes de pílula magenta (ver "Descobrir" em [`padroes-de-tela.md`](padroes-de-tela.md)).
+- **Toaster** (`ui/sonner.tsx`, #148): avisos rápidos do Sonner, montado uma vez no layout raiz. No desktop (`md+`), canto **inferior** direito, 24px da base e da borda; no celular, no alto, `4.5rem` do topo (abaixo do cabeçalho `h-16`), largura da tela menos 16px de cada lado (embaixo ficaria sobre a barra de navegação). A posição troca por `matchMedia` no mesmo corte `md`. Sucesso (`toast.success`) em **verde** (`success`, texto `success-foreground`); os demais avisos em `primary` (magenta). `richColors` ligado (sem ele o Sonner ignora as cores de sucesso), `rounded-card`, `shadow-lg`, ícone `check` preenchido no sucesso. O Sonner anuncia o texto ao leitor de tela e respeita `prefers-reduced-motion`. Chamar com `toast.success(texto, { id })`: o mesmo `id` substitui o aviso em vez de empilhar.
+- **Spinner** (`ui/spinner.tsx`): indicador de carregamento do shadcn: o mesmo arco do `Loader2Icon` do lucide (que o shadcn usa), desenhado como SVG próprio porque o ícone do projeto é o Ionicons e ele não tem um arco igual; `role="status"` "Carregando", gira só sem `prefers-reduced-motion`. Dentro de `Button` desabilitado, como na documentação do shadcn (`<Button disabled><Spinner />…</Button>`). Usado no `QuickAddButton` e no `QuickMark` (check do Seguintes).
+- **Skeleton**: bloco `motion-safe:animate-pulse bg-muted rounded-lg` (parado com `prefers-reduced-motion`); o formato vem do `className`. Padrão de carregamento em [`padroes-de-tela.md`](padroes-de-tela.md#carregamento-170).
+- **DropdownMenu, Tooltip, Avatar, Progress (barra `h-1` `rounded-full`, preenchimento `primary`), Separator**. O `DropdownMenu` (menu da foto e "···" da landing) abre aparecendo, deslizando de cima e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`, 200ms `ease-out`) e fecha no caminho inverso. O desfoque do fundo (`backdrop-blur-2xl`) fica **no próprio menu**, não numa camada `before:`: com o menu meio transparente no fade, o navegador ignoraria o desfoque de uma camada interna até o fim e ele "estalaria". `transform-gpu` no menu mantém o fundo numa camada própria, para não piscar no hover dos itens. Sem animação com `prefers-reduced-motion`.
+
+## Compartilhados (`src/components/`)
+
+### `Poster`
+
+- **Para quê:** pôster TMDB
+- **Detalhes:** 2:3, `rounded-poster`, `bg-muted` sem imagem; `priority` só no pôster do topo da página do título (elemento do LCP), nunca em listas
+
+### `PosterCard`
+
+- **Para quê:** cartão de grade
+- **Detalhes:** pôster + título 2 linhas + complemento; hover `opacity-80`
+
+### `PosterRow`
+
+- **Para quê:** linha de título
+- **Detalhes:** pôster 64/80px (`md`) ou 48/56px (`sm`), `rounded-card border p-3`, ação à direita (`trailing`)
+
+### `Shelf` / `ShelfSkeleton`
+
+- **Para quê:** prateleira do Descobrir
+- **Detalhes:** grade 3 colunas (celular) / 5 (`sm+`); `ranked` = número em degradê (`-ml-5`) sobre escurecimento; esqueleto `animate-pulse`
+
+### `LoadingRegion` (`loading/`)
+
+- **Para quê:** envolve qualquer esqueleto
+- **Detalhes:** `role="status"` + `aria-busy` com "Carregando…" só para leitor de tela; os blocos ficam em `aria-hidden`. Some junto com o esqueleto, então o leitor anuncia o carregamento uma vez
+
+### `PosterRowSkeleton`, `PosterGridSkeleton`, `TitleSkeleton` / `EpisodesSkeleton` / `EpisodeListSkeleton`, `ProfileSkeleton`, `FormSkeleton` (`loading/`)
+
+- **Para quê:** esqueletos por bloco de layout
+- **Detalhes:** copiam borda, espaçamento e largura do componente real (`PosterRow`, grade da Biblioteca, cabeçalho do título, campos `h-8`) para não haver salto de layout; `ShelfSkeleton` segue na prateleira
+
+### `RouteProgress` (`loading/`)
+
+- **Para quê:** `loading.tsx` de `configuracoes` (o `(publico)` não tem mais `loading.tsx` genérico, #400)
+- **Detalhes:** barra `h-1` fixa no topo (`z-50`), trecho `primary` que corre sobre trilha `primary/20`; parada e cheia com `prefers-reduced-motion` (`.route-progress-bar` em `globals.css`)
+
+### `SegmentedControl`
+
+- **Para quê:** filtro em pílula (Biblioteca, Seguintes, tipo Tudo/Séries/Filmes do Descobrir)
+- **Detalhes:**
+  - uma opção ativa; estado fica na tela.
+  - Trilha `bg-muted` `rounded-full`, ativa em `bg-primary` + `text-primary-foreground` (magenta, texto branco), inativas cinza.
+  - A pílula magenta é um indicador (`Tabs.Indicator` da Base UI) que desliza até a opção escolhida e acompanha a largura dela (0,3 s, `ease-out`; sem animação com `prefers-reduced-motion`).
+  - Opção pode vir `disabled` com `hint` (tooltip).
+  - `compactOnMobile`: abaixo de `md` vira um `Select` (gatilho `rounded-full bg-muted`, menu alinhado à direita) com as mesmas opções, e de `md` para cima segue a pílula; usado no filtro de tipo (Todos, Séries, Filmes, Novelas, Animes) do "Em alta no serviço" e da Biblioteca, que não cabem em 390px.
+  - `Tabs` do shadcn continua só como base; telas usam o `SegmentedControl` (#122)
+
+### `SectionHeader`
+
+- **Para quê:** título de seção + ação ("Ver tudo"; `wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela)
+- **Detalhes:** `size` `default` (`text-section-title`) ou `lg` (`text-section-title-lg`, Descobrir)
+
+### `SettingsSection` (#256)
+
+- **Para quê:** grupos de Configurações: Perfil (preview, nome exibido, bio, privado e nome de usuário), Formas de entrar, Conta
+- **Detalhes:**
+  - cartão `rounded-card border p-5`, `gap-4`, título `h2` `text-lg font-semibold` + frase de apoio `text-sm muted`; cartões separados por `gap-8` (bem mais que o `gap-3` de dentro).
+  - Subtítulos dentro do cartão são `h3` `text-base`, separados por `Separator`.
+  - `destructive` põe borda `border-destructive/40` (Conta, ação sem volta).
+  - Coluna de Configurações em `max-w-xl` (mais larga que os formulários de `max-w-sm`, para não ficar estreita no desktop).
+  - Versão "beta" fica fora, no rodapé
+
+### `SettingsShell` + `SettingsNav` (`settings/`, #320)
+
+- **Para quê:** moldura de Configurações
+- **Detalhes:**
+  - `/configuracoes` tem um grupo por rota (`/configuracoes/perfil`: cartão, nome, bio, perfil privado e nome de usuário; `/configuracoes/conta`: formas de entrar, troca de senha e excluir conta; `/configuracoes/privacidade`: pessoas bloqueadas com Desbloquear; `/configuracoes/acesso-antecipado`: pedir acesso e usar código de convite, #450), listados em `settings-groups.ts`.
+  - Desktop: coluna `14rem` à esquerda com os grupos (item atual `bg-muted font-medium`, trocar de grupo usa `router.replace`) e conteúdo `max-w-xl` à direita, sob Voltar e `h1`; `/configuracoes` salta para o primeiro grupo.
+  - Celular (`< md`): `/configuracoes` mostra só a lista (linhas `rounded-card border p-4`, nome + frase `text-xs muted` + seta); cada grupo é uma tela, com Voltar para a lista.
+  - Grupo novo = uma entrada em `settings-groups.ts` e uma `page.tsx`
+
+### `IdentityPreviewCard` (`_profile/identity-preview.tsx`, #256)
+
+- **Para quê:** topo de Configurações, "Você aparece assim"
+- **Detalhes:** bloco `rounded-card bg-muted/40` (dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
+
+### `FollowButton`, `FollowRequests` (`follow/`, #76)
+
+- **Para quê:** perfil de outra pessoa (botão no cabeçalho) e perfil próprio (solicitações pendentes)
+- **Detalhes:**
+  - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; clicar nos dois últimos desfaz; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
+  - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com cartões `rounded-card border p-3` (avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
+
+### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity` (`early-access/`, #450)
+
+- **Para quê:** `/admin/acesso-antecipado`, cada um dentro de um `SettingsSection`
+- **Detalhes:**
+  - `PersonIdentity`: `Avatar` (foto ou iniciais), nome exibido em `font-medium` e nome de usuário `text-sm muted` abaixo; quem administra vê de qualquer perfil, também privado.
+  - Linhas `rounded-card border p-3` com nome à esquerda e ação à direita (`Select` do estado; `Button` `sm` `outline` Revogar/Recusar/Desativar, `default` Aprovar); avisos por `toast`; vazio em `text-sm muted`; o código recém-criado aparece em bloco `bg-muted/40` com `Copiar` e só nessa tela.
+  - Textos vêm de `messages` (`acessoAntecipado.admin`) e entram por `labels`
+
+### `RedeemCodeForm`, `RequestAccessCard` (`early-access/`, #450)
+
+- **Para quê:** Configurações > Acesso antecipado
+- **Detalhes:** Campo do código com ajuda `text-sm muted` que vira erro `role="alert"` `text-destructive` (mensagem única para código recusado); o cartão mostra o estado do pedido ou o botão de pedir
+
+### `AdminNav` (`admin/`, #450)
+
+- **Para quê:** menu de `/admin`
+- **Detalhes:** Lateral (`md:w-56`) com item atual `bg-muted font-medium`; no celular, linha com rolagem. Só lista seções que o cargo permite (`domain/admin/sections.ts`)
+
+### `NotificationDot` (`components/`, #353)
+
+- **Para quê:** foto do menu da conta no cabeçalho, quando há solicitações de seguir pendentes
+- **Detalhes:**
+  - bolinha decorativa (`aria-hidden`) de 10px (`size-2.5`) no canto superior direito de um contêiner `relative`, `bg-primary` (magenta) com anel `ring-2 ring-background` que a separa da foto; o aviso por texto fica no `aria-label` do botão.
+  - No menu, o item "Solicitações para seguir" (logo depois de "Meu perfil", só com pendências) leva a `/@handle#solicitacoes` e traz à direita um `Badge` `default` com a contagem ("99+" acima de 99, texto completo em `sr-only`).
+  - Provisório até as notificações (#87)
+
+### `PersonList`, `PersonRow`, `FollowCounts` (`follow/`, #299)
+
+- **Para quê:** listas de seguidores e de seguindo (`/@handle/seguidores`, `/@handle/seguindo`), solicitações pendentes e contagens do perfil
+- **Detalhes:**
+  - `PersonRow`: `li` `rounded-card border p-3` com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
+  - `PersonList` é o `ul` (`gap-2`).
+  - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", `max-w-reading`, 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
+  - `FollowCounts`: duas contagens `text-sm` sob o @handle do perfil, número em negrito + rótulo `muted` ("12 seguidores", "3 seguindo"); links para as listas, ou só texto quando o perfil é privado e a lista é fechada para quem vê
+
+### `InfinitePersonList`, `PersonActionsMenu`, `RemoveFollowerDialog`, `useFollowToggle` (`follow/`, #352)
+
+- **Para quê:** listas de seguidores e de seguindo (`/@handle/seguidores`, `/@handle/seguindo`), à direita de cada pessoa
+- **Detalhes:**
+  - Substitui os botões da linha por um único gatilho "⋮" (`ellipsisVertical`, 32px, 44px no toque, `aria-label` "Mais opções para {nome}"), igual ao menu das temporadas (`SeasonWatchControl`).
+  - Itens: Seguir / Seguir de volta / Deixar de seguir / Cancelar solicitação (mesma lógica do `FollowButton`, em `useFollowToggle`) e, só na lista de seguidores do próprio dono, **Remover seguidor** (`destructive`), que abre `RemoveFollowerDialog` (título "Remover {nome} dos seus seguidores?", explica que a pessoa deixa de seguir, não é avisada e pode pedir de novo; rodapé com **Cancelar** `outline` e **Remover** `destructive`).
+  - Não existe na lista de seguindo nem no perfil de outra pessoa.
+  - Avisos por `toast`.
+  - Nas duas telas o cabeçalho é só o `h1` "Seguidores" / "Seguindo" (`text-2xl font-bold`), sem @handle, com o `BackLink` `variant="icon"` (círculo com chevron, o mesmo de Configurações) na mesma linha.
+  - `InfinitePersonList` é a lista dessas duas telas, com rolagem infinita: 30 pessoas por vez, o primeiro trecho vindo do servidor e os seguintes pedidos quando o fim da lista chega a 400px da tela (`IntersectionObserver`); `Spinner` centralizado enquanto carrega e, se falhar, aviso `text-sm text-destructive` com botão `outline` `sm` "Tentar de novo"; sem paginação por links.
+  - Também é a lista da aba **Pessoas** da busca (#357): `source={{ type: "search", query }}` troca de onde vêm os trechos (20 por vez) e o cursor, o resto é igual; no resultado o menu "⋮" tem só as ações de seguir
+
+### `ReportLink` (`report/`, #483)
+
+- **Para quê:** cada comentário de outra pessoa (à direita das curtidas) e o perfil de outra pessoa (abaixo de Seguir e Bloquear)
+- **Detalhes:** link `<a>` com `buttonVariants` `ghost` `sm` (`text-muted-foreground`, 44px no toque) e ícone `flag`, rótulo "Denunciar"; abre `mailto:` ao contato do Flomo com assunto e corpo preenchidos (o `{url}` é lido no clique). É `<a>` e não `Button render`, para o leitor de tela anunciar link. Sem confirmação nem aviso: a ação é o e-mail. Provisório até a #89
+
+### `SearchKindTabs` (`catalog/`, #357)
+
+- **Para quê:** `/buscar`, abaixo do campo de busca
+- **Detalhes:** `SegmentedControl` (pílula `rounded-full`, ativa em magenta) com "Séries e filmes" e "Usuários" (nomes iguais aos do menu de sugestões; "Pessoas" sugeriria também atores e diretores); o termo continua e a escolha vai na URL (`?tipo=pessoas`), trocar de aba volta à primeira página. Aba Usuários: termo com menos de 3 letras mostra um aviso `muted` em vez da lista; sem resultado, `EmptyState`; sem login, leva a `/entrar`
+
+### `SearchMediaFilter` (`catalog/`, #107)
+
+- **Para quê:** `/buscar`, aba Títulos, na mesma linha das abas Séries e filmes/Usuários, à direita delas (sem espaço, como no celular, desce para a linha de baixo), acima dos resultados
+- **Detalhes:**
+  - `SegmentedControl` (pílula `rounded-full`, ativa em magenta) com "Tudo", "Séries" e "Filmes", sem `compactOnMobile` (3 opções curtas cabem em 320px).
+  - Filtra por tipo de catálogo; o termo continua e a escolha vai na URL (`?midia=series` ou `?midia=filmes`; Tudo não leva parâmetro), trocar de filtro volta à primeira página e a paginação mantém o filtro.
+  - Uma nova busca feita pelo campo do cabeçalho ou do celular mantém o filtro (na aba Usuários, mantém a aba), também sem JavaScript, por campos escondidos (`SearchStateFields`).
+  - Sem resultado no filtro, a mensagem cita o tipo e sugere Tudo; página além do fim mostra "Não há mais resultados nesta página" e um botão `outline` "Voltar à primeira página".
+  - Não aparece na aba Usuários
+
+### `DiscoverHint` (`catalog/`, #419)
+
+- **Para quê:** `/buscar`, aba Séries e filmes, primeira página, acima da contagem de resultados
+- **Detalhes:**
+  - `aside` `rounded-card border bg-muted/30 p-3` em `flex-wrap`: texto `text-sm` com os filtros entendidos (`Tipo · gênero · década/ano`, mesmo formato do aviso de lista vazia) e `DiscoverHintLink` (`Button` `outline` "Ver no Descobrir") à direita; abre `/descobrir?...` (`lib/discover-hint.ts`: puro, só vale quando todas as palavras são gênero, tipo, ano, década ou conectivo; até 2 gêneros; ano ou tipo sozinhos não valem).
+  - Sem resultado, o mesmo botão vai no `EmptyState` da busca.
+  - A busca por título não muda
+
+### `BlockButton`, `BlockedList` (`block/`, #298)
+
+- **Para quê:** perfil de outra pessoa (botão ao lado de Seguir) e Configurações (grupo Privacidade, seção "Pessoas bloqueadas")
+- **Detalhes:**
+  - `BlockButton`: `Button` `sm` `ghost` "Bloquear", abaixo do `FollowButton` (coluna alinhada à direita no cabeçalho); abre `Dialog` de confirmação (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
+  - Bloqueada a pessoa, o botão vira `outline` "Desbloquear" (age direto, sem diálogo) e o `FollowButton` some; não existe no perfil próprio.
+  - `BlockedList`: lista `ul` de cartões `rounded-card border p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` Desbloquear), no mesmo desenho de `FollowRequests`; vazia mostra "Você não bloqueou ninguém." em `text-sm muted`.
+  - Avisos por `toast`
+
+### `ScrollHintRow`
+
+- **Para quê:** faixa que rola para o lado só no celular (números do perfil)
+- **Detalhes:**
+  - abre com o item `aria-current` centralizado; mede de novo quando a faixa ou o conteúdo mudam de tamanho (`ResizeObserver`, filhos e netos, `border-box`), não só no `resize` da janela, para a seta aparecer quando o conteúdo cresce depois de carregar; degradê largo (`from-background`, 96px, `z-20` para cobrir conteúdo com camada própria, como as opções do `SegmentedControl`) com seta `chevronForward` na borda direita, que some no fim; o último item aparece cortado de propósito.
+  - A partir de `md` não rola e sem degradê.
+  - `as` (`div` ou `nav`), `ariaLabel` opcional
+
+### `SeasonAccordionItem`, `SeasonAccordionToggle` (`catalog/`, #255)
+
+- **Para quê:** sanfona de temporadas da tela do título (no lugar dos chips); ocupa a largura toda da coluna (sem `max-w-reading`, como a lista de episódios)
+- **Detalhes:**
+  - `div` `rounded-card border`.
+  - Cabeçalho: chevron no meio da altura (gira 90° aberto) e, ao lado, o nome "Temporada N" (`font-semibold`) num botão (`aria-expanded`/`aria-controls`, Enter e Espaço nativos, foco visível) esticado por cima de toda a área à esquerda (chevron, nome e barra; 44px de toque); sob o nome, barra `Progress` fina (112px) com "12 de 24" (sem login ou nos Especiais, só "N episódios"); à direita `actions`, centradas na vertical com título + barra.
+  - Aberta, o cabeçalho fica fixo no topo (`sticky top-0`, fundo `bg-background`) enquanto os episódios da temporada rolam.
+  - Uma aberta por vez, e a abertura vive na URL (`?temporada=N`; `fechadas` = nenhuma; `replace`, sem rolar), então só o painel aberto é renderizado: abre sozinha a da URL ou a primeira com episódios lançados pendentes (tudo visto = a primeira).
+  - Painel `role="region"` com média e episódios.
+  - O título da seção traz a contagem em `text-muted-foreground`: "Temporadas (8)"
+
+### `DiscoverFilterBar` (`catalog/`, #235)
+
+- **Para quê:** barra de filtros do Descobrir, acima das listas
+- **Detalhes:**
+  - linha `flex-wrap` só de chips `rounded-full` h-9 (44px no toque), sem `SegmentedControl` (a pílula cinza destoava dos chips): `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `GenreFilter` (`DropdownMenu` de caixas, até 2 gêneros, o 3º desabilitado), `FilterSelect` (`Select` em pílula: serviço, nota, ordenação) e `YearFilter` (`FilterSelect` de faixas + campo numérico "Ano exato" de 4 dígitos; um limpa o outro).
+  - Chip sem valor: borda `border` e o nome do filtro; com valor: `bg-sidebar-primary/15`, borda e texto `sidebar-primary`, mostrando o valor (`filterChipClass`).
+  - "Limpar" (`Button` `ghost`, mesma altura dos chips, com ×) no fim da linha, só com filtro.
+  - Estado na URL (`lib/discover-url.ts`: `tipo`, `genero` com vírgula, `servico`, `decada`, `ano`, `nota`, `ordem`, `pagina`); trocar filtro volta à página 1; o primeiro filtro faz `push` e os seguintes `replace`.
+  - Tudo, Séries e Filmes mantêm as prateleiras (do tipo escolhido); Novelas e Animes não têm prateleira e abrem direto a grade (`tipo=novelas` / `tipo=animes`; Novelas pode ter total de páginas aproximado e, se uma das consultas falhar, a lista toda mostra o aviso de indisponível); qualquer outro filtro ou ordem fora do padrão mostra a grade (`DiscoverGrid`: `PosterCard` 3 colunas no celular e 5 de `sm` para cima, contagem, `PaginationNav`, `EmptyState` sem resultado (#453: a descrição lista os filtros ativos em `Tipo · gênero · serviço · ano · nota`, e os botões `outline` ficam lado a lado, centralizados e com quebra de linha: "Ver em Tudo", só com um tipo escolhido, mantém os outros filtros e tira o tipo, e "Limpar filtros"), notas `text-xs muted`).
+  - **Celular (#416, abaixo de `md`):** a barra tem só o chip de tipo e o botão "Filtros" (gatilho de `Dialog` no mesmo `filterChipClass`; com filtros ativos vira "Filtros · n" em magenta, n = gênero, serviço, ano, nota e ordenação fora do padrão, sem contar o tipo), que abre o `Dialog` (bottom sheet `rounded-t-2xl`) com os mesmos controles empilhados, cada um com um título `text-xs muted` (gênero, serviço, ano, nota, ordenar); título "Filtros" e "Limpar" (`ghost`, só com filtro; zera tudo, tipo incluído) no topo, e rodapé fixo (`sticky`, com folga acima do último filtro) com um botão `default` de 44px "Ver N resultados" ("Ver resultados" enquanto o total não chegou; o total vem da grade por `DiscoverCountProvider`/`DiscoverCountReporter`) que só fecha a folha, porque as escolhas já valem na hora pela URL.
+  - De `md` para cima, a linha de chips e o "Limpar" ficam como antes e o botão não aparece
+
+### `PaginationNav`
+
+- **Para quê:** navegação de páginas (busca e grade do Descobrir)
+- **Detalhes:**
+  - "Anterior" e "Próxima" (`Button` `outline`, só existem se há para onde ir) com os números no meio, cada um um link para ir direto à página: primeira, última e a atual com uma vizinha de cada lado, o resto em "…" (`lib/pagination.ts`; buraco de uma página vira o número).
+  - Atual: `Button` `icon` preenchido com `aria-current="page"`; demais: `ghost` `icon` com `aria-label` "Ir para a página N".
+  - Centralizada, quebra de linha no celular; sem nada com uma página só; `hrefOf` mantém os filtros da tela
+
+### `WhatsNewDialog`, `WhatsNewItem` (`whats-new/`, #230); `WhatsNewAuto`, `WhatsNewHost`, `WhatsNewSection` (`app/_app-version/`)
+
+- **Para quê:** diálogo "O que há de novo": abre sozinho na primeira entrada depois de uma atualização e pelo botão "Ver novidades" em Configurações > Conta
+- **Detalhes:**
+  - `Dialog` padrão (bottom sheet no celular, centralizado no desktop), sem diálogo paralelo.
+  - `DialogHeader` com título "O que há de novo" e descrição "Versão X.Y.Z"; lista `ul` de `WhatsNewItem` (`Badge` "Novo" `default` ou "Correção" `outline`, título `text-sm font-semibold` e descrição `text-sm muted`, 1–2 linhas); rodapé com `default` `rounded-full` "Entendi".
+  - Fechar por qualquer caminho chama `onClose`; só o diálogo automático grava a versão como vista, o gatilho de Configurações (`outline` `sm`) não grava.
+  - Conteúdo em `src/content/whats-new.ts`, uma entrada por versão.
+  - Em todo `Dialog`, `prefers-reduced-motion` desliga a animação de abrir e fechar (`motion-reduce:animate-none!` no fundo e no conteúdo)
+
+### `SeasonWatchControl`, `SeasonMarkDialog`, `SeasonUnmarkDialog`, `WatchDateChoice` (`_library/`)
+
+- **Para quê:** marcar a temporada inteira (#248), no cabeçalho de cada temporada da sanfona (#255)
+- **Detalhes:**
+  - botão `outline` pílula e ícone `checkmarkDone` ("Marcar", com `aria-label` "Marcar temporada como vista"; 44px no toque; o texto quebra linha em vez de passar da tela, `whitespace-normal`) e, ao lado, menu `DropdownMenu` com gatilho "⋮" (`ellipsisVertical`, 32px, 44px no toque): "Marcar só esta temporada", "Marcar até esta temporada (1 a N)" (não existe na T1; desabilitado sem nada a marcar de 1 até N; mesmo diálogo de data, com título "Marcar da Temporada 1 até a N?" e contagem somada) e "Desfazer temporada" (desabilitado sem nenhum visto).
+  - "Desfazer temporada" e o botão "Temporada vista" (#276; ativo ao recarregar, some só sem nenhum visto) abrem `SeasonUnmarkDialog` ("Desmarcar a Temporada N inteira?", quantos episódios deixam de constar como vistos, com `destructive` "Desmarcar temporada" e "Cancelar"), que tira todos os vistos da temporada.
+  - Com a temporada toda vista, o botão vira "Vista" em `default` (magenta, preenchido), para se distinguir do "Marcar" de contorno, e continua abrindo `SeasonUnmarkDialog`.
+  - O "Marcar" abre o diálogo "Marcar a Temporada N inteira?" (quantos faltam e quantos já estavam marcados; o diálogo é a confirmação).
+  - As opções de data, de `WatchDateChoice`, são botões que agem ao tocar, sem "Concluir": "Hoje" (`default`, a sugestão), "Na data de exibição de cada episódio", "Sem data" (`outline`) e "Escolher data ›" (`outline`), que troca o conteúdo do diálogo pelo seletor de dia, com "Voltar" e "Concluir"; "Cancelar" fecha.
+  - Nenhuma opção fica "selecionada": o destaque de "Hoje" é só ênfase, como o botão principal de "Episódios anteriores".
+  - Depois, `toast.success` com "Desfazer" (botão do aviso: pílula `bg-white/20` com texto branco, definida em `Toaster`) e o botão vira "Vista", igual ao das temporadas já vistas (sem "Desfazer" no botão); enquanto grava (marcar ou desmarcar), o ícone do botão vira `Spinner`.
+  - Visitante: o mesmo botão leva a `/entrar`.
+  - Especiais (temporada 0) não têm o botão.
+  - `WatchDateChoice` também é a edição de data do registro de episódio/filme (`WatchRecordsDialog`), onde a opção de data do catálogo aparece como "No dia em que foi ao ar" (episódio) ou "No dia do lançamento" (filme) e some quando o catálogo não tem a data
+
+### Números do perfil (`StatsList`, na tela do perfil)
+
+- **Para quê:** cinco cartões `rounded-card` (séries, filmes, episódios, tempo assistido, notas)
+- **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
+
+### `SeeAllLink`
+
+- **Para quê:** "Ver tudo ›" na `action` do `SectionHeader`
+- **Detalhes:** magenta (`text-sidebar-primary`), seta `chevronForward`, hover em pílula (`rounded-full`, fundo `bg-sidebar-primary/15`, igual ao item do cabeçalho; a cor do texto não muda), `ariaLabel` por seção
+
+### `EmptyState`
+
+- **Para quê:** lista vazia
+- **Detalhes:** cartão tracejado (`rounded-card border-dashed`) centralizado: ilustração opcional (`icon`, ex.: `illustrations/empty-tv`, TV fora do ar com chuvisco que pisca (`.tv-static-cell` em `globals.css`, para com `prefers-reduced-motion`); é a ilustração padrão dos estados vazios, `size-28`), título em negrito (`title`), descrição `muted` (`description`) e botão do próximo passo
+
+### `StarRating`
+
+- **Para quê:** nota em meias estrelas
+- **Detalhes:** tamanhos `xs/sm/md/lg`; `sm` cinza (média), `lg` para sheet; radio group acessível
+
+### `RatingAverage`, `TmdbRating` (#254)
+
+- **Para quê:** médias na ficha do título
+- **Detalhes:**
+  - dois cartões lado a lado (`rounded-card border border-input bg-muted`, contorno `border-input`, um pouco mais claro que o fundo, `flex-wrap`: empilham em 320px).
+  - `RatingAverage card`: média grande (`text-3xl font-bold`) na coluna da esquerda; na da direita, `StarRating` `md` em `oklch(0.656 0.241 354.308)` (`starClassName`) e "N notas no Flomo"; sem notas, "Sem notas ainda" no lugar do número e sem estrelas.
+  - `TmdbRating`: menor que o da média, de propósito (apoio): "8,4" em `text-xl font-semibold` e "TMDB · 9,8 mil" (votos em notação compacta) embaixo, à parte porque escala e público são outros; crédito ao TMDB no rodapé.
+  - Leitor de tela: a média e a contagem vêm das estrelas (`averageAria`), o texto visível fica `aria-hidden`.
+  - "Sua nota" (`RatingSlot showLabel`, rótulo e estrelas na mesma linha) logo abaixo, só no filme e só para quem já assistiu.
+  - Média por temporada (`RatingAverage` sem `card`) e por episódio (`compact`) seguem em texto, pequena e cinza
+
+### `CommentBlock`, `CommentCard`, `CommentList`, `CommentsDisclosure`, `ScopedComments` (`components/comments/` e `_comments/`, #79)
+
+- **Para quê:** comentários na página do título: seção do título, e botão "Comentários" de cada temporada e de cada episódio
+- **Detalhes:**
+  - `CommentBlock` (servidor) = o mesmo bloco nos três alvos, em `gap-6`: formulário (`CommentForm`), comentários próprios (`CommentItem`, com editar/apagar) e, abaixo, a `CommentList`.
+  - `CommentCard`: cartão `rounded-card border p-3` com `Avatar` de iniciais, nome (`font-medium`, link para `/@handle`), data e "editado" em `text-xs muted` e texto `whitespace-pre-wrap break-words`; autor sem perfil legível (perfil privado seguido) vira "Pessoa do Flomo", sem link e com "?" no avatar.
+  - Com spoiler, `Badge` `secondary` "Spoiler" e o texto fica no lugar de um aviso `text-sm muted` + `Button` `outline` `sm` "Mostrar spoiler" (depois, "Esconder spoiler" `ghost`).
+  - `CommentList`: cartões em `gap-3`, 10 por vez, `Button` `outline` `sm` "Carregar mais" centrado (sem rolagem infinita, para o rodapé continuar alcançável), `Spinner` ao carregar, `EmptyState` sem comentários e, na falha, `role="alert"` `text-sm text-destructive` + "Tentar de novo"; no título a primeira página vem do servidor, em temporada e episódio ela é pedida ao abrir.
+  - `CommentsDisclosure`: `Button` `ghost` `sm` "Comentários" com chevron que gira 90° aberto (`aria-expanded`/`aria-controls`, nome acessível "Comentários: Episódio 3"); o bloco só é montado aberto.
+  - Visitante não vê o botão.
+  - Datas por `formatCommentDate` (pt-BR, fuso de Brasília)
+
+### `CommentLikeButton` (`components/comments/`, #397)
+
+- **Para quê:** curtir comentário, no fim de cada `CommentCard` e de cada `CommentItem` publicado (comentário oculto pela moderação não mostra)
+- **Detalhes:**
+  - `Button` `ghost` `sm` com ícone `heart` (contorno; preenchido e `text-primary` quando curtido; `text-muted-foreground` caso contrário) e a contagem ao lado (some com zero); `aria-pressed` e `aria-label` "Curtir comentário" / "Remover curtida".
+  - Otimista: muda na hora e volta ao estado anterior se o servidor recusar (ex.: autor que bloqueou a pessoa), com `role="alert"` `text-sm text-destructive` "Não foi possível curtir este comentário."; um pedido por vez.
+  - Só contagem, sem lista de quem curtiu
+
+### `ScrollToTopButton` (#255)
+
+- **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas)
+- **Detalhes:** botão redondo `size-11` `border` `bg-background/90` com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
+
+### `BackLink`
+
+- **Para quê:** voltar (#150)
+- **Detalhes:**
+  - só nas telas de detalhe e de texto, colocado pela própria página como primeiro item (título e busca → `/descobrir`; configurações → perfil próprio; entrar, sobre, termos, privacidade, em breve → `/`).
+  - As telas raiz da navegação (Seguintes, Descobrir, Biblioteca, Perfil), a landing e o cadastro não têm.
+  - Volta à tela anterior só se ela for do Flomo (`navigation.canGoBack`, Navigation API); senão, ou sem a API, segue o `fallbackHref` (a tela-pai).
+  - Link de verdade, funciona sem JS | Variante `icon` (#320; Configurações, listas de seguidores e Buscar (#107), na mesma linha do `h1`): círculo `secondary` `size="icon"` com fundo `bg-muted` e contorno `border-border` por pseudo-elemento (`after:`, com `mix-blend`), iguais aos do `Avatar` com chevron para a esquerda (deslocado 0,5px para a esquerda, correção óptica; `size-4`, e `size-5.5` em tela de toque, onde o botão tem 44px) e `aria-label="Voltar"`, na mesma linha, antes do `h1`
+
+### `GoogleButton`, `GoogleLogo` (`google-logo.tsx`)
+
+- **Para quê:** botão e logo do Google (#81)
+- **Detalhes:**
+  - segue as diretrizes de marca do Google, sem usar os tokens do Flomo: tema escuro (o app é sempre escuro), fundo `#131314`, traço 1px `#8E918F`, texto `#E3E3E3` em Roboto Medium 14/20 (`--font-roboto`, carregada em `layout.tsx` só para ele), logo "G" oficial de 20px (`google-logo.tsx`, extraído sem alteração do pacote de ícones aprovados das diretrizes do Google (o "G" novo, com degradê), só com o recorte do `viewBox`; não redesenhar nem recolorir), 12px de respiro e 10px entre logo e texto, pílula (`border-radius` 20px), `letter-spacing` 0,25px, camada de estado (hover 8%, foco/clique 12%) e sombra no hover como no CSS aprovado, 40px (44px no toque).
+  - Textos: "Continuar com o Google" (entrar e nova entrada) e "Vincular conta do Google".
+  - `GoogleLogo` também aparece na linha do Google em "Formas de entrar"
+
+### `DateField`
+
+- **Para quê:** campo de data (#249), usado na tela "Outro dia" de `WatchDateChoice` (editar registro e marcar temporada)
+- **Detalhes:**
+  - igual no celular e no desktop: `input type="text"` `inputMode="numeric"` `h-11` em pílula no formato dd/mm/aaaa (barras automáticas, `aria-invalid` com borda `destructive` se a data não existe ou está fora de `min`/`max`) e, à direita, o ícone `calendar`: com mouse é um botão fantasma que abre um `Popover` (`ui/popover.tsx`, 100ms) com o `Calendar` (`ui/calendar.tsx`, shadcn sobre `react-day-picker`, pt-BR, dia escolhido em `primary`, dias depois de `max` apagados, dias de 40px no toque; mês e ano em dois `Select` do app com animação de 100ms, nunca `<select>` nativo): o calendário só aparece se a pessoa abrir.
+  - Com toque (`pointer-coarse`) o ícone é só o desenho e um `input type="date"` invisível por cima abre o seletor nativo do sistema.
+  - O texto nunca é o `input type="date"` (destoa no desktop e não deixa digitar no iOS).
+  - Sem borda de destaque.
+  - Acima, chips `Button size="sm"` "Ontem", "Há 1 semana" (preenchem o dia) e "Este ano" (o campo passa a mostrar só "2026" e o "Concluir" grava com precisão de ano; editar o campo recomeça do zero); data anterior ao lançamento mostra aviso `text-muted-foreground` sem bloquear; ao salvar, aviso verde cita a data
+
+### `Icon`
+
+- **Para quê:** ícones (`mail` entrou em #81; `calendar` em #249)
+- **Detalhes:** Ionicons v8 copiados como dados; `filled` = ativo; tamanho por `size-*`
+
+### `ProseBlock`, `RoadmapList`, `ContactInfo`
+
+- **Para quê:** páginas de texto
+- **Detalhes:** 
+
+### `RoadmapTeaser` (#250)
+
+- **Para quê:** fecho da tela Descobrir, abaixo das listas, e do Perfil próprio no celular (`md:hidden`)
+- **Detalhes:** cartão tracejado sem preenchimento (`rounded-card border-dashed`): ícone `sparkles` magenta, "O que vem por aí no Flomo", apoio em `text-sm text-muted-foreground`, `Badge` "Novo" (`RoadmapNewBadge`, mesma regra do menu da foto) ao lado do título e `SeeAllLink` "Ver tudo ›" para `/em-breve`. Curiosidade, não compete com as listas. A página chama "O que vem por aí no Flomo" (nome e rota em `content/roadmap-link.ts`; rota `/em-breve` mantida)
+
+### `QuickAddButton` (`catalog/`, #234, #415)
+
+- **Para quê:** atalho da busca (sugestões e resultados) que mostra a situação do título na biblioteca e a ação rápida certa, sem abrir a página dele
+- **Detalhes:**
+  - `variant="icon"`: botão redondo `outline` (`size-9`, 44px no toque) à direita da sugestão; `variant="labeled"`: pílula `outline` nos resultados (só o ícone abaixo de `sm`, para caber em 320px).
+  - Três estados, vindos da prop `state` (`{ status, titleId, hidden }`, `null` = fora da biblioteca, também para visitante): **fora**: "+" (no `labeled`, "+ Quero ver") que guarda em Quero ver; **Quero ver**: botão com check magenta (`text-sidebar-primary`), no `labeled` "✓ Quero ver", que **remove** da biblioteca (#267); **Assistindo, Pausado, Abandonado, Assistido**: só um sinal sem aparência de botão (check magenta sem contorno nem fundo, `role="img"`, no `labeled` "✓ {situação}"), sem ação; nas quatro situações com a prop `menu` (só nos resultados de `/buscar`), o `TitleQuickActions` fica ao lado do sinal, separado por `gap-2` (8px) Nome acessível com o título e a ação ("Adicionar {título} à biblioteca", "Remover {título} de Quero ver", "{título} está em {situação}").
+  - Clique repetido enquanto roda: botão desabilitado com `Spinner` (`aria-busy`).
+  - Sucesso: `toast.success` com "Desfazer" (adicionar → remove; remover → guarda de novo em Quero ver); erro: `toast.error` + `role="alert"` `sr-only`.
+  - Sem login leva a `/entrar`.
+  - O estado vem da tela numa consulta para a lista inteira (`refsInLibrary` nas sugestões, `loadRefsInLibrary` em `/buscar`: `{ ref, titleId, status, hidden }` de cada título guardado), nunca uma chamada por item.
+  - Em Descobrir e `PosterCard` ainda não (fora da 4.3.3)
+
+### `TitleQuickActions` (`catalog/`, #439)
+
+- **Para quê:** menu "⋯" de ações rápidas de um título já na biblioteca, ao lado do sinal do `QuickAddButton` nos resultados de `/buscar`
+- **Detalhes:**
+  - Gatilho `Button` `outline` `size-9` (44px no toque) com `ellipsisHorizontal`, `aria-label` "Mais ações para {título}", `Spinner` enquanto roda.
+  - `DropdownMenu` `align="end"`, `min-w-56`: cabeçalho "Situação: {situação}", Ocultar da lista / Mostrar de novo, Pausado e Abandonado (`DropdownMenuRadioItem`, o atual marcado), separador e Remover da biblioteca (`destructive`, no fim); itens com `min-h-11` no toque.
+  - Assistindo e Assistido não são itens.
+  - Reaproveita as Server Actions `changeTitleStatus`, `changeTitleHidden`, `removeFromLibrary`.
+  - Sucesso: `toast.success` com "Desfazer" que devolve a situação e o oculto de antes (sem "Desfazer" quando a situação anterior é Assistido); erro: `toast.error`.
+  - Sem confirmação extra, como o diálogo da página do título, porque o "Desfazer" cobre o erro de toque.
+  - Não aparece nas sugestões (só "+" e sinal)
+
+### `SearchSuggestionSection` (`catalog/`, #412)
+
+- **Para quê:** cada seção do menu de sugestões da busca
+- **Detalhes:** título `text-xs` maiúsculo `muted` à esquerda e "Ver tudo ›" (`text-sidebar-primary`, `text-xs`, 44px no toque) à direita; aviso opcional `muted` (`role="status"`) e a lista (`listbox`) escondida quando não há opções. Prop `chevron={false}` tira a seta › da ação (as buscas recentes usam "Limpar"). Nome acessível do "Ver tudo" inclui a seção e o termo ("Ver tudo em Usuários para “ana”")
+
+### `SearchRecentItem` (`catalog/`, #414)
+
+- **Para quê:** linha de uma busca recente (sem o "+" de guardar que as sugestões têm: a recente só reabre) no menu da busca, com o campo vazio
+- **Detalhes:**
+  - termo buscado: relógio (`time`, `muted`) e o termo (`text-sm`, truncado); sugestão aceita: mesmo conteúdo da sugestão (`Poster`, ou `SearchPersonSuggestion`); em todos,  "×" à direita (`size-8`, 44px no toque, hover `bg-background`) com `aria-label` "Remover “{termo}” das buscas recentes".
+  - A linha (`li`, clique, destaque, setas) é do `SearchCombobox`; o clique no "×" não executa a busca.
+  - A seção usa `SearchSuggestionSection` com título "Buscas recentes" e "Limpar" à direita
+
+### `SearchCombobox`
+
+- **Para quê:** campo de busca com sugestões (cabeçalho no desktop, `SearchForm` no celular)
+- **Detalhes:**
+  - `rounded-full`, ícone de lupa à esquerda.
+  - Com texto, um "x" (`close`) à direita apaga tudo e devolve o foco ao campo: `size-8` (44px no toque), cinza, hover `bg-muted`; o "x" nativo do `type="search"` fica escondido.
+  - **Duas seções (#412, no lugar do filtro do menu da #410):** só para quem entrou na conta (visitante vê só a seção de títulos), o menu mostra ao mesmo tempo "Séries e filmes" (2+ letras, até 5 títulos) e "Usuários" (3+ letras, até 5 contas: foto com iniciais, nome e nome de usuário, via `SearchPersonSuggestion`; mesma regra da aba Usuários de `/buscar`: sem você, bloqueios nem perfis ocultos), cada uma como `SearchSuggestionSection`, sem filtro no menu.
+  - Setas percorrem títulos e depois usuários numa lista só.
+  - O menu abre depois de digitar mesmo sem sugestão, com uma linha `muted` (`role="status"`) em cada seção para "digite pelo menos 3 letras", "nenhum usuário/título encontrado" ou erro.
+  - O "Ver tudo ›" de cada título de seção abre `/buscar`: o de Séries e filmes em Tudo (sem herdar Séries ou Filmes da tela atual, porque esse filtro é da tela de resultados) e o de Usuários com `tipo=pessoas` (não aparece com menos de 3 letras); Enter sem escolher uma sugestão abre a busca em Séries e filmes.
+  - Clicar em "Ver tudo" não tira o foco do campo; Tab chega a ele, setas e Esc seguem no campo.
+  - O termo só permanece na tela de busca (`/buscar?q=`, preenchido pela URL): ao navegar para outra tela, inclusive escolher uma sugestão e voltar, o campo do cabeçalho é apagado (#279).
+  - **Tela cheia no celular (#413, prop `mobileScreen`, só no `SearchForm`):** ao focar o campo, abaixo de `md`, o componente vira uma camada `fixed inset-0 z-50` com `bg-background` (a página de baixo não rola): linha com o campo e, à direita, um botão X (círculo `secondary` `bg-muted`, `aria-label` "Fechar a busca", 44px no toque, como o X do iOS); as seções de sugestões deixam de ser um menu flutuante e viram a lista da própria tela (`static`, sem borda nem sombra, `overflow-y-auto`, rola sozinha, com `overscroll-contain`).
+  - A camada acompanha a área visível do iOS (`visualViewport`) e vai até o fim da janela, por baixo do teclado, que reserva o espaço na lista (`--search-keyboard`); enquanto aberta, a página de baixo fica `visibility: hidden` (o iOS ignora `overflow: hidden` no body e rolaria a página por trás); além disso o gesto de rolar (`touchmove`) é cancelado em tudo que não é a lista de sugestões, e nas pontas da lista `overscroll-contain` impede que o gesto passe para a página.
+  - O X e o Esc fecham e apagam o texto (o "x" de dentro do campo só apaga); escolher uma sugestão ou enviar a busca navega e fecha.
+  - Mockup H de `consolidado.png`.
+  - No desktop continua o menu flutuante.
+  - **Buscas recentes (#414, prop `recentLabels`, cabeçalho e celular, visitante e logado):** com o campo vazio e em foco (e também ao apagar o texto pelo "x"), o menu lista as buscas recentes no lugar das sugestões, da mais nova para a mais antiga, até 8, sem repetir (sem diferenciar maiúsculas), guardadas na conta para quem entrou (servidor, Server Actions `_recent-search`, #425; vale em qualquer aparelho) e só na visita para o visitante (`sessionStorage` da aba, chave `flomo:buscas-recentes`, `lib/recent-searches.ts`; some ao fechar a aba; leitura e escrita protegidas por try/catch).
+  - O hook `useRecentSearches` (`catalog/`) escolhe a origem, muda a lista na hora e avisa o servidor em seguida (a lista se acerta na próxima leitura se a chamada falhar); relida ao focar o campo vazio.
+  - Tocar num termo recente preenche o campo e executa a busca em Séries e filmes; o "×" remove só ela e "Limpar" apaga todas.
+  - Entram na lista os termos de buscas executadas (Enter, "Ver tudo") e as sugestões aceitas (título ou usuário), que aparecem como no menu de sugestões (pôster, título e tipo · ano; foto, nome e nome de usuário) e abrem direto; o termo digitado para chegar a elas não é guardado.
+  - Somem ao digitar.
+  - As recentes entram nas setas e no Enter como opções.
+  - Mockups G e I de `consolidado.png` (no celular vale o X da #413 no lugar do voltar e Cancelar).
+
+### Shell: `SiteHeader`, `NavLink`, `BottomNav`, `HeaderSearch`, `SiteFooter`, `UserMenu`
+
+- **Para quê:** navegação
+- **Detalhes:** pílula magenta no ativo; barra inferior com ícone preenchido + rótulo
+
+### `UserMenu` (menu da foto) + `SiteInfoMenuItems`
+
+- **Para quê:** menu da conta
+- **Detalhes:**
+  - celular: botão de 44px (`size-11`, a foto segue com 32px), itens com 44px (`max-md:min-h-11`), menu `w-72` (máx. largura da tela menos 1rem), sem folga nas bordas e itens sem cantos, para a linha inteira ser clicável; aviso do TMDB em `text-[11px]`; desfoque no próprio menu, em GPU (`transform-gpu` no `DropdownMenu`), para o fundo não piscar ao passar o mouse nos itens; "O que vem por aí no Flomo" (`RoadmapMenuItem`, #250) logo depois de Configurações, sem cor de destaque, com `Badge` "Novo" à direita só enquanto há novidade não vista (sem back: `localStorage` `flomo:roadmap-visto` guarda a revisão vista, `ROADMAP_REVISION` em `content/roadmap-link.ts`; abrir a página apaga o selo; o menu "···" da landing e o menu do celular não repetem o link do rodapé); "Sair" em `text-destructive`, largura total; no fim, os links do rodapé e o aviso do TMDB (`md:hidden`), porque no celular logado o rodapé some (`body:has([data-bottom-nav]) > footer` em `globals.css`).
+  - `SiteInfoMenuItems` também é o conteúdo do menu "···" da landing
+
+### `LocalDate`
+
+- **Para quê:** data de calendário (AAAA-MM-DD do catálogo) na lista de episódios (#331)
+- **Detalhes:** formato da locale do navegador (`navigator.language`, pt-BR no HTML do servidor e na hidratação, porque a página é cacheada); lógica em `lib/format-calendar-day.ts`; nunca mostrar ISO cru ao usuário
+
+### Landing: `LandingMenu`, `PosterWall`
+
+- **Para quê:** landing do visitante
+- **Detalhes:** mosaico alinhado, um ponto de luz, aviso TMDB dentro do menu "···"
+
+Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `following-list` (Seguintes; o card inteiro é o link do título, estendido por `after:absolute after:inset-0`, e o check fica acima com `z-10`), `library-card`, `watch-control` e `quick-mark` (check em círculo `size-11 rounded-full`, mesmo botão em Seguintes e no episódio). Visitante no episódio (#310): `WatchSlot` mostra o mesmo círculo `outline` `size-11 rounded-full`, na mesma posição do logado, como `Link` para `/entrar` (com retorno à tela), sem texto visível e com `aria-label`/`title` "Entre para marcar o que você já viu"; a frase longa espremia a coluna do texto em 320px (#139). O filme deslogado mantém a frase, `status-control`, `rating-control`.
+
+## Pendências do desenho (PR 3) ainda sem componente
+`ProgressBar` com rótulo (S2:E4 · 9 de 16; hoje só o cartão da Biblioteca tem barra, estreito demais para rótulo ao lado) e `StatCard` (números do perfil; hoje são marcação local do perfil, sem componente). Só nascem com o 2º uso. Visual do SegmentedControl no desenho: pílula ativa em magenta sobre trilha cinza; padronizado em #122.
+
+## Inventário #123 (desenho PR 3 × código)
+- **Já igual**: `PosterCard` (pôster 2:3 `rounded-poster`, título 2 linhas), `PosterRow` (`rounded-card`, 12px de padding), barra `h-1` (4px) magenta, `SectionHeader` com títulos maiores no Descobrir.
+- **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio; título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
+- **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
+- **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
