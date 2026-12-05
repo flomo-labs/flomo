@@ -43,7 +43,7 @@ Ao mesclar na `main`, o workflow **Release** (`.github/workflows/release.yml`) f
 - **Aviso de changelog.** O workflow **Aviso de changelog** mostra um aviso (não bloqueia) quando o PR altera código em `src/` e não toca o `CHANGELOG.md`. PR de release e PR sem código em `src/` (docs, testes, CI) ficam de fora.
 - **Sentry.** O erro enviado ao Sentry leva a versão do `package.json` como `release` (o mesmo valor de `NEXT_PUBLIC_APP_VERSION`, definido em `next.config.ts` no build; não há variável nova na Vercel). Envio de mapas de código não existe hoje e não faz parte do fluxo.
 - **Proteção das tags** (configuração do repositório, não de código): em Settings > Rules > Rulesets, um ruleset de tags para `refs/tags/[0-9]*` e `refs/tags/v*` com "Restrict deletions" e "Block force pushes" (e "Restrict updates"). O workflow Release só cria tags novas, então a proteção não atrapalha. Se a proteção também restringir criação, libere o GitHub Actions como bypass.
-- **Pré-releases da `develop`** (`vX.Y.Z-beta.N`) continuam manuais, com ok de quem decide.
+- **Pré-releases da `develop`** (`vX.Y.Z-beta.N`): não se criam novas desde 2026-12-05, quando os PRs passaram a ir direto para a `main`. Se a `develop` for retomada, atualizar esta seção antes; as pré-releases voltariam a ser manuais, com ok de quem decide.
 
 ## Hotfix
 
