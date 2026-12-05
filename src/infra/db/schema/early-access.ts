@@ -24,7 +24,7 @@ import { currentUserId } from "./rls";
 //
 // Acesso antecipado por usuário (#449): funcionalidade nova entra na `main`
 // desligada e só quem está no programa a vê, com a mesma conta e os mesmos
-// dados de produção. Modelo de programa único (decisão do Renato,
+// dados de produção. Modelo de programa único (decisão de produto,
 // 2026-12-05): cada funcionalidade tem um estado (`off`, `early_access` ou
 // `all`) e quem está em `early_access_members` vê todas as de
 // `early_access`. Sem selo para o usuário.
@@ -133,7 +133,7 @@ export const earlyAccessMembers = pgTable(
     pgPolicy("early_access_members_admin_insert", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: isAdmin,
+      withCheck: sql`${isAdmin} and ${t.grantedBy} = ${currentUserId}`,
     }),
     pgPolicy("early_access_members_admin_delete", {
       for: "delete",
@@ -182,7 +182,7 @@ export const earlyAccessRequests = pgTable(
       for: "update",
       to: authenticatedRole,
       using: sql`${isAdmin} and ${t.userId} <> ${currentUserId}`,
-      withCheck: sql`${isAdmin} and ${t.userId} <> ${currentUserId}`,
+      withCheck: sql`${isAdmin} and ${t.userId} <> ${currentUserId} and ${t.decidedBy} = ${currentUserId}`,
     }),
   ],
 );
@@ -215,10 +215,11 @@ export const earlyAccessCodes = pgTable(
       to: authenticatedRole,
       using: isAdmin,
     }),
+    // Nasce com contagem zero e com quem criou como autor.
     pgPolicy("early_access_codes_admin_insert", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: isAdmin,
+      withCheck: sql`${isAdmin} and ${t.usedCount} = 0 and ${t.createdBy} = ${currentUserId}`,
     }),
     // Só dá para desativar ou mudar limite e validade; o resgate (contagem)
     // passa por função própria.
@@ -281,3 +282,37 @@ export const earlyAccessAudit = pgTable(
     }),
   ],
 );
+
+// Tentativas de resgate de código, para o limite de volume (guardam só quem
+// tentou e quando). Só a função de resgate (security definer) lê e grava;
+// o cliente não tem privilégio nem policy. Mesmo desenho de `follow_attempts`.
+export const earlyAccessAttempts = pgTable(
+  "early_access_attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("early_access_attempts_user_created_idx").on(t.userId, t.createdAt),
+  ],
+).enableRLS();
+
+// Configuração do limite de resgates, uma linha por janela (`window_seconds`
+// -> `max_count`). Os valores NUNCA ficam no repositório: cada ambiente os
+// grava por SQL. Sem nenhuma linha, o resgate é recusado (falha fechada).
+export const earlyAccessLimits = pgTable(
+  "early_access_limits",
+  {
+    windowSeconds: integer("window_seconds").primaryKey(),
+    maxCount: integer("max_count").notNull(),
+  },
+  (t) => [
+    check("early_access_limits_window_positive", sql`${t.windowSeconds} > 0`),
+    check("early_access_limits_max_positive", sql`${t.maxCount} > 0`),
+  ],
+).enableRLS();

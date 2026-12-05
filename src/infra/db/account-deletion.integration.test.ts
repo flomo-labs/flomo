@@ -14,6 +14,7 @@ import {
   commentLikes,
   comments,
   discoverPreferences,
+  earlyAccessAttempts,
   earlyAccessCodes,
   earlyAccessMembers,
   earlyAccessRedemptions,
@@ -126,6 +127,7 @@ async function seedEverything(tx: Tx, userId: string) {
   // Acesso antecipado: papel, programa e resgate de código só são gravados
   // por quem administra ou pelo sistema, então entram direto na transação.
   await tx.insert(userRoles).values({ userId, role: "admin" });
+  await tx.insert(earlyAccessAttempts).values({ userId });
   await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
   const [code] = await tx
     .insert(earlyAccessCodes)
