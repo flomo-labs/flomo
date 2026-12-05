@@ -13,9 +13,15 @@ export function isOfficialVersion(value) {
  * Lança erro se a seção não existe ou está vazia.
  */
 export function releaseNotes(changelog, version) {
+  if (!isOfficialVersion(version)) {
+    throw new Error(`A versão "${version}" não está no formato X.Y.Z.`);
+  }
   const lines = changelog.split(/\r?\n/);
-  const heading = new RegExp(`^## \\[${version.replace(/\./g, "\\.")}\\]( |$)`);
-  const start = lines.findIndex((line) => heading.test(line));
+  // Comparação de texto (sem RegExp): a versão não precisa de escape.
+  const prefix = `## [${version}]`;
+  const start = lines.findIndex(
+    (line) => line === prefix || line.startsWith(`${prefix} `),
+  );
   if (start === -1) {
     throw new Error(`CHANGELOG.md não tem a seção [${version}].`);
   }
