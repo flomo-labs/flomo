@@ -12,12 +12,12 @@ describe("profileInitials", () => {
     expect(profileInitials("  érica  ", "erica")).toBe("É");
   });
 
-  it("cai para o @usuário sem nome", () => {
+  it("cai para o nome de usuário sem nome", () => {
     expect(profileInitials(null, "maria")).toBe("MA");
     expect(profileInitials("   ", "maria")).toBe("MA");
   });
 
-  it("devolve ? sem nome nem @usuário", () => {
+  it("devolve ? sem nome nem nome de usuário", () => {
     expect(profileInitials("", "")).toBe("?");
     expect(profileInitials(undefined, undefined)).toBe("?");
   });

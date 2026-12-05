@@ -6,7 +6,7 @@ export const SETTINGS_GROUPS = [
   {
     href: "/configuracoes/perfil",
     label: "Perfil",
-    description: "Nome, bio, @usuário e perfil privado",
+    description: "Nome, bio, nome de usuário e perfil privado",
   },
   {
     href: "/configuracoes/conta",

@@ -1,6 +1,6 @@
 // Iniciais do avatar: primeira letra da primeira e da última palavra do nome
 // de exibição ("Maria Souza" → "MS", "Maria" → "M"). Sem nome, as duas
-// primeiras letras do @usuário; sem nenhum dos dois, "?".
+// primeiras letras do nome de usuário; sem nenhum dos dois, "?".
 export function profileInitials(
   displayName: string | null | undefined,
   handle: string | null | undefined,

@@ -18,7 +18,7 @@ type Props = {
   defaultHandle?: string;
   next?: string;
   labels: HandleFormLabels;
-  // Em Configurações o botão é de contorno ("Alterar @usuário"); no primeiro
+  // Em Configurações o botão é de contorno ("Alterar nome de usuário"); no primeiro
   // acesso, o principal ("Continuar").
   submitVariant?: "default" | "outline";
 };

@@ -2,7 +2,7 @@ import { profileInitials } from "@/app/_profile/initials";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 // Conteúdo de uma sugestão de usuário no menu da busca: foto (iniciais), nome
-// e @usuário. A linha (`li`, clique e destaque) é do `SearchCombobox`.
+// e nome de usuário. A linha (`li`, clique e destaque) é do `SearchCombobox`.
 export function SearchPersonSuggestion({
   handle,
   displayName,
