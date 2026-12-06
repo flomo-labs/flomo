@@ -80,7 +80,7 @@ function Calendar({
   showOutsideDays = false,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
-  const day = "size-9 p-0 text-center text-sm pointer-coarse:size-10";
+  const day = "size-control p-0 text-center text-sm pointer-coarse:size-control-lg";
   return (
     <DayPicker
       locale={ptBR}
@@ -92,28 +92,28 @@ function Calendar({
         root: "w-fit",
         months: "relative flex flex-col",
         month: "flex flex-col gap-2",
-        month_caption: "flex h-9 items-center justify-center px-10",
+        month_caption: "flex h-control items-center justify-center px-10",
         caption_label: "text-sm font-medium capitalize",
         dropdowns: "flex items-center justify-center gap-2",
         dropdown_root: "relative",
         nav: "pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between",
         button_previous: cn(
           buttonVariants({ variant: "ghost", size: "icon" }),
-          "pointer-events-auto size-9 p-0 aria-disabled:opacity-30",
+          "pointer-events-auto size-control p-0 aria-disabled:opacity-30",
         ),
         button_next: cn(
           buttonVariants({ variant: "ghost", size: "icon" }),
-          "pointer-events-auto size-9 p-0 aria-disabled:opacity-30",
+          "pointer-events-auto size-control p-0 aria-disabled:opacity-30",
         ),
         month_grid: "border-collapse",
         weekdays: "flex",
         weekday:
-          "size-9 pointer-coarse:size-10 text-xs font-normal text-muted-foreground",
+          "size-control pointer-coarse:size-control-lg text-xs font-normal text-muted-foreground",
         weeks: "flex flex-col gap-1",
         week: "flex",
         day,
         day_button: cn(
-          "size-9 pointer-coarse:size-10 cursor-pointer rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:hover:bg-transparent",
+          "size-control pointer-coarse:size-control-lg cursor-pointer rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:hover:bg-transparent",
         ),
         selected:
           "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary/80",

@@ -34,7 +34,7 @@ export function SiteInfoMenuItems({
           key={link.href}
           render={<Link href={link.href} />}
           className={cn(
-            "px-3 py-2 max-md:min-h-11 max-md:rounded-none max-md:px-4",
+            "px-3 py-2 max-md:min-h-touch max-md:rounded-none max-md:px-4",
             className,
           )}
         >

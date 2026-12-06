@@ -219,7 +219,7 @@ export function TitleQuickActions({
             onClick={(event) => event.stopPropagation()}
             className={cn(
               // Alvo de 44px no toque.
-              "size-9 pointer-coarse:size-11",
+              "size-control pointer-coarse:size-touch",
               className,
             )}
           />
@@ -242,7 +242,7 @@ export function TitleQuickActions({
         </DropdownMenuGroup>
         <DropdownMenuItem
           onClick={() => void setHidden(state, !state.hidden)}
-          className="pointer-coarse:min-h-11"
+          className="pointer-coarse:min-h-touch"
         >
           {state.hidden ? labels.unhide : labels.hide}
         </DropdownMenuItem>
@@ -265,7 +265,7 @@ export function TitleQuickActions({
         <DropdownMenuItem
           variant="destructive"
           onClick={() => void remove(state)}
-          className="pointer-coarse:min-h-11"
+          className="pointer-coarse:min-h-touch"
         >
           {labels.remove}
         </DropdownMenuItem>

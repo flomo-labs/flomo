@@ -20,7 +20,7 @@ export function LandingMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={label}
-        className="grid size-9 place-items-center rounded-full bg-foreground/10 text-base leading-none font-bold tracking-widest text-foreground outline-none hover:bg-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="grid size-control place-items-center rounded-full bg-foreground/10 text-base leading-none font-bold tracking-widest text-foreground outline-none hover:bg-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         ···
       </DropdownMenuTrigger>

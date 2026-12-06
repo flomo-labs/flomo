@@ -23,7 +23,7 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-field p-[3px] text-muted-foreground group-data-horizontal/tabs:h-control pointer-coarse:group-data-horizontal/tabs:h-[3.125rem] group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list inline-flex w-fit items-center justify-center rounded-field p-[3px] text-muted-foreground group-data-horizontal/tabs:h-control pointer-coarse:group-data-horizontal/tabs:h-[calc(var(--spacing-touch)+6px)] group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {

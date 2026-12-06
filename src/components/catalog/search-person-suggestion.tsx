@@ -12,7 +12,7 @@ export function SearchPersonSuggestion({
 }) {
   return (
     <>
-      <Avatar className="size-8 shrink-0 sm:size-10">
+      <Avatar className="size-control-sm shrink-0 sm:size-control-lg">
         <AvatarFallback>{profileInitials(displayName, handle)}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">

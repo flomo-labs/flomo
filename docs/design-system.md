@@ -139,10 +139,10 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - `page-container`: coluna centrada, máx. `--container-page` (**75rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
 - Breakpoints: `sm` 640, `md` 768 (corte celular/desktop do shell).
 - Cabeçalho: `h-16`, borda inferior. Barra inferior do celular: `h-16` + `safe-area-inset-bottom`, só logado, com quatro itens (Seguintes, Descobrir, Biblioteca, Perfil; ícone preenchido e rótulo `0.625rem` no ativo, cabe em 320px; #253); o `body` reserva o espaço (`[data-bottom-nav]`).
-- Alvos de toque: com `pointer-coarse`, botões, abas e ícones sobem para **44px** (`h-11`/`size-11`); abas, 50px de lista.
+- Alvos de toque: com `pointer-coarse`, botões, abas e ícones sobem para **44px** (`h-touch`/`size-touch`); abas, 50px de lista (44px + 3px de folga de cada lado).
 - Celular deitado/entalhe: `viewport-fit=cover` + `page-container` com `padding-left/right: max(margem, env(safe-area-inset-*))`. Altura de camadas sobrepostas em `dvh`, nunca `vh`.
 
-**Controles** em quatro tamanhos, por token de espaçamento: `control-xs` 28 (compacto), `control-sm` 32, `control` 36 (padrão: `Button`, `Input`, `Select`) e `control-lg` 40 (principais), e `touch` 44 com `pointer-coarse` (`h-touch`). Ícones em 16, 20 e 24px (`size-4`, `size-5`, `size-6`).
+**Controles** em quatro tamanhos, por token de espaçamento: `control-xs` 28 (compacto), `control-sm` 32, `control` 36 (padrão: `Button`, `Input`, `Select`) e `control-lg` 40 (principais), e `touch` 44 com `pointer-coarse` (`h-touch`). Ícones em 16, 20 e 24px (`size-4`, `size-5`, `size-6`). Altura e lado de controle usam só esses nomes (`h-control`, `size-control-sm`, `min-h-touch`, `pointer-coarse:size-touch`); `h-8..h-11`, `size-8..size-11` e `min-h-8..min-h-11` soltos são barrados por `design-tokens-guard.test.ts`. Exceções: ícones decorativos de 32px (`size-8`) e a caixa de estrelas de 40px, que não são controles.
 
 **Em transição (fase de navegação, fora da Fase 0):** mais pôsteres por prateleira na página mais larga e a barra inferior do celular evoluindo para a navegação flutuante.
 

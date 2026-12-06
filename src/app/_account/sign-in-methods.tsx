@@ -96,7 +96,7 @@ export function SignInMethods({
           </form>
         ) : (
           <form action={linkGoogle}>
-            <GoogleButton className="h-8 text-xs pointer-coarse:h-11">
+            <GoogleButton className="h-control-sm text-xs pointer-coarse:h-touch">
               Vincular conta do Google
             </GoogleButton>
           </form>

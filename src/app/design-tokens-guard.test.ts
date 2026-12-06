@@ -24,6 +24,9 @@ const EXEMPT = new Set([
   "app/_landing/landing.tsx",
 ]);
 
+// Altura de controle: `control-xs` 28, `control-sm` 32, `control` 36,
+// `control-lg` 40 e `touch` 44 (no lugar de h-7..h-11 e size-8..size-11).
+
 // Passos da escala de opacidade (docs/design-system.md).
 const OPACITY_STEPS = new Set([5, 6, 10, 12, 20, 30, 50, 80, 85, 90]);
 
@@ -81,6 +84,26 @@ describe("tokens de design (#463)", () => {
 
   it("sem duração solta (use duration-fast, -base ou -slow)", () => {
     expect(offenders(/\bduration-(?:\d+|\[[^\]]+\])/g)).toEqual([]);
+  });
+
+  it("altura de controle só por token (h-control-*, h-touch)", () => {
+    // Ícones e miniaturas de 32/40px (não são controles) ficam fora.
+    const NOT_CONTROL = new Set([
+      "components/star-rating.tsx",
+      "app/redefinir-senha/page.tsx",
+      "app/_auth/forgot-password-form.tsx",
+      "app/_auth/email-auth-panel.tsx",
+    ]);
+    const found: string[] = [];
+    for (const { rel, text } of sources) {
+      if (NOT_CONTROL.has(rel)) continue;
+      for (const m of text.matchAll(
+        /(?<![-\w])(?:min-h|max-h|h|size)-(?:8|9|10|11)(?![\w.\/%-])/g,
+      )) {
+        found.push(`${rel}: ${m[0]}`);
+      }
+    }
+    expect(found).toEqual([]);
   });
 
   describe("globals.css", () => {

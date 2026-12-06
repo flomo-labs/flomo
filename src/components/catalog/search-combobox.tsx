@@ -620,7 +620,7 @@ export function SearchCombobox({
               aria-label={labels.clear}
               title={labels.clear}
               onClick={clear}
-              className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:size-10"
+              className="absolute top-1/2 right-1 flex size-control-sm -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:size-control-lg"
             >
               <Icon name="close" className="size-4" />
             </button>
