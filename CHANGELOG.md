@@ -22,6 +22,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Para quem desenvolve
 
+- Importação: a fila de pendências (`import_unmatched`) passa a guardar a data, a nota, o estado e os candidatos do catálogo do item que não casou, para confirmar depois sem perder nada (migration 0047, #223).
 - Tokens de forma, tipografia e movimento em `globals.css`: `rounded-field/card/sheet`, `h-control*`/`h-touch`, `text-display/body-lg/card-title/caption/label-caps/nav-label`, `shadow-elevation-1/2`, `z-sticky/nav/overlay/toast`, `duration-fast/base/slow`, `ease-standard`/`--ease-spring`. `src/app/design-tokens-guard.test.ts` barra opacidade fora da escala, `text-[...]`, `rounded-[...]`, sombras, `z-index` e durações soltos (#463).
 - Tokens de cor nos dois temas em `globals.css` (`surface`, `surface-raised`, `accent-text`, `success-text`, `field`, `field-border`, `shadow-card`); `primary` é só preenchimento, texto de marca usa `accent-text`; `sidebar-*` e `chart-*` saíram; componentes sem `dark:` solto. `src/app/globals-contrast.test.ts` confere os contrastes lendo o CSS (#462).
 - Migration nova (`0045`, função `app.admin_profile_summaries`: quem administra lê nome, nome de usuário e foto de qualquer perfil, inclusive privado; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` e `pnpm test:integration` antes de mesclar (#450).
