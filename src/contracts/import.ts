@@ -11,8 +11,9 @@ const titleSchema = z.string().trim().min(1).max(300);
 // Meia estrela em décimos de estrela (mesma escala de `halfStarsSchema`).
 const halfStarsSchema = z.number().int().min(1).max(10);
 const watchedAtSchema = z.iso.datetime({ offset: true }).nullable();
-// Só `exact` (data e hora do arquivo) ou `unknown` (sem data confiável).
-const precisionSchema = z.enum(["exact", "unknown"]);
+// `exact` (data e hora do arquivo), `day` (só o dia, como no Letterboxd) ou
+// `unknown` (sem data confiável).
+const precisionSchema = z.enum(["exact", "day", "unknown"]);
 
 export const IMPORT_SERIES_STATES = ["watchlist", "paused", "dropped"] as const;
 
