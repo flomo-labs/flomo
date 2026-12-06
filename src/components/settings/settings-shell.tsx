@@ -8,6 +8,7 @@ import { FormSkeleton } from "@/components/loading/form-skeleton";
 import {
   SETTINGS_GROUPS,
   SETTINGS_INDEX_PATH,
+  type SettingsGroup,
 } from "@/components/settings/settings-groups";
 import { SettingsNav } from "@/components/settings/settings-nav";
 import { cn } from "@/lib/utils";
@@ -18,10 +19,13 @@ import { cn } from "@/lib/utils";
 // /configuracoes abre direto no primeiro grupo.
 export function SettingsShell({
   backToProfile,
+  groups,
   children,
 }: {
   // Voltar da lista (e do desktop): o perfil próprio, resolvido no servidor.
   backToProfile: React.ReactNode;
+  // Grupos visíveis para a pessoa (os de funcionalidade em teste dependem dela).
+  groups: Promise<readonly SettingsGroup[]>;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -52,7 +56,10 @@ export function SettingsShell({
         title="Configurações"
       />
       <div className="flex flex-col gap-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
-        <SettingsNav className={cn(!isIndex && "max-md:hidden")} />
+        <SettingsNav
+          groups={groups}
+          className={cn(!isIndex && "max-md:hidden")}
+        />
         <div
           className={cn(
             "flex min-w-0 max-w-xl flex-col gap-8",

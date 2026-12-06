@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import type { ImportPendingRow as PendingData } from "@/domain/import/ports";
+import { ImportPendingRow } from "@/components/import/import-pending-row";
+import { listImportPending, resolveImportPending } from "./actions";
+
+const ERRORS: Record<string, string> = {
+  RATE_LIMITED: "Muitas ações seguidas. Espere alguns segundos.",
+  PENDING_RESOLVED: "Este item já foi resolvido.",
+  NOT_FOUND: "O catálogo não conhece esse título. Escolha outro ou ignore.",
+  UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",
+};
+
+// Fila de pendências de um lote (#224). Cada ação vale na hora; o item some e
+// o resultado é anunciado ao leitor de tela.
+export function ImportPendingList({
+  batchId,
+  onChange,
+}: {
+  batchId: string;
+  // Avisa quando a fila muda (para atualizar as contagens do histórico).
+  onChange?: () => void;
+}) {
+  const [items, setItems] = useState<PendingData[] | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    void listImportPending(batchId).then((r) => {
+      if (!alive) return;
+      if (r.ok) setItems(r.value);
+      else setError(ERRORS[r.error.code] ?? r.error.message);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [batchId]);
+
+  async function resolve(
+    pending: PendingData,
+    action: "confirm" | "ignore",
+    ref?: {
+      mediaType: PendingData["candidates"][number]["ref"]["mediaType"];
+      externalId: string;
+    },
+  ) {
+    setBusyId(pending.id);
+    setError(null);
+    const r = await resolveImportPending({ id: pending.id, action, ref });
+    setBusyId(null);
+    if (!r.ok) {
+      setError(ERRORS[r.error.code] ?? r.error.message);
+      return;
+    }
+    setItems((list) => (list ?? []).filter((p) => p.id !== pending.id));
+    setNotice(
+      action === "confirm"
+        ? `${pending.rawTitle}: importado.`
+        : `${pending.rawTitle}: ignorado.`,
+    );
+    onChange?.();
+  }
+
+  if (items === null && !error) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Spinner /> Carregando pendências...
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <p role="status" className="sr-only">
+        {notice}
+      </p>
+      {items && items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nenhuma pendência. Tudo resolvido.
+        </p>
+      ) : null}
+      {items && items.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-border">
+          {items.map((p) => (
+            <ImportPendingRow
+              key={p.id}
+              pending={p}
+              busy={busyId !== null}
+              onConfirm={(ref) => void resolve(p, "confirm", ref)}
+              onIgnore={() => void resolve(p, "ignore")}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

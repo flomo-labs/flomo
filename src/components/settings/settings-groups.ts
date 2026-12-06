@@ -2,7 +2,15 @@
 // coluna do desktop e da lista do celular. Novos grupos entram aqui.
 export const SETTINGS_INDEX_PATH = "/configuracoes";
 
-export const SETTINGS_GROUPS = [
+export type SettingsGroup = {
+  href: string;
+  label: string;
+  description: string;
+  // Funcionalidade em acesso antecipado: o grupo só aparece para quem a tem.
+  feature?: string;
+};
+
+export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     href: "/configuracoes/perfil",
     label: "Perfil",
@@ -28,4 +36,19 @@ export const SETTINGS_GROUPS = [
     label: "Acesso antecipado",
     description: "Pedir acesso ou usar um código de convite",
   },
-] as const;
+  {
+    href: "/configuracoes/importar",
+    label: "Importar",
+    description: "Trazer seu histórico do TV Time ou do Letterboxd",
+    feature: "importacao",
+  },
+];
+
+// Grupos que a pessoa vê: os sem chave e os das funcionalidades liberadas.
+export function visibleSettingsGroups(
+  features: readonly string[],
+): SettingsGroup[] {
+  return SETTINGS_GROUPS.filter(
+    (g) => g.feature === undefined || features.includes(g.feature),
+  );
+}

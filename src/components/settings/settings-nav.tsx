@@ -2,21 +2,64 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Suspense, use } from "react";
 import { Icon } from "@/components/icon";
-import { SETTINGS_GROUPS } from "@/components/settings/settings-groups";
+import {
+  type SettingsGroup,
+  visibleSettingsGroups,
+} from "@/components/settings/settings-groups";
 import { cn } from "@/lib/utils";
 
 // Grupos de Configurações (#320). Desktop: coluna à esquerda, item da tela
 // atual em destaque. Celular: lista de linhas com seta, que leva à tela do
 // grupo (a lista só aparece em /configuracoes). Trocar de grupo no desktop
 // substitui a entrada do histórico, para o Voltar não passar por cada grupo.
-export function SettingsNav({ className }: { className?: string }) {
+// `groups` resolve depois (as funcionalidades da pessoa vêm do servidor): até
+// lá a lista mostra só os grupos fixos, sem refazer o resto da tela.
+export function SettingsNav({
+  className,
+  groups,
+}: {
+  className?: string;
+  groups: Promise<readonly SettingsGroup[]>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <SettingsNavList
+          className={className}
+          groups={visibleSettingsGroups([])}
+        />
+      }
+    >
+      <ResolvedNav className={className} groups={groups} />
+    </Suspense>
+  );
+}
+
+function ResolvedNav({
+  className,
+  groups,
+}: {
+  className?: string;
+  groups: Promise<readonly SettingsGroup[]>;
+}) {
+  return <SettingsNavList className={className} groups={use(groups)} />;
+}
+
+function SettingsNavList({
+  className,
+  groups,
+}: {
+  className?: string;
+  groups: readonly SettingsGroup[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
   return (
     <nav aria-label="Grupos de configurações" className={className}>
       <ul className="flex flex-col gap-2 md:gap-1">
-        {SETTINGS_GROUPS.map((group) => {
+        {groups.map((group) => {
           const active = pathname === group.href;
           return (
             <li key={group.href}>
