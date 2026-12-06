@@ -99,50 +99,56 @@ Padrões de uso de cor:
 - Etiqueta de episódio (`T2:E4`) = `bg-accent-text/12 text-accent-text`, pílula.
 - Texto de apoio = `text-muted-foreground`. Estrelas vazias = `text-muted-foreground/30`.
 - Sobre pôster, texto sempre branco sobre degradê preto (`from-black/85 via-black/50 to-transparent`), nos dois temas.
-- Escala de opacidade: hover `foreground/6`, selecionado `accent-text/12`, preenchimento sutil 4 a 5%. Opacidades soltas que sobrarem em telas migram na #463.
+- Escala de opacidade: hover `foreground/6`, selecionado `accent-text/12`, preenchimento sutil 4 a 5%. Passos permitidos (conferidos por `design-tokens-guard.test.ts`): 5, 6, 10, 12, 20, 30 (estrela vazia), 50 (anel de foco, fundo sutil, destaque de trilha), 80 (hover de preenchimento sólido), 85 e 90 (degradê sobre pôster e superfície translúcida). Fora deles, o teste falha.
 
 ### Tipografia (papéis)
 Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da fonte da marca ainda não foi escolhido (ver "Decisões em aberto").
 
 | Papel | Estado | Uso |
 |---|---|---|
-| `page-title` | Padrão (24px celular / 30px desktop, 700) | **único** título de página (`h1`). Em transição (#463): as telas que usam `text-2xl font-bold` migram para ele |
+| `page-title` | Padrão (24px celular / 30px desktop, 700) | **único** título de página (`h1`); todas as telas usam `text-page-title` |
 | `section-title` / `section-title-lg` | Padrão (20px 600 / 24px 700) | título de seção; `lg` em telas só de listas, como o Descobrir |
 | corpo (`text-sm`, 14px) | Padrão | padrão da interface; `text-base` só em campos (evita zoom no iOS; `md:text-sm`) |
 | `text-xs` (12px) | Padrão | etiquetas e metadados |
 | título de cartão | Padrão | `text-sm font-medium leading-tight line-clamp-2` |
-| `display` | Em transição (#463) | números de destaque (estatísticas), com algarismos tabulares |
-| `body-lg` | Em transição (#463) | texto de leitura um passo acima do corpo |
-| `label-caps` | Em transição (#463) | rótulos de métrica em caixa alta |
+| `card-title` (`text-card-title`) | Padrão (15px, 500) | título de cartão de pôster e linha |
+| `display` (`text-display`) | Padrão (40px, 700, tracking -0,03em, tabulares) | números de destaque (estatísticas); ainda sem tela que o use |
+| `body-lg` (`text-body-lg`) | Padrão (16px, entrelinha 1,6) | texto de leitura um passo acima do corpo |
+| `caption` (`text-caption`) | Padrão (12px) | metadados, ajuda e botão `sm` |
+| `label-caps` (`text-label-caps`) | Padrão (11px, 600, caixa alta, tracking 0,1em) | rótulos de métrica e de seção (ex.: títulos das sugestões da busca) |
+| `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da barra inferior (cabe em 320px) |
 
-Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. Hoje há `text-[...]` soltos; a #463 os migra ou justifica. Logo: `text-lg font-bold`, com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da barra inferior: `0.625rem`.
+Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: `text-lg font-bold`, com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da barra inferior: `text-nav-label`.
 
 ### Espaçamento
 Escala Tailwind (4px). Mais usados: `gap-2` (8), `gap-3` (12), `gap-1`, `gap-4`, `gap-6` (entre blocos da página); entre seções de listas do Descobrir, `gap-10` (celular) / `gap-12` (`md+`). Grades de pôster: `gap-3`. Sem espaçamentos arbitrários.
 
 ### Raios
 Base `--radius: 0.875rem` (14px). Escala shadcn: `sm` 0.6×, `md` 0.8×, `lg` 1×, `xl` 1.4×, `2xl` 1.8×, `4xl` 2.6×.
-Tokens do app: `rounded-poster` (12px, pôsteres) e `rounded-card` (16px, cartões e linhas). Campos `rounded-lg`, exceto os de **busca** (cabeçalho e `SearchForm` do celular), que são `rounded-full`; botões `rounded-full` (padrão do `Button`); diálogos `rounded-xl`; **filtros, abas e etiquetas `rounded-full`**; bottom sheet `rounded-t-2xl`. **Raios concêntricos:** o raio de um elemento dentro de outro = raio externo − espaço entre eles (ex.: chuvisco da `EmptyTv`: borda 8, traço 3, folga 2,5 → tela 4).
+Tokens do app: `rounded-poster` (12px, pôsteres), `rounded-field` (12px, campos), `rounded-card` (20px, cartões, linhas, diálogos e painéis flutuantes: menu, popover, lista do seletor) e `rounded-sheet` (28px, folha de baixo, só em cima). Campos `rounded-field`, exceto os de **busca** (cabeçalho e `SearchForm` do celular), que são `rounded-full`; botões `rounded-full` (padrão do `Button`); **filtros, abas e etiquetas `rounded-full`**. A escala `sm`/`md` do shadcn segue para itens dentro de painéis (item de menu, aba). **Raios concêntricos:** o raio de um elemento dentro de outro = raio externo − espaço entre eles (ex.: chuvisco da `EmptyTv`: borda 8, traço 3, folga 2,5 → tela 4).
 
-**Em transição (#463):** escala de raios com nome (pílula para botões, filtros, busca e abas; campo; cartão; pôster; folha de baixo) e o fim dos `rounded-[...]` soltos. O `rounded-card` passa de 16px para o valor da #463.
+`rounded-[...]` solto só para `inherit` e o raio concêntrico (checkbox 4px, seta da dica 2px), conferido pelo teste de tokens.
 
 ### Profundidade
-Quase sem sombra: profundidade vem de borda (`border-border`) e `ring-1 ring-foreground/10` (diálogo). Exceções: aba ativa `shadow-sm`; menu "···" da landing com sombra forte própria (`.landing-menu`). Overlay de diálogo: `bg-black/10` + `backdrop-blur-xs`.
+Cartões não têm borda: a separação vem da cor da superfície (`bg-surface`) e, no tema claro, de `shadow-card`. Borda fica para campo, botão `outline`, estado vazio tracejado, divisor fino de lista e a lista flutuante da busca. Elevação em três níveis: **0** padrão (sem sombra); **1** `shadow-elevation-1` (menu, popover, lista do seletor, aba ativa, botões flutuantes); **2** `shadow-elevation-2` (avisos e menu "···" da landing). Os valores mudam por tema (`--elevation-1/2` em `:root` e `.dark`); `shadow-sm/md/lg` e `shadow-[...]` são barrados pelo teste de tokens. Painéis flutuantes mantêm `ring-1 ring-foreground/10`. Overlay de diálogo: `bg-black/20` + `backdrop-blur-xs`.
 
-**Em transição (#463):** sem borda em cartões; a separação vem da cor da superfície (e, no tema claro, de `shadow-card`). Borda fica para campo, botão `outline`, estado vazio tracejado e divisor fino de lista. Elevação em três níveis (0 padrão; 1 barra flutuante e folhas; 2 avisos) e camadas de z-index nomeadas (sticky, navegação, sobreposições, avisos) em lugar de números soltos.
+Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-nav` 40 (barra inferior e botão "voltar ao topo"), `z-overlay` 50 (diálogos, menus, popovers, dica) e `z-toast` 60 (avisos e a barra de progresso do topo). `z-10`/`z-20` dentro de um bloco `relative` (empilhar só ali) continuam livres.
+
 
 ### Layout
-- `page-container`: coluna centrada, máx. `--container-page` (**60rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
+- `page-container`: coluna centrada, máx. `--container-page` (**75rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
 - Breakpoints: `sm` 640, `md` 768 (corte celular/desktop do shell).
 - Cabeçalho: `h-16`, borda inferior. Barra inferior do celular: `h-16` + `safe-area-inset-bottom`, só logado, com quatro itens (Seguintes, Descobrir, Biblioteca, Perfil; ícone preenchido e rótulo `0.625rem` no ativo, cabe em 320px; #253); o `body` reserva o espaço (`[data-bottom-nav]`).
 - Alvos de toque: com `pointer-coarse`, botões, abas e ícones sobem para **44px** (`h-11`/`size-11`); abas, 50px de lista.
 - Celular deitado/entalhe: `viewport-fit=cover` + `page-container` com `padding-left/right: max(margem, env(safe-area-inset-*))`. Altura de camadas sobrepostas em `dvh`, nunca `vh`.
 
-**Em transição (#463):** controles em quatro tamanhos (compacto, padrão, principal e toque; o padrão passa de 32px para 36px e os principais para 40px, mantendo 44px no toque), página de desktop mais larga (hoje 60rem) com mais pôsteres por prateleira, e a barra inferior do celular evoluindo para a navegação flutuante (fase de navegação, fora da Fase 0).
+**Controles** em quatro tamanhos, por token de espaçamento: `control-xs` 28 (compacto), `control-sm` 32, `control` 36 (padrão: `Button`, `Input`, `Select`) e `control-lg` 40 (principais), e `touch` 44 com `pointer-coarse` (`h-touch`). Ícones em 16, 20 e 24px (`size-4`, `size-5`, `size-6`).
+
+**Em transição (fase de navegação, fora da Fase 0):** mais pôsteres por prateleira na página mais larga e a barra inferior do celular evoluindo para a navegação flutuante.
 
 ### Movimento
 - Movimento: respeitar `prefers-reduced-motion` (onda dos pôsteres da landing e chuvisco da TV vazia param). Regra global em `globals.css`: com "reduzir movimento", toda animação e transição (diálogos, menus, dicas, hover) vira instantânea; não precisa de `motion-safe:` em componente novo.
-- **Em transição (#463):** três durações (rápida, base e lenta), uma curva padrão responsiva no estilo iOS e uma mola leve só em toque e confirmação (por exemplo, marcar como visto). Hoje as animações usam os valores do `tw-animate-css` e as durações escritas nas próprias classes (documentadas em cada componente).
+- **Durações:** `duration-fast` 120ms (hover, menus e diálogos), `duration-base` 200ms (padrão: transições de estado) e `duration-slow` 350ms (indicador deslizante). Curvas: `ease-standard` `cubic-bezier(.2,.8,.2,1)` (resposta rápida, estilo iOS) e `--ease-spring` (mola leve) **só em toque e confirmação**, como o check de "marcar como visto" (`animate-confirm`). Animações decorativas infinitas (onda dos pôsteres, chuvisco, barra de progresso) mantêm ritmo próprio. O teste de tokens barra `duration-<número>`.
 
 ### Ícones
 - **Padrão:** Ionicons v8 copiados como dados no componente `Icon` (`src/components/icon.tsx`); tamanho por `size-*`. Não importar outra biblioteca de ícones em tela (o `Spinner` é um SVG próprio porque o Ionicons não tem um arco de carregamento).
