@@ -116,9 +116,9 @@ Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`-
 | `body-lg` (`text-body-lg`) | Padrão (16px, entrelinha 1,6) | texto de leitura um passo acima do corpo |
 | `caption` (`text-caption`) | Padrão (12px) | metadados, ajuda e botão `sm` |
 | `label-caps` (`text-label-caps`) | Padrão (11px, 600, caixa alta, tracking 0,1em) | rótulos de métrica e de seção (ex.: títulos das sugestões da busca) |
-| `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da barra inferior (cabe em 320px) |
+| `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da navegação flutuante (cabe em 320px) |
 
-Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: `text-lg font-bold`, com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da barra inferior: `text-nav-label`.
+Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: `text-lg font-bold`, com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da navegação flutuante: `text-nav-label`.
 
 ### Espaçamento
 Escala Tailwind (4px). Mais usados: `gap-2` (8), `gap-3` (12), `gap-1`, `gap-4`, `gap-6` (entre blocos da página); entre seções de listas do Descobrir, `gap-10` (celular) / `gap-12` (`md+`). Grades de pôster: `gap-3`. Sem espaçamentos arbitrários.
@@ -132,13 +132,13 @@ Tokens do app: `rounded-poster` (12px, pôsteres), `rounded-field` (12px, campos
 ### Profundidade
 Cartões não têm borda e vêm do componente `Card` (`ui/card.tsx`, variantes em `docs/design-system/componentes.md`): a separação vem da cor da superfície (`bg-surface`) e, no tema claro, de `shadow-card`. Borda fica para campo, botão `outline`, estado vazio tracejado, divisor fino de lista e a lista flutuante da busca. Elevação em três níveis: **0** padrão (sem sombra); **1** `shadow-elevation-1` (menu, popover, lista do seletor, aba ativa, botões flutuantes); **2** `shadow-elevation-2` (avisos e menu "···" da landing). Os valores mudam por tema (`--elevation-1/2` em `:root` e `.dark`); `shadow-sm/md/lg` e `shadow-[...]` são barrados pelo teste de tokens. Painéis flutuantes mantêm `ring-1 ring-foreground/10`. Overlay de diálogo: `bg-black/20` + `backdrop-blur-xs`.
 
-Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-nav` 40 (barra inferior e botão "voltar ao topo"), `z-overlay` 50 (diálogos, menus, popovers, dica) e `z-toast` 60 (avisos e a barra de progresso do topo). `z-10`/`z-20` dentro de um bloco `relative` (empilhar só ali) continuam livres.
+Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-nav` 40 (navegação flutuante e botão "voltar ao topo"), `z-overlay` 50 (diálogos, menus, popovers, dica) e `z-toast` 60 (avisos e a barra de progresso do topo). `z-10`/`z-20` dentro de um bloco `relative` (empilhar só ali) continuam livres.
 
 
 ### Layout
 - `page-container`: coluna centrada, máx. `--container-page` (**75rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
 - Breakpoints: `sm` 640, `md` 768 (corte celular/desktop do shell).
-- Cabeçalho: `h-16`, borda inferior. Barra inferior do celular: `h-16` + `safe-area-inset-bottom`, só logado, com quatro itens (Seguintes, Descobrir, Biblioteca, Perfil; ícone preenchido e rótulo `0.625rem` no ativo, cabe em 320px; #253); o `body` reserva o espaço (`[data-bottom-nav]`).
+- Cabeçalho: `h-16`, borda inferior. Navegação do celular: **pílula flutuante** (`FloatingNav`, versão B; #547), só logado, margem lateral `0.75rem` ou a folga lateral do aparelho (máx. `max-w-md`) a `0.75rem` do fim + `safe-area-inset-bottom`, `rounded-full`, borda `border`, `shadow-elevation-1`, `z-nav`, fundo translúcido sem desfoque (`bg-nav-surface`: `oklch(0.22 0.004 20 / 88%)` no escuro, `oklch(1 0 0 / 88%)` no claro; opaco com "reduzir transparência"). Quatro itens (Seguintes, Descobrir, Biblioteca, Perfil) de `h-12`: ícone e rótulo `text-nav-label` (cabe em 320px); o ativo traz ícone preenchido, `bg-surface-raised` e `text-accent-text`. O `body` reserva `5rem` + a folga (`[data-bottom-nav]`) e o botão "voltar ao topo" fica acima da pílula. Com a pílula, o ícone de busca do cabeçalho do celular some.
 - Alvos de toque: com `pointer-coarse`, botões, abas e ícones sobem para **44px** (`h-touch`/`size-touch`); abas, 50px de lista (44px + 3px de folga de cada lado).
 - Celular deitado/entalhe: `viewport-fit=cover` + `page-container` com `padding-left/right: max(margem, env(safe-area-inset-*))`. Altura de camadas sobrepostas em `dvh`, nunca `vh`.
 
@@ -146,7 +146,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 
 **Grade de pôsteres** (`POSTER_GRID_CLASS` em `src/components/catalog/poster-grid.ts`, usada por Descobrir, prateleiras, Biblioteca, perfil e seus esqueletos): `gap-3`, **3 colunas** no celular, **4** a partir de 640px e **6** a partir de 1024px. Na página de 75rem o pôster fica com cerca de 180px (como ficava com 5 colunas em 60rem); de 640 a 1023px varia de 140 a 230px. Não há rolagem lateral: as prateleiras do Descobrir (Em alta e Nos cinemas) trazem **12 itens** (`SHELF_SIZE`), múltiplo de 3, 4 e 6, para nunca sobrar espaço vazio na última linha; ao mudar as colunas, conferir que o número continua múltiplo de todas. **No celular (< 640px)** as seções do Descobrir (`ShelfSection`) mostram só os 6 primeiros pôsteres (duas linhas de 3) e o **título vira o controle**, com uma seta `›` em `text-muted-foreground` colada à direita (como no desenho aprovado, sem botão "Mostrar mais"): tocar abre o resto da lista na própria página, a seta gira para baixo, e tocar de novo recolhe. De 640px em diante mostra tudo e o título é só texto. A seta só aparece se a lista tem mais de 6 itens. O 6 está no CSS (`n+7`) de `ShelfSection`. A prévia da Biblioteca no perfil mostra 6 pôsteres numa linha a partir de 640px (e 3 no celular).
 
-**Em transição (fase de navegação, fora da Fase 0):** a barra inferior do celular evoluindo para a navegação flutuante.
+**Em transição (#548):** a pílula centralizada no cabeçalho do desktop. A versão com vidro (A) é testada em issue separada (#549).
 
 ### Movimento
 - Movimento: respeitar `prefers-reduced-motion` (onda dos pôsteres da landing e chuvisco da TV vazia param). Regra global em `globals.css`: com "reduzir movimento", toda animação e transição (diálogos, menus, dicas, hover) vira instantânea; não precisa de `motion-safe:` em componente novo.
@@ -156,7 +156,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - **Padrão:** Ionicons v8 copiados como dados no componente `Icon` (`src/components/icon.tsx`); tamanho por `size-*`. Não importar outra biblioteca de ícones em tela (o `Spinner` é um SVG próprio porque o Ionicons não tem um arco de carregamento).
 - **Traço regular** (contorno) como estilo-base; a versão preenchida (`filled`) é só para o item ativo (navegação) e estados marcados (check de visto, coração curtido).
 - Ícone sem texto leva rótulo acessível (`aria-label` ou `sr-only`). Ícone decorativo leva `aria-hidden`.
-- Abas (Seguintes: círculo com play; Descobrir: lupa no celular e bússola no desktop; Biblioteca: marcador; Perfil: pessoa em círculo): **Em transição**, junto com a navegação flutuante. Hoje a barra usa os ícones atuais do `BottomNav`.
+- Abas (Seguintes: círculo com play; Descobrir: lupa no celular e bússola no desktop; Biblioteca: marcador; Perfil: pessoa em círculo). No celular a navegação flutuante já usa esses ícones (`MOBILE_NAV_ICONS` em `shell/nav-icons.ts`); a bússola do desktop vem com a pílula do topo (#548).
 - Emoji não é ícone nem ornamento. Só entra, no futuro, na escolha de reação do episódio.
 
 ### Estados dos componentes

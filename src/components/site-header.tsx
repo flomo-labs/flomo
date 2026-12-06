@@ -10,7 +10,7 @@ import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
-import { BottomNav } from "./shell/bottom-nav";
+import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
 import { NavLabel } from "./shell/nav-label";
 import { NavLink } from "./shell/nav-link";
@@ -42,7 +42,7 @@ export function SiteHeader() {
           <Link
             href="/descobrir"
             aria-label="Buscar"
-            className="grid size-touch place-items-center rounded-full text-muted-foreground hover:text-foreground md:hidden"
+            className="grid size-touch place-items-center rounded-full text-muted-foreground hover:text-foreground md:hidden [body:has([data-bottom-nav])_&]:hidden"
           >
             <Icon name="search" className="size-5" />
           </Link>
@@ -87,7 +87,7 @@ function DiscoverLink() {
   );
 }
 
-// No celular os destinos ficam na barra inferior; aqui só no desktop.
+// No celular os destinos ficam na navegação flutuante; aqui só no desktop.
 // Seguintes e Biblioteca só existem para quem está logado.
 async function NavLinks() {
   const signedIn = Boolean(await getCurrentUser());
@@ -103,7 +103,7 @@ async function NavLinks() {
   );
 }
 
-// Barra inferior do celular, só para quem está logado.
+// Navegação flutuante do celular, só para quem está logado.
 export async function MobileNav() {
   const user = await getCurrentUser();
   if (!user) return null;
@@ -111,7 +111,7 @@ export async function MobileNav() {
   const handle =
     profile && !isProvisionalHandle(profile.handle) ? profile.handle : null;
   return (
-    <BottomNav
+    <FloatingNav
       items={[
         FOLLOWING_ITEM,
         DISCOVER_ITEM,

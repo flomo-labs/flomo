@@ -327,7 +327,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `ScrollToTopButton` (#255)
 
 - **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas)
-- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
+- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da navegação flutuante); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
 
 ### `BackLink`
 
@@ -433,10 +433,10 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - As recentes entram nas setas e no Enter como opções.
   - Mockups G e I de `consolidado.png` (no celular vale o X da #413 no lugar do voltar e Cancelar).
 
-### Shell: `SiteHeader`, `NavLink`, `BottomNav`, `HeaderSearch`, `SiteFooter`, `UserMenu`
+### Shell: `SiteHeader`, `NavLink`, `FloatingNav`, `HeaderSearch`, `SiteFooter`, `UserMenu`
 
 - **Para quê:** navegação
-- **Detalhes:** pílula magenta no ativo; barra inferior com ícone preenchido + rótulo
+- **Detalhes:** pílula magenta no ativo (desktop). `FloatingNav` (celular, só logado, #547): pílula flutuante com `bg-nav-surface` (translúcido, sem desfoque; opaco com "reduzir transparência"), `border`, `shadow-elevation-1`, `z-nav`, `bottom` `0.75rem` + `safe-area-inset-bottom`; itens `h-12` com ícone (`MOBILE_NAV_ICONS`; Descobrir usa a lupa) + rótulo `text-nav-label`, o ativo com ícone preenchido, `bg-surface-raised` e `text-accent-text`, `aria-current="page"`, foco visível. `data-bottom-nav` reserva `5rem` no fim do `body`; `ScrollToTopButton` fica `5.75rem` acima do fim no celular
 
 ### `UserMenu` (menu da foto) + `SiteInfoMenuItems`
 
