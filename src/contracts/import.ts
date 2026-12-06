@@ -40,6 +40,8 @@ export const importEpisodeItemSchema = z.object({
 
 export const importMovieItemSchema = z.object({
   kind: z.literal("movie"),
+  // Id do TMDB quando o arquivo já traz (Suite TV): casa direto.
+  tmdb: idSchema.nullable().optional(),
   imdb: imdbSchema.nullable(),
   tvdb: idSchema.nullable(),
   title: titleSchema,

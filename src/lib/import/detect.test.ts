@@ -44,6 +44,24 @@ describe("detectImport", () => {
     expect(r.items).toHaveLength(1);
   });
 
+  it("reconhece o Suite TV pelos NDJSON", () => {
+    const r = detectImport(
+      {
+        "movies.ndjson": JSON.stringify({
+          realTmdbId: 5,
+          title: "Filme",
+          watchedAt: 1709323200000,
+          rating: 8,
+        }),
+        "manifest.json": "{}",
+      },
+      now,
+    );
+    expect(r.source).toBe("suitetv");
+    expect(r.format).toBe("suitetv");
+    expect(r.items).toHaveLength(1);
+  });
+
   it("separa o JSON da extensão (formato 2) do da outra ferramenta (formato 3)", () => {
     const two = detectImport({ "shows.json": shows }, now);
     expect(two.format).toBe("tvtime_json2");
