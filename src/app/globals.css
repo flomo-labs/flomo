@@ -396,6 +396,22 @@ body:has([data-landing]) > footer {
   }
 }
 
+/* Indicador do SegmentedControl: a Base UI mede a opção em pixels
+   fracionários (3px vira 2,984px), e quando a trilha cai em meio pixel a folga
+   de 3px vira 2px de um lado. Arredondar para pixel inteiro mantém a pílula
+   concêntrica com a trilha em qualquer largura de tela. */
+@supports (left: round(1px, 1px)) {
+  .segmented-indicator {
+    top: round(var(--active-tab-top), 1px);
+    left: round(var(--active-tab-left), 1px);
+    height: round(var(--active-tab-height), 1px);
+    width: calc(
+      round(var(--active-tab-left) + var(--active-tab-width), 1px) -
+        round(var(--active-tab-left), 1px)
+    );
+  }
+}
+
 /* Confirmação (mola leve): o ícone entra crescendo com leve exagero, por
    exemplo o check de "marcar como visto". Com "reduzir movimento" a regra
    global no fim do arquivo o torna instantâneo. */
