@@ -2,7 +2,9 @@ import { sql } from "drizzle-orm";
 import {
   check,
   index,
+  boolean,
   integer,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -94,6 +96,19 @@ export const importUnmatched = pgTable(
     episodeNumber: integer("episode_number"),
     reason: text("reason").notNull(),
     resolution: text("resolution").notNull().default("pending"),
+    // O que o arquivo dizia sobre o item (#223), para confirmar a pendência
+    // depois, em outra sessão, sem perder data nem nota. Tudo opcional: uma
+    // linha antiga (da #221) fica sem esses campos.
+    watchedAt: timestamp("watched_at", { withTimezone: true }),
+    watchedAtPrecision: text("watched_at_precision"),
+    ratingHalfStars: smallint("rating_half_stars"),
+    watched: boolean("watched"),
+    watchlist: boolean("watchlist"),
+    seriesState: text("series_state"),
+    // Até 5 candidatos do catálogo e o pré-selecionado (referências do
+    // catálogo, nunca dado do arquivo).
+    candidates: jsonb("candidates"),
+    preselected: jsonb("preselected"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -119,6 +134,27 @@ export const importUnmatched = pgTable(
     check(
       "import_unmatched_year",
       sql`${t.year} is null or ${t.year} between 1870 and 2200`,
+    ),
+    check(
+      "import_unmatched_precision",
+      sql`${t.watchedAtPrecision} is null or ${t.watchedAtPrecision} in ('exact', 'day', 'unknown')`,
+    ),
+    // Mesma regra de `watch_events`: sem data se e só se a precisão é `unknown`.
+    check(
+      "import_unmatched_precision_matches_date",
+      sql`${t.watchedAtPrecision} is null or (${t.watchedAt} is null) = (${t.watchedAtPrecision} = 'unknown')`,
+    ),
+    check(
+      "import_unmatched_rating",
+      sql`${t.ratingHalfStars} is null or ${t.ratingHalfStars} between 1 and 10`,
+    ),
+    check(
+      "import_unmatched_series_state",
+      sql`${t.seriesState} is null or ${t.seriesState} in ('watchlist', 'paused', 'dropped')`,
+    ),
+    check(
+      "import_unmatched_candidates",
+      sql`(${t.candidates} is null or jsonb_typeof(${t.candidates}) = 'array') and (${t.preselected} is null or jsonb_typeof(${t.preselected}) = 'object')`,
     ),
     // Fila de revisão da pessoa: pendentes do lote.
     // Apagar o lote leva as pendências em cascata.

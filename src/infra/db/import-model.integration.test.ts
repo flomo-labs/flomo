@@ -121,6 +121,49 @@ describe("importação: modelo de dados (0046)", () => {
     });
   });
 
+  it("a pendência guarda data, nota e candidatos e o banco recusa dados incoerentes (0047)", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const base = (batchId: string, extra: Record<string, unknown>) => ({
+        userId: a,
+        batchId,
+        kind: "movie" as const,
+        rawTitle: "Filme sem par",
+        reason: "ambiguous" as const,
+        ...extra,
+      });
+      await asUser(tx, a, async (utx) => {
+        const batchId = await batch(utx, a);
+        const [row] = await utx
+          .insert(importUnmatched)
+          .values(
+            base(batchId, {
+              watchedAt: new Date("2020-05-01T12:00:00Z"),
+              watchedAtPrecision: "day",
+              ratingHalfStars: 7,
+              watched: true,
+              candidates: [{ provider: "tmdb", id: 1 }],
+              preselected: { provider: "tmdb", id: 1 },
+            }),
+          )
+          .returning();
+        expect(row.ratingHalfStars).toBe(7);
+        expect(row.candidates).toEqual([{ provider: "tmdb", id: 1 }]);
+        const bad = (extra: Record<string, unknown>) =>
+          expect(
+            utx.transaction((sp) =>
+              sp.insert(importUnmatched).values(base(batchId, extra)),
+            ),
+          ).rejects.toEqual(pgError(CHECK_VIOLATION));
+        await bad({ watchedAtPrecision: "unknown", watchedAt: new Date() });
+        await bad({ watchedAtPrecision: "day" });
+        await bad({ ratingHalfStars: 11 });
+        await bad({ seriesState: "watched" });
+        await bad({ candidates: { provider: "tmdb" } });
+      });
+    });
+  });
+
   it("desfazer o lote apaga só o que ele criou", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });
