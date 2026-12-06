@@ -45,10 +45,11 @@
   /* Tokens de layout e forma da interface (Fase 1.8, direção A). Telas usam
      estes nomes, nunca valores soltos: trocar o visual depois mexe só aqui. */
   --radius-poster: 0.75rem;
-  --radius-card: 1rem;
-  /* Largura da página: 60rem (era 48rem) para aproveitar melhor a tela no
-     desktop; pode subir para 70rem junto com as grades largas (PR 4). */
-  --container-page: 60rem;
+  --radius-field: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
+  /* Largura da página: 75rem; texto longo em 48rem (`max-w-reading`). */
+  --container-page: 75rem;
   --container-reading: 48rem;
   /* Degradê do número do ranking: sai do texto de acento e do preenchimento
      do tema (ver :root e .dark), nunca de valores soltos. */
@@ -56,6 +57,29 @@
   --color-rank-to: var(--rank-to);
   /* Azul claro da marca do TMDB, só no nome dele no aviso de atribuição. */
   --color-tmdb: #01b4e4;
+  /* Tamanhos de controle (#463): compacto 28, padrão 36, principal 40 e
+     toque 44 (`pointer-coarse`). Use `h-control*`/`size-control*`. */
+  --spacing-control-xs: 1.75rem;
+  --spacing-control-sm: 2rem;
+  --spacing-control: 2.25rem;
+  --spacing-control-lg: 2.5rem;
+  --spacing-touch: 2.75rem;
+  /* Tipografia por papel: tamanhos em utilitários `text-*` mais abaixo. */
+  --text-display: 2.5rem;
+  --text-body-lg: 1rem;
+  --text-card-title: 0.9375rem;
+  --text-caption: 0.75rem;
+  --text-label-caps: 0.6875rem;
+  /* Elevação: 0 sem sombra; 1 popover, menu, folhas e botões flutuantes;
+     2 avisos. Valores por tema em `:root` e `.dark`. */
+  --shadow-elevation-1: var(--elevation-1);
+  --shadow-elevation-2: var(--elevation-2);
+  /* Movimento: três durações e duas curvas. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 350ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Coluna principal: margem de 16px no celular e 32px a partir de 768px. */
@@ -74,6 +98,68 @@
     padding-left: max(2rem, env(safe-area-inset-left));
     padding-right: max(2rem, env(safe-area-inset-right));
   }
+}
+
+/* Camadas: sticky 10, navegação 40, sobreposições 50, avisos 60. */
+@utility z-sticky {
+  z-index: 10;
+}
+@utility z-nav {
+  z-index: 40;
+}
+@utility z-overlay {
+  z-index: 50;
+}
+@utility z-toast {
+  z-index: 60;
+}
+
+/* Durações: o Tailwind não lê `--duration-*` do tema, então cada passo é um
+   utilitário. `--tw-duration` também alimenta as animações do tw-animate-css. */
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+/* Papéis de texto (#463). `text-page-title` e `text-section-title*` abaixo. */
+@utility text-display {
+  font-size: var(--text-display);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-body-lg {
+  font-size: var(--text-body-lg);
+  line-height: 1.6;
+}
+@utility text-card-title {
+  font-size: var(--text-card-title);
+  line-height: 1.25;
+  font-weight: 500;
+}
+@utility text-nav-label {
+  font-size: 0.625rem;
+  line-height: 1.2;
+}
+@utility text-caption {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+}
+@utility text-label-caps {
+  font-size: var(--text-label-caps);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 /* Escala de títulos: página (24px no celular, 30px no desktop) e seção. */
@@ -125,6 +211,8 @@
   --rank-from: var(--primary);
   --rank-to: var(--accent-text);
   --elevation-card: 0 1px 2px oklch(0 0 0 / 6%), 0 4px 16px oklch(0 0 0 / 6%);
+  --elevation-1: 0 2px 8px oklch(0 0 0 / 8%), 0 8px 24px oklch(0 0 0 / 8%);
+  --elevation-2: 0 8px 28px oklch(0 0 0 / 18%), 0 2px 8px oklch(0 0 0 / 10%);
   --radius: 0.875rem;
 }
 
@@ -166,6 +254,8 @@
   --rank-to: var(--primary);
   /* No escuro a elevação vem da cor da superfície. */
   --elevation-card: 0 0 0 0 transparent;
+  --elevation-1: 0 2px 8px oklch(0 0 0 / 40%);
+  --elevation-2: 0 12px 32px oklch(0 0 0 / 60%), 0 4px 12px oklch(0 0 0 / 40%);
 }
 
 @layer base {
@@ -179,17 +269,17 @@
 
   /* O preflight do Tailwind v4 tira o cursor de mão dos botões. */
   :is(
-      button,
-      [role="button"],
-      [role="tab"],
-      [role="menuitem"],
-      [role="menuitemcheckbox"],
-      [role="menuitemradio"],
-      [role="option"],
-      [role="checkbox"],
-      [role="radio"],
-      [role="switch"]
-    ):not(:disabled, [aria-disabled="true"], [data-disabled]),
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]),
   summary {
     cursor: pointer;
   }
@@ -220,21 +310,14 @@ body:has([data-landing]) > footer {
 }
 
 /* Menu "···" da landing: cinza entre o popover e o muted, quase opaco (o
-   desfoque do que está atrás vem do componente). A sombra forte só no escuro;
-   no claro, a sombra suave do cartão. */
+   desfoque do que está atrás vem do componente). Sombra do nível 2. */
 .landing-menu {
   background: color-mix(
     in oklch,
     color-mix(in oklch, var(--popover) 60%, var(--muted)) 95%,
     transparent
   );
-  box-shadow: var(--elevation-card);
-}
-
-.dark .landing-menu {
-  box-shadow:
-    0 18px 40px -8px rgb(0 0 0 / 0.75),
-    0 4px 12px rgb(0 0 0 / 0.5);
+  box-shadow: var(--elevation-2);
 }
 
 /* Mosaico da landing. Celular: faixa no topo, colunas retas, some nas
@@ -311,6 +394,40 @@ body:has([data-landing]) > footer {
     transform: rotate(10deg);
     transform-origin: top left;
   }
+}
+
+/* Indicador do SegmentedControl: a Base UI mede a opção em pixels
+   fracionários (3px vira 2,984px), e quando a trilha cai em meio pixel a folga
+   de 3px vira 2px de um lado. Arredondar para pixel inteiro mantém a pílula
+   concêntrica com a trilha em qualquer largura de tela. */
+@supports (left: round(1px, 1px)) {
+  .segmented-indicator {
+    top: round(var(--active-tab-top), 1px);
+    left: round(var(--active-tab-left), 1px);
+    height: round(var(--active-tab-height), 1px);
+    width: calc(
+      round(var(--active-tab-left) + var(--active-tab-width), 1px) -
+        round(var(--active-tab-left), 1px)
+    );
+  }
+}
+
+/* Confirmação (mola leve): o ícone entra crescendo com leve exagero, por
+   exemplo o check de "marcar como visto". Com "reduzir movimento" a regra
+   global no fim do arquivo o torna instantâneo. */
+@keyframes confirm-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-confirm {
+  animation: confirm-pop var(--duration-base) var(--ease-spring) both;
 }
 
 /* Onda do mosaico da landing: cada pôster sobe e desce no mesmo ritmo, com

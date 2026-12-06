@@ -30,7 +30,7 @@ export function PosterRow({
   children: ReactNode;
 }) {
   const className = cn(
-    "flex gap-4 rounded-card border border-border p-3",
+    "flex gap-4 rounded-card bg-surface shadow-card p-3",
     centered && "items-center",
     href && "transition-colors hover:bg-muted/50",
   );

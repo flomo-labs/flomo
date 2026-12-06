@@ -39,7 +39,7 @@ export function ResetPasswordForm() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Crie uma senha nova</h1>
+      <h1 className="text-page-title">Crie uma senha nova</h1>
       <form
         action={action}
         onSubmit={checkPasswords}

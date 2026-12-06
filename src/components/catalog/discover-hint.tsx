@@ -12,7 +12,7 @@ export async function DiscoverHint({ hint }: { hint: Hint }) {
   return (
     <aside
       aria-label={t("hintAria")}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-muted/30 p-3"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-raised p-3"
     >
       <p className="text-sm">
         {t("hintText", { filters: await discoverHintSummary(hint) })}

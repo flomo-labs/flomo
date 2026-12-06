@@ -36,8 +36,8 @@ export function SettingsNav({ className }: { className?: string }) {
                   }
                 }}
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-3 rounded-card border border-border p-4 transition-colors",
-                  "md:min-h-0 md:rounded-lg md:border-0 md:px-3 md:py-2 md:text-sm md:text-muted-foreground md:hover:text-foreground",
+                  "flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface shadow-card p-4 transition-colors",
+                  "md:min-h-0 md:rounded-field md:bg-transparent md:shadow-none md:px-3 md:py-2 md:text-sm md:text-muted-foreground md:hover:text-foreground",
                   active && "md:bg-muted md:font-medium md:text-foreground",
                 )}
               >

@@ -55,7 +55,7 @@ function CalendarDropdown({
       <SelectTrigger aria-label={ariaLabel} className="capitalize">
         {selected?.label}
       </SelectTrigger>
-      <SelectContent className="max-h-60 duration-100">
+      <SelectContent className="max-h-60 duration-fast">
         {options?.map((option) => (
           <SelectItem
             key={option.value}

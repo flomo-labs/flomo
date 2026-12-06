@@ -533,7 +533,7 @@ export function SearchCombobox({
   const recentListId = `${listId}-recentes`;
   const optionClass = (index: number) =>
     cn(
-      "flex cursor-pointer items-center gap-3 rounded-xl p-1.5",
+      "flex cursor-pointer items-center gap-3 rounded-field p-1.5",
       active === index && "bg-muted",
     );
 
@@ -543,7 +543,7 @@ export function SearchCombobox({
       className={cn(
         "relative min-w-0 flex-1",
         screen &&
-          "max-md:fixed max-md:inset-0 max-md:z-50 max-md:overscroll-contain max-md:flex max-md:flex-col max-md:bg-background",
+          "max-md:fixed max-md:inset-0 max-md:z-overlay max-md:overscroll-contain max-md:flex max-md:flex-col max-md:bg-background",
       )}
       onBlur={(event) => {
         if (!root.current?.contains(event.relatedTarget)) setOpen(false);
@@ -649,7 +649,7 @@ export function SearchCombobox({
         // sair, o Enter volta a buscar o que foi digitado.
         onMouseLeave={() => setActive(-1)}
         className={cn(
-          "absolute top-full z-50 mt-2 w-full min-w-0 sm:min-w-72 overflow-hidden rounded-card border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
+          "absolute top-full z-overlay mt-2 w-full min-w-0 sm:min-w-72 overflow-hidden rounded-card border border-border bg-popover p-1.5 text-popover-foreground shadow-elevation-1",
           screen &&
             "max-md:static max-md:mt-0 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-[var(--search-keyboard,0px)] max-md:rounded-none max-md:border-0 max-md:bg-background max-md:px-3 max-md:shadow-none",
           listClassName,

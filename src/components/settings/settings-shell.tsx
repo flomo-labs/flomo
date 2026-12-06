@@ -42,7 +42,7 @@ export function SettingsShell({
             <BackLink fallbackHref={SETTINGS_INDEX_PATH} variant="icon" />
           </div>
         )}
-        <h1 className="text-2xl font-bold">Configurações</h1>
+        <h1 className="text-page-title">Configurações</h1>
       </div>
       <div className="flex flex-col gap-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
         <SettingsNav className={cn(!isIndex && "max-md:hidden")} />

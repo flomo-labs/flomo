@@ -43,7 +43,7 @@ export function MemberList({
         return (
           <li
             key={member.userId}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
           >
             <PersonIdentity profile={member.profile} fallbackName={name}>
               <span className="text-sm text-muted-foreground">

@@ -232,7 +232,7 @@ export function FollowingList({
 // "Ver mais" em magenta, por cima da linha esmaecida.
 function SeeMore({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button type="button" className="rounded-full px-5 shadow-lg" onClick={onClick}>
+    <Button type="button" className="rounded-full px-5 shadow-elevation-1" onClick={onClick}>
       {label}
     </Button>
   );

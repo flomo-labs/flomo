@@ -15,21 +15,22 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-foreground/6 hover:text-foreground aria-expanded:bg-foreground/6 aria-expanded:text-foreground",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/50 focus-visible:ring-destructive/20",
         link: "text-accent-text underline-offset-4 hover:underline",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 pointer-coarse:h-11 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 pointer-coarse:h-11 gap-1 px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 pointer-coarse:h-11 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8 pointer-coarse:size-11",
+          "h-control gap-1.5 px-2.5 pointer-coarse:h-touch has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-control-xs gap-1 px-2 text-xs in-data-[slot=button-group]:rounded-field has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-control-sm pointer-coarse:h-touch gap-1 px-2.5 text-caption in-data-[slot=button-group]:rounded-field has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-control-lg pointer-coarse:h-touch gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-control pointer-coarse:size-touch",
         "icon-xs":
-          "size-6 in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+          "size-control-xs in-data-[slot=button-group]:rounded-field [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-7 pointer-coarse:size-11 in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9 pointer-coarse:size-11",
+          "size-control-sm pointer-coarse:size-touch in-data-[slot=button-group]:rounded-field",
+        "icon-touch": "size-touch",
+        "icon-lg": "size-control-lg pointer-coarse:size-touch",
       },
     },
     defaultVariants: {

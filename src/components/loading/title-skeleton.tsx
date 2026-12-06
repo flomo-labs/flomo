@@ -30,14 +30,14 @@ export function EpisodesSkeleton({ count = 3 }: { count?: number }) {
     <div aria-hidden className="flex flex-col gap-3">
       <Skeleton className="h-6 w-32" />
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-3 rounded-card border border-border p-3">
+        <div className="flex flex-col gap-3 rounded-card bg-surface shadow-card p-3">
           <SeasonHeaderSkeleton />
           <EpisodeListSkeleton count={count} />
         </div>
-        <div className="rounded-card border border-border p-3">
+        <div className="rounded-card bg-surface shadow-card p-3">
           <SeasonHeaderSkeleton />
         </div>
-        <div className="rounded-card border border-border p-3">
+        <div className="rounded-card bg-surface shadow-card p-3">
           <SeasonHeaderSkeleton />
         </div>
       </div>
@@ -65,7 +65,7 @@ export function EpisodeListSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <li
           key={i}
-          className="flex flex-col gap-2 rounded-card border border-border p-4"
+          className="flex flex-col gap-2 rounded-card bg-surface shadow-card p-4"
         >
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-4 w-full" />

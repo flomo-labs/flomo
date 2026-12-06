@@ -81,9 +81,9 @@ function ProviderLogo({ provider }: { provider: WatchProvider }) {
         path={provider.logoPath}
         size="w92"
         alt=""
-        className="aspect-square w-12 rounded-xl"
+        className="aspect-square w-12 rounded-field"
       />
-      <span className="text-[0.7rem] leading-tight text-muted-foreground break-words">
+      <span className="text-caption leading-tight text-muted-foreground break-words">
         {provider.name}
       </span>
     </li>

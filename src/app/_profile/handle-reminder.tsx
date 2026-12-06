@@ -22,7 +22,7 @@ export async function HandleReminder() {
   return (
     <Link
       href="/cadastro"
-      className="rounded-lg border border-border p-3 text-sm underline-offset-4 hover:underline"
+      className="rounded-field border border-border p-3 text-sm underline-offset-4 hover:underline"
     >
       {t("chooseHandle")}
     </Link>

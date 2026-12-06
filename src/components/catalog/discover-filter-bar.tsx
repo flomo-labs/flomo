@@ -276,7 +276,7 @@ export function DiscoverFilterBar({
       {filtered ? (
         <Button
           variant="ghost"
-          className="h-9 gap-1 px-3 pointer-coarse:h-11 max-md:hidden"
+          className="gap-1 px-3 max-md:hidden"
           onClick={clearAll}
         >
           <Icon name="close" className="size-3.5" />
@@ -320,8 +320,12 @@ export function DiscoverFilterBar({
               {r.node}
             </div>
           ))}
-          <DialogFooter className="sticky bottom-0 z-10 mt-2 bg-popover">
-            <Button className="h-11 w-full" onClick={() => setSheetOpen(false)}>
+          <DialogFooter className="sticky bottom-0 z-sticky mt-2 bg-popover">
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => setSheetOpen(false)}
+            >
               {applyLabel}
             </Button>
           </DialogFooter>

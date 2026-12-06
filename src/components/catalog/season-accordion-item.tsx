@@ -31,7 +31,7 @@ export function SeasonAccordionItem({
 }) {
   const panelId = `${id}-painel`;
   return (
-    <div className="rounded-card border border-border">
+    <div className="rounded-card bg-surface shadow-card">
       <div
         className={cn(
           "flex items-center gap-2 p-2 pr-3",
@@ -39,8 +39,7 @@ export function SeasonAccordionItem({
           // episódios da temporada passa: o botão de marcar e o menu ficam à mão.
           // Raio = o do cartão menos a borda de 1px, para não esconder a borda
           // nos cantos, e arredondado embaixo também (ele encosta nos episódios).
-          open &&
-            "sticky top-0 z-20 rounded-[calc(var(--radius-card)-1px)] bg-background",
+          open && "sticky top-0 z-sticky rounded-card bg-surface",
         )}
       >
         {/* Chevron no meio da altura do cabeçalho (como no mockup); o botão

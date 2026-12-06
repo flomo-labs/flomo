@@ -50,7 +50,7 @@ export function IdentityPreviewCard({ label }: { label: string }) {
   return (
     <section
       aria-label={label}
-      className="flex items-center gap-4 rounded-card bg-muted/40 p-4"
+      className="flex items-center gap-4 rounded-card bg-muted/50 p-4"
     >
       <Avatar size="lg" className="size-14">
         <AvatarFallback className="text-base font-semibold">

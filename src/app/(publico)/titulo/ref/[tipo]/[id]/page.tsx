@@ -48,7 +48,7 @@ async function Resolve({
   const t = await getTranslations("Title");
   return (
     <div className="flex flex-col items-start gap-3">
-      <h1 className="text-2xl font-bold">{t("unavailable")}</h1>
+      <h1 className="text-page-title">{t("unavailable")}</h1>
       <p className="text-muted-foreground">{t("unavailableHint")}</p>
       <div className="flex gap-2">
         <Button

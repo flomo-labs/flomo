@@ -16,7 +16,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-border px-4 py-8 text-center">
-      {icon ? <div className="text-muted-foreground/60">{icon}</div> : null}
+      {icon ? <div className="text-muted-foreground/50">{icon}</div> : null}
       <div className="flex flex-col gap-1">
         <p className="font-semibold">{title}</p>
         {description ? (

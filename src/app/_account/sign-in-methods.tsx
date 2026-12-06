@@ -123,7 +123,7 @@ function Row({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 rounded-card border p-3">
+    <div className="flex min-h-14 items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3">
       <div className="flex min-w-0 items-center gap-3">
         {icon}
         <div className="flex min-w-0 flex-col">
