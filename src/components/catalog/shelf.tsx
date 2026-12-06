@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import {
+  POSTER_GRID_CLASS,
+  POSTER_ROW_CLASS,
+  POSTER_ROW_ITEM_CLASS,
+} from "@/components/catalog/poster-grid";
 import { Poster } from "@/components/catalog/poster";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchItem } from "@/domain/catalog/types";
 import { titleRefPath } from "@/lib/title-paths";
 
 // Prateleira de pôsteres do Descobrir: cada item abre a página do título.
-// `ranked` mostra a posição (Top 10).
+// `ranked` mostra a posição (Top 10) e vira uma linha com rolagem lateral, já
+// que 10 itens não fecham as linhas da grade.
 export async function Shelf({
   items,
   ranked = false,
@@ -17,9 +22,12 @@ export async function Shelf({
 }) {
   const t = await getTranslations("Title");
   return (
-    <ol className={POSTER_GRID_CLASS}>
+    <ol className={ranked ? POSTER_ROW_CLASS : POSTER_GRID_CLASS}>
       {items.map((item, index) => (
-        <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
+        <li
+          key={`${item.ref.mediaType}-${item.ref.externalId}`}
+          className={ranked ? POSTER_ROW_ITEM_CLASS : undefined}
+        >
           <Link
             href={titleRefPath(item.ref)}
             className="group flex flex-col gap-1.5"
