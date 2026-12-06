@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
+import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { SectionHeader } from "@/components/section-header";
@@ -22,7 +23,7 @@ import {
   type LibraryView,
 } from "./library-view";
 
-const GRID = "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5";
+const GRID = POSTER_GRID_CLASS;
 
 export type LibraryMedia = "tv" | "movie";
 

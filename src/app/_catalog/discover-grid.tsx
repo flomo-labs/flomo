@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { discoverCatalog } from "@/app/_catalog/gateway";
 import { DiscoverCountReporter } from "@/components/catalog/discover-result-count";
 import { PosterCard } from "@/components/catalog/poster-card";
+import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { EmptyState } from "@/components/empty-state";
 import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
       <p className="text-sm text-muted-foreground">
         {t("grid.count", { count: totalResults })}
       </p>
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+      <ul className={POSTER_GRID_CLASS}>
         {items.map((item) => (
           <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
             <PosterCard
