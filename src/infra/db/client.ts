@@ -12,7 +12,20 @@ function createDb() {
     );
   }
   // O pooler em modo transação não aceita prepared statements (ADR-003).
-  const client = postgres(url, { prepare: false });
+  // postgres 4 manda várias consultas seguidas na mesma conexão (pipeline), e o
+  // Supavisor anterior à 2.10 (porta 6543, modo transação) as recebe e nunca
+  // responde: a consulta fica presa e a página do título não carrega (#527).
+  // `max_pipeline: 1` desliga isso. `query_timeout` é a rede de proteção: um
+  // pooler que parar de responder rejeita a consulta em vez de pendurar a
+  // página. Pool pequeno e `idle_timeout` evitam conexões ociosas na Vercel.
+  const client = postgres(url, {
+    prepare: false,
+    max: 5,
+    max_pipeline: 1,
+    query_timeout: 10,
+    idle_timeout: 20,
+    connect_timeout: 10,
+  });
   return drizzle({ client, schema });
 }
 

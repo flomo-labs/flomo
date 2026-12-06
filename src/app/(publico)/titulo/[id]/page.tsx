@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { cache, Suspense } from "react";
 import { getTitleCached } from "@/app/_catalog/cached-title";
-import { listSeasonEpisodes as listSeasonEpisodesUncached } from "@/app/_catalog/gateway";
+import { listTitleEpisodes as listTitleEpisodesUncached } from "@/app/_catalog/gateway";
 import { SeasonWatchSlot } from "@/app/_library/season-watch-slot";
 import { getLibraryState } from "@/app/_library/state";
 import { StatusSlot } from "@/app/_library/status-slot";
@@ -39,7 +39,9 @@ import { cn } from "@/lib/utils";
 // o cache do Next, nem isso: o título fica em memória por algumas horas).
 const getTitle = cache(getTitleCached);
 // O botão da temporada e a lista de episódios leem os mesmos episódios.
-const listSeasonEpisodes = cache(listSeasonEpisodesUncached);
+// Uma leitura por título (não por temporada): séries longas têm dezenas de
+// temporadas e cada leitura separada ocupava uma conexão do banco.
+const listTitleEpisodes = cache(listTitleEpisodesUncached);
 
 export async function generateMetadata({
   params,
@@ -253,19 +255,19 @@ async function Seasons({
 
   // Progresso de cada temporada regular para o cabeçalho (e para decidir qual
   // abre sozinha). Vem do que o usuário já viu; visitante não tem progresso.
-  const [lists, view] = await Promise.all([
-    Promise.all(
-      regular.map((s) => listSeasonEpisodes(title.id, s.seasonNumber)),
-    ),
+  const [byTitle, view] = await Promise.all([
+    listTitleEpisodes(title.id),
     getLibraryState(title.id),
   ]);
   const today = todayIn(CATALOG_COUNTRY, new Date());
-  const seasonEpisodes = regular.map((s, i) => ({
+  const seasonEpisodes = regular.map((s) => ({
     seasonNumber: s.seasonNumber,
-    episodes: (lists[i]?.ok ? lists[i].value : []).map((e) => ({
-      id: e.id,
-      airDate: e.airDate,
-    })),
+    episodes: (byTitle.ok ? (byTitle.value[s.seasonNumber] ?? []) : []).map(
+      (e) => ({
+        id: e.id,
+        airDate: e.airDate,
+      }),
+    ),
   }));
   const watchedIds =
     view.kind === "ok"
@@ -391,13 +393,14 @@ async function Episodes({
   seasonNumber: number;
 }) {
   const t = await getTranslations("Title");
-  const result = await listSeasonEpisodes(titleId, seasonNumber);
-  if (!result.ok || result.value.length === 0) {
+  const result = await listTitleEpisodes(titleId);
+  const list = result.ok ? (result.value[seasonNumber] ?? []) : [];
+  if (list.length === 0) {
     return <p className="text-muted-foreground">{t("noEpisodes")}</p>;
   }
   return (
     <ol className="flex flex-col gap-2">
-      {result.value.map((episode) => (
+      {list.map((episode) => (
         <li
           key={episode.id}
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-card bg-surface shadow-card p-4 [&>*:not(:first-child):not(button)]:mt-3"

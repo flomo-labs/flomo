@@ -112,6 +112,21 @@ export async function getTitleByRef(
 
 // Episódios de uma temporada, lidos do banco (o título inteiro, com todas as
 // temporadas, é gravado quando é trazido do provedor).
+// Episódios de todas as temporadas de uma vez (uma leitura no banco). A página
+// do título usa esta, em vez de uma leitura por temporada, para não abrir
+// dezenas de consultas simultâneas em séries longas.
+export async function listTitleEpisodes(
+  deps: CatalogDeps,
+  input: unknown,
+): Promise<Result<Record<number, CatalogEpisode[]>, TitleErrorCode>> {
+  const parsed = titleIdSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail("INVALID_INPUT", parsed.error.issues[0].message);
+  }
+  const bySeason = await deps.store.readTitleEpisodes(parsed.data.titleId);
+  return bySeason ? ok(bySeason) : fail("TITLE_NOT_FOUND", NOT_FOUND_MESSAGE);
+}
+
 export async function listSeasonEpisodes(
   deps: CatalogDeps,
   input: unknown,

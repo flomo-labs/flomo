@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { CatalogUnavailableError } from "./ports";
 import { fakeDeps, NOW, providerTitle } from "./test-fakes";
-import { getTitle, getTitleByRef, listSeasonEpisodes } from "./titles";
+import {
+  getTitle,
+  getTitleByRef,
+  listSeasonEpisodes,
+  listTitleEpisodes,
+} from "./titles";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REF = { mediaType: "tv", externalId: "1399" };
@@ -202,6 +207,28 @@ describe("listSeasonEpisodes", () => {
     const missing = await listSeasonEpisodes(deps, {
       titleId: created.value.id,
       seasonNumber: 9,
+    });
+    expect(missing).toMatchObject({
+      ok: false,
+      error: { code: "TITLE_NOT_FOUND" },
+    });
+  });
+});
+
+describe("listTitleEpisodes", () => {
+  it("devolve os episódios de todas as temporadas, ou TITLE_NOT_FOUND", async () => {
+    const { deps } = fakeDeps();
+    const created = await getTitleByRef(deps, REF);
+    if (!created.ok) throw new Error("esperava sucesso");
+
+    const all = await listTitleEpisodes(deps, { titleId: created.value.id });
+    expect(all).toMatchObject({
+      ok: true,
+      value: { 1: [{ episodeNumber: 1, name: "O Inverno Está Chegando" }] },
+    });
+
+    const missing = await listTitleEpisodes(deps, {
+      titleId: "00000000-0000-4000-8000-0000000000ff",
     });
     expect(missing).toMatchObject({
       ok: false,

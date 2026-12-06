@@ -114,6 +114,12 @@ export interface CatalogStore {
     titleId: string,
     seasonNumber: number,
   ): Promise<CatalogEpisode[] | null>;
+  // Episódios de todas as temporadas do título numa leitura só, indexados
+  // pelo número da temporada. Temporada sem episódios não aparece. `null`
+  // quando o título não tem nenhuma temporada gravada.
+  readTitleEpisodes(
+    titleId: string,
+  ): Promise<Record<number, CatalogEpisode[]> | null>;
 }
 
 export type CatalogDeps = {
