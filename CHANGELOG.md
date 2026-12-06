@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Importar histórico (em acesso antecipado): em Configurações > Importar, traga séries e filmes do TV Time (exportação oficial ou JSON) e filmes do Letterboxd. O arquivo é lido no navegador, a prévia mostra só contagens, o que já existe no Flomo fica como está, os títulos sem correspondência certa entram numa fila para confirmar ou ignorar, e cada importação pode ser desfeita no histórico (#224).
 - Tema claro: o Flomo ganha uma versão clara (fundo cinza quente e cartões brancos) além da escura. Em Configurações > Aparência, a escolha é Claro, Escuro ou Automático, e o padrão é seguir o tema do sistema; a escolha fica neste aparelho e vale já na primeira tela, sem piscar (#462, #202).
 - Acesso antecipado, telas: área de administração em `/admin` (só para quem tem cargo) com o estado de cada funcionalidade, as pessoas do programa, os pedidos de acesso e os códigos de convite; e, em Configurações, "Acesso antecipado" para pedir acesso e usar um código de convite. Sem selo no restante do app (#450).
 

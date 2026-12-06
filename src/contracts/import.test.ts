@@ -45,6 +45,33 @@ describe("contrato do casamento da importação", () => {
     ).toBe(true);
   });
 
+  it("guarda pôster e título original do candidato e recusa pôster inválido", () => {
+    const entry = (posterPath: string) => ({
+      item: movie,
+      match: {
+        status: "unmatched",
+        kind: "movie",
+        reason: "ambiguous",
+        candidates: [
+          {
+            ref,
+            title: "A Chegada",
+            originalTitle: "Arrival",
+            posterPath,
+            releaseDate: "2016-11-10",
+          },
+        ],
+        preselected: null,
+      },
+    });
+    const ok = importEntrySchema.parse(entry("/abc123.jpg"));
+    expect(JSON.stringify(ok)).toContain("Arrival");
+    expect(JSON.stringify(ok)).toContain("/abc123.jpg");
+    expect(importEntrySchema.safeParse(entry("https://x/y.jpg")).success).toBe(
+      false,
+    );
+  });
+
   it("recusa casamento com tipo inconsistente e passa nas entradas das ações", () => {
     const bad = importEntrySchema.safeParse({
       item: movie,

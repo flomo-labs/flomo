@@ -66,7 +66,15 @@ export type ImportPendingRow = {
   watched: boolean | null;
   watchlist: boolean | null;
   seriesState: "watchlist" | "paused" | "dropped" | null;
-  candidates: { ref: CatalogRef; title: string; releaseDate: string | null }[];
+  candidates: {
+    ref: CatalogRef;
+    title: string;
+    // Pôster e nome original, para reconhecer o título; ausentes em pendências
+    // gravadas antes de existirem.
+    originalTitle?: string | null;
+    posterPath?: string | null;
+    releaseDate: string | null;
+  }[];
   preselected: CatalogRef | null;
 };
 

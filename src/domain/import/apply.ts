@@ -87,6 +87,8 @@ function pendingFrom(
     ? match.candidates.map((c) => ({
         ref: c.ref,
         title: c.title,
+        originalTitle: c.originalTitle ?? null,
+        posterPath: c.posterPath ?? null,
         releaseDate: c.releaseDate,
       }))
     : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];

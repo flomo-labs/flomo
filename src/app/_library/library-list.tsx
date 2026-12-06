@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import { featureEnabled } from "@/app/_early-access/feature";
 import { EmptyState } from "@/components/empty-state";
+import { ImportInvite } from "@/components/import/import-invite";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
@@ -105,6 +107,9 @@ async function LibraryItems({
 }) {
   const t = await getTranslations("LibraryPage");
   if (items.length === 0) {
+    // Só a Biblioteca toda vazia oferece trazer o histórico de outro serviço.
+    const canImport =
+      view !== "hidden" && !mediaType && (await featureEnabled("importacao"));
     return (
       <EmptyState
         title={view === "hidden" ? t("emptyHidden") : t("emptyAllTitle")}
@@ -112,9 +117,12 @@ async function LibraryItems({
         icon={view === "hidden" ? undefined : <EmptyTv className="size-28" />}
         action={
           view === "hidden" ? undefined : (
-            <Button render={<Link href="/descobrir" />} nativeButton={false}>
-              {t("search")}
-            </Button>
+            <>
+              <Button render={<Link href="/descobrir" />} nativeButton={false}>
+                {t("search")}
+              </Button>
+              {canImport ? <ImportInvite /> : null}
+            </>
           )
         }
       />

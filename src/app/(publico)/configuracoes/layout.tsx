@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
+import { visibleSettingsGroups } from "@/components/settings/settings-groups";
 import { SettingsShell } from "@/components/settings/settings-shell";
+import { featureEnabled } from "@/app/_early-access/feature";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { requireUser } from "@/app/_auth/session";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
@@ -11,6 +13,7 @@ export default function ConfiguracoesLayout({
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
       <SettingsShell
+        groups={visibleGroups()}
         backToProfile={
           <Suspense fallback={<BackLink variant="icon" />}>
             <BackToProfile />
@@ -23,6 +26,15 @@ export default function ConfiguracoesLayout({
         Flomo {process.env.NEXT_PUBLIC_APP_VERSION} beta
       </p>
     </div>
+  );
+}
+
+// Grupos que a pessoa vê: os de acesso antecipado só com a funcionalidade
+// liberada. É uma promessa: a lista fixa aparece logo e o grupo entra quando a
+// consulta responde, sem remontar a página.
+async function visibleGroups() {
+  return visibleSettingsGroups(
+    (await featureEnabled("importacao")) ? ["importacao"] : [],
   );
 }
 

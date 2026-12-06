@@ -75,6 +75,13 @@ export type ImportItem = z.infer<typeof importItemSchema>;
 const candidateSchema = z.object({
   ref: catalogRefSchema,
   title: titleSchema,
+  // Para a pessoa reconhecer o título na fila de pendências (pôster e nome
+  // original). Opcionais: pendências antigas não têm.
+  originalTitle: titleSchema.nullish(),
+  posterPath: z
+    .string()
+    .regex(/^\/[A-Za-z0-9_-]{1,100}\.[A-Za-z0-9]{2,5}$/)
+    .nullish(),
   // Mesmo formato do resultado da busca (`SearchItem`); o resto é descartado.
   releaseDate: z.string().max(10).nullable(),
 });
