@@ -11,7 +11,9 @@ import { SeasonWatchSlot } from "@/app/_library/season-watch-slot";
 import { getLibraryState } from "@/app/_library/state";
 import { StatusSlot } from "@/app/_library/status-slot";
 import { WatchSlot } from "@/app/_library/watch-slot";
+import { CommentLabelsProvider } from "@/app/_comments/comment-labels-context";
 import { CommentSection } from "@/app/_comments/comment-section";
+import { getCommentLabels } from "@/app/_comments/labels";
 import { ScopedComments } from "@/app/_comments/scoped-comments";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { getRatingSummary } from "@/app/_ratings/state";
@@ -255,9 +257,12 @@ async function Seasons({
 
   // Progresso de cada temporada regular para o cabeçalho (e para decidir qual
   // abre sozinha). Vem do que o usuário já viu; visitante não tem progresso.
-  const [byTitle, view] = await Promise.all([
+  // Os textos dos comentários de temporada e episódio vão uma vez só, no
+  // `CommentLabelsProvider` abaixo, e não repetidos em cada episódio.
+  const [byTitle, view, commentLabels] = await Promise.all([
     listTitleEpisodes(title.id),
     getLibraryState(title.id),
+    getCommentLabels(),
   ]);
   const today = todayIn(CATALOG_COUNTRY, new Date());
   const seasonEpisodes = regular.map((s) => ({
@@ -306,80 +311,82 @@ async function Seasons({
           </>
         }
       />
-      <div
-        role="group"
-        className="flex flex-col gap-2"
-        aria-label={t("seasonsNav")}
-      >
-        {title.seasons.map((season) => {
-          const n = season.seasonNumber;
-          const open = n === openNumber;
-          const p = progressOf(n);
-          const total = season.episodeCount;
-          const hasAirDate = seasonEpisodes.some(
-            (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
-          );
-          return (
-            <SeasonAccordionItem
-              key={season.id}
-              id={`temporada-${n}`}
-              title={label(n)}
-              open={open}
-              toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
-              progress={
-                p
-                  ? {
-                      watched: p.watched,
-                      total: p.total,
-                      label: tl("seasonProgress", {
+      <CommentLabelsProvider labels={commentLabels}>
+        <div
+          role="group"
+          className="flex flex-col gap-2"
+          aria-label={t("seasonsNav")}
+        >
+          {title.seasons.map((season) => {
+            const n = season.seasonNumber;
+            const open = n === openNumber;
+            const p = progressOf(n);
+            const total = season.episodeCount;
+            const hasAirDate = seasonEpisodes.some(
+              (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
+            );
+            return (
+              <SeasonAccordionItem
+                key={season.id}
+                id={`temporada-${n}`}
+                title={label(n)}
+                open={open}
+                toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
+                progress={
+                  p
+                    ? {
                         watched: p.watched,
                         total: p.total,
-                      }),
-                    }
-                  : null
-              }
-              summary={p ? undefined : t("episodeCount", { count: total })}
-              actions={
-                n > 0 ? (
-                  <Suspense fallback={null}>
-                    <SeasonWatchSlot
-                      titleId={title.id}
-                      seasonNumber={n}
-                      progress={p}
-                      anonymous={view.kind === "anonymous"}
-                      hasAirDate={hasAirDate}
-                      today={today}
-                      loginHref={loginHref(
-                        `/titulo/${title.id}?temporada=${n}`,
-                      )}
-                    />
-                  </Suspense>
-                ) : null
-              }
-            >
-              <Suspense fallback={null}>
-                <SeasonAverage titleId={title.id} seasonNumber={n} />
-              </Suspense>
-              <Suspense
-                fallback={
-                  <LoadingRegion>
-                    <EpisodeListSkeleton />
-                  </LoadingRegion>
+                        label: tl("seasonProgress", {
+                          watched: p.watched,
+                          total: p.total,
+                        }),
+                      }
+                    : null
+                }
+                summary={p ? undefined : t("episodeCount", { count: total })}
+                actions={
+                  n > 0 ? (
+                    <Suspense fallback={null}>
+                      <SeasonWatchSlot
+                        titleId={title.id}
+                        seasonNumber={n}
+                        progress={p}
+                        anonymous={view.kind === "anonymous"}
+                        hasAirDate={hasAirDate}
+                        today={today}
+                        loginHref={loginHref(
+                          `/titulo/${title.id}?temporada=${n}`,
+                        )}
+                      />
+                    </Suspense>
+                  ) : null
                 }
               >
-                <Episodes titleId={title.id} seasonNumber={n} />
-              </Suspense>
-              <Suspense fallback={null}>
-                <ScopedComments
-                  titleId={title.id}
-                  seasonId={season.id}
-                  targetName={label(n)}
-                />
-              </Suspense>
-            </SeasonAccordionItem>
-          );
-        })}
-      </div>
+                <Suspense fallback={null}>
+                  <SeasonAverage titleId={title.id} seasonNumber={n} />
+                </Suspense>
+                <Suspense
+                  fallback={
+                    <LoadingRegion>
+                      <EpisodeListSkeleton />
+                    </LoadingRegion>
+                  }
+                >
+                  <Episodes titleId={title.id} seasonNumber={n} />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <ScopedComments
+                    titleId={title.id}
+                    seasonId={season.id}
+                    targetName={label(n)}
+                  />
+                </Suspense>
+              </SeasonAccordionItem>
+            );
+          })}
+        </div>
+      </CommentLabelsProvider>
       <ScrollToTopButton label={t("backToTop")} />
     </section>
   );
