@@ -8,8 +8,9 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Importar histórico: leitura da exportação do Suite TV (séries, episódios com nota e data, filmes pelo id do TMDB e estado da série). A escolha do Suite TV na tela de importar vem em seguida (#583).
+- Importar histórico: leitura da exportação do Suite TV (séries, episódios com nota e data, filmes pelo id do TMDB e estado da série). (#583).
 - Importar histórico (em acesso antecipado): em Configurações > Importar, traga séries e filmes do TV Time (exportação oficial ou JSON) e filmes do Letterboxd. O arquivo é lido no navegador, a prévia mostra só contagens, o que já existe no Flomo fica como está, os títulos sem correspondência certa entram numa fila para confirmar ou ignorar, e cada importação pode ser desfeita no histórico (#224).
+- Importar histórico (em acesso antecipado): o Suite TV entra na tela de importar, com os passos para exportar os dados e o aviso de que perfil, comentários e imagens não são lidos (#585).
 - Importar histórico: leitura da exportação do Bingers (séries, episódios, filmes, notas e estado da série), base para a origem Bingers na tela de importar (#586).
 - Importar histórico (em acesso antecipado): o Bingers entra entre as origens da tela de importar, com os passos para gerar o arquivo na tela Exportar meus dados e aceitando o .zip ou os CSVs soltos; os episódios casam por série, temporada e número (#587).
 - Tema claro: o Flomo ganha uma versão clara (fundo cinza quente e cartões brancos) além da escura. Em Configurações > Aparência, a escolha é Claro, Escuro ou Automático, e o padrão é seguir o tema do sistema; a escolha fica neste aparelho e vale já na primeira tela, sem piscar (#462, #202).
