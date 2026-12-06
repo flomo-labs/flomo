@@ -310,7 +310,7 @@ async function StatsList({
           {items.map(({ key, name, value }) => (
             <Card
               key={key}
-              className="flex min-w-32 shrink-0 flex-col-reverse md:min-w-0"
+              className="flex min-w-32 shrink-0 flex-col-reverse last:mr-4 md:min-w-0 md:last:mr-0"
             >
               <dt className="text-sm whitespace-nowrap text-muted-foreground">
                 {name}
