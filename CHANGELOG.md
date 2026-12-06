@@ -14,6 +14,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Alterado
 
 - Celular: a barra inferior virou uma pílula flutuante e translúcida com Seguintes, Descobrir, Biblioteca e Perfil; Descobrir passa a usar a lupa e a busca sai do topo para quem está logado (#547).
+- Interno: novo componente `Card` (variantes padrão, destaque, selecionado, interativo, tracejado e destrutivo) e migração das telas do catálogo (título, busca, médias, comentários, esqueletos), sem mudança visual além de um anel de foco visível nas linhas de título clicáveis. Na página do título, os episódios de uma temporada deixam de ser cartões dentro de cartão e viram linhas com divisor fino (a divisão não aparecia no tema escuro), e a sombra dos cartões de métricas do perfil deixa de ser cortada no tema claro (#539).
 - Página do título: as temporadas e os episódios carregam com uma leitura só no banco e o cliente do banco deixou de enfileirar consultas na mesma conexão (o pooler do Supabase as deixava presas desde a atualização do driver), para séries longas não deixarem a página presa em "Carregando…" (#527).
 - Página do título: os textos do bloco de comentários (formulário, avisos, "Carregar mais", denúncia) vão uma vez só para todas as temporadas e episódios, em vez de repetidos em cada episódio; numa temporada de 300 episódios a página fica cerca de 15% menor, sem mudança no que aparece.
 

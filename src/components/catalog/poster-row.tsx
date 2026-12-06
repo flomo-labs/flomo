@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Poster } from "@/components/catalog/poster";
 import { cn } from "@/lib/utils";
+import { cardVariants } from "@/components/ui/card";
 
 const POSTER_WIDTH = {
   md: "w-16 sm:w-20",
@@ -30,9 +31,9 @@ export function PosterRow({
   children: ReactNode;
 }) {
   const className = cn(
-    "flex gap-4 rounded-card bg-surface shadow-card p-3",
+    cardVariants({ interactive: Boolean(href) }),
+    "flex gap-4",
     centered && "items-center",
-    href && "transition-colors hover:bg-muted/50",
   );
   const content = (
     <>
