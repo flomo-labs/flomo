@@ -1,6 +1,7 @@
 import { and, asc, count, eq, like, lt, sql } from "drizzle-orm";
 import type { CatalogStore } from "@/domain/catalog/ports";
 import type {
+  CatalogEpisode,
   CatalogRef,
   MediaType,
   ProviderTitle,
@@ -495,6 +496,32 @@ export function createCatalogStore(
         .from(episodes)
         .where(eq(episodes.seasonId, season.id))
         .orderBy(asc(episodes.episodeNumber));
+    },
+
+    async readTitleEpisodes(titleId) {
+      const rows = await db
+        .select({
+          seasonNumber: seasons.seasonNumber,
+          id: episodes.id,
+          episodeNumber: episodes.episodeNumber,
+          name: episodes.name,
+          overview: episodes.overview,
+          airDate: episodes.airDate,
+          runtime: episodes.runtime,
+        })
+        .from(seasons)
+        .leftJoin(episodes, eq(episodes.seasonId, seasons.id))
+        .where(eq(seasons.titleId, titleId))
+        .orderBy(asc(seasons.seasonNumber), asc(episodes.episodeNumber));
+      if (rows.length === 0) return null;
+      const bySeason: Record<number, CatalogEpisode[]> = {};
+      for (const { seasonNumber, id, ...episode } of rows) {
+        const list = (bySeason[seasonNumber] ??= []);
+        if (id !== null && episode.episodeNumber !== null) {
+          list.push({ id, ...episode } as CatalogEpisode);
+        }
+      }
+      return bySeason;
     },
   };
 }

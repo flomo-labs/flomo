@@ -77,6 +77,9 @@ describe("catalog store", () => {
         },
       ]);
       expect(await store.readEpisodes(id, 2)).toBeNull();
+      expect(await store.readTitleEpisodes(id)).toMatchObject({
+        1: [{ episodeNumber: 1, name: "O Inverno Está Chegando" }],
+      });
     }));
 
   it("sem tradução no idioma pedido, usa o título original", () =>

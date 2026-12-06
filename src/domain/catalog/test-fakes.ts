@@ -211,6 +211,19 @@ export function memoryStore() {
         ...e,
       }));
     },
+    async readTitleEpisodes(titleId) {
+      const seasons = titles.get(titleId)?.title.seasons;
+      if (!seasons || seasons.length === 0) return null;
+      return Object.fromEntries(
+        seasons.map((s) => [
+          s.seasonNumber,
+          s.episodes.map((e) => ({
+            id: `${titleId}-s${s.seasonNumber}e${e.episodeNumber}`,
+            ...e,
+          })),
+        ]),
+      );
+    },
   };
   return { store, searches, titles, providers, shelves };
 }

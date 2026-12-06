@@ -17,6 +17,7 @@ import {
   getTitle as getTitleUseCase,
   getTitleByRef as getTitleByRefUseCase,
   listSeasonEpisodes as listSeasonEpisodesUseCase,
+  listTitleEpisodes as listTitleEpisodesUseCase,
 } from "@/domain/catalog/titles";
 import { getWatchProviders as getWatchProvidersUseCase } from "@/domain/catalog/watch-providers";
 import { createCatalogDeps } from "@/infra/catalog";
@@ -64,6 +65,19 @@ export async function listSeasonEpisodes(
     return await listSeasonEpisodesUseCase(deps(), { titleId, seasonNumber });
   } catch (error) {
     console.error("Falha ao ler os episódios da temporada:", error);
+    Sentry.captureException(error);
+    return fail("CATALOG_UNAVAILABLE", CATALOG_UNAVAILABLE_MESSAGE);
+  }
+}
+
+// Episódios de todas as temporadas numa leitura só (página do título). Mesma
+// regra da leitura por temporada: se o banco falhar, devolve falha em vez de
+// lançar, e o erro vai para o Sentry.
+export async function listTitleEpisodes(titleId: string) {
+  try {
+    return await listTitleEpisodesUseCase(deps(), { titleId });
+  } catch (error) {
+    console.error("Falha ao ler os episódios do título:", error);
     Sentry.captureException(error);
     return fail("CATALOG_UNAVAILABLE", CATALOG_UNAVAILABLE_MESSAGE);
   }
