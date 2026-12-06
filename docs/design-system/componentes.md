@@ -34,10 +34,18 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Visual:** pôster + título em 2 linhas + complemento, sem fundo nem borda.
 - **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`.
 
+### `Card` (`ui/card.tsx`, #539)
+
+- **Para quê:** todo cartão do app (linha, bloco, média, aviso). Não reescrever `rounded-card bg-surface shadow-card` à mão: usar `Card` ou, em link/botão que precisa parecer cartão, `cardVariants` no próprio elemento (evita aninhar interativos).
+- **Visual:** `rounded-card`, sem borda. Variantes: `default` (`bg-surface shadow-card`), `raised` (`bg-surface-raised`, bloco secundário: médias, aviso do Descobrir), `highlight` (degradê suave do acento, `rank-from`/`rank-to` a 12%), `selected` (`surface-raised` + `ring-2 ring-accent-text`), `dashed` (borda tracejada, estado vazio) e `destructive` (`bg-destructive/10`). Só tokens: vale nos dois temas.
+- **Padding:** `padding` = `md` (`p-3`, padrão), `sm` (`px-3 py-2`, blocos compactos), `lg` (`p-4`, linha de episódio) ou `none` (conteúdo cuida do espaço, ex. acordeão de temporada).
+- **Comportamento:** `interactive` liga hover (`bg-muted/50`) e anel de foco visível. `render={<li />}`/`<article />`/`<aside />` troca a tag. Sem `CardHeader`/`CardContent` (nenhum uso real).
+- **Usado em:** `PosterRow` (via `cardVariants`), `RatingAverage`/`TmdbRating`, `DiscoverHint`, `CommentCard`, `SeasonAccordionItem`, linha de episódio, cartão da busca, métricas do perfil e os esqueletos. Ficam fora (issues próprias): Biblioteca/perfil, Configurações, convites, `EmptyState` (tracejado, na issue do estado vazio).
+
 ### `PosterRow`
 
 - **Para quê:** linha de título
-- **Visual:** cartão `rounded-card bg-surface shadow-card p-3` (sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
+- **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
 - **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
 
 ### `Shelf` / `ShelfSkeleton`

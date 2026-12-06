@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 
 // Esqueleto da tela do título: cabeçalho (pôster 2:3 + texto), sinopse e faixa
 // de temporadas com a lista de episódios.
@@ -30,16 +31,16 @@ export function EpisodesSkeleton({ count = 3 }: { count?: number }) {
     <div aria-hidden className="flex flex-col gap-3">
       <Skeleton className="h-6 w-32" />
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-3 rounded-card bg-surface shadow-card p-3">
+        <Card className="flex flex-col gap-3">
           <SeasonHeaderSkeleton />
           <EpisodeListSkeleton count={count} />
-        </div>
-        <div className="rounded-card bg-surface shadow-card p-3">
+        </Card>
+        <Card>
           <SeasonHeaderSkeleton />
-        </div>
-        <div className="rounded-card bg-surface shadow-card p-3">
+        </Card>
+        <Card>
           <SeasonHeaderSkeleton />
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -63,14 +64,16 @@ export function EpisodeListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <ul aria-hidden className="flex flex-col gap-2">
       {Array.from({ length: count }, (_, i) => (
-        <li
+        <Card
           key={i}
-          className="flex flex-col gap-2 rounded-card bg-surface shadow-card p-4"
+          render={<li />}
+          padding="lg"
+          className="flex flex-col gap-2"
         >
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-3 w-24" />
-        </li>
+        </Card>
       ))}
     </ul>
   );

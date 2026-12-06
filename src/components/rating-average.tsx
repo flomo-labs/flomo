@@ -3,6 +3,7 @@ import { getStarLabels } from "./star-labels";
 import { StarRating } from "./star-rating";
 import { formatAverageStars } from "@/domain/rating/format";
 import type { RatingAverage as Average } from "@/domain/rating/summary";
+import { Card } from "@/components/ui/card";
 
 // Média das notas de todos os usuários (de filme, temporada ou série), só o
 // agregado: nunca a nota de alguém.
@@ -58,15 +59,23 @@ async function AverageCard({
 }) {
   if (!average) {
     return (
-      <div className="flex min-w-0 flex-col justify-center gap-1 rounded-card bg-surface-raised px-3 py-2">
+      <Card
+        variant="raised"
+        padding="sm"
+        className="flex min-w-0 flex-col justify-center gap-1"
+      >
         <p className="text-sm text-muted-foreground">{t("noRatings")}</p>
         <p className="text-xs text-muted-foreground">{t("flomoLabel")}</p>
-      </div>
+      </Card>
     );
   }
   const stars = formatAverageStars(average.average);
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-card bg-surface-raised px-3 py-2">
+    <Card
+      variant="raised"
+      padding="sm"
+      className="flex min-w-0 items-center gap-3"
+    >
       <span aria-hidden="true" className="text-3xl leading-none font-bold">
         {stars}
       </span>
@@ -83,6 +92,6 @@ async function AverageCard({
           {t("countInFlomo", { count: average.count })}
         </p>
       </div>
-    </div>
+    </Card>
   );
 }

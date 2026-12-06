@@ -33,6 +33,7 @@ import {
   watchedTime,
   type WatchedTimePart,
 } from "@/domain/profile/profile-page";
+import { Card } from "@/components/ui/card";
 
 // O título não cita o nome: o perfil pode ser privado, e o metadata sai antes
 // da checagem de visibilidade.
@@ -307,9 +308,9 @@ async function StatsList({
       <ScrollHintRow>
         <dl className="flex gap-3 md:grid md:grid-cols-5">
           {items.map(({ key, name, value }) => (
-            <div
+            <Card
               key={key}
-              className="flex min-w-32 shrink-0 flex-col-reverse rounded-card bg-surface shadow-card p-3 md:min-w-0"
+              className="flex min-w-32 shrink-0 flex-col-reverse md:min-w-0"
             >
               <dt className="text-sm whitespace-nowrap text-muted-foreground">
                 {name}
@@ -322,7 +323,7 @@ async function StatsList({
                   </span>
                 )}
               </dd>
-            </div>
+            </Card>
           ))}
         </dl>
       </ScrollHintRow>

@@ -1,4 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Card } from "@/components/ui/card";
 
 // Nota do público no TMDB, à parte da nota do Flomo (escalas e votantes
 // diferentes: não se misturam). O crédito ao TMDB está no rodapé do site.
@@ -18,7 +19,11 @@ export async function TmdbRating({
   // Contagem curta ("9,8 mil") para o cartão caber em telas estreitas.
   const votes = format.number(rating.count, { notation: "compact" });
   return (
-    <div className="flex min-w-0 flex-col justify-center gap-1 rounded-card bg-surface-raised px-3 py-2">
+    <Card
+      variant="raised"
+      padding="sm"
+      className="flex min-w-0 flex-col justify-center gap-1"
+    >
       <p aria-hidden="true" className="flex flex-col gap-0.5">
         <span className="text-xl leading-none font-semibold">{average}</span>
         <span className="text-xs text-muted-foreground">
@@ -28,6 +33,6 @@ export async function TmdbRating({
       <p className="sr-only">
         {t("tmdbAria", { average, count: rating.count })}
       </p>
-    </div>
+    </Card>
   );
 }
