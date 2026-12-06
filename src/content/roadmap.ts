@@ -96,7 +96,7 @@ export const roadmap: readonly RoadmapItem[] = [
     id: "importacao",
     title: "Importar de outros apps",
     description:
-      "Traga o seu histórico do TV Time e do Letterboxd para não recomeçar do zero.",
+      "Traga o seu histórico do TV Time, do Letterboxd e do Suite TV para não recomeçar do zero.",
     status: "planned",
   },
   {

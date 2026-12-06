@@ -39,13 +39,13 @@ export function ImportDropzone({
       <Icon name="create" className="size-6 text-muted-foreground" />
       <span className="font-medium">Escolher arquivo</span>
       <span className="text-muted-foreground">
-        .zip, .csv ou .json. Também dá para arrastar para cá.
+        .zip, .csv, .json ou .ndjson. Também dá para arrastar para cá.
       </span>
       <input
         id={id}
         type="file"
         multiple
-        accept=".zip,.csv,.json,application/zip,text/csv,application/json"
+        accept=".zip,.csv,.json,.ndjson,application/zip,text/csv,application/json"
         disabled={disabled}
         className="sr-only"
         onChange={(event) => {
