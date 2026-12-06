@@ -106,7 +106,7 @@ Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`-
 
 | Papel | Estado | Uso |
 |---|---|---|
-| `page-title` | Padrão (24px celular / 30px desktop, 700) | **único** título de página (`h1`); todas as telas usam `text-page-title` |
+| `page-title` | Padrão (24px celular / 30px desktop, 700) | **único** título de página (`h1`); todas as telas usam `text-page-title`, via `PageHeader` |
 | `section-title` / `section-title-lg` | Padrão (20px 600 / 24px 700) | título de seção; `lg` em telas só de listas, como o Descobrir |
 | corpo (`text-sm`, 14px) | Padrão | padrão da interface; `text-base` só em campos (evita zoom no iOS; `md:text-sm`) |
 | `text-xs` (12px) | Padrão | etiquetas e metadados |

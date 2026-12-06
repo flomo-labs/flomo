@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -48,8 +49,7 @@ async function Resolve({
   const t = await getTranslations("Title");
   return (
     <div className="flex flex-col items-start gap-3">
-      <h1 className="text-page-title">{t("unavailable")}</h1>
-      <p className="text-muted-foreground">{t("unavailableHint")}</p>
+      <PageHeader title={t("unavailable")} description={t("unavailableHint")} />
       <div className="flex gap-2">
         <Button
           render={

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { BackLink } from "@/components/back-link";
 import { RoadmapList } from "@/components/roadmap-list";
 import { MarkRoadmapSeen } from "@/components/roadmap-seen";
@@ -15,14 +16,10 @@ export default function EmBrevePage() {
     <>
       <MarkRoadmapSeen />
       <BackLink />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-page-title">{ROADMAP_TITLE}</h1>
-        <p className="text-muted-foreground">
-          O que está planejado, na ordem aproximada em que deve chegar. Itens
-          “planejados” já têm lugar no nosso caminho; os “em estudo” ainda podem
-          mudar ou não sair.
-        </p>
-      </div>
+      <PageHeader
+        title={ROADMAP_TITLE}
+        description="O que está planejado, na ordem aproximada em que deve chegar. Itens “planejados” já têm lugar no nosso caminho; os “em estudo” ainda podem mudar ou não sair."
+      />
       <RoadmapList items={roadmap} />
     </>
   );

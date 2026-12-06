@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { ContactInfo } from "@/components/contact-info";
 import { BackLink } from "@/components/back-link";
 import { Prose, ProseSection } from "@/components/prose";
@@ -15,18 +16,16 @@ export default function PrivacidadePage() {
     <>
       <BackLink />
       <Prose>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-page-title">Política de privacidade</h1>
-          <p className="text-sm text-muted-foreground">
-            Última atualização: {LEGAL_UPDATED_AT}
-          </p>
-        </div>
+        <PageHeader
+          title="Política de privacidade"
+          description={`Última atualização: ${LEGAL_UPDATED_AT}`}
+        />
 
         <p>
           Esta política explica como o Flomo trata os seus dados pessoais, em
           linha com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). O
-          Flomo está em fase de testes, é de uso não comercial e é aberto apenas a
-          maiores de 18 anos.
+          Flomo está em fase de testes, é de uso não comercial e é aberto apenas
+          a maiores de 18 anos.
         </p>
 
         <ProseSection title="Quais dados coletamos">
@@ -60,9 +59,9 @@ export default function PrivacidadePage() {
         <ProseSection title="Para que usamos">
           <p>
             Para criar e manter a sua conta, mostrar o seu perfil e a sua
-            biblioteca, e fazer o produto funcionar. A base legal é a execução do
-            serviço que você pediu ao criar a conta e, quando for o caso, o seu
-            consentimento. Não vendemos nem compartilhamos seus dados para
+            biblioteca, e fazer o produto funcionar. A base legal é a execução
+            do serviço que você pediu ao criar a conta e, quando for o caso, o
+            seu consentimento. Não vendemos nem compartilhamos seus dados para
             publicidade.
           </p>
         </ProseSection>
@@ -82,7 +81,8 @@ export default function PrivacidadePage() {
           <ul>
             <li>Google, para o login;</li>
             <li>
-              Supabase, para o banco de dados e a autenticação (região do Brasil);
+              Supabase, para o banco de dados e a autenticação (região do
+              Brasil);
             </li>
             <li>uma plataforma de hospedagem, para servir o site;</li>
             <li>
@@ -102,7 +102,8 @@ export default function PrivacidadePage() {
           <p>
             Os dados de filmes e séries vêm do TMDB, que é consultado pelo nosso
             servidor e não recebe dados dos usuários. Se passarmos a usar outros
-            serviços que tratem dados pessoais, atualizaremos esta política antes.
+            serviços que tratem dados pessoais, atualizaremos esta política
+            antes.
           </p>
         </ProseSection>
 

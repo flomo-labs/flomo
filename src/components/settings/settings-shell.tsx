@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { PageHeader } from "@/components/page-header";
 import { usePathname, useRouter } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
@@ -35,15 +36,21 @@ export function SettingsShell({
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <div className="flex items-center gap-3">
-        <div className={cn(!isIndex && "max-md:hidden")}>{backToProfile}</div>
-        {isIndex ? null : (
-          <div className="md:hidden">
-            <BackLink fallbackHref={SETTINGS_INDEX_PATH} variant="icon" />
-          </div>
-        )}
-        <h1 className="text-page-title">Configurações</h1>
-      </div>
+      <PageHeader
+        back={
+          <>
+            <div className={cn(!isIndex && "max-md:hidden")}>
+              {backToProfile}
+            </div>
+            {isIndex ? null : (
+              <div className="md:hidden">
+                <BackLink fallbackHref={SETTINGS_INDEX_PATH} variant="icon" />
+              </div>
+            )}
+          </>
+        }
+        title="Configurações"
+      />
       <div className="flex flex-col gap-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
         <SettingsNav className={cn(!isIndex && "max-md:hidden")} />
         <div

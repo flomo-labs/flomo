@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -75,7 +76,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 
 async function SearchHeading() {
   const t = await getTranslations("Search");
-  return <h1 className="text-page-title">{t("title")}</h1>;
+  return <PageHeader title={t("title")} />;
 }
 
 async function SearchBody({

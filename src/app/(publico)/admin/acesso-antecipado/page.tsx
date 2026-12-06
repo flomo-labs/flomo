@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAdminSection } from "@/app/_early-access/admin";
@@ -37,7 +38,7 @@ async function EarlyAccessAdmin() {
   const labels = t.raw("admin") as AdminLabels;
   return (
     <>
-      <h1 className="text-page-title">{labels.pageTitle}</h1>
+      <PageHeader title={labels.pageTitle} />
       <SettingsSection
         title={labels.featuresTitle}
         description={labels.featuresDescription}

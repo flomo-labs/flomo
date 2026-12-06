@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
@@ -34,12 +35,12 @@ export async function FollowListPage({
 
   return (
     <div className="flex max-w-reading flex-col gap-6">
-      <header className="flex items-center gap-3">
-        <BackLink fallbackHref={profilePath(profile.handle)} variant="icon" />
-        <h1 className="text-page-title break-words">
-          {tf(kind === "followers" ? "followersTitle" : "followingTitle")}
-        </h1>
-      </header>
+      <PageHeader
+        back={
+          <BackLink fallbackHref={profilePath(profile.handle)} variant="icon" />
+        }
+        title={tf(kind === "followers" ? "followersTitle" : "followingTitle")}
+      />
       {list === null ? (
         <p className="text-muted-foreground">{tf("listLocked", { name })}</p>
       ) : (

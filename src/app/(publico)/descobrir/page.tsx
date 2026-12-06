@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
@@ -34,7 +35,7 @@ export default async function DescobrirPage({
   const t = await getTranslations("Discover");
   return (
     <>
-      <h1 className="text-page-title">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       <SearchForm />
       <Suspense
         fallback={
