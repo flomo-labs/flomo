@@ -406,11 +406,11 @@ async function Episodes({
     return <p className="text-muted-foreground">{t("noEpisodes")}</p>;
   }
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className="flex flex-col divide-y divide-border">
       {list.map((episode) => (
         <li
           key={episode.id}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-card bg-surface shadow-card p-4 [&>*:not(:first-child):not(button)]:mt-3"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-4 first:pt-1 last:pb-1 [&>*:not(:first-child):not(button)]:mt-3"
         >
           <div className="col-span-2 flex min-w-0 flex-col gap-2">
             <p className="font-medium break-words">

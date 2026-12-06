@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { Icon } from "@/components/icon";
 import { Progress } from "@/components/ui/progress";
 import { SeasonAccordionToggle } from "./season-accordion-toggle";
+import { Card } from "@/components/ui/card";
 
 // Uma temporada da sanfona da tela do título (#255): cabeçalho com o nome, a
 // barra de progresso e as ações (marcar, menu), e o painel com os episódios,
@@ -31,7 +32,7 @@ export function SeasonAccordionItem({
 }) {
   const panelId = `${id}-painel`;
   return (
-    <div className="rounded-card bg-surface shadow-card">
+    <Card padding="none">
       <div
         className={cn(
           "flex items-center gap-2 p-2 pr-3",
@@ -93,6 +94,6 @@ export function SeasonAccordionItem({
           {children}
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }

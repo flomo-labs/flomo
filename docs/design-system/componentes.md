@@ -34,10 +34,18 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Visual:** pôster + título em 2 linhas + complemento, sem fundo nem borda.
 - **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`.
 
+### `Card` (`ui/card.tsx`, #539)
+
+- **Para quê:** todo cartão do app (linha, bloco, média, aviso). Não reescrever `rounded-card bg-surface shadow-card` à mão: usar `Card` ou, em link/botão que precisa parecer cartão, `cardVariants` no próprio elemento (evita aninhar interativos).
+- **Visual:** `rounded-card`, sem borda. Variantes: `default` (`bg-surface shadow-card`), `raised` (`bg-surface-raised`, bloco secundário: médias, aviso do Descobrir), `highlight` (degradê suave do acento, `rank-from`/`rank-to` a 12%), `selected` (`surface-raised` + `ring-2 ring-accent-text`), `dashed` (borda tracejada, estado vazio) e `destructive` (`bg-destructive/10`). Só tokens: vale nos dois temas.
+- **Padding:** `padding` = `md` (`p-3`, padrão), `sm` (`px-3 py-2`, blocos compactos), `lg` (`p-4`) ou `none` (conteúdo cuida do espaço, ex. acordeão de temporada).
+- **Comportamento:** `interactive` liga hover (`bg-muted/50`) e anel de foco visível. `render={<li />}`/`<article />`/`<aside />` troca a tag. Sem `CardHeader`/`CardContent` (nenhum uso real).
+- **Usado em:** `PosterRow` (via `cardVariants`), `RatingAverage`/`TmdbRating`, `DiscoverHint`, `CommentCard`, `SeasonAccordionItem`, cartão da busca, métricas do perfil e os esqueletos. **Cartão não entra em cartão:** dentro de um grupo (a temporada, com os episódios) os itens são linhas separadas por divisor fino (`divide-y divide-border`), como a lista agrupada do iOS; assim a divisão aparece nos dois temas (no escuro a superfície não tem sombra). Ficam fora (issues próprias): Biblioteca/perfil, Configurações, convites, `EmptyState` (tracejado, na issue do estado vazio).
+
 ### `PosterRow`
 
 - **Para quê:** linha de título
-- **Visual:** cartão `rounded-card bg-surface shadow-card p-3` (sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
+- **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
 - **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
 
 ### `Shelf` / `ShelfSkeleton`
@@ -207,6 +215,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - abre com o item `aria-current` centralizado; mede de novo quando a faixa ou o conteúdo mudam de tamanho (`ResizeObserver`, filhos e netos, `border-box`), não só no `resize` da janela, para a seta aparecer quando o conteúdo cresce depois de carregar; degradê largo (`from-background`, 96px, `z-20` para cobrir conteúdo com camada própria, como as opções do `SegmentedControl`) com seta `chevronForward` na borda direita, que some no fim; o último item aparece cortado de propósito.
   - A partir de `md` não rola e sem degradê.
   - `as` (`div` ou `nav`), `ariaLabel` opcional
+  - `bleed`: dá folga vertical (`py-5` com `-my-5`) só no celular para a sombra dos cartões (`shadow-card`, tema claro) não ser cortada pelo `overflow`; usado nas métricas do perfil
 
 ### `SeasonAccordionItem`, `SeasonAccordionToggle` (`catalog/`, #255)
 
@@ -453,6 +462,6 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 
 ## Inventário #123 (desenho PR 3 × código)
 - **Já igual**: `PosterCard` (pôster 2:3 `rounded-poster`, título 2 linhas), `PosterRow` (`rounded-card`, 12px de padding), barra `h-1` (4px) magenta, `SectionHeader` com títulos maiores no Descobrir.
-- **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio; título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
+- **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).

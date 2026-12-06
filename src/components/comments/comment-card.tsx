@@ -11,6 +11,7 @@ import {
   CommentLikeButton,
   type CommentLikeLabels,
 } from "./comment-like-button";
+import { Card } from "@/components/ui/card";
 
 export type CommentCardLabels = {
   // Nome mostrado quando o perfil do autor não é legível (perfil privado).
@@ -65,7 +66,7 @@ export function CommentCard({
   );
 
   return (
-    <article className="flex flex-col gap-3 rounded-card bg-surface shadow-card p-3">
+    <Card render={<article />} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {author ? (
           <Link
@@ -134,6 +135,6 @@ export function CommentCard({
           }}
         />
       </div>
-    </article>
+    </Card>
   );
 }

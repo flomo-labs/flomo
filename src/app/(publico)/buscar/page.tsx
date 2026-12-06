@@ -42,6 +42,7 @@ import {
   searchHref,
 } from "@/lib/search-url";
 import { titleRefPath } from "@/lib/title-paths";
+import { Card } from "@/components/ui/card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Search");
@@ -273,7 +274,11 @@ async function ResultCard({
   // O card inteiro leva ao título (link estendido por `after:inset-0`) e o
   // botão de adicionar fica por cima, sem aninhar interativos.
   return (
-    <div className="relative flex min-h-touch items-center gap-4 rounded-card bg-surface shadow-card p-2.5 transition-colors has-[a:focus-visible]:bg-muted/50 hover:bg-muted/50">
+    <Card
+      interactive
+      padding="none"
+      className="relative flex min-h-touch items-center gap-4 p-2.5 has-[a:focus-visible]:bg-muted/50"
+    >
       <Poster
         path={item.posterPath}
         size="w185"
@@ -308,6 +313,6 @@ async function ResultCard({
         menu={quickActions}
         className="relative z-10 shrink-0"
       />
-    </div>
+    </Card>
   );
 }
