@@ -198,7 +198,7 @@ export function FollowingList({
                     </Link>
                     {row.position ? (
                       <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                        <span className="shrink-0 rounded-full bg-primary/25 px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                        <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
                           {row.position}
                         </span>
                         {row.episodeName ? (

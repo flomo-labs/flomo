@@ -117,7 +117,7 @@ function Calendar({
         ),
         selected:
           "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary/80",
-        today: "[&>button]:font-semibold [&>button]:text-sidebar-primary",
+        today: "[&>button]:font-semibold [&>button]:text-accent-text",
         disabled: "opacity-30",
         outside: "opacity-40",
         hidden: "invisible",

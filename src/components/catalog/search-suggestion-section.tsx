@@ -44,7 +44,7 @@ export function SearchSuggestionSection({
             type="button"
             aria-label={seeAllAriaLabel}
             onClick={onSeeAll}
-            className="cursor-pointer rounded-full px-1.5 py-0.5 text-xs text-sidebar-primary outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:py-2.5"
+            className="cursor-pointer rounded-full px-1.5 py-0.5 text-xs text-accent-text outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:py-2.5"
           >
             {seeAllLabel}
             {chevron ? (

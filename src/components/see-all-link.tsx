@@ -17,7 +17,7 @@ export function SeeAllLink({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="-mr-3 inline-flex items-center gap-0.5 rounded-full py-1.5 pr-1.5 pl-3 text-sm leading-none text-sidebar-primary transition-colors hover:bg-sidebar-primary/15"
+      className="-mr-3 inline-flex items-center gap-0.5 rounded-full py-1.5 pr-1.5 pl-3 text-sm leading-none text-accent-text transition-colors hover:bg-accent-text/12"
     >
       {label}
       <Icon name="chevronForward" className="size-3.5" />

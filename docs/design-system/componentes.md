@@ -15,7 +15,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Ação destrutiva sem volta** (`DeleteAccountDialog`, #73): botão `destructive` na página que abre um `Dialog`; o botão de confirmar só habilita depois de digitar uma palavra (o próprio @handle) e fica em `destructive`; se a entrada for antiga, o mesmo diálogo troca para o pedido de nova entrada, conforme as formas de entrar da conta (#200): campo "Senha" + botão `destructive` "Confirmar e continuar" para quem tem e-mail, botão do Google para quem tem Google, e os dois separados por "ou" quando tem ambos.
 - **Listas longas em `Select` e `DropdownMenu`:** o popup tem no máximo 18rem de altura (ou o espaço disponível, o que for menor) e rola por dentro, com barra fina e discreta (`scrollbar-width: thin`, `scrollbar-color` borda sobre transparente, o mesmo da faixa rolável do perfil), não a barra nativa. O filtro de gêneros do Descobrir mostra os itens em duas colunas de `md` para cima (sem rolagem) e uma coluna rolável no celular. Os filtros do Descobrir mostram a escolha na hora (`useOptimistic`), sem esperar o servidor devolver a página.
 - **Select** (#145): Base UI `Select`. Animação (200ms, `ease-out`): o menu abre deslizando de cima, aparecendo e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`) e fecha no caminho inverso; a seta do gatilho (`SelectChevron`, dois traços que se encontram no centro) passa de "v" a "—" e a "^" com o menu aberto (`data-popup-open` do gatilho): cada traço gira 90° em volta do centro, sem mudar a espessura, e o grupo sobe junto para ficar centrado (400ms `ease-in-out`, mais lenta que o menu de propósito, para a passagem por "—" ser vista). Com `prefers-reduced-motion`, sem animação. Gatilho neutro `h-8` (44px no toque) com `chevronDown`; popup `rounded-lg bg-popover`, item `min-h-8` (44px no toque) com check no selecionado. Dentro de um título, o gatilho ganha as classes de pílula magenta (ver "Descobrir" em [`padroes-de-tela.md`](padroes-de-tela.md)).
-- **Toaster** (`ui/sonner.tsx`, #148): avisos rápidos do Sonner, montado uma vez no layout raiz. No desktop (`md+`), canto **inferior** direito, 24px da base e da borda; no celular, no alto, `4.5rem` do topo (abaixo do cabeçalho `h-16`), largura da tela menos 16px de cada lado (embaixo ficaria sobre a barra de navegação). A posição troca por `matchMedia` no mesmo corte `md`. Sucesso (`toast.success`) em **verde** (`success`, texto `success-foreground`); os demais avisos em `primary` (magenta). `richColors` ligado (sem ele o Sonner ignora as cores de sucesso), `rounded-card`, `shadow-lg`, ícone `check` preenchido no sucesso. O Sonner anuncia o texto ao leitor de tela e respeita `prefers-reduced-motion`. Chamar com `toast.success(texto, { id })`: o mesmo `id` substitui o aviso em vez de empilhar.
+- **Toaster** (`ui/sonner.tsx`, #148): avisos rápidos do Sonner, montado uma vez no layout raiz. No desktop (`md+`), canto **inferior** direito, 24px da base e da borda; no celular, no alto, `4.5rem` do topo (abaixo do cabeçalho `h-16`), largura da tela menos 16px de cada lado (embaixo ficaria sobre a barra de navegação). A posição troca por `matchMedia` no mesmo corte `md`. Sucesso (`toast.success`) em **verde** (`success`, texto `success-foreground`); os demais avisos em `primary` (magenta). As cores do aviso são as mesmas nos dois temas. `richColors` ligado (sem ele o Sonner ignora as cores de sucesso), `rounded-card`, `shadow-lg`, ícone `check` preenchido no sucesso. O Sonner anuncia o texto ao leitor de tela e respeita `prefers-reduced-motion`. Chamar com `toast.success(texto, { id })`: o mesmo `id` substitui o aviso em vez de empilhar.
 - **Spinner** (`ui/spinner.tsx`): indicador de carregamento do shadcn: o mesmo arco do `Loader2Icon` do lucide (que o shadcn usa), desenhado como SVG próprio porque o ícone do projeto é o Ionicons e ele não tem um arco igual; `role="status"` "Carregando", gira só sem `prefers-reduced-motion`. Dentro de `Button` desabilitado, como na documentação do shadcn (`<Button disabled><Spinner />…</Button>`). Usado no `QuickAddButton` e no `QuickMark` (check do Seguintes).
 - **Skeleton**: bloco `motion-safe:animate-pulse bg-muted rounded-lg` (parado com `prefers-reduced-motion`); o formato vem do `className`. Padrão de carregamento em [`padroes-de-tela.md`](padroes-de-tela.md#carregamento-170).
 - **DropdownMenu, Tooltip, Avatar, Progress (barra `h-1` `rounded-full`, preenchimento `primary`), Separator**. O `DropdownMenu` (menu da foto e "···" da landing) abre aparecendo, deslizando de cima e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`, 200ms `ease-out`) e fecha no caminho inverso. O desfoque do fundo (`backdrop-blur-2xl`) fica **no próprio menu**, não numa camada `before:`: com o menu meio transparente no fade, o navegador ignoraria o desfoque de uma camada interna até o fim e ele "estalaria". `transform-gpu` no menu mantém o fundo numa camada própria, para não piscar no hover dos itens. Sem animação com `prefers-reduced-motion`.
@@ -67,6 +67,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Opção pode vir `disabled` com `hint` (tooltip).
   - `compactOnMobile`: abaixo de `md` vira um `Select` (gatilho `rounded-full bg-muted`, menu alinhado à direita) com as mesmas opções, e de `md` para cima segue a pílula; usado no filtro de tipo (Todos, Séries, Filmes, Novelas, Animes) do "Em alta no serviço" e da Biblioteca, que não cabem em 390px.
   - `Tabs` do shadcn continua só como base; telas usam o `SegmentedControl` (#122)
+
+### `ThemeControl`, `ThemeScript` (`theme/`, #462)
+
+- **Para quê:** escolha de tema em Configurações > Aparência (`/configuracoes/aparencia`) e aplicação do tema salvo antes da primeira pintura.
+- **Visual:** um `SegmentedControl` com Automático, Claro e Escuro; sem estilo próprio.
+- **Comportamento:**
+  - A escolha fica em `localStorage` (chave `flomo-theme`, lógica pura em `src/lib/theme.ts`), por aparelho; guardar na conta pede migration e é outra issue. Sem escolha vale o Automático, que segue `prefers-color-scheme` e acompanha a troca do sistema com a página aberta.
+  - `ThemeScript` (no layout raiz, via `useServerInsertedHTML`) troca a classe `dark` de `<html>` antes de a página aparecer, sem piscar; o `<html>` leva `suppressHydrationWarning` por isso. O servidor sempre emite o claro; quem não tem `localStorage` cai no Automático.
+  - Visitantes não têm tela de Configurações: seguem o sistema.
 
 ### `SectionHeader`
 
@@ -212,7 +221,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** barra de filtros do Descobrir, acima das listas
 - **Detalhes:**
   - linha `flex-wrap` só de chips `rounded-full` h-9 (44px no toque), sem `SegmentedControl` (a pílula cinza destoava dos chips): `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `GenreFilter` (`DropdownMenu` de caixas, até 2 gêneros, o 3º desabilitado), `FilterSelect` (`Select` em pílula: serviço, nota, ordenação) e `YearFilter` (`FilterSelect` de faixas + campo numérico "Ano exato" de 4 dígitos; um limpa o outro).
-  - Chip sem valor: borda `border` e o nome do filtro; com valor: `bg-sidebar-primary/15`, borda e texto `sidebar-primary`, mostrando o valor (`filterChipClass`).
+  - Chip sem valor: borda `border` e o nome do filtro; com valor: `bg-accent-text/12`, borda e texto `accent-text`, mostrando o valor (`filterChipClass`).
   - "Limpar" (`Button` `ghost`, mesma altura dos chips, com ×) no fim da linha, só com filtro.
   - Estado na URL (`lib/discover-url.ts`: `tipo`, `genero` com vírgula, `servico`, `decada`, `ano`, `nota`, `ordem`, `pagina`); trocar filtro volta à página 1; o primeiro filtro faz `push` e os seguintes `replace`.
   - Tudo, Séries e Filmes mantêm as prateleiras (do tipo escolhido); Novelas e Animes não têm prateleira e abrem direto a grade (`tipo=novelas` / `tipo=animes`; Novelas pode ter total de páginas aproximado e, se uma das consultas falhar, a lista toda mostra o aviso de indisponível); qualquer outro filtro ou ordem fora do padrão mostra a grade (`DiscoverGrid`: `PosterCard` 3 colunas no celular e 5 de `sm` para cima, contagem, `PaginationNav`, `EmptyState` sem resultado (#453: a descrição lista os filtros ativos em `Tipo · gênero · serviço · ano · nota`, e os botões `outline` ficam lado a lado, centralizados e com quebra de linha: "Ver em Tudo", só com um tipo escolhido, mantém os outros filtros e tira o tipo, e "Limpar filtros"), notas `text-xs muted`).
@@ -260,7 +269,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `SeeAllLink`
 
 - **Para quê:** "Ver tudo ›" na `action` do `SectionHeader`
-- **Detalhes:** magenta (`text-sidebar-primary`), seta `chevronForward`, hover em pílula (`rounded-full`, fundo `bg-sidebar-primary/15`, igual ao item do cabeçalho; a cor do texto não muda), `ariaLabel` por seção
+- **Detalhes:** magenta (`text-accent-text`), seta `chevronForward`, hover em pílula (`rounded-full`, fundo `bg-accent-text/12`, igual ao item do cabeçalho; a cor do texto não muda), `ariaLabel` por seção
 
 ### `EmptyState`
 
@@ -299,7 +308,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** curtir comentário, no fim de cada `CommentCard` e de cada `CommentItem` publicado (comentário oculto pela moderação não mostra)
 - **Detalhes:**
-  - `Button` `ghost` `sm` com ícone `heart` (contorno; preenchido e `text-primary` quando curtido; `text-muted-foreground` caso contrário) e a contagem ao lado (some com zero); `aria-pressed` e `aria-label` "Curtir comentário" / "Remover curtida".
+  - `Button` `ghost` `sm` com ícone `heart` (contorno; preenchido e `text-accent-text` quando curtido; `text-muted-foreground` caso contrário) e a contagem ao lado (some com zero); `aria-pressed` e `aria-label` "Curtir comentário" / "Remover curtida".
   - Otimista: muda na hora e volta ao estado anterior se o servidor recusar (ex.: autor que bloqueou a pessoa), com `role="alert"` `text-sm text-destructive` "Não foi possível curtir este comentário."; um pedido por vez.
   - Só contagem, sem lista de quem curtiu
 
@@ -355,7 +364,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** atalho da busca (sugestões e resultados) que mostra a situação do título na biblioteca e a ação rápida certa, sem abrir a página dele
 - **Detalhes:**
   - `variant="icon"`: botão redondo `outline` (`size-9`, 44px no toque) à direita da sugestão; `variant="labeled"`: pílula `outline` nos resultados (só o ícone abaixo de `sm`, para caber em 320px).
-  - Três estados, vindos da prop `state` (`{ status, titleId, hidden }`, `null` = fora da biblioteca, também para visitante): **fora**: "+" (no `labeled`, "+ Quero ver") que guarda em Quero ver; **Quero ver**: botão com check magenta (`text-sidebar-primary`), no `labeled` "✓ Quero ver", que **remove** da biblioteca (#267); **Assistindo, Pausado, Abandonado, Assistido**: só um sinal sem aparência de botão (check magenta sem contorno nem fundo, `role="img"`, no `labeled` "✓ {situação}"), sem ação; nas quatro situações com a prop `menu` (só nos resultados de `/buscar`), o `TitleQuickActions` fica ao lado do sinal, separado por `gap-2` (8px) Nome acessível com o título e a ação ("Adicionar {título} à biblioteca", "Remover {título} de Quero ver", "{título} está em {situação}").
+  - Três estados, vindos da prop `state` (`{ status, titleId, hidden }`, `null` = fora da biblioteca, também para visitante): **fora**: "+" (no `labeled`, "+ Quero ver") que guarda em Quero ver; **Quero ver**: botão com check magenta (`text-accent-text`), no `labeled` "✓ Quero ver", que **remove** da biblioteca (#267); **Assistindo, Pausado, Abandonado, Assistido**: só um sinal sem aparência de botão (check magenta sem contorno nem fundo, `role="img"`, no `labeled` "✓ {situação}"), sem ação; nas quatro situações com a prop `menu` (só nos resultados de `/buscar`), o `TitleQuickActions` fica ao lado do sinal, separado por `gap-2` (8px) Nome acessível com o título e a ação ("Adicionar {título} à biblioteca", "Remover {título} de Quero ver", "{título} está em {situação}").
   - Clique repetido enquanto roda: botão desabilitado com `Spinner` (`aria-busy`).
   - Sucesso: `toast.success` com "Desfazer" (adicionar → remove; remover → guarda de novo em Quero ver); erro: `toast.error` + `role="alert"` `sr-only`.
   - Sem login leva a `/entrar`.
@@ -377,7 +386,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `SearchSuggestionSection` (`catalog/`, #412)
 
 - **Para quê:** cada seção do menu de sugestões da busca
-- **Detalhes:** título `text-xs` maiúsculo `muted` à esquerda e "Ver tudo ›" (`text-sidebar-primary`, `text-xs`, 44px no toque) à direita; aviso opcional `muted` (`role="status"`) e a lista (`listbox`) escondida quando não há opções. Prop `chevron={false}` tira a seta › da ação (as buscas recentes usam "Limpar"). Nome acessível do "Ver tudo" inclui a seção e o termo ("Ver tudo em Usuários para “ana”")
+- **Detalhes:** título `text-xs` maiúsculo `muted` à esquerda e "Ver tudo ›" (`text-accent-text`, `text-xs`, 44px no toque) à direita; aviso opcional `muted` (`role="status"`) e a lista (`listbox`) escondida quando não há opções. Prop `chevron={false}` tira a seta › da ação (as buscas recentes usam "Limpar"). Nome acessível do "Ver tudo" inclui a seção e o termo ("Ver tudo em Usuários para “ana”")
 
 ### `SearchRecentItem` (`catalog/`, #414)
 

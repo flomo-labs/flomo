@@ -54,7 +54,7 @@ export async function WatchSlot({
       );
     }
     return (
-      <Link href={loginHref} className="text-sm text-primary hover:underline">
+      <Link href={loginHref} className="text-sm text-accent-text hover:underline">
         {t("signIn")}
       </Link>
     );

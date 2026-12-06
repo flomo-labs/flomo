@@ -235,7 +235,7 @@ export function QuickAddButton({
         aria-label={label}
         title={label}
         className={cn(
-          "inline-flex shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-sidebar-primary",
+          "inline-flex shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-accent-text",
           showText ? "size-9 sm:w-auto sm:px-3.5" : "size-9",
           "pointer-coarse:size-11",
           !menu && className,
@@ -292,7 +292,7 @@ export function QuickAddButton({
           "size-9 pointer-coarse:size-11 disabled:opacity-100",
           showText &&
             "sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3.5 sm:pointer-coarse:h-11",
-          inWatchlist && "text-sidebar-primary",
+          inWatchlist && "text-accent-text",
           !(inWatchlist && menu) && className,
         )}
       >

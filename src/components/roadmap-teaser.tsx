@@ -12,7 +12,7 @@ export function RoadmapTeaser() {
       aria-label={ROADMAP_TITLE}
       className="flex items-center gap-3 rounded-card border border-dashed border-border py-3 pr-6 pl-4"
     >
-      <Icon name="sparkles" className="size-5 shrink-0 text-sidebar-primary" />
+      <Icon name="sparkles" className="size-5 shrink-0 text-accent-text" />
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
           {ROADMAP_TITLE}

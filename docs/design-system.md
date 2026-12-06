@@ -22,7 +22,7 @@ Durante a Fase 0 do design system convivem o que já está no código e o que fo
 - **Em transição (#N)**: decidido, ainda não está no código; a issue citada entrega. Enquanto isso, o código segue o que está descrito como "Hoje". Não antecipe em tela nova sem passar pela issue.
 - **Em aberto**: sem decisão; ver "Decisões em aberto".
 
-Os valores novos de token (cores, tamanhos, raios, tempos) não ficam aqui: entram em `globals.css` e neste documento pelas issues #462 (cor) e #463 (forma, tipografia e movimento). Aqui ficam o papel de cada token e a regra de uso.
+Os valores de cor estão na seção Cor (#462); os de forma, tipografia e movimento entram pela #463.
 
 ## Índice
 
@@ -34,7 +34,7 @@ Os valores novos de token (cores, tamanhos, raios, tempos) não ficam aqui: entr
 
 ## 1. Princípios
 
-Estado: **Padrão** como direção; a aplicação nos tokens e componentes está **em transição** (#462, #463 e as issues de componentes que virão depois).
+Estado: **Padrão** como direção; a aplicação nos tokens e componentes está **em transição** (#463 e as issues de componentes que virão depois).
 
 - **Personalidade:** calma e polida, pôster como protagonista, uma única cor de marca (magenta/rosa). Referência de método: HIG da Apple (detalhe, clareza, hierarquia sem caixas). Não copiar o desenho de nenhum concorrente.
 - **Hierarquia por espaço, peso e tamanho**, não por bordas.
@@ -49,16 +49,18 @@ Estado: **Padrão** como direção; a aplicação nos tokens e componentes está
 ## 2. Fundamentos
 
 ### Temas
-- **Hoje (Padrão):** tema único **escuro** (`<html class="dark">`). O tema claro existe nos tokens do shadcn mas não é usado. Estilo shadcn `base-nova`, base `neutral`.
-- **Em transição (#462, entrega também a #202):** dois temas desde a base. Regras que valem a partir dela:
-  - Todo token de cor tem um par claro; só os tokens mudam entre temas.
-  - Nenhum componente usa cor fixa nem classe `dark:` solta (as exceções são as marcas de terceiros, como o `GoogleButton`, e a imagem de preview).
-  - O claro segue o HIG: fundo cinza quente e cartões brancos (a superfície "sobe" em vez de escurecer). A elevação por sombra volta a ter função no claro; no escuro ela vem da cor da superfície.
-  - Escolha do usuário em Configurações: **Claro, Escuro ou Automático**, com Automático (seguir o sistema) como padrão.
+Estado: **Padrão** (#462, entrega também a #202).
+
+- **Dois temas desde a base:** claro e escuro. A classe `dark` em `<html>` liga o escuro; o claro é o `:root`. Estilo shadcn `base-nova`.
+- **Escolha do usuário** em Configurações > Aparência: **Claro, Escuro ou Automático**; Automático (seguir o sistema) é o padrão. Fica no aparelho (`localStorage`). Ver `ThemeControl` em `design-system/componentes.md`.
+- **Regras:**
+  - Todo token de cor tem um par claro e um escuro, no mesmo arquivo (`globals.css`); só os tokens mudam entre temas.
+  - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`), avisos do `Toaster` (mesmas cores nos dois temas) e o brilho/mosaico da landing, que derivam de `primary`.
+  - O claro segue o HIG: fundo cinza quente e cartões brancos (a superfície "sobe" em vez de escurecer). `shadow-card` dá a elevação no claro; no escuro ela vem da cor da superfície.
   - Pôsteres e fotos não mudam entre temas; muda a moldura.
-  - Gráficos e marcas de progresso usam os tokens de acento e de sucesso, nunca cor fixa.
-  - Contraste conferido nos dois temas: texto 4,5:1 ou mais; borda de campo e ícone de controle 3:1 ou mais; texto sobre o preenchimento de acento 5:1 ou mais.
-- **Acento:** magenta (matiz ~4 em oklch). A variante **G** é a pré-selecionada para a #462; pode mudar antes de a issue fechar (ver "Decisões em aberto").
+  - Gráficos e marcas de progresso usam `primary` e `success-text`, nunca cor fixa.
+  - Contraste conferido por teste (`src/app/globals-contrast.test.ts`, que lê `globals.css`): texto 4,5:1 ou mais; borda de campo 3:1 ou mais; texto sobre `primary` 5:1 ou mais.
+- **Acento:** magenta, variante **G** (matiz ~5 em oklch). Ver "Decisões em aberto" para as variantes B e F, que continuam registradas.
 
 ### Marca
 
@@ -66,45 +68,38 @@ Estado: **Padrão** como direção; a aplicação nos tokens e componentes está
 - **Imagem de preview ao compartilhar** (#241): `public/og-flomo.png`, 1200x630 (abaixo de 8 MB), fundo `#0A0A0A` liso, símbolo do ícone escuro (play + barra, degradê framboesa) e "Flomo" em Inter Bold branco, centrados, sem slogan; imagem única (previews não seguem o tema). Provisória como o ícone: trocar o arquivo basta. Declarada em `openGraph`/`twitter` por `sharePreview` (`src/lib/share-preview.ts`), com `metadataBase` (`NEXT_PUBLIC_SITE_URL`; em preview da Vercel, o endereço do deploy) para a URL sair absoluta. Todas as páginas herdam a imagem da marca (`twitter:card` `summary_large_image`); a página do título usa o próprio pôster (TMDB `w780`, `twitter:card` `summary`) e, sem pôster, volta à marca. O Next não mescla `openGraph` campo a campo: página que define o seu deve chamar `sharePreview` de novo. Cache dos apps: para forçar a atualização, usar o Depurador de Compartilhamento do Facebook ("Scrape Again"); Instagram e WhatsApp seguem o mesmo cache e podem demorar a trocar.
 
 ### Cor (tokens semânticos; usar `bg-*`, `text-*`, `border-*`)
+Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `secondary`, `accent`, `primary`) continuam, como apelidos dos tokens por papel; telas novas preferem o nome do papel.
 
-| Token | Escuro | Uso |
-|---|---|---|
-| `background` / `foreground` | `0.145` / `0.985` | página / texto |
-| `card`, `popover` | `0.205` | cartões, menus, diálogos |
-| `primary` | `oklch(0.459 0.187 3.815)` | botão principal, estrela da nota, badge "planejado" |
-| `secondary` | `0.274` | botão secundário |
-| `muted` / `muted-foreground` | `0.269` / `0.708` | trilhas, esqueletos, texto de apoio |
-| `accent` | `0.269` | hover de item de menu |
-| `destructive` | `oklch(0.704 0.191 22)` | erro, ação destrutiva (sempre em fundo translúcido 10–20%) |
-| `success` / `success-foreground` | `oklch(0.52 0.14 150)` / `0.985` | sucesso: fundo do aviso de "salvo" (`Toaster`); verde escuro o bastante para texto branco |
-| `border` | branco 10% | bordas |
-| `input` | branco 15% | borda de campo; fundo de campo = `input/30` |
-| `ring` | `0.556` | foco (anel 3px a 50%) |
-| `sidebar-primary` | `oklch(0.656 0.241 354)` | **item ativo da navegação** (texto) e fundo a 15% (pílula) |
-| `rank-from` / `rank-to` | `oklch(0.85 0.12 3.8)` / `oklch(0.62 0.22 3.8)` | degradê do número do ranking |
-| `tmdb` | `#01b4e4` | só o nome do TMDB na atribuição |
-| `chart-1..5` | escala de magenta | reservado (estatísticas) |
+| Token | Escuro | Claro | Uso |
+|---|---|---|---|
+| `background` | `oklch(0.125 0.003 20)` | `oklch(0.965 0.004 20)` | fundo da página |
+| `surface` (`card`, `popover`) | `oklch(0.19 0.004 20)` | `oklch(1 0 0)` | cartões, menus, diálogos |
+| `surface-raised` (`muted`, `secondary`, `accent`) | `oklch(0.28 0.004 20)` | `oklch(0.925 0.004 20)` | trilhas, esqueletos, item selecionado, hover de item de menu |
+| `foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.004 20)` | texto |
+| `muted-foreground` | `oklch(0.708 0 0)` | `oklch(0.48 0 0)` | texto de apoio |
+| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, segmento ativo, aviso (texto `primary-foreground`, branco) |
+| `accent-text` | `oklch(0.72 0.19 4)` | `oklch(0.48 0.2 5)` | marca **como texto ou ícone**: item ativo, "ver mais", link, estrela da nota |
+| `success` / `success-foreground` | `oklch(0.52 0.14 150)` / `0.985` | igual | só preenchimento do aviso de "salvo" (`Toaster`) |
+| `success-text` | `oklch(0.78 0.2 150)` | `oklch(0.45 0.14 150)` | "Visto", concluído, variação positiva |
+| `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.55 0.24 27)` | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto) |
+| `border` | branco 8% | preto 8% | linhas finas (divisor de lista, barra) |
+| `field-border` | branco 40% | preto 45% | borda de campo e de controle (3:1) |
+| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de campo, checkbox, rádio, aba ativa |
+| `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
+| `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
+| `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |
+| `shadow-card` | nenhuma | sombra suave | elevação real (menu "···" da landing; barra flutuante e folhas, nas próximas fases) |
+| `tmdb` | `#01b4e4` | igual | só o nome do TMDB na atribuição |
+
+Os `sidebar-*` e `chart-*` do shadcn saíram (nenhum código os usava além de `sidebar-primary`, que virou `accent-text`).
 
 Padrões de uso de cor:
-- Item ativo = **magenta translúcido** (`bg-sidebar-primary/15 text-sidebar-primary`), nunca o roxo do Esboço.
-- Etiqueta de episódio (`T2:E4`) = `bg-primary/25 text-primary-foreground`, pílula.
+- **`primary` nunca é cor de texto** (contraste insuficiente); texto e ícone de marca usam `accent-text`.
+- Item ativo = marca translúcida (`bg-accent-text/12 text-accent-text`), nunca o roxo do Esboço.
+- Etiqueta de episódio (`T2:E4`) = `bg-accent-text/12 text-accent-text`, pílula.
 - Texto de apoio = `text-muted-foreground`. Estrelas vazias = `text-muted-foreground/30`.
-- Sobre pôster, texto sempre branco sobre degradê preto (`from-black/85 via-black/50 to-transparent`).
-
-**Em transição (#462).** O desenho das cores muda de papéis, sem mudar a regra de usar só tokens:
-
-| Token | Papel | Hoje |
-|---|---|---|
-| `background`, `surface`, `surface-raised` | três camadas de fundo: página, cartão/bloco preenchido, item selecionado/aba ativa | `background`, `card`/`popover`, `muted` |
-| `accent` | **preenchimento** de marca: botão principal, barra de progresso, segmento ativo (texto branco por cima) | `primary` |
-| `accent-text` | marca **como texto ou ícone**: item ativo, "ver mais", link | `sidebar-primary` (e `primary` em alguns textos, com contraste insuficiente) |
-| `success-text` | "Visto", concluído, variação positiva (texto e ícone) | sem token; `success` é só preenchimento |
-| `field-border` | borda de campo, com contraste de controle (3:1) | `input` |
-| `shadow-card` | uma única sombra suave, só onde há elevação real (barra flutuante, folha, menu) | sombras avulsas |
-| escala de opacidade | hover, selecionado e preenchimento sutil com três passos fixos | cerca de 20 opacidades soltas |
-
-Regras da transição: `primary` não é mais usado como cor de texto; os `sidebar-*` e `chart-*` que nenhum código usa saem (`sidebar-primary` está em uso e é substituído por `accent-text`); `rank-from`/`rank-to` passam a derivar de `accent-text` e `accent`; gráficos e progresso usam `accent` e `success-text`. Os valores de cada token nos dois temas ficam na #462.
-
+- Sobre pôster, texto sempre branco sobre degradê preto (`from-black/85 via-black/50 to-transparent`), nos dois temas.
+- Escala de opacidade: hover `foreground/6`, selecionado `accent-text/12`, preenchimento sutil 4 a 5%. Opacidades soltas que sobrarem em telas migram na #463.
 
 ### Tipografia (papéis)
 Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da fonte da marca ainda não foi escolhido (ver "Decisões em aberto").
@@ -134,7 +129,7 @@ Tokens do app: `rounded-poster` (12px, pôsteres) e `rounded-card` (16px, cartõ
 ### Profundidade
 Quase sem sombra: profundidade vem de borda (`border-border`) e `ring-1 ring-foreground/10` (diálogo). Exceções: aba ativa `shadow-sm`; menu "···" da landing com sombra forte própria (`.landing-menu`). Overlay de diálogo: `bg-black/10` + `backdrop-blur-xs`.
 
-**Em transição (#462, #463):** sem borda em cartões; a separação vem da cor da superfície (e, no tema claro, de `shadow-card`). Borda fica para campo, botão `outline`, estado vazio tracejado e divisor fino de lista. Elevação em três níveis (0 padrão; 1 barra flutuante e folhas; 2 avisos) e camadas de z-index nomeadas (sticky, navegação, sobreposições, avisos) em lugar de números soltos.
+**Em transição (#463):** sem borda em cartões; a separação vem da cor da superfície (e, no tema claro, de `shadow-card`). Borda fica para campo, botão `outline`, estado vazio tracejado e divisor fino de lista. Elevação em três níveis (0 padrão; 1 barra flutuante e folhas; 2 avisos) e camadas de z-index nomeadas (sticky, navegação, sobreposições, avisos) em lugar de números soltos.
 
 ### Layout
 - `page-container`: coluna centrada, máx. `--container-page` (**60rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
@@ -188,8 +183,8 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 
 | Tema | Situação |
 |---|---|
-| Acento | variante **G** pré-selecionada; as variantes B e F continuam à mão e a escolha final acontece antes de a #462 fechar. O G pode pedir ajuste fino no texto de acento do tema claro |
-| Tema claro | o claro quente (fundo cinza, cartões brancos) precisa ser validado em telas reais antes de fechar a #462 |
+| Acento | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
+| Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462 |
 | Estado vazio | preenchido ou tracejado (hoje tracejado) |
 | Fonte e nome do logo | a fonte do nome ainda não foi escolhida; trava só as issues que dependem dela |
 | Reação com emoji no episódio | conjunto de emojis e lugar; só quando a funcionalidade existir |
@@ -202,7 +197,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 - Cursor de mão é global (`globals.css`): botões, abas, itens de menu/opção, checkbox/radio/switch e `summary`, exceto desabilitados (`disabled`, `aria-disabled="true"`, `data-disabled`), que ficam com o cursor padrão. Itens de `dropdown-menu`/`select` e `checkbox`/`radio` trazem `cursor-pointer` no próprio componente; não repetir `cursor-pointer` nas telas.
 - Acessibilidade: foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem texto, alvos de 44px no toque.
 - Mockups partem do app real e se comparam pixel a pixel com o aprovado; medir antes de codar.
-- Todo componente novo ou alterado funciona nos dois temas e usa só tokens (sem cor fixa e sem `dark:` solto), a partir da #462.
+- Todo componente novo ou alterado funciona nos dois temas e usa só tokens (sem cor fixa e sem `dark:` solto).
 - PR que muda token, componente compartilhado, variante ou padrão atualiza o arquivo certo desta documentação: fundamentos aqui, componentes em `design-system/componentes.md`, telas em `design-system/padroes-de-tela.md`. Em entrada nova de componente, separar **Visual** (tokens, tamanhos, estados) de **Comportamento** (interação, acessibilidade, dados) e manter cada parágrafo curto.
 - Remover a marca "Em transição" da regra no mesmo PR que a entrega.
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Roboto } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
+import { ThemeScript } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/sonner";
 import { resolveMetadataBase, sharePreview } from "@/lib/share-preview";
 import { cn } from "@/lib/utils";
@@ -57,14 +58,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      // O script do tema troca a classe `dark` antes da hidratação.
+      suppressHydrationWarning
       className={cn(
-        "h-full antialiased dark font-sans",
+        "h-full antialiased font-sans",
         inter.variable,
         geistMono.variable,
         roboto.variable,
       )}
     >
       <body className="min-h-full flex flex-col">
+        <ThemeScript />
         {children}
         <SiteFooter />
         <Toaster />
