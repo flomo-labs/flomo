@@ -18,7 +18,7 @@ import {
 
 // Itens com 44px de altura no celular (toque), a linha inteira clicável: o
 // menu não tem folga nas bordas e os itens não têm cantos.
-const ITEM = "max-md:min-h-11 max-md:rounded-none max-md:px-4";
+const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
 
 export type PendingRequestsIndicator = {
   count: number;
@@ -56,7 +56,7 @@ export function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
-        className="grid size-11 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
+        className="grid size-touch place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
       >
         <span className="relative">
           <Avatar>

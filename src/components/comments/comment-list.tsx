@@ -100,7 +100,7 @@ export function CommentList({
 
   if (!ready && !failed) {
     return (
-      <div className="flex min-h-10 items-center justify-center">
+      <div className="flex min-h-control-lg items-center justify-center">
         <Spinner />
       </div>
     );
@@ -146,7 +146,7 @@ export function CommentList({
           </Button>
         </div>
       ) : loading ? (
-        <div className="flex min-h-10 items-center justify-center">
+        <div className="flex min-h-control-lg items-center justify-center">
           <Spinner />
         </div>
       ) : next ? (

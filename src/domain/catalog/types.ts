@@ -138,5 +138,7 @@ export type WatchProviders = {
 };
 
 // Prateleira da tela Descobrir: lista de referências (como os resultados de busca), sem
-// uuid; cada prateleira mostra no máximo isto.
-export const SHELF_SIZE = 10;
+// uuid; cada prateleira mostra no máximo isto. 12 fecha as linhas da grade de
+// pôsteres com 3, 4 e 6 colunas (ver `POSTER_GRID_CLASS`): se mudar as colunas,
+// confira se o número continua múltiplo de todas.
+export const SHELF_SIZE = 12;

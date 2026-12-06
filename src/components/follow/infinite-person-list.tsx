@@ -184,7 +184,7 @@ export function InfinitePersonList({
       {hasMore ? (
         <div
           ref={sentinel}
-          className="flex min-h-10 items-center justify-center"
+          className="flex min-h-control-lg items-center justify-center"
         >
           {failed ? (
             <div className="flex flex-col items-center gap-2">

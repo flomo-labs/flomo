@@ -84,7 +84,7 @@ export function WatchRecordsDialog({
                       title={labels.editRecord}
                       disabled={pending}
                       onClick={() => edit(record.eventId)}
-                      className="size-8 pointer-coarse:size-11"
+                      className="size-control-sm pointer-coarse:size-touch"
                     >
                       <Icon
                         name="create"
@@ -100,7 +100,7 @@ export function WatchRecordsDialog({
                       onClick={() =>
                         setView({ name: "delete", eventId: record.eventId })
                       }
-                      className="size-8 pointer-coarse:size-11"
+                      className="size-control-sm pointer-coarse:size-touch"
                     >
                       <Icon
                         name="trash"

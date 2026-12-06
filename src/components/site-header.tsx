@@ -36,17 +36,17 @@ export function SiteHeader() {
           </Suspense>
         </div>
         <div className="flex items-center gap-2 md:gap-3">
-          <Suspense fallback={<div className="hidden h-9 w-64 md:block" />}>
+          <Suspense fallback={<div className="hidden h-control w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
           <Link
             href="/descobrir"
             aria-label="Buscar"
-            className="grid size-11 place-items-center rounded-full text-muted-foreground hover:text-foreground md:hidden"
+            className="grid size-touch place-items-center rounded-full text-muted-foreground hover:text-foreground md:hidden"
           >
             <Icon name="search" className="size-5" />
           </Link>
-          <Suspense fallback={<div className="size-11 md:size-8" />}>
+          <Suspense fallback={<div className="size-touch md:size-control-sm" />}>
             <Account />
           </Suspense>
         </div>

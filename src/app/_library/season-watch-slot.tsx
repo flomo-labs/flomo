@@ -36,7 +36,7 @@ export async function SeasonWatchSlot({
         render={<Link href={loginHref} />}
         nativeButton={false}
         aria-label={t("markSeason")}
-        className="h-auto min-h-8 shrink-0 rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-11"
+        className="h-auto min-h-control-sm shrink-0 rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-touch"
       >
         <Icon name="checkmarkDone" />
         {t("markSeasonShort")}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { catalogRefSchema } from "./catalog";
 
 // Itens normalizados da importação de histórico (#222). O navegador abre o
 // arquivo, os parsers (`src/domain/import/`) produzem estes itens e só eles
@@ -11,8 +12,9 @@ const titleSchema = z.string().trim().min(1).max(300);
 // Meia estrela em décimos de estrela (mesma escala de `halfStarsSchema`).
 const halfStarsSchema = z.number().int().min(1).max(10);
 const watchedAtSchema = z.iso.datetime({ offset: true }).nullable();
-// Só `exact` (data e hora do arquivo) ou `unknown` (sem data confiável).
-const precisionSchema = z.enum(["exact", "unknown"]);
+// `exact` (data e hora do arquivo), `day` (só o dia, como no Letterboxd) ou
+// `unknown` (sem data confiável).
+const precisionSchema = z.enum(["exact", "day", "unknown"]);
 
 export const IMPORT_SERIES_STATES = ["watchlist", "paused", "dropped"] as const;
 
@@ -66,3 +68,77 @@ export type ImportSeriesItem = z.infer<typeof importSeriesItemSchema>;
 export type ImportEpisodeItem = z.infer<typeof importEpisodeItemSchema>;
 export type ImportMovieItem = z.infer<typeof importMovieItemSchema>;
 export type ImportItem = z.infer<typeof importItemSchema>;
+
+// Gravação do lote (#223). O navegador manda de volta cada item junto com o
+// resultado do casamento (`matchImportBatch`); o servidor valida tudo e nunca
+// confia na forma: o item do catálogo é conferido de novo no provedor.
+const candidateSchema = z.object({
+  ref: catalogRefSchema,
+  title: titleSchema,
+  // Mesmo formato do resultado da busca (`SearchItem`); o resto é descartado.
+  releaseDate: z.string().max(10).nullable(),
+});
+export const IMPORT_MAX_CANDIDATES = 5;
+
+export const importMatchSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("matched"),
+    kind: z.literal("series"),
+    ref: catalogRefSchema,
+  }),
+  z.object({
+    status: z.literal("matched"),
+    kind: z.literal("episode"),
+    show: catalogRefSchema,
+    season: z.number().int().min(0).max(1000),
+    number: z.number().int().min(0).max(100_000),
+  }),
+  z.object({
+    status: z.literal("matched"),
+    kind: z.literal("movie"),
+    ref: catalogRefSchema,
+  }),
+  z.object({
+    status: z.literal("unmatched"),
+    kind: z.enum(["series", "episode", "movie"]),
+    reason: z.enum(["no_match", "ambiguous"]),
+    candidates: z.array(candidateSchema).max(IMPORT_MAX_CANDIDATES),
+    preselected: catalogRefSchema.nullable(),
+  }),
+  // Especial que o catálogo não tem: não grava nem vai para a fila.
+  z.object({ status: z.literal("skipped"), kind: z.literal("episode") }),
+]);
+export type ImportMatch = z.infer<typeof importMatchSchema>;
+
+export const importEntrySchema = z.object({
+  item: importItemSchema,
+  match: importMatchSchema,
+});
+export type ImportEntry = z.infer<typeof importEntrySchema>;
+
+export const IMPORT_APPLY_SOURCES = ["tvtime", "letterboxd"] as const;
+
+export const importApplyInputSchema = z.object({
+  // `null` na primeira chamada: o servidor cria o lote e devolve o id.
+  batchId: z.uuid().nullable(),
+  source: z.enum(IMPORT_APPLY_SOURCES),
+  // Formato detectado no arquivo (ex.: `tvtime_gdpr`).
+  fileFormat: z.string().trim().min(1).max(40),
+  entries: z.array(importEntrySchema).min(1).max(IMPORT_BATCH_MAX_ITEMS),
+});
+export type ImportApplyInput = z.infer<typeof importApplyInputSchema>;
+
+// Prévia: mesmos itens, só leitura (nada é gravado).
+export const importPreviewInputSchema = z.object({
+  entries: z.array(importEntrySchema).min(1).max(IMPORT_BATCH_MAX_ITEMS),
+});
+
+export const importFinishInputSchema = z.object({ batchId: z.uuid() });
+export const importUndoInputSchema = z.object({ batchId: z.uuid() });
+
+export const importResolveInputSchema = z.object({
+  id: z.uuid(),
+  action: z.enum(["confirm", "ignore"]),
+  // Candidato escolhido ao confirmar (cai no pré-selecionado se omitido).
+  ref: catalogRefSchema.optional(),
+});

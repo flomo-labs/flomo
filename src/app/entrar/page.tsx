@@ -24,7 +24,7 @@ export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
       <Suspense
         fallback={
           <LoadingRegion>
-            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-control-sm w-2/3" />
           </LoadingRegion>
         }
       >

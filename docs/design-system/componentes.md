@@ -223,7 +223,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** barra de filtros do Descobrir, acima das listas
 - **Detalhes:**
-  - linha `flex-wrap` só de chips `rounded-full` h-9 (44px no toque), sem `SegmentedControl` (a pílula cinza destoava dos chips): `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `GenreFilter` (`DropdownMenu` de caixas, até 2 gêneros, o 3º desabilitado), `FilterSelect` (`Select` em pílula: serviço, nota, ordenação) e `YearFilter` (`FilterSelect` de faixas + campo numérico "Ano exato" de 4 dígitos; um limpa o outro).
+  - linha `flex-wrap` só de chips `rounded-full` h-control (44px no toque), sem `SegmentedControl` (a pílula cinza destoava dos chips): `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `GenreFilter` (`DropdownMenu` de caixas, até 2 gêneros, o 3º desabilitado), `FilterSelect` (`Select` em pílula: serviço, nota, ordenação) e `YearFilter` (`FilterSelect` de faixas + campo numérico "Ano exato" de 4 dígitos; um limpa o outro).
   - Chip sem valor: borda `border` e o nome do filtro; com valor: `bg-accent-text/12`, borda e texto `accent-text`, mostrando o valor (`filterChipClass`).
   - "Limpar" (`Button` `ghost`, mesma altura dos chips, com ×) no fim da linha, só com filtro.
   - Estado na URL (`lib/discover-url.ts`: `tipo`, `genero` com vírgula, `servico`, `decada`, `ano`, `nota`, `ordem`, `pagina`); trocar filtro volta à página 1; o primeiro filtro faz `push` e os seguintes `replace`.
@@ -318,7 +318,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `ScrollToTopButton` (#255)
 
 - **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas)
-- **Detalhes:** botão redondo `size-11` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
+- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
 
 ### `BackLink`
 
@@ -341,7 +341,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** campo de data (#249), usado na tela "Outro dia" de `WatchDateChoice` (editar registro e marcar temporada)
 - **Detalhes:**
-  - igual no celular e no desktop: `input type="text"` `inputMode="numeric"` `h-11` em pílula no formato dd/mm/aaaa (barras automáticas, `aria-invalid` com borda `destructive` se a data não existe ou está fora de `min`/`max`) e, à direita, o ícone `calendar`: com mouse é um botão fantasma que abre um `Popover` (`ui/popover.tsx`, 100ms) com o `Calendar` (`ui/calendar.tsx`, shadcn sobre `react-day-picker`, pt-BR, dia escolhido em `primary`, dias depois de `max` apagados, dias de 40px no toque; mês e ano em dois `Select` do app com animação de 100ms, nunca `<select>` nativo): o calendário só aparece se a pessoa abrir.
+  - igual no celular e no desktop: `input type="text"` `inputMode="numeric"` `h-touch` em pílula no formato dd/mm/aaaa (barras automáticas, `aria-invalid` com borda `destructive` se a data não existe ou está fora de `min`/`max`) e, à direita, o ícone `calendar`: com mouse é um botão fantasma que abre um `Popover` (`ui/popover.tsx`, 100ms) com o `Calendar` (`ui/calendar.tsx`, shadcn sobre `react-day-picker`, pt-BR, dia escolhido em `primary`, dias depois de `max` apagados, dias de 40px no toque; mês e ano em dois `Select` do app com animação de 100ms, nunca `<select>` nativo): o calendário só aparece se a pessoa abrir.
   - Com toque (`pointer-coarse`) o ícone é só o desenho e um `input type="date"` invisível por cima abre o seletor nativo do sistema.
   - O texto nunca é o `input type="date"` (destoa no desktop e não deixa digitar no iOS).
   - Sem borda de destaque.
@@ -366,7 +366,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** atalho da busca (sugestões e resultados) que mostra a situação do título na biblioteca e a ação rápida certa, sem abrir a página dele
 - **Detalhes:**
-  - `variant="icon"`: botão redondo `outline` (`size-9`, 44px no toque) à direita da sugestão; `variant="labeled"`: pílula `outline` nos resultados (só o ícone abaixo de `sm`, para caber em 320px).
+  - `variant="icon"`: botão redondo `outline` (`size-control`, 44px no toque) à direita da sugestão; `variant="labeled"`: pílula `outline` nos resultados (só o ícone abaixo de `sm`, para caber em 320px).
   - Três estados, vindos da prop `state` (`{ status, titleId, hidden }`, `null` = fora da biblioteca, também para visitante): **fora**: "+" (no `labeled`, "+ Quero ver") que guarda em Quero ver; **Quero ver**: botão com check magenta (`text-accent-text`), no `labeled` "✓ Quero ver", que **remove** da biblioteca (#267); **Assistindo, Pausado, Abandonado, Assistido**: só um sinal sem aparência de botão (check magenta sem contorno nem fundo, `role="img"`, no `labeled` "✓ {situação}"), sem ação; nas quatro situações com a prop `menu` (só nos resultados de `/buscar`), o `TitleQuickActions` fica ao lado do sinal, separado por `gap-2` (8px) Nome acessível com o título e a ação ("Adicionar {título} à biblioteca", "Remover {título} de Quero ver", "{título} está em {situação}").
   - Clique repetido enquanto roda: botão desabilitado com `Spinner` (`aria-busy`).
   - Sucesso: `toast.success` com "Desfazer" (adicionar → remove; remover → guarda de novo em Quero ver); erro: `toast.error` + `role="alert"` `sr-only`.
@@ -378,7 +378,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** menu "⋯" de ações rápidas de um título já na biblioteca, ao lado do sinal do `QuickAddButton` nos resultados de `/buscar`
 - **Detalhes:**
-  - Gatilho `Button` `outline` `size-9` (44px no toque) com `ellipsisHorizontal`, `aria-label` "Mais ações para {título}", `Spinner` enquanto roda.
+  - Gatilho `Button` `outline` `size-control` (44px no toque) com `ellipsisHorizontal`, `aria-label` "Mais ações para {título}", `Spinner` enquanto roda.
   - `DropdownMenu` `align="end"`, `min-w-56`: cabeçalho "Situação: {situação}", Ocultar da lista / Mostrar de novo, Pausado e Abandonado (`DropdownMenuRadioItem`, o atual marcado), separador e Remover da biblioteca (`destructive`, no fim); itens com `min-h-11` no toque.
   - Assistindo e Assistido não são itens.
   - Reaproveita as Server Actions `changeTitleStatus`, `changeTitleHidden`, `removeFromLibrary`.
@@ -433,7 +433,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** menu da conta
 - **Detalhes:**
-  - celular: botão de 44px (`size-11`, a foto segue com 32px), itens com 44px (`max-md:min-h-11`), menu `w-72` (máx. largura da tela menos 1rem), sem folga nas bordas e itens sem cantos, para a linha inteira ser clicável; aviso do TMDB em `text-[11px]`; desfoque no próprio menu, em GPU (`transform-gpu` no `DropdownMenu`), para o fundo não piscar ao passar o mouse nos itens; "O que vem por aí no Flomo" (`RoadmapMenuItem`, #250) logo depois de Configurações, sem cor de destaque, com `Badge` "Novo" à direita só enquanto há novidade não vista (sem back: `localStorage` `flomo:roadmap-visto` guarda a revisão vista, `ROADMAP_REVISION` em `content/roadmap-link.ts`; abrir a página apaga o selo; o menu "···" da landing e o menu do celular não repetem o link do rodapé); "Sair" em `text-destructive`, largura total; no fim, os links do rodapé e o aviso do TMDB (`md:hidden`), porque no celular logado o rodapé some (`body:has([data-bottom-nav]) > footer` em `globals.css`).
+  - celular: botão de 44px (`size-touch`, a foto segue com 32px), itens com 44px (`max-md:min-h-touch`), menu `w-72` (máx. largura da tela menos 1rem), sem folga nas bordas e itens sem cantos, para a linha inteira ser clicável; aviso do TMDB em `text-[11px]`; desfoque no próprio menu, em GPU (`transform-gpu` no `DropdownMenu`), para o fundo não piscar ao passar o mouse nos itens; "O que vem por aí no Flomo" (`RoadmapMenuItem`, #250) logo depois de Configurações, sem cor de destaque, com `Badge` "Novo" à direita só enquanto há novidade não vista (sem back: `localStorage` `flomo:roadmap-visto` guarda a revisão vista, `ROADMAP_REVISION` em `content/roadmap-link.ts`; abrir a página apaga o selo; o menu "···" da landing e o menu do celular não repetem o link do rodapé); "Sair" em `text-destructive`, largura total; no fim, os links do rodapé e o aviso do TMDB (`md:hidden`), porque no celular logado o rodapé some (`body:has([data-bottom-nav]) > footer` em `globals.css`).
   - `SiteInfoMenuItems` também é o conteúdo do menu "···" da landing
 
 ### `LocalDate`

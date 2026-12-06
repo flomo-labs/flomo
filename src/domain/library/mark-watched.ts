@@ -76,7 +76,7 @@ function invalidInput(issues: { code: string; message: string }[]) {
 // exibição nunca vira "Assistido" sozinha.
 const FINISHED_CATALOG_STATUSES: readonly TitleStatus[] = ["ended", "canceled"];
 
-async function syncSeriesStatus(
+export async function syncSeriesStatus(
   deps: LibraryDeps,
   userId: string,
   titleId: string,
