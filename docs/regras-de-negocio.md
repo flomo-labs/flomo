@@ -79,6 +79,16 @@ Na dúvida, não entra: registre no plano privado e decida com a dupla. Quem rev
 - **Privacidade:** cada usuário só vê e altera a própria biblioteca, o próprio progresso e o próprio histórico; ainda não há biblioteca visível no perfil. Policies em [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
 - **Catálogo protegido:** o banco recusa apagar título ou episódio que esteja na biblioteca ou no histórico de alguém. [`drizzle/0004_library.sql`](../drizzle/0004_library.sql)
 
+## Importação de histórico (#221, Fase 4)
+
+Modelo de dados; os parsers (#222), os conflitos (#223) e a tela (#224) vêm depois.
+
+- **Só a própria conta:** lotes e pendências são de quem importa, e cada pessoa só os vê e altera (RLS). [`src/infra/db/schema/import.ts`](../src/infra/db/schema/import.ts)
+- **Arquivo bruto nunca é guardado:** o banco só tem o lote (origem, formato detectado, contagens e situação), o que não casou com o catálogo (texto original, tipo, ano, motivo e o que a pessoa decidiu) e a ligação dos registros criados com o lote. [`drizzle/0046_importacao_modelo_de_dados.sql`](../drizzle/0046_importacao_modelo_de_dados.sql)
+- **Lote não se apaga:** desfazer marca o lote como desfeito (com a data); a pessoa não tem permissão de apagar lote, para os registros não perderem o vínculo com ele.
+- **Desfazer o lote:** `watch_events`, `user_episode_progress` e `user_titles` guardam o lote que os criou (`import_batch_id`), então desfazer remove só o que o lote criou, sem tocar no que a pessoa já tinha.
+- **Sem duplicar:** cada registro do histórico importado (`watch_events`) tem uma chave de origem (`external_ref`), única por pessoa; reimportar o mesmo item não grava de novo. Registros fora de importação não têm chave e seguem podendo repetir (rever). Biblioteca e progresso já são únicos pela chave primária deles; reimportar não os recria, e a regra de qual lote fica ligado a eles é da #223. [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
+
 ## Acesso antecipado (#449)
 
 Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem está no programa de acesso antecipado, com a mesma conta e os mesmos dados de produção; depois da janela de testes, a todos. Não há selo nem etiqueta para o usuário.
