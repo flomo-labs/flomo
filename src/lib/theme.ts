@@ -29,4 +29,7 @@ export function resolveIsDark(
 // piscar no tema errado. Mesma regra de `resolveIsDark`, em JavaScript puro.
 // O `try` cobre armazenamento indisponível (modo privado, política do
 // navegador): nesse caso vale o Automático.
-export const THEME_INIT_SCRIPT = `(function(){var d=false;try{var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});d=p==="dark"||(p!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}document.documentElement.classList.toggle("dark",d)})()`;
+// A chave vai escrita no texto (sem montar código a partir de valores): o teste
+// confere que é a mesma de `THEME_STORAGE_KEY`.
+export const THEME_INIT_SCRIPT =
+  '(function(){var d=false;try{var p=localStorage.getItem("flomo-theme");d=p==="dark"||(p!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}document.documentElement.classList.toggle("dark",d)})()';
