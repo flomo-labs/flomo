@@ -50,7 +50,7 @@ export function SearchRecentItem({
           event.stopPropagation();
           onRemove();
         }}
-        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:size-11"
+        className="flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:size-touch"
       >
         <Icon name="close" className="size-4" />
       </button>

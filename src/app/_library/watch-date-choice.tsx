@@ -145,7 +145,7 @@ export function WatchDateChoice({
   }
 
   const optionClass =
-    "h-auto min-h-8 rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-11";
+    "h-auto min-h-control-sm rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-touch";
   return (
     <>
       <DialogHeader>

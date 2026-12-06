@@ -45,7 +45,7 @@ export function SeasonAccordionItem({
         {/* Chevron no meio da altura do cabeçalho (como no mockup); o botão
             do título se estica por cima de toda esta área (`before:inset-0`),
             então o toque pega o chevron, o título e a barra. */}
-        <div className="relative flex min-h-11 min-w-0 flex-1 items-center gap-3 pl-2">
+        <div className="relative flex min-h-touch min-w-0 flex-1 items-center gap-3 pl-2">
           <Icon
             name="chevronForward"
             aria-hidden

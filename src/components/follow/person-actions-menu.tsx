@@ -59,7 +59,7 @@ export function PersonActionsMenu({
         <DropdownMenuTrigger
           aria-label={fillName(menuLabel, name)}
           disabled={pending}
-          className="grid size-8 shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-11"
+          className="grid size-control-sm shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-touch"
         >
           <Icon name="ellipsisVertical" className="size-4" />
         </DropdownMenuTrigger>
@@ -67,14 +67,14 @@ export function PersonActionsMenu({
           align="end"
           className="w-auto min-w-56 max-w-[calc(100vw-1rem)]"
         >
-          <DropdownMenuItem onClick={toggle} className="pointer-coarse:min-h-11">
+          <DropdownMenuItem onClick={toggle} className="pointer-coarse:min-h-touch">
             {aria}
           </DropdownMenuItem>
           {removeLabels ? (
             <DropdownMenuItem
               variant="destructive"
               onClick={() => setRemoveOpen(true)}
-              className="pointer-coarse:min-h-11"
+              className="pointer-coarse:min-h-touch"
             >
               {removeLabels.menuItem}
             </DropdownMenuItem>

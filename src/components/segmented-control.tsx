@@ -104,7 +104,7 @@ export function SegmentedControl<T extends string>({
       >
         <SelectTrigger
           aria-label={ariaLabel}
-          className="h-9 gap-2 rounded-full border-0 bg-muted px-4 text-sm font-medium md:hidden"
+          className="h-control gap-2 rounded-full border-0 bg-muted px-4 text-sm font-medium md:hidden"
         >
           <SelectValue />
         </SelectTrigger>

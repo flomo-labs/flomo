@@ -8,9 +8,9 @@ export function TitleSkeleton() {
       <div className="flex gap-4 sm:gap-6">
         <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-poster sm:w-44" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-8 w-32 rounded-full" />
+          <Skeleton className="h-control-sm w-32 rounded-full" />
         </div>
       </div>
       <div className="flex flex-col gap-2">
@@ -53,7 +53,7 @@ function SeasonHeaderSkeleton() {
         <Skeleton className="h-5 w-28" />
         <Skeleton className="h-3 w-40" />
       </div>
-      <Skeleton className="h-8 w-24 rounded-full" />
+      <Skeleton className="h-control-sm w-24 rounded-full" />
     </div>
   );
 }

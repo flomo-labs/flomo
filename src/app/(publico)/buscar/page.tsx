@@ -273,7 +273,7 @@ async function ResultCard({
   // O card inteiro leva ao título (link estendido por `after:inset-0`) e o
   // botão de adicionar fica por cima, sem aninhar interativos.
   return (
-    <div className="relative flex min-h-11 items-center gap-4 rounded-card bg-surface shadow-card p-2.5 transition-colors has-[a:focus-visible]:bg-muted/50 hover:bg-muted/50">
+    <div className="relative flex min-h-touch items-center gap-4 rounded-card bg-surface shadow-card p-2.5 transition-colors has-[a:focus-visible]:bg-muted/50 hover:bg-muted/50">
       <Poster
         path={item.posterPath}
         size="w185"
