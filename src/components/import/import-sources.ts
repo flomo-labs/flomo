@@ -4,6 +4,7 @@ import type { ImportFormat, ImportSourceId } from "@/lib/import/detect";
 export const SOURCE_LABELS: Record<ImportSourceId, string> = {
   tvtime: "TV Time",
   letterboxd: "Letterboxd",
+  suitetv: "Suite TV",
 };
 
 export const FORMAT_LABELS: Record<ImportFormat, string> = {
@@ -11,6 +12,7 @@ export const FORMAT_LABELS: Record<ImportFormat, string> = {
   tvtime_json3: "TV Time (JSON com notas)",
   tvtime_json2: "TV Time (JSON da extensão)",
   letterboxd: "Letterboxd",
+  suitetv: "Suite TV (exportar meus dados)",
 };
 
 export type SourceGuide = {
@@ -47,5 +49,13 @@ export const SOURCE_GUIDES: Record<ImportSourceId, SourceGuide> = {
       href: "https://letterboxd.com/settings/data/",
       label: "Abrir a exportação do Letterboxd",
     },
+  },
+  suitetv: {
+    intro: "Séries e filmes que você viu, parou ou quer ver.",
+    steps: [
+      "No Suite TV, abra Perfil e escolha Exportar meus dados.",
+      "Escolha o arquivo .zip aqui, sem abrir nem descompactar.",
+    ],
+    accepts: ["Exportação do Suite TV (.zip)", "shows.ndjson e movies.ndjson"],
   },
 };

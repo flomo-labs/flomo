@@ -16,7 +16,7 @@ import type { ImportUnmatchedReason } from "./values";
 export const MAX_CANDIDATES = 5;
 const SEARCH_LOCALE = CATALOG_LOCALE;
 
-export type MovieVia = "imdb" | "tvdb" | "name" | "name_year";
+export type MovieVia = "tmdb" | "imdb" | "tvdb" | "name" | "name_year";
 
 export type MatchResult =
   | { status: "matched"; kind: "series"; ref: CatalogRef }
@@ -192,6 +192,14 @@ export async function matchImportItems(
   }
 
   async function matchMovie(item: ImportMovieItem): Promise<MatchResult> {
+    // O id já é o do catálogo (TMDB): a gravação confere o título no provedor.
+    if (item.tmdb) {
+      const ref: CatalogRef = {
+        mediaType: "movie",
+        externalId: String(item.tmdb),
+      };
+      return { status: "matched", kind: "movie", ref, via: "tmdb" };
+    }
     if (item.imdb) {
       const r = await provider.findByExternalId("imdb_id", item.imdb);
       const ref = pickOne(r.movies);
@@ -220,7 +228,7 @@ export async function matchImportItems(
             };
       }
       if (item.kind === "episode") return matchEpisode(item);
-      const key = `${item.imdb ?? ""}|${item.tvdb ?? ""}|${normalizeTitle(item.title)}|${item.year ?? ""}|${item.releaseYear ?? ""}`;
+      const key = `${item.tmdb ?? ""}|${item.imdb ?? ""}|${item.tvdb ?? ""}|${normalizeTitle(item.title)}|${item.year ?? ""}|${item.releaseYear ?? ""}`;
       let p = movieMemo.get(key);
       if (!p) {
         p = matchMovie(item);

@@ -142,6 +142,19 @@ describe("matchImportItems", () => {
     expect(r[1]).toMatchObject({ status: "unmatched", reason: "no_match" });
   });
 
+  it("filme por id do TMDB casa direto, sem consultar o provedor", async () => {
+    const d = deps();
+    const [r] = await matchImportItems(d, [movie({ tmdb: 42 })]);
+    expect(r).toEqual({
+      status: "matched",
+      kind: "movie",
+      ref: movieRef("42"),
+      via: "tmdb",
+    });
+    expect(d.provider.findByExternalId).not.toHaveBeenCalled();
+    expect(d.provider.search).not.toHaveBeenCalled();
+  });
+
   it("filme por imdb", async () => {
     const d = deps((s) => (s === "imdb_id" ? { movies: [movieRef("1")] } : {}));
     const [r] = await matchImportItems(d, [movie({ imdb: "tt0000001" })]);

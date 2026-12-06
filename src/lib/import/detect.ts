@@ -1,5 +1,6 @@
 import type { ImportItem } from "@/contracts/import";
 import { parseLetterboxd } from "@/domain/import/letterboxd";
+import { parseSuiteTv } from "@/domain/import/suitetv";
 import { parseTvTimeExtension } from "@/domain/import/tvtime-extension";
 import { parseTvTimeFormat3 } from "@/domain/import/tvtime-format3";
 import { parseTvTimeOfficial } from "@/domain/import/tvtime-official";
@@ -8,14 +9,15 @@ import { parseTvTimeOfficial } from "@/domain/import/tvtime-official";
 // arquivos úteis (nome sem pasta, em minúsculas) e devolve a origem, o formato
 // e os itens normalizados. Roda no navegador: o arquivo bruto nunca sai de lá.
 
-export type ImportSourceId = "tvtime" | "letterboxd";
+export type ImportSourceId = "tvtime" | "letterboxd" | "suitetv";
 
 // Mesmo nome gravado no lote (`fileFormat`) e usado no histórico.
 export type ImportFormat =
   | "tvtime_gdpr"
   | "tvtime_json3"
   | "tvtime_json2"
-  | "letterboxd";
+  | "letterboxd"
+  | "suitetv";
 
 export type ImportTexts = Readonly<Record<string, string>>;
 
@@ -26,6 +28,8 @@ export const WANTED_FILES = [
   "shows.json",
   "series.json",
   "movies.json",
+  "shows.ndjson",
+  "movies.ndjson",
   "activity_history.csv",
   "watched.csv",
   "diary.csv",
@@ -119,6 +123,19 @@ function skippedOf(stats: Record<string, number>): number {
 }
 
 function parseKnown(texts: ImportTexts, now: Date): DetectedImport | null {
+  if (has(texts, "shows.ndjson", "movies.ndjson")) {
+    const r = parseSuiteTv({
+      showsNdjson: texts["shows.ndjson"],
+      moviesNdjson: texts["movies.ndjson"],
+      now,
+    });
+    return {
+      source: "suitetv",
+      format: "suitetv",
+      items: r.items,
+      skipped: skippedOf(r.stats),
+    };
+  }
   if (has(texts, "tracking-prod-records-v2.csv", "tracking-prod-records.csv")) {
     const r = parseTvTimeOfficial({
       trackingV2Csv: texts["tracking-prod-records-v2.csv"],
