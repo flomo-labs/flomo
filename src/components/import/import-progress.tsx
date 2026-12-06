@@ -31,6 +31,11 @@ export function ImportProgress({
           ? "Aguardando alguns segundos para não sobrecarregar o catálogo. Continua sozinho."
           : `${done} de ${total} itens`}
       </p>
+      <p className="text-xs text-muted-foreground">
+        Mantenha esta tela aberta até terminar. Se você sair, o envio para; o
+        que já foi gravado fica salvo e dá para desfazer em Importações
+        anteriores.
+      </p>
     </div>
   );
 }
