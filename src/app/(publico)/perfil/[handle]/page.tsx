@@ -306,7 +306,7 @@ async function StatsList({
   return (
     <section aria-label={label}>
       <ScrollHintRow bleed>
-        <dl className="flex w-max gap-3 pr-4 md:grid md:w-auto md:grid-cols-5 md:pr-0">
+        <dl className="flex w-max gap-3 md:grid md:w-auto md:grid-cols-5">
           {items.map(({ key, name, value }) => (
             <Card
               key={key}
