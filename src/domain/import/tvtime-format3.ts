@@ -13,6 +13,14 @@ import {
   minuteBucket,
   toIsoUtc,
 } from "./dates";
+import {
+  cleanText as title,
+  dedupe,
+  MAX_EPISODE,
+  MAX_SEASON,
+  nonNegInt,
+  posInt,
+} from "./normalize";
 
 // TV Time, formato 3 (ferramenta de terceiros): `shows.json`, `movies.json` e
 // `activity_history.csv`. Parser puro: recebe o texto dos arquivos, devolve
@@ -30,11 +38,6 @@ export type ParseStats = {
   episodesSkipped: number;
   moviesSkipped: number;
 };
-
-// Limites do contrato (src/contracts/import.ts): fora deles o item é pulado.
-export const MAX_ID = 2_000_000_000;
-export const MAX_SEASON = 1000;
-export const MAX_EPISODE = 100_000;
 
 type Obj = Record<string, unknown>;
 
@@ -64,30 +67,10 @@ function asList(json: string): Obj[] {
   return (list as unknown[]).filter(isObj);
 }
 
-export function posInt(v: unknown): number | null {
-  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
-  return typeof n === "number" && Number.isInteger(n) && n > 0 && n <= MAX_ID
-    ? n
-    : null;
-}
-
-export function nonNegInt(v: unknown, max: number): number | null {
-  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
-  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= max
-    ? n
-    : null;
-}
-
 // `-1`, vazio e formatos estranhos viram ausente.
 function imdbId(v: unknown): string | null {
   return typeof v === "string" && /^tt[0-9]{5,10}$/.test(v.trim())
     ? v.trim()
-    : null;
-}
-
-export function title(v: unknown): string | null {
-  return typeof v === "string" && v.trim() !== ""
-    ? v.trim().slice(0, 300)
     : null;
 }
 
@@ -160,24 +143,6 @@ function readActivity(csv: string | undefined): Activity {
     }
   }
   return a;
-}
-
-export function dedupe<T extends { watchedAt: string | null }>(
-  items: T[],
-  key: (item: T) => string,
-): T[] {
-  const best = new Map<string, T>();
-  for (const it of items) {
-    const k = key(it);
-    const cur = best.get(k);
-    if (
-      !cur ||
-      (it.watchedAt && (!cur.watchedAt || it.watchedAt < cur.watchedAt))
-    ) {
-      best.set(k, it);
-    }
-  }
-  return [...best.values()];
 }
 
 export function parseTvTimeFormat3(input: ParseFormat3Input): {

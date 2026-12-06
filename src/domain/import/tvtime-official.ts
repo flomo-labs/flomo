@@ -8,14 +8,15 @@ import {
   minuteBucket,
   toIsoUtc,
 } from "./dates";
+import { normalizeTitle } from "./match";
 import {
+  cleanText as title,
   dedupe,
   MAX_EPISODE,
   MAX_SEASON,
   nonNegInt,
   posInt,
-  title,
-} from "./tvtime-format3";
+} from "./normalize";
 
 // TV Time, exportação oficial (formato 1, pasta "GDPR"). Só lê dois arquivos:
 // `tracking-prod-records-v2.csv` (episódios vistos) e
@@ -44,10 +45,9 @@ function releaseYear(v: string | undefined): number | null {
 function epochToIso(v: string | undefined, now: Date): string | null {
   const n = Number(v);
   if (!v || !Number.isFinite(n) || n <= 0) return null;
-  return toIsoUtc(new Date(n < 1e11 ? n * 1000 : n).toISOString(), now);
+  const d = new Date(n < 1e11 ? n * 1000 : n);
+  return Number.isNaN(d.getTime()) ? null : toIsoUtc(d.toISOString(), now);
 }
-
-const BULK_MARKS = new Set(["fill-previous", "season", "bulk"]);
 
 export function parseTvTimeOfficial(input: ParseOfficialInput): {
   items: (ImportEpisodeItem | ImportMovieItem)[];
@@ -88,7 +88,7 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
     for (const row of parseCsv(input.trackingV2Csv)) {
       if (!(row.key ?? "").startsWith("watch-episode")) continue;
       // Marcação em lote não diz quando a pessoa viu.
-      const bulk = BULK_MARKS.has((row.bulk_type ?? "").toLowerCase());
+      const bulk = (row.bulk_type ?? "").trim() !== "";
       const at = bulk ? null : toIsoUtc(row.created_at, input.now);
       pushEpisode(row.s_id, row.ep_id, row.s_no, row.ep_no, at);
     }
@@ -140,19 +140,27 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
   // Mesmo episódio nos dois arquivos, ou reassistido: um registro só, com a
   // data mais antiga.
   episodes = dedupe(episodes, (e) => `${e.seriesTvdb}:${e.season}:${e.number}`);
-  // Filme visto vence o "para ver" do mesmo filme.
+  // Filme visto vence o "para ver" do mesmo filme (mesmo nome, sem acento nem
+  // caixa; ano desconhecido combina com qualquer ano).
+  const watchedYears = new Map<string, Set<number | null>>();
+  for (const m of movies) {
+    if (!m.watched) continue;
+    const key = normalizeTitle(m.title);
+    watchedYears.set(
+      key,
+      (watchedYears.get(key) ?? new Set()).add(m.releaseYear),
+    );
+  }
   movies = dedupe(
-    movies.filter(
-      (m, _i, all) =>
-        m.watched ||
-        !all.some(
-          (o) =>
-            o.watched &&
-            o.title.toLowerCase() === m.title.toLowerCase() &&
-            o.releaseYear === m.releaseYear,
-        ),
-    ),
-    (m) => `${m.title.toLowerCase()}:${m.releaseYear ?? ""}:${m.watched}`,
+    movies.filter((m) => {
+      if (m.watched) return true;
+      const years = watchedYears.get(normalizeTitle(m.title));
+      return !(
+        years &&
+        (m.releaseYear === null || years.has(null) || years.has(m.releaseYear))
+      );
+    }),
+    (m) => `${normalizeTitle(m.title)}:${m.releaseYear ?? ""}:${m.watched}`,
   );
 
   episodes = applyPeakPolicy(episodes, minuteBucket, EPISODE_PEAK_PER_MINUTE);
