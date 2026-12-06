@@ -58,6 +58,11 @@ const UUID_FORMAT =
 // savepoint não desfaz o `set local`, então o papel e as claims são
 // limpos ao final para o resto da transação externa voltar ao papel do
 // servidor.
+//
+// Dentro de `fn`, uma consulta de cada vez (`await` em sequência), nunca
+// `Promise.all` com o `tx`: numa transação o postgres.js manda as consultas
+// simultâneas em fila na mesma conexão mesmo com `max_pipeline: 1`, e o
+// Supavisor anterior à 2.10 não responde a elas (#527).
 export async function withUser<T>(
   claims: JwtClaims,
   fn: (tx: Tx) => Promise<T>,
