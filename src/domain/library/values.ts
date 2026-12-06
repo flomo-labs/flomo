@@ -37,5 +37,7 @@ export const WATCH_EVENT_SOURCES = [
   "import_tvtime",
   "import_letterboxd",
   "import_csv",
+  "import_suitetv",
+  "import_bingers",
 ] as const;
 export type WatchEventSource = (typeof WATCH_EVENT_SOURCES)[number];

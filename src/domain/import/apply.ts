@@ -15,6 +15,7 @@ import {
   type Target,
 } from "./plan";
 import type {
+  ImportWatchSource,
   ImportPendingRow,
   ImportRepository,
   NewImportPending,
@@ -404,9 +405,11 @@ export type CommitParams = {
   recordPending?: boolean;
 };
 
-const SOURCE_OF: Record<string, "import_tvtime" | "import_letterboxd"> = {
+const SOURCE_OF: Record<string, ImportWatchSource> = {
   tvtime: "import_tvtime",
   letterboxd: "import_letterboxd",
+  suitetv: "import_suitetv",
+  bingers: "import_bingers",
 };
 
 export async function commitImport(

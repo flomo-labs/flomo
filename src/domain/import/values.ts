@@ -2,7 +2,14 @@
 // lotes e nas pendências; os CHECKs do banco usam estas mesmas listas.
 
 // Origem do lote. Combina com `WATCH_EVENT_SOURCES` (`import_<origem>`).
-export const IMPORT_SOURCES = ["tvtime", "letterboxd", "trakt", "csv"] as const;
+export const IMPORT_SOURCES = [
+  "tvtime",
+  "letterboxd",
+  "trakt",
+  "csv",
+  "suitetv",
+  "bingers",
+] as const;
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
 
 // Situação do lote: `applying` enquanto grava em lotes; `applied` quando

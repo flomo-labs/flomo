@@ -8,6 +8,13 @@ import type {
   ImportUnmatchedResolution,
 } from "./values";
 
+// Origem gravada nos eventos de visto de um lote importado.
+export type ImportWatchSource =
+  | "import_tvtime"
+  | "import_letterboxd"
+  | "import_suitetv"
+  | "import_bingers";
+
 // Porta da gravação da importação (#223), implementada em infra/. Roda dentro
 // do `withUser` (RLS), numa transação só por chamada: ou grava o lote de itens
 // inteiro, ou nada.
@@ -151,7 +158,7 @@ export interface ImportRepository {
   insertEvents(
     userId: string,
     batchId: string,
-    source: "import_tvtime" | "import_letterboxd",
+    source: ImportWatchSource,
     events: readonly NewImportEvent[],
   ): Promise<void>;
   // A nota existente vence: só preenche quem não tem. Devolve as chaves

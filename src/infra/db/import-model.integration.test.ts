@@ -93,6 +93,41 @@ describe("importação: modelo de dados (0046)", () => {
     });
   });
 
+  it("aceita as origens do Suite TV e do Bingers e recusa outras (0049)", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const titleId = await movie(tx);
+      for (const name of ["suitetv", "bingers"]) {
+        const batchId = await asUser(tx, a, async (utx) => {
+          const [row] = await utx
+            .insert(importBatches)
+            .values({ userId: a, source: name, fileFormat: name })
+            .returning({ id: importBatches.id });
+          return row.id;
+        });
+        await asUser(tx, a, (utx) =>
+          utx.insert(watchEvents).values({
+            userId: a,
+            titleId,
+            watchedAtPrecision: "unknown",
+            source: `import_${name}`,
+            importBatchId: batchId,
+            externalRef: `${name}:mv:1`,
+          }),
+        );
+      }
+      await expect(
+        asUser(tx, a, (utx) =>
+          utx.transaction((sp) =>
+            sp
+              .insert(importBatches)
+              .values({ userId: a, source: "outra", fileFormat: "x" }),
+          ),
+        ),
+      ).rejects.toEqual(pgError(CHECK_VIOLATION));
+    });
+  });
+
   it("cada pessoa só vê os próprios lotes e pendências", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });

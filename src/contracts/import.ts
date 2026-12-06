@@ -127,7 +127,7 @@ export const importEntrySchema = z.object({
 });
 export type ImportEntry = z.infer<typeof importEntrySchema>;
 
-export const IMPORT_APPLY_SOURCES = ["tvtime", "letterboxd"] as const;
+export const IMPORT_APPLY_SOURCES = ["tvtime", "letterboxd", "suitetv", "bingers"] as const;
 
 export const importApplyInputSchema = z.object({
   // `null` na primeira chamada: o servidor cria o lote e devolve o id.
