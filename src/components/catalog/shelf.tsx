@@ -1,18 +1,13 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import {
-  POSTER_GRID_CLASS,
-  POSTER_ROW_CLASS,
-  POSTER_ROW_ITEM_CLASS,
-} from "@/components/catalog/poster-grid";
+import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { Poster } from "@/components/catalog/poster";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchItem } from "@/domain/catalog/types";
 import { titleRefPath } from "@/lib/title-paths";
 
 // Prateleira de pôsteres do Descobrir: cada item abre a página do título.
-// `ranked` mostra a posição (Top 10) e vira uma linha com rolagem lateral, já
-// que 10 itens não fecham as linhas da grade.
+// `ranked` mostra a posição (Top 10).
 export async function Shelf({
   items,
   ranked = false,
@@ -22,12 +17,9 @@ export async function Shelf({
 }) {
   const t = await getTranslations("Title");
   return (
-    <ol className={ranked ? POSTER_ROW_CLASS : POSTER_GRID_CLASS}>
+    <ol className={POSTER_GRID_CLASS}>
       {items.map((item, index) => (
-        <li
-          key={`${item.ref.mediaType}-${item.ref.externalId}`}
-          className={ranked ? POSTER_ROW_ITEM_CLASS : undefined}
-        >
+        <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
           <Link
             href={titleRefPath(item.ref)}
             className="group flex flex-col gap-1.5"
@@ -68,11 +60,8 @@ export async function Shelf({
 
 export function ShelfSkeleton() {
   return (
-    <div
-      aria-hidden
-      className={`${POSTER_GRID_CLASS} max-lg:[&>*:nth-child(n+6)]:hidden`}
-    >
-      {Array.from({ length: 6 }, (_, i) => (
+    <div aria-hidden className={POSTER_GRID_CLASS}>
+      {Array.from({ length: 12 }, (_, i) => (
         <Skeleton key={i} className="aspect-[2/3] rounded-poster" />
       ))}
     </div>

@@ -7,7 +7,6 @@ import { singleFlight } from "./single-flight";
 import {
   CATALOG_COUNTRY,
   CATALOG_LOCALE,
-  NOW_PLAYING_SHELF_SIZE,
   SHELF_SIZE,
   type SearchItem,
   type ShelfQuery,
@@ -51,7 +50,7 @@ export async function listShelf(
         query,
         CATALOG_COUNTRY,
         CATALOG_LOCALE,
-        query.kind === "now_playing" ? NOW_PLAYING_SHELF_SIZE : SHELF_SIZE,
+        SHELF_SIZE,
       );
       // Lista vazia (tudo filtrado, ou o TMDB sem resultado) não vai para o
       // cache: seria servida vazia pelas próximas 6 horas.
