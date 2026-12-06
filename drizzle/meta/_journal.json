@@ -344,6 +344,13 @@
       "when": 1796585362386,
       "tag": "0048_importacao_funcionalidade",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796593287110,
+      "tag": "0049_importacao_origens_suitetv_bingers",
+      "breakpoints": true
     }
   ]
 }

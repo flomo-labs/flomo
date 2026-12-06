@@ -1,0 +1,4 @@
+ALTER TABLE "watch_events" DROP CONSTRAINT "watch_events_source";--> statement-breakpoint
+ALTER TABLE "import_batches" DROP CONSTRAINT "import_batches_source";--> statement-breakpoint
+ALTER TABLE "watch_events" ADD CONSTRAINT "watch_events_source" CHECK ("watch_events"."source" in ('live', 'backfill', 'import_trakt', 'import_tvtime', 'import_letterboxd', 'import_csv', 'import_suitetv', 'import_bingers'));--> statement-breakpoint
+ALTER TABLE "import_batches" ADD CONSTRAINT "import_batches_source" CHECK ("import_batches"."source" in ('tvtime', 'letterboxd', 'trakt', 'csv', 'suitetv', 'bingers'));
