@@ -1,0 +1,177 @@
+import type { CatalogRef } from "../catalog/types";
+import type { LibraryStatus, WatchedAtPrecision } from "../library/values";
+import type {
+  ImportBatchStatus,
+  ImportSource,
+  ImportUnmatchedKind,
+  ImportUnmatchedReason,
+  ImportUnmatchedResolution,
+} from "./values";
+
+// Porta da gravação da importação (#223), implementada em infra/. Roda dentro
+// do `withUser` (RLS), numa transação só por chamada: ou grava o lote de itens
+// inteiro, ou nada.
+
+export type ImportBatchRow = {
+  id: string;
+  source: ImportSource;
+  fileFormat: string;
+  status: ImportBatchStatus;
+  importedCount: number;
+  mergedCount: number;
+  ignoredCount: number;
+  unmatchedCount: number;
+  createdAt: Date;
+  finishedAt: Date | null;
+  undoneAt: Date | null;
+};
+
+// Situação do título na biblioteca; `importBatchId` diz se foi este lote que
+// o pôs lá (só então o arquivo pode ajustar o estado depois).
+export type LibraryEntry = {
+  status: LibraryStatus;
+  importBatchId: string | null;
+};
+
+export type NewImportEvent = {
+  titleId: string;
+  episodeId: string | null;
+  watchedAt: Date | null;
+  precision: WatchedAtPrecision;
+  externalRef: string;
+  // Nota do arquivo; é o que o desfazer usa para achar a nota criada pelo lote.
+  halfStars: number | null;
+};
+
+export type NewImportRating = {
+  titleId: string;
+  episodeId: string | null;
+  halfStars: number;
+};
+
+// Pendência como a #221 a guarda, com o que o arquivo dizia sobre o item.
+export type ImportPendingRow = {
+  id: string;
+  batchId: string;
+  kind: ImportUnmatchedKind;
+  rawTitle: string;
+  year: number | null;
+  seasonNumber: number | null;
+  episodeNumber: number | null;
+  reason: ImportUnmatchedReason;
+  resolution: ImportUnmatchedResolution;
+  watchedAt: Date | null;
+  watchedAtPrecision: WatchedAtPrecision | null;
+  ratingHalfStars: number | null;
+  watched: boolean | null;
+  watchlist: boolean | null;
+  seriesState: "watchlist" | "paused" | "dropped" | null;
+  candidates: { ref: CatalogRef; title: string; releaseDate: string | null }[];
+  preselected: CatalogRef | null;
+};
+
+export type NewImportPending = Omit<
+  ImportPendingRow,
+  "id" | "batchId" | "resolution"
+>;
+
+export interface ImportRepository {
+  createBatch(
+    userId: string,
+    source: ImportSource,
+    fileFormat: string,
+  ): Promise<string>;
+  // Trava a linha do lote até o fim da transação (chamadas simultâneas do
+  // mesmo lote esperam uma pela outra).
+  lockBatch(userId: string, batchId: string): Promise<ImportBatchRow | null>;
+  addBatchCounts(
+    userId: string,
+    batchId: string,
+    counts: {
+      imported: number;
+      merged: number;
+      ignored: number;
+      unmatched: number;
+    },
+  ): Promise<void>;
+  finishBatch(userId: string, batchId: string): Promise<void>;
+  listBatches(userId: string, limit: number): Promise<ImportBatchRow[]>;
+
+  // Episódios do catálogo do título por temporada e número. Chave
+  // `${temporada}:${número}`.
+  findEpisodeIds(
+    titleId: string,
+    wanted: readonly { season: number; number: number }[],
+  ): Promise<Map<string, string>>;
+
+  // O que a pessoa já tem (consultas em lote).
+  findWatchedEpisodeIds(
+    userId: string,
+    episodeIds: readonly string[],
+  ): Promise<Set<string>>;
+  findWatchedMovieTitleIds(
+    userId: string,
+    titleIds: readonly string[],
+  ): Promise<Set<string>>;
+  findLibraryEntries(
+    userId: string,
+    titleIds: readonly string[],
+  ): Promise<Map<string, LibraryEntry>>;
+
+  // Escritas. Nunca sobrescrevem: o que já existe fica como está.
+  insertLibraryEntries(
+    userId: string,
+    batchId: string,
+    rows: readonly { titleId: string; status: LibraryStatus }[],
+  ): Promise<void>;
+  // Só muda o status quando o atual está em `replaceable`.
+  updateLibraryStatus(
+    userId: string,
+    titleId: string,
+    status: LibraryStatus,
+    replaceable: readonly LibraryStatus[],
+  ): Promise<void>;
+  insertProgress(
+    userId: string,
+    batchId: string,
+    rows: readonly {
+      titleId: string;
+      episodeId: string;
+      watchedAt: Date | null;
+    }[],
+  ): Promise<void>;
+  insertEvents(
+    userId: string,
+    batchId: string,
+    source: "import_tvtime" | "import_letterboxd",
+    events: readonly NewImportEvent[],
+  ): Promise<void>;
+  // A nota existente vence: só preenche quem não tem. Devolve as chaves
+  // (`ep:<episódio>` ou `mv:<título>`) das notas que criou de fato, para o
+  // histórico só marcar com a nota o que o desfazer pode apagar.
+  insertRatingsIfAbsent(
+    userId: string,
+    rows: readonly NewImportRating[],
+  ): Promise<Set<string>>;
+
+  insertPending(
+    userId: string,
+    batchId: string,
+    rows: readonly NewImportPending[],
+  ): Promise<void>;
+  listPending(
+    userId: string,
+    batchId: string,
+    resolution: ImportUnmatchedResolution,
+  ): Promise<ImportPendingRow[]>;
+  findPending(userId: string, id: string): Promise<ImportPendingRow | null>;
+  setPendingResolution(
+    userId: string,
+    id: string,
+    resolution: ImportUnmatchedResolution,
+  ): Promise<void>;
+
+  // Desfaz o lote inteiro e devolve quantos registros apagou. Não toca no
+  // que a pessoa já tinha antes nem no que fez depois fora do lote.
+  undoBatch(userId: string, batchId: string): Promise<number>;
+}

@@ -1,16 +1,43 @@
 "use server";
 
-import { importItemsBatchSchema } from "@/contracts/import";
+import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import {
+  importApplyInputSchema,
+  importFinishInputSchema,
+  importItemsBatchSchema,
+  importPreviewInputSchema,
+  importResolveInputSchema,
+  importUndoInputSchema,
+} from "@/contracts/import";
+import {
+  commitImport,
+  finishImport,
+  pickCandidate,
+  prepareTargets,
+  previewImport,
+  resolvedFromPending,
+  splitEntries,
+  undoImport,
+  type ImportApplyResult,
+  type ImportCounts,
+  type ImportErrorCode,
+} from "@/domain/import/apply";
+import type { ImportConflicts } from "@/domain/import/plan";
+import type { ImportBatchRow, ImportPendingRow } from "@/domain/import/ports";
 import { matchImportItems, type MatchResult } from "@/domain/import/match";
 import { fail, ok, type Result } from "@/domain/result";
 import { createCatalogDeps } from "@/infra/catalog";
+import { withUser } from "@/infra/db/client";
+import { createImportRepository } from "@/infra/db/import-repository";
+import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
 // (o arquivo bruto nunca chega aqui), casa com o catálogo e devolve o
-// resultado para a prévia. Não grava nada: gravar é da #223. Funcionalidade
+// resultado para a prévia. `matchImportBatch` não grava nada; a gravação (#223) vem mais abaixo. Funcionalidade
 // em acesso antecipado (chave `importacao`).
 const IMPORT_FEATURE_KEY = "importacao";
 
@@ -56,4 +83,281 @@ export async function matchImportBatch(
       "O catálogo está indisponível. Tente de novo em instantes.",
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Gravação (#223). O navegador manda os itens de volta com o resultado do
+// casamento, em lotes. Nada é gravado antes de `applyImportBatch`; a prévia só
+// lê. O catálogo é preparado fora da transação do usuário (rede do provedor).
+
+type ImportWriteError =
+  | ImportErrorCode
+  | "UNAUTHENTICATED"
+  | "FEATURE_DISABLED"
+  | "RATE_LIMITED";
+
+const noteCatalogFailure = (error: unknown) =>
+  console.error("Falha ao atualizar o cache do catálogo:", error);
+
+function catalogForImport() {
+  return createCatalogDeps((task) =>
+    after(async () => {
+      try {
+        await task();
+      } catch (error) {
+        noteCatalogFailure(error);
+      }
+    }),
+  );
+}
+
+async function guard(): Promise<
+  Result<
+    NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>,
+    ImportWriteError
+  >
+> {
+  const user = await getCurrentUser();
+  if (!user)
+    return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
+  if (!(await featureEnabled(IMPORT_FEATURE_KEY))) {
+    return fail("FEATURE_DISABLED", "Funcionalidade indisponível.");
+  }
+  return ok(user);
+}
+
+function importDeps(tx: Parameters<Parameters<typeof withUser>[1]>[0]) {
+  return {
+    imports: createImportRepository(tx),
+    library: createLibraryRepository(tx),
+    now: () => new Date(),
+  };
+}
+
+function revalidateLibrary() {
+  revalidatePath("/titulo/[id]", "page");
+  revalidatePath("/seguintes");
+  revalidatePath("/biblioteca");
+}
+
+export async function previewImportBatch(
+  input: unknown,
+): Promise<
+  Result<ImportCounts & { conflicts: ImportConflicts }, ImportWriteError>
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  const parsed = importPreviewInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Lote inválido.");
+  if (!checkRate(user.id, Date.now()).allowed) {
+    return fail(
+      "RATE_LIMITED",
+      "Muitas requisições. Tente de novo em instantes.",
+    );
+  }
+  const split = splitEntries(parsed.data.entries);
+  if (!split.ok) return split;
+  const catalog = catalogForImport();
+  const prepared = await prepareTargets(catalog, split.value.resolved, false);
+  if (!prepared.ok) return prepared;
+  const counts = await withUser(user.claims, (tx) =>
+    previewImport(
+      importDeps(tx),
+      { id: user.id },
+      prepared.value.prepared,
+      split.value.pending.length,
+      split.value.skipped,
+    ),
+  );
+  return ok(counts);
+}
+
+export async function applyImportBatch(
+  input: unknown,
+): Promise<Result<ImportApplyResult, ImportWriteError>> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  const parsed = importApplyInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Lote inválido.");
+  if (!checkRate(user.id, Date.now()).allowed) {
+    return fail(
+      "RATE_LIMITED",
+      "Muitas requisições. Tente de novo em instantes.",
+    );
+  }
+  const split = splitEntries(parsed.data.entries);
+  if (!split.ok) return split;
+  const prepared = await prepareTargets(
+    catalogForImport(),
+    split.value.resolved,
+    true,
+  );
+  if (!prepared.ok) return prepared;
+  const result = await withUser(user.claims, (tx) =>
+    commitImport(
+      importDeps(tx),
+      { id: user.id },
+      {
+        batchId: parsed.data.batchId,
+        source: parsed.data.source,
+        fileFormat: parsed.data.fileFormat,
+        prepared: prepared.value.prepared,
+        pending: [...split.value.pending, ...prepared.value.pending],
+        skipped: split.value.skipped,
+      },
+    ),
+  );
+  if (result.ok) revalidateLibrary();
+  return result;
+}
+
+export async function finishImportBatch(
+  input: unknown,
+): Promise<Result<{ batchId: string }, ImportWriteError>> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const parsed = importFinishInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
+  const user = g.value;
+  return withUser(user.claims, (tx) =>
+    finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+  );
+}
+
+export async function undoImportBatch(
+  input: unknown,
+): Promise<Result<{ removed: number }, ImportWriteError>> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const parsed = importUndoInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
+  const user = g.value;
+  const result = await withUser(user.claims, (tx) =>
+    undoImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+  );
+  if (result.ok) revalidateLibrary();
+  return result;
+}
+
+// Leitura para a tela: histórico de lotes e a fila de pendências de um lote.
+export async function listImportBatches(): Promise<
+  Result<ImportBatchRow[], ImportWriteError>
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  return ok(
+    await withUser(user.claims, (tx) =>
+      createImportRepository(tx).listBatches(user.id, 50),
+    ),
+  );
+}
+
+export async function listImportPending(
+  batchId: unknown,
+): Promise<Result<ImportPendingRow[], ImportWriteError>> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const id = importUndoInputSchema.safeParse({ batchId });
+  if (!id.success) return fail("INVALID_INPUT", "Importação inválida.");
+  const user = g.value;
+  return ok(
+    await withUser(user.claims, (tx) =>
+      createImportRepository(tx).listPending(
+        user.id,
+        id.data.batchId,
+        "pending",
+      ),
+    ),
+  );
+}
+
+// Confirmar (grava o item com o candidato escolhido) ou ignorar uma pendência.
+export async function resolveImportPending(
+  input: unknown,
+): Promise<Result<{ resolved: "confirmed" | "ignored" }, ImportWriteError>> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  const parsed = importResolveInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Pendência inválida.");
+  if (!checkRate(user.id, Date.now()).allowed) {
+    return fail(
+      "RATE_LIMITED",
+      "Muitas requisições. Tente de novo em instantes.",
+    );
+  }
+  const { id, action, ref } = parsed.data;
+
+  // Lê a pendência fora da escrita só para saber o que buscar no catálogo.
+  const row = await withUser(user.claims, (tx) =>
+    createImportRepository(tx).findPending(user.id, id),
+  );
+  if (!row) return fail("PENDING_NOT_FOUND", "Pendência não encontrada.");
+  if (row.resolution !== "pending") {
+    return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+  }
+
+  if (action === "ignore") {
+    await withUser(user.claims, async (tx) => {
+      const imports = createImportRepository(tx);
+      const fresh = await imports.findPending(user.id, id);
+      if (fresh?.resolution !== "pending") return;
+      await imports.setPendingResolution(user.id, id, "ignored");
+      await imports.addBatchCounts(user.id, row.batchId, {
+        imported: 0,
+        merged: 0,
+        ignored: 1,
+        unmatched: 0,
+      });
+    });
+    return ok({ resolved: "ignored" });
+  }
+
+  const chosen = pickCandidate(row, ref);
+  if (!chosen) {
+    return fail("NO_CANDIDATE", "Escolha um dos títulos sugeridos.");
+  }
+  const prepared = await prepareTargets(
+    catalogForImport(),
+    [resolvedFromPending(row, chosen)],
+    true,
+  );
+  if (!prepared.ok) return prepared;
+  if (prepared.value.pending.length > 0) {
+    return fail("NOT_FOUND", "O catálogo não conhece esse título.");
+  }
+  const result = await withUser(user.claims, async (tx) => {
+    const deps = importDeps(tx);
+    const fresh = await deps.imports.findPending(user.id, id);
+    if (fresh?.resolution !== "pending") {
+      return fail(
+        "PENDING_RESOLVED" as const,
+        "Esta pendência já foi resolvida.",
+      );
+    }
+    const batch = await deps.imports.lockBatch(user.id, row.batchId);
+    if (!batch)
+      return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
+    const committed = await commitImport(
+      deps,
+      { id: user.id },
+      {
+        batchId: row.batchId,
+        source: batch.source as "tvtime" | "letterboxd",
+        fileFormat: batch.fileFormat,
+        prepared: prepared.value.prepared,
+        pending: [],
+        skipped: 0,
+        recordPending: false,
+      },
+    );
+    if (!committed.ok) return committed;
+    await deps.imports.setPendingResolution(user.id, id, "confirmed");
+    return ok({ resolved: "confirmed" as const });
+  });
+  if (result.ok) revalidateLibrary();
+  return result;
 }
