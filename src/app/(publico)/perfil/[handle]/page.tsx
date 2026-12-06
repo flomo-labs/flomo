@@ -305,7 +305,7 @@ async function StatsList({
   // temporadas); a partir de md ocupam a linha toda em 5 colunas.
   return (
     <section aria-label={label}>
-      <ScrollHintRow>
+      <ScrollHintRow bleed>
         <dl className="flex gap-3 md:grid md:grid-cols-5">
           {items.map(({ key, name, value }) => (
             <Card

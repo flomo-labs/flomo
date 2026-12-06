@@ -36,7 +36,6 @@ import { computeSeasonProgress } from "@/domain/library/season-progress";
 import { todayIn } from "@/domain/library/watch-date";
 import { sharePreview } from "@/lib/share-preview";
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
 
 // Metadados e página leem o mesmo título: uma consulta por requisição (e, com
 // o cache do Next, nem isso: o título fica em memória por algumas horas).
@@ -407,13 +406,11 @@ async function Episodes({
     return <p className="text-muted-foreground">{t("noEpisodes")}</p>;
   }
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className="flex flex-col divide-y divide-border">
       {list.map((episode) => (
-        <Card
+        <li
           key={episode.id}
-          render={<li />}
-          padding="lg"
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 [&>*:not(:first-child):not(button)]:mt-3"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-4 first:pt-1 last:pb-1 [&>*:not(:first-child):not(button)]:mt-3"
         >
           <div className="col-span-2 flex min-w-0 flex-col gap-2">
             <p className="font-medium break-words">
@@ -467,7 +464,7 @@ async function Episodes({
               />
             </Suspense>
           </div>
-        </Card>
+        </li>
       ))}
     </ol>
   );

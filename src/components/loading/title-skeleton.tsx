@@ -62,18 +62,13 @@ function SeasonHeaderSkeleton() {
 // Só as linhas de episódio (a faixa de temporadas já está na tela).
 export function EpisodeListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <ul aria-hidden className="flex flex-col gap-2">
+    <ul aria-hidden className="flex flex-col divide-y divide-border">
       {Array.from({ length: count }, (_, i) => (
-        <Card
-          key={i}
-          render={<li />}
-          padding="lg"
-          className="flex flex-col gap-2"
-        >
+        <li key={i} className="flex flex-col gap-2 py-4 first:pt-1 last:pb-1">
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-3 w-24" />
-        </Card>
+        </li>
       ))}
     </ul>
   );

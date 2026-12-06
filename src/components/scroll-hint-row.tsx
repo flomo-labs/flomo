@@ -17,10 +17,14 @@ export function ScrollHintRow({
   children,
   as: Tag = "div",
   ariaLabel,
+  bleed = false,
 }: {
   children: ReactNode;
   as?: "div" | "nav";
   ariaLabel?: string;
+  // Folga vertical no celular para a sombra dos cartões não ser cortada pelo
+  // `overflow` da rolagem (a margem negativa mantém o espaçamento da página).
+  bleed?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -63,7 +67,10 @@ export function ScrollHintRow({
         ref={ref as React.RefObject<HTMLDivElement>}
         aria-label={ariaLabel}
         onScroll={update}
-        className="overflow-x-auto px-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] md:overflow-visible md:px-0"
+        className={cn(
+          "overflow-x-auto px-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] md:overflow-visible md:px-0",
+          bleed && "-my-5 py-5 md:my-0 md:py-0",
+        )}
       >
         {children}
       </Tag>
