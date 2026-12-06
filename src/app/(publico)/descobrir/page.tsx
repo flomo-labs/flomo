@@ -17,7 +17,11 @@ import {
   DISCOVER_SORTS,
   DISCOVER_YEAR_BANDS,
 } from "@/contracts/catalog";
-import { hasGridFilters, parseDiscoverParams } from "@/lib/discover-url";
+import {
+  currentYearLimit,
+  hasGridFilters,
+  parseDiscoverParams,
+} from "@/lib/discover-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Discover");
@@ -106,7 +110,11 @@ async function DiscoverBody({
 
   return (
     <DiscoverCountProvider>
-      <DiscoverFilterBar state={state} labels={labels} />
+      <DiscoverFilterBar
+        state={state}
+        labels={labels}
+        maxYear={currentYearLimit()}
+      />
       {grid ? (
         <DiscoverGrid state={state} />
       ) : (

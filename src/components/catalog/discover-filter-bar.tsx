@@ -39,7 +39,6 @@ import {
   type ShelfProviderId,
 } from "@/contracts/catalog";
 import {
-  currentYearLimit,
   discoverHref,
   type DiscoverMedia,
   hasAnyFilter,
@@ -108,9 +107,14 @@ export function activeSheetFilters(state: DiscoverState): number {
 export function DiscoverFilterBar({
   state: urlState,
   labels,
+  maxYear,
 }: {
   state: DiscoverState;
   labels: DiscoverFilterLabels;
+  // Limite do ano exato, calculado no servidor: ler o relógio aqui, na
+  // renderização do componente de cliente, dispara o aviso do Next sobre
+  // `new Date()` na pré-renderização.
+  maxYear: number;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -190,7 +194,7 @@ export function DiscoverFilterBar({
           year={state.year ?? null}
           exactLabel={labels.yearExact}
           minYear={DISCOVER_MIN_YEAR}
-          maxYear={currentYearLimit()}
+          maxYear={maxYear}
           onChange={({ band, year }) =>
             go({
               yearBand: (band ?? undefined) as DiscoverYearBand | undefined,
