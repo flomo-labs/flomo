@@ -34,13 +34,15 @@ export function letterboxdRating(v: string | undefined): number | null {
   return half >= 1 && half <= 10 ? half : null;
 }
 
-// `Watched Date` do diário é só o dia; vira meia-noite UTC com precisão "dia".
+// `Watched Date` do diário é só o dia; vira meio-dia UTC com precisão "dia"
+// (como o resto do app, para o fuso de Brasília não mudar o dia).
 function dayToIso(v: string | undefined, now: Date): string | null {
   if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
-  const d = new Date(`${v}T00:00:00Z`);
+  const d = new Date(`${v}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return null;
-  if (d.getUTCFullYear() < 1900 || d.getTime() > now.getTime()) return null;
-  return d.toISOString();
+  if (d.getUTCFullYear() < 1900 || d.getTime() > now.getTime() + 86_400_000)
+    return null;
+  return (d.getTime() > now.getTime() ? now : d).toISOString();
 }
 
 export function parseLetterboxd(input: ParseLetterboxdInput): {
@@ -64,13 +66,17 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
     if (b && r) ratings.set(keyOf(b.title, b.year), r);
   }
 
-  // A nota é do filme, não da visualização: quem não está em `ratings.csv`
-  // usa a nota de qualquer entrada do diário.
+  // A nota é do filme, não da visualização: vale a de `ratings.csv` (a atual);
+  // sem ela, a da entrada mais recente do diário.
+  const diaryRatings = new Map<string, { date: string; rating: number }>();
   for (const row of input.diaryCsv ? parseCsv(input.diaryCsv) : []) {
     const b = base(row);
     const r = letterboxdRating(row.Rating);
-    const k = b ? keyOf(b.title, b.year) : null;
-    if (k && r && !ratings.has(k)) ratings.set(k, r);
+    if (!b || !r) continue;
+    const k = keyOf(b.title, b.year);
+    const date = row["Watched Date"] ?? "";
+    const cur = diaryRatings.get(k);
+    if (!cur || date > cur.date) diaryRatings.set(k, { date, rating: r });
   }
 
   const movies: ImportMovieItem[] = [];
@@ -78,10 +84,11 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
     row: Row,
     watched: boolean,
     watchedAt: string | null,
-    rating: string | undefined,
+    countSkip = true,
   ) => {
-    const b = base(row, true);
+    const b = base(row, countSkip);
     if (!b) return;
+    const k = keyOf(b.title, b.year);
     movies.push({
       kind: "movie",
       imdb: null,
@@ -94,9 +101,7 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
       watchedAt,
       precision: watchedAt ? "day" : "unknown",
       halfStars: watched
-        ? (letterboxdRating(rating) ??
-          ratings.get(keyOf(b.title, b.year)) ??
-          null)
+        ? (ratings.get(k) ?? diaryRatings.get(k)?.rating ?? null)
         : null,
     });
   };
@@ -104,25 +109,29 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
   // Diário: data real de visualização. Reassistido repete o filme: fica a mais
   // antiga (um registro só).
   for (const row of input.diaryCsv ? parseCsv(input.diaryCsv) : []) {
-    push(row, true, dayToIso(row["Watched Date"], input.now), row.Rating);
+    // Sem nome o filme também aparece em `watched.csv`: conta uma vez só.
+    push(
+      row,
+      true,
+      dayToIso(row["Watched Date"], input.now),
+      !input.watchedCsv,
+    );
   }
   // Vistos sem entrada no diário entram sem data (a `Date` é a da marcação).
   for (const row of input.watchedCsv ? parseCsv(input.watchedCsv) : []) {
-    push(row, true, null, undefined);
+    push(row, true, null);
   }
   for (const row of input.watchlistCsv ? parseCsv(input.watchlistCsv) : []) {
-    push(row, false, null, undefined);
+    push(row, false, null);
   }
 
   // Um registro por filme; o visto vence a vontade de ver, e com data vence
   // sem data.
+  const watchedKeys = new Set(
+    movies.filter((m) => m.watched).map((m) => keyOf(m.title, m.year)),
+  );
   const merged = dedupe(
-    movies.filter((m, _i, all) => {
-      if (m.watched) return true;
-      return !all.some(
-        (o) => o.watched && keyOf(o.title, o.year) === keyOf(m.title, m.year),
-      );
-    }),
+    movies.filter((m) => m.watched || !watchedKeys.has(keyOf(m.title, m.year))),
     (m) => `${keyOf(m.title, m.year)}:${m.watched}`,
   );
   return { items: merged, stats: { moviesSkipped } };

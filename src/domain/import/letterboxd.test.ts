@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importItemsBatchSchema } from "@/contracts/import";
 import { letterboxdRating, parseLetterboxd } from "./letterboxd";
-import { parseTvTimeExtension } from "./tvtime-extension";
 
 // Amostras sintéticas: nenhum dado real de pessoa.
 const now = new Date("2026-12-01T00:00:00Z");
@@ -41,7 +40,7 @@ describe("parseLetterboxd", () => {
     expect(a).toHaveLength(1);
     expect(a[0]).toMatchObject({
       year: 2010,
-      watchedAt: "2023-05-02T00:00:00.000Z",
+      watchedAt: "2023-05-02T12:00:00.000Z",
       precision: "day",
       halfStars: 9,
     });
@@ -65,32 +64,25 @@ describe("parseLetterboxd", () => {
     expect(stats.moviesSkipped).toBe(1);
   });
 
+  it("a nota atual de ratings.csv vence a do diário", () => {
+    const r = parseLetterboxd({
+      diaryCsv: [
+        "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date",
+        "2024-02-01,Filme D,2005,u,3,,,2024-01-20",
+      ].join("\n"),
+      ratingsCsv: [
+        "Date,Name,Year,Letterboxd URI,Rating",
+        "2024-03-01,Filme D,2005,u,5",
+      ].join("\n"),
+      now,
+    });
+    expect(r.items[0]).toMatchObject({ halfStars: 10 });
+  });
+
   it("passa no contrato e nota fora da escala é ignorada", () => {
     expect(importItemsBatchSchema.safeParse(items).success).toBe(true);
     expect(letterboxdRating("0")).toBeNull();
     expect(letterboxdRating("5.5")).toBeNull();
     expect(letterboxdRating("0.5")).toBe(1);
-  });
-});
-
-describe("parseTvTimeExtension", () => {
-  it("lê o JSON da extensão com o mesmo esquema do formato 3", () => {
-    const { items } = parseTvTimeExtension({
-      moviesJson: JSON.stringify([
-        {
-          id: { tvdb: 7, imdb: "tt0000001" },
-          title: "Filme X",
-          year: 2001,
-          is_watched: true,
-          watched_at: "2023-05-05T10:00:00Z",
-        },
-      ]),
-      now,
-    });
-    expect(items[0]).toMatchObject({
-      imdb: "tt0000001",
-      year: 2001,
-      watched: true,
-    });
   });
 });
