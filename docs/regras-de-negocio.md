@@ -89,6 +89,16 @@ Modelo de dados; os parsers (#222), os conflitos (#223) e a tela (#224) vêm dep
 - **Desfazer o lote:** `watch_events`, `user_episode_progress` e `user_titles` guardam o lote que os criou (`import_batch_id`), então desfazer remove só o que o lote criou, sem tocar no que a pessoa já tinha.
 - **Sem duplicar:** cada registro do histórico importado (`watch_events`) tem uma chave de origem (`external_ref`), única por pessoa; reimportar o mesmo item não grava de novo. Registros fora de importação não têm chave e seguem podendo repetir (rever). Biblioteca e progresso já são únicos pela chave primária deles; reimportar não os recria, e a regra de qual lote fica ligado a eles é da #223. [`src/infra/db/schema/library.ts`](../src/infra/db/schema/library.ts)
 
+### Leitura dos arquivos e casamento com o catálogo (#222, formato 3 do TV Time)
+
+- **Leitura no navegador:** o arquivo é aberto e lido na máquina da pessoa; ao servidor chegam só itens normalizados (série, episódio visto, filme), em lotes de até 100. Credenciais, dispositivo, amigos, comentários e dados pessoais do arquivo nunca são lidos. [`src/domain/import/tvtime-format3.ts`](../src/domain/import/tvtime-format3.ts), [`src/contracts/import.ts`](../src/contracts/import.ts)
+- **Só a própria conta, em acesso antecipado:** a ação do servidor exige login e a funcionalidade `importacao` liberada; nada é gravado nesta etapa, só se devolve o resultado do casamento para a prévia. [`src/app/_import/actions.ts`](../src/app/_import/actions.ts)
+- **Estado da série:** `not_started_yet` e `towatch` viram Quero ver; `watch_later` vira Pausado; `stopped` vira Abandonado; os demais não mudam o estado.
+- **Nota:** só filme e episódio assistidos recebem nota; série nunca. A nota de 1 a 10 do TV Time é a mesma escala de meias estrelas do Flomo (10 = 5 estrelas). Filme na vontade de ver (e ainda não visto) vira Quero ver.
+- **Datas:** a data do arquivo é a do clique. Cinco ou mais episódios no mesmo minuto, ou cinco ou mais filmes no mesmo dia, viram "sem data"; data sem fuso vale como UTC; data inválida, futura ou anterior a 1900 vira "sem data". Reassistidos são um registro só (repetido no arquivo, fica o de data mais antiga). [`src/domain/import/dates.ts`](../src/domain/import/dates.ts)
+- **Casamento:** série pelo id do TheTVDB; episódio pelo id do episódio e, se não achar, por série, temporada e número; filme pelo IMDb, depois pelo TheTVDB, depois pelo nome (sem acento, caixa nem pontuação). Com ano no arquivo, título igual com outro ano não casa. [`src/domain/import/match.ts`](../src/domain/import/match.ts)
+- **Nunca um filme errado em silêncio:** vários títulos iguais são desempatados pelo ano de lançamento quando o arquivo traz data real; sem desempate, vão para a fila de revisão com o mais popular pré-selecionado, e a pessoa confirma. Sem nenhum igual, vão para a fila sem pré-seleção. Episódio que não casa vai para a fila; especial (temporada 0) que não casa é ignorado sem entrar na fila.
+
 ## Acesso antecipado (#449)
 
 Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem está no programa de acesso antecipado, com a mesma conta e os mesmos dados de produção; depois da janela de testes, a todos. Não há selo nem etiqueta para o usuário.

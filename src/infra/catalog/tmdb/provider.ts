@@ -248,6 +248,39 @@ export function mapSearch(data: unknown, mediaType?: MediaType): SearchPage {
   };
 }
 
+const findResultSchema = z.object({
+  movie_results: z.array(z.looseObject({ id: z.number() })).default([]),
+  tv_results: z.array(z.looseObject({ id: z.number() })).default([]),
+  tv_episode_results: z
+    .array(
+      z.looseObject({
+        show_id: z.number(),
+        season_number: z.number(),
+        episode_number: z.number(),
+      }),
+    )
+    .default([]),
+});
+
+export function mapFind(data: unknown) {
+  const raw = parse(findResultSchema, data, "find");
+  return {
+    movies: raw.movie_results.map((r) => ({
+      mediaType: "movie" as const,
+      externalId: String(r.id),
+    })),
+    series: raw.tv_results.map((r) => ({
+      mediaType: "tv" as const,
+      externalId: String(r.id),
+    })),
+    episodes: raw.tv_episode_results.map((r) => ({
+      show: { mediaType: "tv" as const, externalId: String(r.show_id) },
+      season: r.season_number,
+      number: r.episode_number,
+    })),
+  };
+}
+
 // Novelas: séries com o gênero Soap ou a palavra-chave "telenovela", só dos
 // países em que a classificação tem alta certeza (Brasil, América Latina de
 // língua espanhola, Portugal e Espanha). Fora dessa lista o Soap traz
@@ -676,6 +709,15 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
   }
 
   return {
+    async findByExternalId(source, id) {
+      // `/find` por id do TheTVDB ou do IMDb (importação de histórico).
+      const data = await client.get(`find/${encodeURIComponent(id)}`, {
+        external_source: source,
+      });
+      if (data === null) return { movies: [], series: [], episodes: [] };
+      return mapFind(data);
+    },
+
     async search(query, page, locale, mediaType) {
       const data = await client.get(`search/${mediaType ?? "multi"}`, {
         query,

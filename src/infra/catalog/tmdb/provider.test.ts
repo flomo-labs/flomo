@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CatalogUnavailableError } from "@/domain/catalog/ports";
 import type { TmdbClient } from "./client";
 import {
+  mapFind,
   createTmdbProvider,
   mapMovie,
   mapSearch,
@@ -95,6 +96,27 @@ function season(n: number) {
     ],
   };
 }
+
+describe("mapFind", () => {
+  it("traduz filmes, séries e episódios achados por id externo", () => {
+    expect(
+      mapFind({
+        movie_results: [{ id: 1 }],
+        tv_results: [{ id: 2 }],
+        tv_episode_results: [
+          { show_id: 3, season_number: 1, episode_number: 4 },
+        ],
+      }),
+    ).toEqual({
+      movies: [{ mediaType: "movie", externalId: "1" }],
+      series: [{ mediaType: "tv", externalId: "2" }],
+      episodes: [
+        { show: { mediaType: "tv", externalId: "3" }, season: 1, number: 4 },
+      ],
+    });
+    expect(mapFind({})).toEqual({ movies: [], series: [], episodes: [] });
+  });
+});
 
 describe("mapSearch", () => {
   it("traz filmes e séries com os campos usados e ignora pessoas e itens malformados", () => {
