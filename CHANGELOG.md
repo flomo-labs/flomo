@@ -14,6 +14,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Alterado
 
 - Página do título: as temporadas e os episódios carregam com uma leitura só no banco e o cliente do banco deixou de enfileirar consultas na mesma conexão (o pooler do Supabase as deixava presas desde a atualização do driver), para séries longas não deixarem a página presa em "Carregando…" (#527).
+- Página do título: os textos do bloco de comentários (formulário, avisos, "Carregar mais", denúncia) vão uma vez só para todas as temporadas e episódios, em vez de repetidos em cada episódio; numa temporada de 300 episódios a página fica cerca de 15% menor, sem mudança no que aparece.
 
 - Interno: alturas e tamanhos de controles (calendário, avatar, menus, navegações e botões) passam a usar os tokens `control*` e `touch`, sem mudança visual; um teste barra os tamanhos soltos (#513).
 - Prateleiras e grades de pôsteres (Descobrir, Biblioteca, perfil) mostram mais pôsteres por linha em telas largas: 6 colunas a partir de 1024px, aproveitando a página mais larga. "Em alta" e "Nos cinemas" passam a trazer 12 títulos (antes 10), para fechar as linhas em 3, 4 e 6 colunas. No celular, cada lista mostra 6 títulos e tocar no título (com uma seta ao lado) abre o resto da lista sem sair da página (#512).
