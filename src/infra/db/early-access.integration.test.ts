@@ -56,6 +56,17 @@ async function habilitada(
   return (rows[0] as { ok: boolean }).ok;
 }
 
+// Funcionalidades cadastradas por migration (ex.: `importacao`, 0048) e o
+// registro de auditoria que o cadastro gera: estes testes contam linhas a
+// partir de uma tabela vazia, então limpam isso dentro da transação (desfeita).
+async function semFuncionalidadesDeFabrica(
+  tx: Parameters<Parameters<typeof inRollback>[0]>[0],
+) {
+  // Apagar a funcionalidade também audita; a auditoria vai por último.
+  await tx.execute(sql`delete from early_access_features`);
+  await tx.execute(sql`delete from early_access_audit`);
+}
+
 describe("acesso antecipado: papéis e decisão", () => {
   it("só quem tem papel admin é administrador; a pessoa comum lê só o próprio papel", () =>
     inRollback(async (tx) => {
@@ -123,6 +134,7 @@ describe("acesso antecipado: papéis e decisão", () => {
 
   it("a pessoa comum não lê nem grava funcionalidades; admin sim", () =>
     inRollback(async (tx) => {
+      await semFuncionalidadesDeFabrica(tx);
       const adm = await admin(tx);
       const comum = await createUser(tx);
       await asUser(tx, adm, (utx) =>
@@ -325,6 +337,7 @@ describe("acesso antecipado: membros, pedidos e códigos", () => {
 
   it("auditoria: registra quem liberou, decidiu e desativou; só admin lê", () =>
     inRollback(async (tx) => {
+      await semFuncionalidadesDeFabrica(tx);
       const adm = await admin(tx);
       const alvo = await createUser(tx);
       const comum = await createUser(tx);
@@ -491,6 +504,7 @@ describe("acesso antecipado: ajustes da 0044", () => {
 
   it("e-mail sem conta deixa registro de auditoria sem o e-mail", () =>
     inRollback(async (tx) => {
+      await semFuncionalidadesDeFabrica(tx);
       const adm = await admin(tx);
       await asUser(tx, adm, (utx) =>
         utx.execute(
@@ -586,6 +600,7 @@ describe("acesso antecipado: liberação por e-mail e ajustes", () => {
 
   it("auditoria registra mudança de estado e não registra remoção por exclusão de conta", () =>
     inRollback(async (tx) => {
+      await semFuncionalidadesDeFabrica(tx);
       const adm = await admin(tx);
       const membro = await createUser(tx);
       await asUser(tx, adm, (utx) =>
