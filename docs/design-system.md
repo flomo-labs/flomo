@@ -144,7 +144,9 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 
 **Controles** em quatro tamanhos, por token de espaçamento: `control-xs` 28 (compacto), `control-sm` 32, `control` 36 (padrão: `Button`, `Input`, `Select`) e `control-lg` 40 (principais), e `touch` 44 com `pointer-coarse` (`h-touch`). Ícones em 16, 20 e 24px (`size-4`, `size-5`, `size-6`).
 
-**Em transição (fase de navegação, fora da Fase 0):** mais pôsteres por prateleira na página mais larga e a barra inferior do celular evoluindo para a navegação flutuante.
+**Grade de pôsteres** (`POSTER_GRID_CLASS` em `src/components/catalog/poster-grid.ts`, usada por Descobrir, prateleiras, Biblioteca, perfil e seus esqueletos): `gap-3`, **3 colunas** no celular, **5** a partir de 640px e **6** a partir de 1024px. Na página de 75rem o pôster fica com cerca de 180px (como ficava com 5 colunas em 60rem); de 640 a 1023px varia de 105 a 180px. Não há rolagem horizontal nas prateleiras: são grades que quebram em linhas. A prévia da Biblioteca no perfil mostra 6 pôsteres numa linha a partir de 640px (e 3 no celular).
+
+**Em transição (fase de navegação, fora da Fase 0):** a barra inferior do celular evoluindo para a navegação flutuante.
 
 ### Movimento
 - Movimento: respeitar `prefers-reduced-motion` (onda dos pôsteres da landing e chuvisco da TV vazia param). Regra global em `globals.css`: com "reduzir movimento", toda animação e transição (diálogos, menus, dicas, hover) vira instantânea; não precisa de `motion-safe:` em componente novo.

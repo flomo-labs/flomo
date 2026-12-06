@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { Poster } from "@/components/catalog/poster";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchItem } from "@/domain/catalog/types";
@@ -16,7 +17,7 @@ export async function Shelf({
 }) {
   const t = await getTranslations("Title");
   return (
-    <ol className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+    <ol className={POSTER_GRID_CLASS}>
       {items.map((item, index) => (
         <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
           <Link
@@ -59,8 +60,11 @@ export async function Shelf({
 
 export function ShelfSkeleton() {
   return (
-    <div aria-hidden className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-      {Array.from({ length: 5 }, (_, i) => (
+    <div
+      aria-hidden
+      className={`${POSTER_GRID_CLASS} max-lg:[&>*:nth-child(n+6)]:hidden`}
+    >
+      {Array.from({ length: 6 }, (_, i) => (
         <Skeleton key={i} className="aspect-[2/3] rounded-poster" />
       ))}
     </div>
