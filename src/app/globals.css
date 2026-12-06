@@ -16,6 +16,7 @@
   --color-field-border: var(--field-border);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-nav-surface: var(--nav-surface);
   --color-accent-text: var(--accent-text);
   --color-success-text: var(--success-text);
   --shadow-card: var(--elevation-card);
@@ -193,6 +194,8 @@
   --foreground: oklch(0.18 0.004 20);
   --surface: oklch(1 0 0);
   --surface-raised: oklch(0.925 0.004 20);
+  /* Fundo da navegação flutuante (translúcido, sem desfoque). */
+  --nav-surface: oklch(1 0 0 / 88%);
   --muted-foreground: oklch(0.48 0 0);
   /* Marca (variante G): `primary` é o preenchimento (texto branco por cima);
      `accent-text` é a marca como texto ou ícone. */
@@ -237,6 +240,7 @@
   --foreground: oklch(0.985 0 0);
   --surface: oklch(0.19 0.004 20);
   --surface-raised: oklch(0.28 0.004 20);
+  --nav-surface: oklch(0.22 0.004 20 / 88%);
   --muted-foreground: oklch(0.708 0 0);
   --primary: oklch(0.56 0.22 5);
   --primary-foreground: oklch(1 0 0);
@@ -256,6 +260,16 @@
   --elevation-card: 0 0 0 0 transparent;
   --elevation-1: 0 2px 8px oklch(0 0 0 / 40%);
   --elevation-2: 0 12px 32px oklch(0 0 0 / 60%), 0 4px 12px oklch(0 0 0 / 40%);
+}
+
+/* "Reduzir transparência": a navegação flutuante fica opaca. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nav-surface: oklch(1 0 0);
+  }
+  .dark {
+    --nav-surface: oklch(0.22 0.004 20);
+  }
 }
 
 @layer base {
@@ -289,11 +303,11 @@
   }
 }
 
-/* Celular logado: a barra inferior (4rem) é fixa; reserva o espaço dela no fim
-   da página, depois do rodapé. */
+/* Celular logado: a navegação flutuante (3.5rem + 0.75rem de margem + folga)
+   é fixa; reserva o espaço dela no fim da página, depois do rodapé. */
 @media (max-width: 47.99rem) {
   body:has([data-bottom-nav]) {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
 
