@@ -25,7 +25,9 @@ type Option<T extends string> = {
 
 // Filtro em pílula: trilha cinza arredondada, opção ativa preenchida em
 // magenta com texto branco. A pílula magenta é um indicador que desliza até a
-// opção escolhida (sem animação com `prefers-reduced-motion`). A escolha vive
+// opção escolhida (sem animação com `prefers-reduced-motion`). O foco do
+// teclado aparece como anel na trilha, não na opção: o anel da opção ocuparia
+// a folga de 3px entre a pílula e a trilha. A escolha vive
 // em quem usa (estado da tela), este componente só desenha e avisa a troca.
 // Com `compactOnMobile`, abaixo de `md` vira um `Select` com as mesmas opções
 // (para filtros com muitas opções, que não cabem na largura do celular).
@@ -51,7 +53,10 @@ export function SegmentedControl<T extends string>({
         if (option) onChange(option.value);
       }}
     >
-      <TabsList aria-label={ariaLabel} className="relative rounded-full">
+      <TabsList
+        aria-label={ariaLabel}
+        className="relative rounded-full has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+      >
         {/* Posição e largura da opção ativa vêm da Base UI em variáveis CSS. */}
         <TabsPrimitive.Indicator
           renderBeforeHydration
@@ -63,7 +68,7 @@ export function SegmentedControl<T extends string>({
               key={o.value}
               value={o.value}
               disabled={o.disabled}
-              className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none!"
+              className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none!"
             >
               {o.label}
             </TabsTrigger>
