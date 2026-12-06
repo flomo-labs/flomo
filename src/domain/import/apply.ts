@@ -344,11 +344,20 @@ async function snapshotOf(
   const movieIds = targets.flatMap((t) =>
     t.kind === "movie" && t.titleId ? [t.titleId] : [],
   );
-  const [watchedEpisodeIds, watchedMovieTitleIds, library] = await Promise.all([
-    deps.imports.findWatchedEpisodeIds(userId, episodeIds),
-    deps.imports.findWatchedMovieTitleIds(userId, movieIds),
-    deps.imports.findLibraryEntries(userId, titleIds),
-  ]);
+  // Uma consulta de cada vez, nunca em paralelo: `commitImport` roda numa
+  // transação (o `withUser` da borda), e numa transação o postgres.js manda as
+  // consultas simultâneas em fila na mesma conexão, mesmo com
+  // `max_pipeline: 1` (que só vale fora de transação). O Supavisor anterior à
+  // 2.10 não responde a consultas em fila e a gravação ficaria presa (#527).
+  const watchedEpisodeIds = await deps.imports.findWatchedEpisodeIds(
+    userId,
+    episodeIds,
+  );
+  const watchedMovieTitleIds = await deps.imports.findWatchedMovieTitleIds(
+    userId,
+    movieIds,
+  );
+  const library = await deps.imports.findLibraryEntries(userId, titleIds);
   return { watchedEpisodeIds, watchedMovieTitleIds, library };
 }
 

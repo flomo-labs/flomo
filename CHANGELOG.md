@@ -23,6 +23,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Corrigido
 
 - A página do título não cai mais quando o banco demora a responder ao ler os episódios de uma temporada (aconteceu logo depois de comentar): ela abre sem os episódios daquela temporada e o erro é registrado no Sentry (#516).
+- Importação: gravar um lote não fica mais preso no pooler do banco; as consultas que conferem o que já está na biblioteca rodam uma de cada vez dentro da transação, em vez de em paralelo (#527).
 
 ### Para quem desenvolve
 
