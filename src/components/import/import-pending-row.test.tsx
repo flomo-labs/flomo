@@ -64,6 +64,33 @@ describe("ImportPendingRow", () => {
     });
   });
 
+  it("mostra o título original quando difere do traduzido, e pôster quando há", () => {
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending({
+            candidates: [
+              {
+                ref: { mediaType: "movie", externalId: "1" },
+                title: "A Chegada",
+                originalTitle: "Arrival",
+                posterPath: "/abc.jpg",
+                releaseDate: "2016-11-10",
+              },
+              cand("2", "Arrival"),
+            ],
+            preselected: null,
+          })}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+        />
+      </ul>,
+    );
+    expect(screen.getByText("Título original: Arrival")).toBeDefined();
+    expect(screen.getAllByText(/Título original/)).toHaveLength(1);
+  });
+
   it("sem candidatos só dá para ignorar", async () => {
     const onIgnore = vi.fn();
     render(

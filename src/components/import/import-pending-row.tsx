@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Poster } from "@/components/catalog/poster";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -55,12 +56,38 @@ export function ImportPendingRow({
         >
           {pending.candidates.map((c) => {
             const id = `${name}-${refKey(c.ref)}`;
+            const original =
+              c.originalTitle && c.originalTitle !== c.title
+                ? c.originalTitle
+                : null;
             return (
-              <div key={refKey(c.ref)} className="flex items-center gap-2">
-                <RadioGroupItem id={id} value={refKey(c.ref)} />
-                <Label htmlFor={id} className="font-normal break-words">
-                  {c.title}
-                  {c.releaseDate ? ` (${c.releaseDate.slice(0, 4)})` : ""}
+              <div key={refKey(c.ref)} className="flex items-start gap-3">
+                <RadioGroupItem
+                  id={id}
+                  value={refKey(c.ref)}
+                  className="mt-1"
+                />
+                <Label
+                  htmlFor={id}
+                  className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 font-normal"
+                >
+                  <Poster
+                    path={c.posterPath ?? null}
+                    size="w92"
+                    alt=""
+                    className="w-12 shrink-0"
+                  />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="font-medium break-words">
+                      {c.title}
+                      {c.releaseDate ? ` (${c.releaseDate.slice(0, 4)})` : ""}
+                    </span>
+                    {original ? (
+                      <span className="text-xs text-muted-foreground break-words">
+                        Título original: {original}
+                      </span>
+                    ) : null}
+                  </span>
                 </Label>
               </div>
             );
