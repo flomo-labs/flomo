@@ -69,7 +69,11 @@ afterEach(() => {
 describe("DiscoverFilterBar", () => {
   it("o primeiro filtro cria uma entrada no histórico", async () => {
     render(
-      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
     );
     await userEvent.click(
       screen.getByRole("combobox", { name: "Tipo de título" }),
@@ -85,7 +89,11 @@ describe("DiscoverFilterBar", () => {
 
   it("oferece Novelas e Animes e leva o tipo para a URL", async () => {
     render(
-      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
     );
     await userEvent.click(
       screen.getByRole("combobox", { name: "Tipo de título" }),
@@ -106,6 +114,7 @@ describe("DiscoverFilterBar", () => {
       <DiscoverFilterBar
         state={parseDiscoverParams({ tipo: "series", pagina: "3" })}
         labels={labels}
+        maxYear={2027}
       />,
     );
     await userEvent.click(
@@ -122,13 +131,18 @@ describe("DiscoverFilterBar", () => {
 
   it("Limpar só aparece com filtro e volta à URL limpa", async () => {
     const { rerender } = render(
-      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
     );
     expect(screen.queryByRole("button", { name: "Limpar" })).toBeNull();
     rerender(
       <DiscoverFilterBar
         state={parseDiscoverParams({ servico: "8" })}
         labels={labels}
+        maxYear={2027}
       />,
     );
     await userEvent.click(screen.getByRole("button", { name: "Limpar" }));
@@ -140,6 +154,7 @@ describe("DiscoverFilterBar", () => {
       <DiscoverFilterBar
         state={parseDiscoverParams({ servico: "8" })}
         labels={labels}
+        maxYear={2027}
       />,
     );
     const field = screen.getByLabelText("Ano exato");
@@ -157,6 +172,7 @@ describe("DiscoverFilterBar", () => {
       <DiscoverFilterBar
         state={parseDiscoverParams({ tipo: "series" })}
         labels={labels}
+        maxYear={2027}
       />,
     );
     expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
@@ -168,6 +184,7 @@ describe("DiscoverFilterBar", () => {
           nota: "4",
         })}
         labels={labels}
+        maxYear={2027}
       />,
     );
     expect(screen.getByRole("button", { name: "Filtros · 3" })).toBeTruthy();
@@ -175,7 +192,11 @@ describe("DiscoverFilterBar", () => {
 
   it("a folha reaproveita os controles, aplica pela URL e fecha em 'Ver resultados'", async () => {
     render(
-      <DiscoverFilterBar state={parseDiscoverParams({})} labels={labels} />,
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
     );
     await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
     const dialog = await screen.findByRole("dialog");
