@@ -32,9 +32,9 @@ export type ParseStats = {
 };
 
 // Limites do contrato (src/contracts/import.ts): fora deles o item é pulado.
-const MAX_ID = 2_000_000_000;
-const MAX_SEASON = 1000;
-const MAX_EPISODE = 100_000;
+export const MAX_ID = 2_000_000_000;
+export const MAX_SEASON = 1000;
+export const MAX_EPISODE = 100_000;
 
 type Obj = Record<string, unknown>;
 
@@ -64,14 +64,14 @@ function asList(json: string): Obj[] {
   return (list as unknown[]).filter(isObj);
 }
 
-function posInt(v: unknown): number | null {
+export function posInt(v: unknown): number | null {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && Number.isInteger(n) && n > 0 && n <= MAX_ID
     ? n
     : null;
 }
 
-function nonNegInt(v: unknown, max: number): number | null {
+export function nonNegInt(v: unknown, max: number): number | null {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= max
     ? n
@@ -85,7 +85,7 @@ function imdbId(v: unknown): string | null {
     : null;
 }
 
-function title(v: unknown): string | null {
+export function title(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== ""
     ? v.trim().slice(0, 300)
     : null;
@@ -162,7 +162,7 @@ function readActivity(csv: string | undefined): Activity {
   return a;
 }
 
-function dedupe<T extends { watchedAt: string | null }>(
+export function dedupe<T extends { watchedAt: string | null }>(
   items: T[],
   key: (item: T) => string,
 ): T[] {
