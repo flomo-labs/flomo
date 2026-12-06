@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
         {/* Posição e largura da opção ativa vêm da Base UI em variáveis CSS. */}
         <TabsPrimitive.Indicator
           renderBeforeHydration
-          className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-primary transition-[left,width] duration-300 ease-out motion-reduce:transition-none"
+          className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-primary transition-[left,width] duration-slow ease-out motion-reduce:transition-none"
         />
         {options.map((o) => {
           const trigger = (

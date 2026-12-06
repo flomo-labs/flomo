@@ -46,7 +46,7 @@ export function FeatureStateList({
       {features.map((feature) => (
         <li
           key={feature.key}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
         >
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium break-words">{feature.name}</span>

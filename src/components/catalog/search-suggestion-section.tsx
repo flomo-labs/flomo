@@ -36,9 +36,7 @@ export function SearchSuggestionSection({
   return (
     <section className={cn("[&+&]:mt-1", className)}>
       <div className="flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-1">
-        <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {heading}
-        </h3>
+        <h3 className="text-label-caps text-muted-foreground">{heading}</h3>
         {onSeeAll ? (
           <button
             type="button"

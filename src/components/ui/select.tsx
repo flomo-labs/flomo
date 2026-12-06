@@ -17,7 +17,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "group/select inline-flex h-8 items-center justify-between gap-1.5 rounded-lg border border-field-border bg-field px-2.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11",
+        "group/select inline-flex h-control pointer-coarse:h-touch items-center justify-between gap-1.5 rounded-field border border-field-border bg-field px-2.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-touch",
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ function SelectTrigger({
 // para a seta ficar centrada nos três estados. Sem animação com
 // `prefers-reduced-motion`.
 const CHEVRON_MOTION =
-  "origin-[8px_8px] transition-[rotate,translate] duration-400 ease-in-out motion-reduce:transition-none";
+  "origin-[8px_8px] transition-[rotate,translate] duration-base ease-standard motion-reduce:transition-none";
 
 function SelectChevron() {
   return (
@@ -95,7 +95,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
-        className="isolate z-50 outline-none"
+        className="isolate z-overlay outline-none"
         align={align}
         sideOffset={sideOffset}
         alignItemWithTrigger={false}
@@ -103,7 +103,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "z-50 max-h-[min(18rem,var(--available-height))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none duration-200 ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-top-2 motion-reduce:animate-none",
+            "z-overlay max-h-[min(18rem,var(--available-height))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1 text-popover-foreground shadow-elevation-1 ring-1 ring-foreground/10 outline-none duration-base ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-top-2 motion-reduce:animate-none",
             className,
           )}
           {...props}

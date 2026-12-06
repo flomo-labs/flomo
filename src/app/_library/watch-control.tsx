@@ -197,7 +197,9 @@ export function WatchControl({
           onClick={watched ? () => setChoosing(true) : mark}
           className="col-start-3 row-start-1 row-span-1 sm:row-span-3 size-11 self-center rounded-full"
         >
-          {watched ? <Icon name="check" className="size-5" /> : null}
+          {watched ? (
+            <Icon name="check" className="size-5 animate-confirm" />
+          ) : null}
         </Button>
       ) : null}
       {showBody ? (

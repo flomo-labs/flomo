@@ -68,7 +68,7 @@ export function BlockedList({
         return (
           <li
             key={item.profileId}
-            className="flex flex-wrap items-center gap-3 rounded-card border border-border p-3"
+            className="flex flex-wrap items-center gap-3 rounded-card bg-surface shadow-card p-3"
           >
             <Link
               href={`/@${item.handle}`}

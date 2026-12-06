@@ -40,7 +40,7 @@ export default function SobrePage() {
             </a>
             .
           </p>
-          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+          <p className="rounded-field border border-border p-4 text-sm text-muted-foreground">
             This website uses TMDB and the TMDB APIs but is not endorsed,
             certified, or otherwise approved by TMDB.
           </p>

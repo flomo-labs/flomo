@@ -36,7 +36,7 @@ export async function FollowListPage({
     <div className="flex max-w-reading flex-col gap-6">
       <header className="flex items-center gap-3">
         <BackLink fallbackHref={profilePath(profile.handle)} variant="icon" />
-        <h1 className="text-2xl font-bold break-words">
+        <h1 className="text-page-title break-words">
           {tf(kind === "followers" ? "followersTitle" : "followingTitle")}
         </h1>
       </header>

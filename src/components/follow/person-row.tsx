@@ -27,7 +27,7 @@ export function PersonRow({
 }) {
   const name = person.displayName ?? `@${person.handle}`;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-card border border-border p-3">
+    <li className="flex flex-wrap items-center gap-3 rounded-card bg-surface shadow-card p-3">
       <Link
         href={`/@${person.handle}`}
         className="flex min-w-0 flex-1 items-center gap-3"

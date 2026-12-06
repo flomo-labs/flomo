@@ -14,7 +14,7 @@ export function PosterRowSkeleton({
       {Array.from({ length: count }, (_, i) => (
         <li
           key={i}
-          className="flex gap-4 rounded-card border border-border p-3"
+          className="flex gap-4 rounded-card bg-surface shadow-card p-3"
         >
           <Skeleton className="aspect-[2/3] w-16 shrink-0 rounded-poster sm:w-20" />
           <div className="flex min-w-0 flex-1 flex-col gap-2 py-1">

@@ -82,7 +82,7 @@ export function EmailAuthPanel({
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <Icon name="mail" className="size-8 text-accent-text" />
-        <h1 className="text-2xl font-bold">Confira seu e-mail</h1>
+        <h1 className="text-page-title">Confira seu e-mail</h1>
         <p className="text-sm text-muted-foreground break-words">
           Se <strong className="font-semibold">{email}</strong> puder ser usado,
           enviamos um link para ativar a conta. Abra o link para continuar.
@@ -118,7 +118,7 @@ export function EmailAuthPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{TITLES[mode]}</h1>
+      <h1 className="text-page-title">{TITLES[mode]}</h1>
       <SegmentedControl
         value={mode}
         onChange={(next) => {

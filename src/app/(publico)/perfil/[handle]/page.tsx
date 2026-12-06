@@ -107,7 +107,7 @@ async function ProfileContent({
           </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-2xl font-bold break-words">{name}</h1>
+          <h1 className="text-page-title break-words">{name}</h1>
           <p className="text-muted-foreground break-words">@{profile.handle}</p>
           {isBlocked ? null : (
             <FollowCounts
@@ -309,7 +309,7 @@ async function StatsList({
           {items.map(({ key, name, value }) => (
             <div
               key={key}
-              className="flex min-w-32 shrink-0 flex-col-reverse rounded-card border border-border p-3 md:min-w-0"
+              className="flex min-w-32 shrink-0 flex-col-reverse rounded-card bg-surface shadow-card p-3 md:min-w-0"
             >
               <dt className="text-sm whitespace-nowrap text-muted-foreground">
                 {name}

@@ -5,7 +5,7 @@ export function RouteProgress() {
   return (
     <div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-primary/20"
+      className="fixed inset-x-0 top-0 z-toast h-1 overflow-hidden bg-primary/20"
     >
       <div className="route-progress-bar h-full w-1/3 bg-primary" />
     </div>

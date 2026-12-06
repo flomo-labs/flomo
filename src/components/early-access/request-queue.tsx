@@ -48,7 +48,7 @@ export function RequestQueue({
         return (
           <li
             key={item.userId}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
           >
             <PersonIdentity profile={item.profile} fallbackName={name} />
             <span className="flex gap-2">

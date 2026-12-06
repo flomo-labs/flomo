@@ -320,7 +320,7 @@ export function DiscoverFilterBar({
               {r.node}
             </div>
           ))}
-          <DialogFooter className="sticky bottom-0 z-10 mt-2 bg-popover">
+          <DialogFooter className="sticky bottom-0 z-sticky mt-2 bg-popover">
             <Button className="h-11 w-full" onClick={() => setSheetOpen(false)}>
               {applyLabel}
             </Button>

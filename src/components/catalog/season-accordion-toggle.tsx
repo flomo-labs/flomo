@@ -31,7 +31,7 @@ export function SeasonAccordionToggle({
       onClick={() =>
         startTransition(() => router.replace(href, { scroll: false }))
       }
-      className="rounded-lg text-left outline-none before:absolute before:inset-0 before:rounded-lg focus-visible:before:ring-3 focus-visible:before:ring-ring/50"
+      className="rounded-field text-left outline-none before:absolute before:inset-0 before:rounded-field focus-visible:before:ring-3 focus-visible:before:ring-ring/50"
     >
       {children}
     </button>

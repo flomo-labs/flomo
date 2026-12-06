@@ -21,7 +21,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
     <nav
       aria-label="Navegação principal"
       data-bottom-nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-nav border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="flex h-16 items-stretch justify-around">
         {items.map((item) => {
@@ -35,7 +35,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               />
               <span
                 className={cn(
-                  "text-[0.625rem]",
+                  "text-nav-label",
                   active ? "font-semibold" : "font-medium",
                 )}
               >

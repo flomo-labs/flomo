@@ -37,7 +37,7 @@ async function EarlyAccessAdmin() {
   const labels = t.raw("admin") as AdminLabels;
   return (
     <>
-      <h1 className="text-2xl font-bold">{labels.pageTitle}</h1>
+      <h1 className="text-page-title">{labels.pageTitle}</h1>
       <SettingsSection
         title={labels.featuresTitle}
         description={labels.featuresDescription}

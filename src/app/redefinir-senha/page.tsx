@@ -50,7 +50,7 @@ async function ResetPasswordContent() {
   return (
     <div className="flex flex-col items-start gap-3" role="status">
       <Icon name="mail" className="size-8 text-accent-text" />
-      <h1 className="text-2xl font-bold">Link vencido ou já usado</h1>
+      <h1 className="text-page-title">Link vencido ou já usado</h1>
       <p className="text-sm text-muted-foreground">
         Peça um link novo e abra-o no mesmo navegador em que fez o pedido.
       </p>

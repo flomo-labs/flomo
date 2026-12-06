@@ -113,7 +113,7 @@ export function InviteCodeManager({
       {newCode ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-muted/40 p-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-muted/50 p-3"
         >
           <span className="flex flex-col">
             <span className="text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export function InviteCodeManager({
             return (
               <li
                 key={code.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">

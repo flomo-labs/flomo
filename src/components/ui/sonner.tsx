@@ -58,11 +58,11 @@ function Toaster(props: ToasterProps) {
       }
       toastOptions={{
         classNames: {
-          toast: "font-sans text-sm shadow-lg",
+          toast: "font-sans text-sm shadow-elevation-2",
           // "Desfazer" e afins: pílula translúcida branca sobre o verde (ou
           // o magenta) do aviso, em vez do botão escuro padrão do Sonner.
           actionButton:
-            "rounded-full! bg-white/20! px-3! font-medium! text-white! hover:bg-white/30!",
+            "rounded-full! bg-white/10! px-3! font-medium! text-white! hover:bg-white/20!",
         },
       }}
       {...props}

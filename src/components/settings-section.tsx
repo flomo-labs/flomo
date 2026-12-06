@@ -19,8 +19,8 @@ export function SettingsSection({
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 rounded-card border border-border p-5",
-        destructive && "border-destructive/40",
+        "flex flex-col gap-4 rounded-card bg-surface shadow-card p-5",
+        destructive && "ring-1 ring-destructive/50",
         className,
       )}
     >

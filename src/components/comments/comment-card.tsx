@@ -65,7 +65,7 @@ export function CommentCard({
   );
 
   return (
-    <article className="flex flex-col gap-3 rounded-card border border-border p-3">
+    <article className="flex flex-col gap-3 rounded-card bg-surface shadow-card p-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {author ? (
           <Link
