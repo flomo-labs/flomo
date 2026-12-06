@@ -20,6 +20,8 @@ export type SourceGuide = {
   steps: string[];
   accepts: string[];
   link?: { href: string; label: string };
+  // Aviso do que o Flomo não lê do arquivo.
+  privacy?: string;
 };
 
 export const SOURCE_GUIDES: Record<ImportSourceId, SourceGuide> = {
@@ -53,9 +55,11 @@ export const SOURCE_GUIDES: Record<ImportSourceId, SourceGuide> = {
   suitetv: {
     intro: "Séries e filmes que você viu, parou ou quer ver.",
     steps: [
-      "No Suite TV, abra Perfil e escolha Exportar meus dados.",
+      "No Suite TV, abra Perfil, escolha Exportar meus dados e toque em Preparar minha exportação. Ele gera um arquivo .zip.",
       "Escolha o arquivo .zip aqui, sem abrir nem descompactar.",
     ],
     accepts: ["Exportação do Suite TV (.zip)", "shows.ndjson e movies.ndjson"],
+    privacy:
+      "O Flomo não lê o seu perfil, os comentários nem as imagens do arquivo.",
   },
 };
