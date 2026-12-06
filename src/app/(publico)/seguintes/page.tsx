@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function SeguintesPage() {
 
 async function Heading() {
   const t = await getTranslations("Following");
-  return <h1 className="text-page-title">{t("title")}</h1>;
+  return <PageHeader title={t("title")} />;
 }
 
 async function Body() {

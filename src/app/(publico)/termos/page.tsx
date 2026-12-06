@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { ContactInfo } from "@/components/contact-info";
 import { BackLink } from "@/components/back-link";
@@ -15,12 +16,10 @@ export default function TermosPage() {
     <>
       <BackLink />
       <Prose>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-page-title">Termos de uso</h1>
-          <p className="text-sm text-muted-foreground">
-            Última atualização: {LEGAL_UPDATED_AT}
-          </p>
-        </div>
+        <PageHeader
+          title="Termos de uso"
+          description={`Última atualização: ${LEGAL_UPDATED_AT}`}
+        />
 
         <p>
           Ao criar uma conta ou usar o Flomo, você concorda com estes termos. Se
@@ -29,17 +28,17 @@ export default function TermosPage() {
 
         <ProseSection title="Quem pode usar">
           <p>
-            O Flomo está em fase de testes e só pode ser usado por pessoas com 18
-            anos ou mais. Ao entrar, você declara ter essa idade. Podemos encerrar
-            contas que não cumpram essa regra.
+            O Flomo está em fase de testes e só pode ser usado por pessoas com
+            18 anos ou mais. Ao entrar, você declara ter essa idade. Podemos
+            encerrar contas que não cumpram essa regra.
           </p>
         </ProseSection>
 
         <ProseSection title="Sua conta">
           <p>
             O acesso é feito com a sua conta Google. Você é responsável pelo que
-            acontece na sua conta e deve nos avisar se achar que ela foi usada por
-            outra pessoa.
+            acontece na sua conta e deve nos avisar se achar que ela foi usada
+            por outra pessoa.
           </p>
         </ProseSection>
 
@@ -74,9 +73,9 @@ export default function TermosPage() {
         <ProseSection title="Fase de testes">
           <p>
             O serviço é oferecido como está, sem garantia de disponibilidade, e
-            pode mudar, ficar fora do ar ou ser encerrado. Dados da fase de testes
-            podem ser apagados. Não nos responsabilizamos por perdas que a lei não
-            nos obrigue a assumir.
+            pode mudar, ficar fora do ar ou ser encerrado. Dados da fase de
+            testes podem ser apagados. Não nos responsabilizamos por perdas que
+            a lei não nos obrigue a assumir.
           </p>
         </ProseSection>
 

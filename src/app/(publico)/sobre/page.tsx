@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
@@ -15,7 +16,7 @@ export default function SobrePage() {
     <>
       <BackLink />
       <Prose>
-        <h1 className="text-page-title">Sobre o Flomo</h1>
+        <PageHeader title="Sobre o Flomo" />
         <div className="flex flex-col gap-3">
           <p>
             O Flomo é um lugar para acompanhar filmes e séries, saber qual é o

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
@@ -35,7 +36,7 @@ export function LibraryPage({ type }: { type: LibraryType }) {
 
 async function Heading() {
   const t = await getTranslations("LibraryPage");
-  return <h1 className="text-page-title">{t("title")}</h1>;
+  return <PageHeader title={t("title")} />;
 }
 
 async function Body({ type }: { type: LibraryType }) {
