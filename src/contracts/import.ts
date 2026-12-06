@@ -80,7 +80,9 @@ const candidateSchema = z.object({
 });
 export const IMPORT_MAX_CANDIDATES = 5;
 
-export const importMatchSchema = z.discriminatedUnion("status", [
+// União simples (não `discriminatedUnion("status")`): três variantes têm
+// `status: "matched"` e o zod 4 recusa discriminante repetido no primeiro parse.
+export const importMatchSchema = z.union([
   z.object({
     status: z.literal("matched"),
     kind: z.literal("series"),
