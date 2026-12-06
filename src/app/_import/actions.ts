@@ -310,7 +310,7 @@ export async function resolveImportPending(
         imported: 0,
         merged: 0,
         ignored: 1,
-        unmatched: 0,
+        unmatched: -1,
       });
     });
     return ok({ resolved: "ignored" });
@@ -356,6 +356,12 @@ export async function resolveImportPending(
     );
     if (!committed.ok) return committed;
     await deps.imports.setPendingResolution(user.id, id, "confirmed");
+    await deps.imports.addBatchCounts(user.id, row.batchId, {
+      imported: 0,
+      merged: 0,
+      ignored: 0,
+      unmatched: -1,
+    });
     return ok({ resolved: "confirmed" as const });
   });
   if (result.ok) revalidateLibrary();

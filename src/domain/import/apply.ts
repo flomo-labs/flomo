@@ -81,15 +81,19 @@ function pendingFrom(
   reason: "no_match" | "ambiguous",
   match: Extract<ImportMatch, { status: "unmatched" }> | null,
 ): NewImportPending {
-  const candidates = (match?.candidates ?? []).map((c) => ({
-    ref: c.ref,
-    title: c.title,
-    releaseDate: c.releaseDate,
-  }));
+  // Sem resultado de casamento (o catálogo não tinha o título ou o episódio),
+  // o título já casado vira o único candidato: dá para confirmar depois.
+  const candidates = match
+    ? match.candidates.map((c) => ({
+        ref: c.ref,
+        title: c.title,
+        releaseDate: c.releaseDate,
+      }))
+    : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];
   const base = {
     reason,
     candidates,
-    preselected: match?.preselected ?? null,
+    preselected: match ? match.preselected : refOf(r),
     watchedAt: null as Date | null,
     watchedAtPrecision: null as ImportPendingRow["watchedAtPrecision"],
     ratingHalfStars: null as number | null,
@@ -184,6 +188,13 @@ export function splitEntries(
       return fail("INVALID_INPUT", "Item e casamento não combinam.");
     }
     if (match.status === "skipped") {
+      out.skipped += 1;
+    } else if (
+      match.status === "unmatched" &&
+      item.kind === "series" &&
+      item.state === null
+    ) {
+      // Série sem estado nem episódios no arquivo: não há o que gravar.
       out.skipped += 1;
     } else if (match.status === "unmatched") {
       out.pending.push(
@@ -377,7 +388,8 @@ export type CommitParams = {
   pending: readonly NewImportPending[];
   skipped: number;
   // `false` na confirmação de uma pendência: se o item ainda não existe no
-  // catálogo, a pessoa fica sabendo, em vez de a fila ganhar outra linha.
+  // catálogo, a pessoa fica sabendo, em vez de a fila ganhar outra linha. Só a
+  // confirmação grava em lote já concluído.
   recordPending?: boolean;
 };
 
@@ -406,6 +418,9 @@ export async function commitImport(
     if (!batch) return fail("BATCH_NOT_FOUND", "Importação não encontrada.");
     if (batch.status === "undone") {
       return fail("BATCH_UNDONE", "Esta importação foi desfeita.");
+    }
+    if (batch.status !== "applying" && params.recordPending !== false) {
+      return fail("BATCH_CLOSED", "Esta importação já foi concluída.");
     }
     if (batch.source !== params.source) {
       return fail("INVALID_INPUT", "Origem diferente da do lote.");

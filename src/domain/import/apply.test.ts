@@ -337,6 +337,54 @@ describe("commitImport", () => {
   });
 });
 
+describe("lote concluído e pendências sem casamento", () => {
+  it("lote concluído só aceita a confirmação de pendência", async () => {
+    const closed = fakeImports({
+      lockBatch: vi.fn(async () => batchRow({ status: "applied" })),
+    });
+    const a = await commitImport(
+      deps(closed.repo),
+      USER,
+      params({ batchId: "b1" }),
+    );
+    expect(!a.ok && a.error.code).toBe("BATCH_CLOSED");
+    const b = await commitImport(
+      deps(closed.repo),
+      USER,
+      params({ batchId: "b1", recordPending: false }),
+    );
+    expect(b.ok).toBe(true);
+  });
+
+  it("episódio fora do catálogo vira pendência confirmável (candidato = série casada)", async () => {
+    const { repo, calls } = fakeImports({
+      findEpisodeIds: vi.fn(async () => new Map()),
+    });
+    await commitImport(deps(repo), USER, params());
+    expect(calls.pending[0]).toMatchObject({
+      preselected: SHOW,
+      candidates: [{ ref: SHOW, title: "Game of Thrones" }],
+    });
+  });
+
+  it("série sem estado que não casou não vai para a fila", () => {
+    const r = splitEntries([
+      {
+        item: { kind: "series", tvdb: 1, title: "X", state: null },
+        match: {
+          status: "unmatched",
+          kind: "series",
+          reason: "no_match",
+          candidates: [],
+          preselected: null,
+        },
+      },
+    ]);
+    expect(r.ok && r.value.pending).toEqual([]);
+    expect(r.ok && r.value.skipped).toBe(1);
+  });
+});
+
 describe("previewImport", () => {
   it("só lê: nada é gravado", async () => {
     const { repo, calls } = fakeImports({
