@@ -15,6 +15,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Cores: o rosa de destaque passa para uma variante mais viva, e textos e ícones de marca (links, "Ver tudo", item ativo, estrelas) usam um tom próprio com contraste adequado nos dois temas. A borda dos campos ficou mais visível (#462).
 
+### Corrigido
+
+- A página do título não cai mais quando o banco demora a responder ao ler os episódios de uma temporada (aconteceu logo depois de comentar): ela abre sem os episódios daquela temporada e o erro é registrado no Sentry (#516).
+
 ### Para quem desenvolve
 
 - Tokens de cor nos dois temas em `globals.css` (`surface`, `surface-raised`, `accent-text`, `success-text`, `field`, `field-border`, `shadow-card`); `primary` é só preenchimento, texto de marca usa `accent-text`; `sidebar-*` e `chart-*` saíram; componentes sem `dark:` solto. `src/app/globals-contrast.test.ts` confere os contrastes lendo o CSS (#462).

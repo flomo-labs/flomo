@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { after } from "next/server";
 import type {
   CatalogDiscoverInput,
@@ -6,6 +7,8 @@ import type {
   CatalogSearchInput,
   ShelfInput,
 } from "@/contracts/catalog";
+import { fail } from "@/domain/result";
+import { CATALOG_UNAVAILABLE_MESSAGE } from "@/domain/catalog/search-catalog";
 import { discoverCatalog as discoverCatalogUseCase } from "@/domain/catalog/discover-catalog";
 import { listShelf as listShelfUseCase } from "@/domain/catalog/list-shelf";
 import { searchCatalog as searchCatalogUseCase } from "@/domain/catalog/search-catalog";
@@ -49,8 +52,21 @@ export function getTitleByRef(ref: CatalogRefInput) {
   return getTitleByRefUseCase(deps(), ref);
 }
 
-export function listSeasonEpisodes(titleId: string, seasonNumber: number) {
-  return listSeasonEpisodesUseCase(deps(), { titleId, seasonNumber });
+// Se a leitura no banco falhar (por exemplo, timeout), devolve falha em vez de
+// lançar: a página do título abre sem os episódios daquela temporada em vez de
+// cair inteira. Como o erro fica tratado, o Next não o reporta sozinho; vai
+// para o Sentry daqui.
+export async function listSeasonEpisodes(
+  titleId: string,
+  seasonNumber: number,
+) {
+  try {
+    return await listSeasonEpisodesUseCase(deps(), { titleId, seasonNumber });
+  } catch (error) {
+    console.error("Falha ao ler os episódios da temporada:", error);
+    Sentry.captureException(error);
+    return fail("CATALOG_UNAVAILABLE", CATALOG_UNAVAILABLE_MESSAGE);
+  }
 }
 
 export function getWatchProviders(titleId: string) {
