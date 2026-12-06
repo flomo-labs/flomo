@@ -81,7 +81,7 @@ export function EmailAuthPanel({
   if (signUpState.confirmationSent && dismissed !== signUpState) {
     return (
       <div className="flex flex-col items-start gap-3" role="status">
-        <Icon name="mail" className="size-8 text-primary" />
+        <Icon name="mail" className="size-8 text-accent-text" />
         <h1 className="text-2xl font-bold">Confira seu e-mail</h1>
         <p className="text-sm text-muted-foreground break-words">
           Se <strong className="font-semibold">{email}</strong> puder ser usado,

@@ -8,8 +8,8 @@ import { Icon } from "@/components/icon";
 // branco, verde (`success`) no sucesso e magenta nos demais. No desktop fica
 // no canto inferior direito; no celular, no alto, logo abaixo do cabeçalho
 // (h-16), porque embaixo ficaria sobre a barra de navegação. O Sonner anuncia
-// o texto ao leitor de tela e respeita `prefers-reduced-motion`. Base do
-// shadcn sem `next-themes`: o app tem tema único, escuro.
+// o texto ao leitor de tela e respeita `prefers-reduced-motion`. As cores do aviso
+// vêm dos tokens (iguais nos dois temas); a classe `dark` é do <html>.
 const BELOW_HEADER = "4.5rem";
 // Mesmo corte celular/desktop do app (`md`, 48rem).
 const DESKTOP = "(min-width: 48rem)";

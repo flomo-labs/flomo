@@ -70,7 +70,7 @@ export function StarRating({
               box,
               size === "sm"
                 ? "text-muted-foreground"
-                : (starClassName ?? "text-primary"),
+                : (starClassName ?? "text-accent-text"),
             )}
           />
         </span>

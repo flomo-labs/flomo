@@ -73,7 +73,7 @@ export function CommentLikeButton({
         aria-pressed={state.likedByMe}
         aria-label={state.likedByMe ? labels.unlike : labels.like}
         onClick={() => void toggle()}
-        className={state.likedByMe ? "text-primary" : "text-muted-foreground"}
+        className={state.likedByMe ? "text-accent-text" : "text-muted-foreground"}
       >
         <Icon name="heart" filled={state.likedByMe} />
         {state.likeCount > 0 ? <span>{state.likeCount}</span> : null}

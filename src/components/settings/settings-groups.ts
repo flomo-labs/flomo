@@ -19,6 +19,11 @@ export const SETTINGS_GROUPS = [
     description: "Pessoas bloqueadas",
   },
   {
+    href: "/configuracoes/aparencia",
+    label: "Aparência",
+    description: "Tema claro, escuro ou automático",
+  },
+  {
     href: "/configuracoes/acesso-antecipado",
     label: "Acesso antecipado",
     description: "Pedir acesso ou usar um código de convite",

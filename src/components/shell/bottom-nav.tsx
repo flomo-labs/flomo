@@ -45,7 +45,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
           );
           const className = cn(
             "flex h-full min-w-14 flex-col items-center justify-center gap-0.5",
-            active ? "text-sidebar-primary" : "text-muted-foreground",
+            active ? "text-accent-text" : "text-muted-foreground",
           );
           return (
             <li key={item.href} className="flex flex-1">

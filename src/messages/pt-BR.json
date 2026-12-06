@@ -595,5 +595,13 @@
       "failed": "Não foi possível concluir agora. Tente de novo.",
       "close": "Fechar"
     }
+  },
+  "aparencia": {
+    "sectionTitle": "Tema",
+    "sectionDescription": "Escolha como o Flomo aparece neste aparelho. Automático segue o tema do seu sistema.",
+    "ariaLabel": "Tema",
+    "auto": "Automático",
+    "light": "Claro",
+    "dark": "Escuro"
   }
 }

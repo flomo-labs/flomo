@@ -8,10 +8,16 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Tema claro: o Flomo ganha uma versão clara (fundo cinza quente e cartões brancos) além da escura. Em Configurações > Aparência, a escolha é Claro, Escuro ou Automático, e o padrão é seguir o tema do sistema; a escolha fica neste aparelho e vale já na primeira tela, sem piscar (#462, #202).
 - Acesso antecipado, telas: área de administração em `/admin` (só para quem tem cargo) com o estado de cada funcionalidade, as pessoas do programa, os pedidos de acesso e os códigos de convite; e, em Configurações, "Acesso antecipado" para pedir acesso e usar um código de convite. Sem selo no restante do app (#450).
+
+### Alterado
+
+- Cores: o rosa de destaque passa para uma variante mais viva, e textos e ícones de marca (links, "Ver tudo", item ativo, estrelas) usam um tom próprio com contraste adequado nos dois temas. A borda dos campos ficou mais visível (#462).
 
 ### Para quem desenvolve
 
+- Tokens de cor nos dois temas em `globals.css` (`surface`, `surface-raised`, `accent-text`, `success-text`, `field`, `field-border`, `shadow-card`); `primary` é só preenchimento, texto de marca usa `accent-text`; `sidebar-*` e `chart-*` saíram; componentes sem `dark:` solto. `src/app/globals-contrast.test.ts` confere os contrastes lendo o CSS (#462).
 - Migration nova (`0045`, função `app.admin_profile_summaries`: quem administra lê nome, nome de usuário e foto de qualquer perfil, inclusive privado; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` e `pnpm test:integration` antes de mesclar (#450).
 - Acesso antecipado por usuário, camada de back: regra de decisão, contratos, casos de uso e repositório (sem tela nem rota ainda); a funcionalidade nova passa a poder entrar na `main` desligada (#449).
 - Migration nova (`0042`, base do acesso antecipado por usuário: papéis, funcionalidades, programa, pedidos, códigos de convite e auditoria; aditiva, sem uso pela interface ainda); rodar `pnpm db:migrate` no `flomo-dev` antes dos testes de integração. Em produção, o workflow "Migrations (produção)" aplica ao mesclar na `main` (#449).

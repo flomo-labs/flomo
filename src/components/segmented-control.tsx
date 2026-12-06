@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string>({
               key={o.value}
               value={o.value}
               disabled={o.disabled}
-              className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-transparent dark:data-active:text-primary-foreground"
+              className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none"
             >
               {o.label}
             </TabsTrigger>
