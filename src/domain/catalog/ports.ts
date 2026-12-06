@@ -24,7 +24,22 @@ export class CatalogUnavailableError extends Error {
   }
 }
 
+// Id de outro serviço (TheTVDB ou IMDb) e o que o provedor achou para ele.
+// Usado só pela importação de histórico (#222).
+export type ExternalIdSource = "tvdb_id" | "imdb_id";
+export type ExternalIdMatch = {
+  movies: CatalogRef[];
+  series: CatalogRef[];
+  episodes: { show: CatalogRef; season: number; number: number }[];
+};
+
 export interface CatalogProvider {
+  // Títulos e episódios do provedor que têm esse id externo. Listas vazias
+  // quando não há nenhum.
+  findByExternalId(
+    source: ExternalIdSource,
+    id: string,
+  ): Promise<ExternalIdMatch>;
   // Sem `mediaType`, busca filmes e séries juntos.
   search(
     query: string,

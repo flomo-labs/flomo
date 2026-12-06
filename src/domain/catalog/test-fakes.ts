@@ -220,6 +220,11 @@ export function fakeDeps(
 ) {
   const provider: CatalogProvider = {
     search: vi.fn(async () => searchPage()),
+    findByExternalId: vi.fn(async () => ({
+      movies: [],
+      series: [],
+      episodes: [],
+    })),
     discover: vi.fn(async () => searchPage()),
     fetchTitle: vi.fn(async () => providerTitle()),
     fetchShelf: vi.fn(async () => shelfItems()),

@@ -44,6 +44,8 @@ export function createCatalogDeps(
   // O cliente só é criado quando o TMDB é chamado: sem credencial, o que já
   // está no banco continua sendo servido.
   const provider: CatalogProvider = {
+    findByExternalId: (...args) =>
+      createTmdbProvider(getTmdbClient()).findByExternalId(...args),
     search: (...args) => createTmdbProvider(getTmdbClient()).search(...args),
     discover: (...args) =>
       createTmdbProvider(getTmdbClient()).discover(...args),
