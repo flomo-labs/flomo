@@ -2,22 +2,22 @@
 
 Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/components/ui/`, shadcn + Base UI) e os componentes compartilhados (`src/components/`). Tokens, temas, tipografia, ícones, estados e voz do texto estão no arquivo principal.
 
-**Como ler:** cada componente tem "Para quê" e "Detalhes". Os detalhes dos componentes existentes ainda misturam visual e comportamento; cada PR que tocar um componente separa os dois em **Visual** e **Comportamento** nas entradas dele. Regras marcadas "Em transição (#N)" ainda não estão no código; vale o "Hoje".
+**Como ler:** cada componente tem "Para quê" e "Detalhes". `Poster`, `PosterCard` e `PosterRow` já separam **Visual** e **Comportamento**; as demais entradas ainda misturam os dois em "Detalhes". Cada PR que tocar um componente separa as entradas dele. Regras marcadas "Em transição (#N)" ainda não estão no código; vale o "Hoje".
 
-**Entregue (#462, #463) para todos os componentes:** tamanhos de controle, raios nomeados, elevação, camadas, durações e tokens de cor nos dois temas. As entradas abaixo ainda citam `rounded-card border` e tamanhos antigos em alguns pontos; vale o código e `docs/design-system.md`.
+**Entregue (#462, #463) para todos os componentes:** tamanhos de controle (`h-control*`, 28/32/36/40 e 44 no toque), raios nomeados (`rounded-field` 12, `rounded-card` 20, `rounded-sheet` 28, `rounded-poster` 12), elevação (`shadow-card`, `shadow-elevation-1/2`), camadas (`z-sticky/nav/overlay/toast`), durações (`duration-fast/base/slow` = 120/200/350ms) e tokens de cor nos dois temas. **Cartão** = `rounded-card bg-surface shadow-card`, sem borda; borda só em campo, botão `outline` e estado vazio tracejado. Valores soltos (`size-8`, `h-9` em chip) que aparecem abaixo são os que o código ainda usa (#513); em dúvida vale o código e `docs/design-system.md`.
 
 ## Primitivos (`src/components/ui/`, shadcn + Base UI)
-- **Button**: variantes `default` (magenta), `outline`, `secondary`, `ghost`, `destructive` (translúcido), `link`. Tamanhos: `xs` 28, `sm` 32, `default` 36, `lg` 40, `icon`/`icon-xs/sm/lg` (mesmas alturas). No toque vira 44px (`h-touch`). **Todo botão é pílula (`rounded-full`) por padrão, em todos os tamanhos** (#162); não repetir `rounded-full` na tela. Dentro de `button-group` os botões voltam a `rounded-lg`. Ícone dentro: `data-icon="inline-start|inline-end"`.
+- **Button**: variantes `default` (magenta), `outline`, `secondary`, `ghost`, `destructive` (translúcido), `link`. Tamanhos: `xs` 28, `sm` 32, `default` 36, `lg` 40, `icon`/`icon-xs/sm/lg` (mesmas alturas). No toque vira 44px (`h-touch`). **Todo botão é pílula (`rounded-full`) por padrão, em todos os tamanhos** (#162); não repetir `rounded-full` na tela. Dentro de `button-group` os botões voltam a `rounded-field`. Ícone dentro: `data-icon="inline-start|inline-end"`.
 - **Badge**: pílula `h-5`, variantes `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`.
-- **Input / Textarea / Checkbox / RadioGroup / Label**: altura 32, `rounded-lg`, borda `input`, fundo `input/30`, foco com ring 3px, erro via `aria-invalid`.
-- **Tabs**: lista `bg-muted` com `p-[3px]`, altura 32 (50 no toque), gatilho ativo `bg-background` + `shadow-sm` (escuro: `input/30`); variante `line` com sublinhado.
-- **Dialog**: `rounded-card bg-popover`, `max-w-sm`, botão de fechar ("x") `variant="outline"` `icon-sm` (mesmo contorno do Cancelar; #191). **Cabeçalho (#416):** `DialogHeader` é uma grade de duas colunas: o `DialogTitle` à esquerda e, na mesma linha, à direita, as ações do cabeçalho (prop `actions`, ex.: "Limpar" `outline` `sm` `rounded-full`, mesma altura do "x" (28px no mouse, 44px no toque), na folha de filtros do Descobrir) seguidas do "x" de fechar, que o próprio cabeçalho desenha (a linha acompanha a altura de 44px dos botões no toque e o título, `text-lg`, fica centrado nela); a descrição e o que mais vier ficam abaixo, na largura toda. Vale para todo diálogo e bottom sheet; o `DialogContent` só desenha o "x" solto no canto quando não há `DialogHeader`. Botões de editar/excluir registro (`WatchRecordsDialog`): `size-8` no desktop, 44px no toque. No toque, os itens de `DropdownMenuCheckboxItem` (como o gênero do Descobrir) têm `min-h-11`, como os do `Select`. Todo `DialogContent` é **bottom sheet no celular** (abaixo de `sm`: colado na base, largura total, `rounded-t-2xl`, alça no topo que fecha ao arrastar para baixo, respeita a área segura, desliza de baixo) e centralizado de `sm` para cima (#115); sem prop, todos herdam. Altura máxima `90dvh` no celular e `100dvh − 2rem` no desktop, com rolagem própria (teclado aberto, zoom 200%). Rodapé: botões empilhados no celular, em linha no desktop. **Cancelar** é sempre `Button variant="outline"` com `rounded-full` no rodapé.
+- **Input / Textarea / Checkbox / RadioGroup / Label**: altura `h-control` (36; 44 no toque), `rounded-field`, borda `field-border`, fundo `field`, foco com ring 3px, erro via `aria-invalid`.
+- **Tabs**: lista `bg-muted` com `p-[3px]`, `rounded-field`, altura `h-control` (36; 50 no toque), gatilho ativo `bg-field` + `text-foreground`; variante `line` com sublinhado.
+- **Dialog**: `rounded-card bg-popover` (centralizado) e `max-w-sm`, botão de fechar ("x") `variant="outline"` `icon-sm` (mesmo contorno do Cancelar; #191). **Cabeçalho (#416):** `DialogHeader` é uma grade de duas colunas: o `DialogTitle` à esquerda e, na mesma linha, à direita, as ações do cabeçalho (prop `actions`, ex.: "Limpar" `outline` `sm` `rounded-full`, mesma altura do "x" (28px no mouse, 44px no toque), na folha de filtros do Descobrir) seguidas do "x" de fechar, que o próprio cabeçalho desenha (a linha acompanha a altura de 44px dos botões no toque e o título, `text-lg`, fica centrado nela); a descrição e o que mais vier ficam abaixo, na largura toda. Vale para todo diálogo e bottom sheet; o `DialogContent` só desenha o "x" solto no canto quando não há `DialogHeader`. Botões de editar/excluir registro (`WatchRecordsDialog`): `size-8` no desktop, 44px no toque. No toque, os itens de `DropdownMenuCheckboxItem` (como o gênero do Descobrir) têm `min-h-11`, como os do `Select`. Todo `DialogContent` é **bottom sheet no celular** (abaixo de `sm`: colado na base, largura total, `rounded-t-sheet` (28px), alça no topo que fecha ao arrastar para baixo, respeita a área segura, desliza de baixo) e centralizado de `sm` para cima (#115); sem prop, todos herdam. Altura máxima `90dvh` no celular e `100dvh − 2rem` no desktop, com rolagem própria (teclado aberto, zoom 200%). Rodapé: botões empilhados no celular, em linha no desktop. **Cancelar** é sempre `Button variant="outline"` com `rounded-full` no rodapé.
 - **Ação destrutiva sem volta** (`DeleteAccountDialog`, #73): botão `destructive` na página que abre um `Dialog`; o botão de confirmar só habilita depois de digitar uma palavra (o próprio @handle) e fica em `destructive`; se a entrada for antiga, o mesmo diálogo troca para o pedido de nova entrada, conforme as formas de entrar da conta (#200): campo "Senha" + botão `destructive` "Confirmar e continuar" para quem tem e-mail, botão do Google para quem tem Google, e os dois separados por "ou" quando tem ambos.
 - **Listas longas em `Select` e `DropdownMenu`:** o popup tem no máximo 18rem de altura (ou o espaço disponível, o que for menor) e rola por dentro, com barra fina e discreta (`scrollbar-width: thin`, `scrollbar-color` borda sobre transparente, o mesmo da faixa rolável do perfil), não a barra nativa. O filtro de gêneros do Descobrir mostra os itens em duas colunas de `md` para cima (sem rolagem) e uma coluna rolável no celular. Os filtros do Descobrir mostram a escolha na hora (`useOptimistic`), sem esperar o servidor devolver a página.
-- **Select** (#145): Base UI `Select`. Animação (200ms, `ease-out`): o menu abre deslizando de cima, aparecendo e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`) e fecha no caminho inverso; a seta do gatilho (`SelectChevron`, dois traços que se encontram no centro) passa de "v" a "—" e a "^" com o menu aberto (`data-popup-open` do gatilho): cada traço gira 90° em volta do centro, sem mudar a espessura, e o grupo sobe junto para ficar centrado (400ms `ease-in-out`, mais lenta que o menu de propósito, para a passagem por "—" ser vista). Com `prefers-reduced-motion`, sem animação. Gatilho neutro `h-8` (44px no toque) com `chevronDown`; popup `rounded-lg bg-popover`, item `min-h-8` (44px no toque) com check no selecionado. Dentro de um título, o gatilho ganha as classes de pílula magenta (ver "Descobrir" em [`padroes-de-tela.md`](padroes-de-tela.md)).
-- **Toaster** (`ui/sonner.tsx`, #148): avisos rápidos do Sonner, montado uma vez no layout raiz. No desktop (`md+`), canto **inferior** direito, 24px da base e da borda; no celular, no alto, `4.5rem` do topo (abaixo do cabeçalho `h-16`), largura da tela menos 16px de cada lado (embaixo ficaria sobre a barra de navegação). A posição troca por `matchMedia` no mesmo corte `md`. Sucesso (`toast.success`) em **verde** (`success`, texto `success-foreground`); os demais avisos em `primary` (magenta). As cores do aviso são as mesmas nos dois temas. `richColors` ligado (sem ele o Sonner ignora as cores de sucesso), `rounded-card`, `shadow-lg`, ícone `check` preenchido no sucesso. O Sonner anuncia o texto ao leitor de tela e respeita `prefers-reduced-motion`. Chamar com `toast.success(texto, { id })`: o mesmo `id` substitui o aviso em vez de empilhar.
+- **Select** (#145): Base UI `Select`. Animação (`duration-base`, 200ms): o menu abre deslizando de cima, aparecendo e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`) e fecha no caminho inverso; a seta do gatilho (`SelectChevron`, dois traços que se encontram no centro) passa de "v" a "—" e a "^" com o menu aberto (`data-popup-open` do gatilho): cada traço gira 90° em volta do centro, sem mudar a espessura, e o grupo sobe junto para ficar centrado (`duration-base`, `ease-standard`, 200ms, junto com o menu). Com `prefers-reduced-motion`, sem animação. Gatilho neutro `h-control` (36px; 44px no toque) com `chevronDown`; popup `rounded-card bg-popover`, `shadow-elevation-1`, `z-overlay`, item `min-h-8` (44px no toque) com check no selecionado. Dentro de um título, o gatilho ganha as classes de pílula magenta (ver "Descobrir" em [`padroes-de-tela.md`](padroes-de-tela.md)).
+- **Toaster** (`ui/sonner.tsx`, #148): avisos rápidos do Sonner, montado uma vez no layout raiz. No desktop (`md+`), canto **inferior** direito, 24px da base e da borda; no celular, no alto, `4.5rem` do topo (abaixo do cabeçalho `h-16`), largura da tela menos 16px de cada lado (embaixo ficaria sobre a barra de navegação). A posição troca por `matchMedia` no mesmo corte `md`. Sucesso (`toast.success`) em **verde** (`success`, texto `success-foreground`); os demais avisos em `primary` (magenta). As cores do aviso são as mesmas nos dois temas. `richColors` ligado (sem ele o Sonner ignora as cores de sucesso), `rounded-card` (via `--border-radius`), `shadow-elevation-2`, ícone `check` preenchido no sucesso. O Sonner anuncia o texto ao leitor de tela e respeita `prefers-reduced-motion`. Chamar com `toast.success(texto, { id })`: o mesmo `id` substitui o aviso em vez de empilhar.
 - **Spinner** (`ui/spinner.tsx`): indicador de carregamento do shadcn: o mesmo arco do `Loader2Icon` do lucide (que o shadcn usa), desenhado como SVG próprio porque o ícone do projeto é o Ionicons e ele não tem um arco igual; `role="status"` "Carregando", gira só sem `prefers-reduced-motion`. Dentro de `Button` desabilitado, como na documentação do shadcn (`<Button disabled><Spinner />…</Button>`). Usado no `QuickAddButton` e no `QuickMark` (check do Seguintes).
-- **Skeleton**: bloco `motion-safe:animate-pulse bg-muted rounded-lg` (parado com `prefers-reduced-motion`); o formato vem do `className`. Padrão de carregamento em [`padroes-de-tela.md`](padroes-de-tela.md#carregamento-170).
+- **Skeleton**: bloco `motion-safe:animate-pulse bg-muted rounded-field` (parado com `prefers-reduced-motion`); o formato vem do `className`. Padrão de carregamento em [`padroes-de-tela.md`](padroes-de-tela.md#carregamento-170).
 - **DropdownMenu, Tooltip, Avatar, Progress (barra `h-1` `rounded-full`, preenchimento `primary`), Separator**. O `DropdownMenu` (menu da foto e "···" da landing) abre aparecendo, deslizando de cima e crescendo (`fade-in` + `zoom-in-95` + `slide-in-from-top-2`, 200ms `ease-out`) e fecha no caminho inverso. O desfoque do fundo (`backdrop-blur-2xl`) fica **no próprio menu**, não numa camada `before:`: com o menu meio transparente no fade, o navegador ignoraria o desfoque de uma camada interna até o fim e ele "estalaria". `transform-gpu` no menu mantém o fundo numa camada própria, para não piscar no hover dos itens. Sem animação com `prefers-reduced-motion`.
 
 ## Compartilhados (`src/components/`)
@@ -25,17 +25,20 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `Poster`
 
 - **Para quê:** pôster TMDB
-- **Detalhes:** 2:3, `rounded-poster`, `bg-muted` sem imagem; `priority` só no pôster do topo da página do título (elemento do LCP), nunca em listas
+- **Visual:** 2:3, `rounded-poster` (12px), `bg-muted` sem imagem.
+- **Comportamento:** `priority` só no pôster do topo da página do título (elemento do LCP), nunca em listas.
 
 ### `PosterCard`
 
 - **Para quê:** cartão de grade
-- **Detalhes:** pôster + título 2 linhas + complemento; hover `opacity-80`
+- **Visual:** pôster + título em 2 linhas + complemento, sem fundo nem borda.
+- **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`.
 
 ### `PosterRow`
 
 - **Para quê:** linha de título
-- **Detalhes:** pôster 64/80px (`md`) ou 48/56px (`sm`), `rounded-card border p-3`, ação à direita (`trailing`)
+- **Visual:** cartão `rounded-card bg-surface shadow-card p-3` (sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
+- **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
 
 ### `Shelf` / `ShelfSkeleton`
 
@@ -50,12 +53,12 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `PosterRowSkeleton`, `PosterGridSkeleton`, `TitleSkeleton` / `EpisodesSkeleton` / `EpisodeListSkeleton`, `ProfileSkeleton`, `FormSkeleton` (`loading/`)
 
 - **Para quê:** esqueletos por bloco de layout
-- **Detalhes:** copiam borda, espaçamento e largura do componente real (`PosterRow`, grade da Biblioteca, cabeçalho do título, campos `h-control`) para não haver salto de layout; `ShelfSkeleton` segue na prateleira
+- **Detalhes:** copiam fundo e sombra do cartão (`bg-surface shadow-card`), espaçamento e largura do componente real (`PosterRow`, grade da Biblioteca, cabeçalho do título, campos `h-control`; o `FormSkeleton` ainda usa `h-8`, #513) para não haver salto de layout; `ShelfSkeleton` segue na prateleira
 
 ### `RouteProgress` (`loading/`)
 
 - **Para quê:** `loading.tsx` de `configuracoes` (o `(publico)` não tem mais `loading.tsx` genérico, #400)
-- **Detalhes:** barra `h-1` fixa no topo (`z-50`), trecho `primary` que corre sobre trilha `primary/20`; parada e cheia com `prefers-reduced-motion` (`.route-progress-bar` em `globals.css`)
+- **Detalhes:** barra `h-1` fixa no topo (`z-toast`), trecho `primary` que corre sobre trilha `primary/20`; parada e cheia com `prefers-reduced-motion` (`.route-progress-bar` em `globals.css`)
 
 ### `SegmentedControl`
 
@@ -63,7 +66,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - uma opção ativa; estado fica na tela.
   - Trilha `bg-muted` `rounded-full`, ativa em `bg-primary` + `text-primary-foreground` (magenta, texto branco), inativas cinza.
-  - A pílula magenta é um indicador (`Tabs.Indicator` da Base UI) que desliza até a opção escolhida e acompanha a largura dela (0,3 s, `ease-out`; sem animação com `prefers-reduced-motion`).
+  - A pílula magenta é um indicador (`Tabs.Indicator` da Base UI) que desliza até a opção escolhida e acompanha a largura dela (`duration-slow`, 350ms, `ease-out`; sem animação com `prefers-reduced-motion`).
   - Opção pode vir `disabled` com `hint` (tooltip).
   - `compactOnMobile`: abaixo de `md` vira um `Select` (gatilho `rounded-full bg-muted`, menu alinhado à direita) com as mesmas opções, e de `md` para cima segue a pílula; usado no filtro de tipo (Todos, Séries, Filmes, Novelas, Animes) do "Em alta no serviço" e da Biblioteca, que não cabem em 390px.
   - `Tabs` do shadcn continua só como base; telas usam o `SegmentedControl` (#122)
@@ -86,9 +89,9 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** grupos de Configurações: Perfil (preview, nome exibido, bio, privado e nome de usuário), Formas de entrar, Conta
 - **Detalhes:**
-  - cartão `rounded-card border p-5`, `gap-4`, título `h2` `text-lg font-semibold` + frase de apoio `text-sm muted`; cartões separados por `gap-8` (bem mais que o `gap-3` de dentro).
+  - cartão `rounded-card bg-surface shadow-card p-5`, `gap-4`, título `h2` `text-lg font-semibold` + frase de apoio `text-sm muted`; cartões separados por `gap-8` (bem mais que o `gap-3` de dentro).
   - Subtítulos dentro do cartão são `h3` `text-base`, separados por `Separator`.
-  - `destructive` põe borda `border-destructive/40` (Conta, ação sem volta).
+  - `destructive` põe um anel `ring-1 ring-destructive/50` (Conta, ação sem volta).
   - Coluna de Configurações em `max-w-xl` (mais larga que os formulários de `max-w-sm`, para não ficar estreita no desktop).
   - Versão "beta" fica fora, no rodapé
 
@@ -98,27 +101,27 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - `/configuracoes` tem um grupo por rota (`/configuracoes/perfil`: cartão, nome, bio, perfil privado e nome de usuário; `/configuracoes/conta`: formas de entrar, troca de senha e excluir conta; `/configuracoes/privacidade`: pessoas bloqueadas com Desbloquear; `/configuracoes/acesso-antecipado`: pedir acesso e usar código de convite, #450), listados em `settings-groups.ts`.
   - Desktop: coluna `14rem` à esquerda com os grupos (item atual `bg-muted font-medium`, trocar de grupo usa `router.replace`) e conteúdo `max-w-xl` à direita, sob Voltar e `h1`; `/configuracoes` salta para o primeiro grupo.
-  - Celular (`< md`): `/configuracoes` mostra só a lista (linhas `rounded-card border p-4`, nome + frase `text-xs muted` + seta); cada grupo é uma tela, com Voltar para a lista.
+  - Celular (`< md`): `/configuracoes` mostra só a lista (linhas `rounded-card bg-surface shadow-card p-4`, nome + frase `text-xs muted` + seta); cada grupo é uma tela, com Voltar para a lista.
   - Grupo novo = uma entrada em `settings-groups.ts` e uma `page.tsx`
 
 ### `IdentityPreviewCard` (`_profile/identity-preview.tsx`, #256)
 
 - **Para quê:** topo de Configurações, "Você aparece assim"
-- **Detalhes:** bloco `rounded-card bg-muted/40` (dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
+- **Detalhes:** bloco `rounded-card bg-muted/50 p-4` (dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
 
 ### `FollowButton`, `FollowRequests` (`follow/`, #76)
 
 - **Para quê:** perfil de outra pessoa (botão no cabeçalho) e perfil próprio (solicitações pendentes)
 - **Detalhes:**
   - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; clicar nos dois últimos desfaz; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
-  - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com cartões `rounded-card border p-3` (avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
+  - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com linhas de `PersonRow` (`rounded-card bg-surface shadow-card p-3`; avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
 
 ### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity` (`early-access/`, #450)
 
 - **Para quê:** `/admin/acesso-antecipado`, cada um dentro de um `SettingsSection`
 - **Detalhes:**
   - `PersonIdentity`: `Avatar` (foto ou iniciais), nome exibido em `font-medium` e nome de usuário `text-sm muted` abaixo; quem administra vê de qualquer perfil, também privado.
-  - Linhas `rounded-card border p-3` com nome à esquerda e ação à direita (`Select` do estado; `Button` `sm` `outline` Revogar/Recusar/Desativar, `default` Aprovar); avisos por `toast`; vazio em `text-sm muted`; o código recém-criado aparece em bloco `bg-muted/40` com `Copiar` e só nessa tela.
+  - Linhas `rounded-card bg-surface shadow-card p-3` com nome à esquerda e ação à direita (`Select` do estado; `Button` `sm` `outline` Revogar/Recusar/Desativar, `default` Aprovar); avisos por `toast`; vazio em `text-sm muted`; o código recém-criado aparece em bloco `rounded-card bg-muted/50 p-3` com `Copiar` e só nessa tela.
   - Textos vêm de `messages` (`acessoAntecipado.admin`) e entram por `labels`
 
 ### `RedeemCodeForm`, `RequestAccessCard` (`early-access/`, #450)
@@ -143,7 +146,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** listas de seguidores e de seguindo (`/@handle/seguidores`, `/@handle/seguindo`), solicitações pendentes e contagens do perfil
 - **Detalhes:**
-  - `PersonRow`: `li` `rounded-card border p-3` com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
+  - `PersonRow`: `li` `rounded-card bg-surface shadow-card p-3` com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
   - `PersonList` é o `ul` (`gap-2`).
   - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", `max-w-reading`, 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
   - `FollowCounts`: duas contagens `text-sm` sob o @handle do perfil, número em negrito + rótulo `muted` ("12 seguidores", "3 seguindo"); links para as listas, ou só texto quando o perfil é privado e a lista é fechada para quem vê
@@ -184,7 +187,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** `/buscar`, aba Séries e filmes, primeira página, acima da contagem de resultados
 - **Detalhes:**
-  - `aside` `rounded-card border bg-muted/30 p-3` em `flex-wrap`: texto `text-sm` com os filtros entendidos (`Tipo · gênero · década/ano`, mesmo formato do aviso de lista vazia) e `DiscoverHintLink` (`Button` `outline` "Ver no Descobrir") à direita; abre `/descobrir?...` (`lib/discover-hint.ts`: puro, só vale quando todas as palavras são gênero, tipo, ano, década ou conectivo; até 2 gêneros; ano ou tipo sozinhos não valem).
+  - `aside` `rounded-card bg-surface-raised p-3` em `flex-wrap`: texto `text-sm` com os filtros entendidos (`Tipo · gênero · década/ano`, mesmo formato do aviso de lista vazia) e `DiscoverHintLink` (`Button` `outline` "Ver no Descobrir") à direita; abre `/descobrir?...` (`lib/discover-hint.ts`: puro, só vale quando todas as palavras são gênero, tipo, ano, década ou conectivo; até 2 gêneros; ano ou tipo sozinhos não valem).
   - Sem resultado, o mesmo botão vai no `EmptyState` da busca.
   - A busca por título não muda
 
@@ -194,7 +197,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - `BlockButton`: `Button` `sm` `ghost` "Bloquear", abaixo do `FollowButton` (coluna alinhada à direita no cabeçalho); abre `Dialog` de confirmação (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
   - Bloqueada a pessoa, o botão vira `outline` "Desbloquear" (age direto, sem diálogo) e o `FollowButton` some; não existe no perfil próprio.
-  - `BlockedList`: lista `ul` de cartões `rounded-card border p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` Desbloquear), no mesmo desenho de `FollowRequests`; vazia mostra "Você não bloqueou ninguém." em `text-sm muted`.
+  - `BlockedList`: lista `ul` de cartões `rounded-card bg-surface shadow-card p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` Desbloquear), no mesmo desenho de `FollowRequests`; vazia mostra "Você não bloqueou ninguém." em `text-sm muted`.
   - Avisos por `toast`
 
 ### `ScrollHintRow`
@@ -209,9 +212,9 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** sanfona de temporadas da tela do título (no lugar dos chips); ocupa a largura toda da coluna (sem `max-w-reading`, como a lista de episódios)
 - **Detalhes:**
-  - `div` `rounded-card border`.
+  - `div` `rounded-card bg-surface shadow-card`.
   - Cabeçalho: chevron no meio da altura (gira 90° aberto) e, ao lado, o nome "Temporada N" (`font-semibold`) num botão (`aria-expanded`/`aria-controls`, Enter e Espaço nativos, foco visível) esticado por cima de toda a área à esquerda (chevron, nome e barra; 44px de toque); sob o nome, barra `Progress` fina (112px) com "12 de 24" (sem login ou nos Especiais, só "N episódios"); à direita `actions`, centradas na vertical com título + barra.
-  - Aberta, o cabeçalho fica fixo no topo (`sticky top-0`, fundo `bg-background`) enquanto os episódios da temporada rolam.
+  - Aberta, o cabeçalho fica fixo no topo (`sticky top-0`, fundo `bg-surface`) enquanto os episódios da temporada rolam.
   - Uma aberta por vez, e a abertura vive na URL (`?temporada=N`; `fechadas` = nenhuma; `replace`, sem rolar), então só o painel aberto é renderizado: abre sozinha a da URL ou a primeira com episódios lançados pendentes (tudo visto = a primeira).
   - Painel `role="region"` com média e episódios.
   - O título da seção traz a contagem em `text-muted-foreground`: "Temporadas (8)"
@@ -285,7 +288,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** médias na ficha do título
 - **Detalhes:**
-  - dois cartões lado a lado (`rounded-card border border-input bg-muted`, contorno `border-input`, um pouco mais claro que o fundo, `flex-wrap`: empilham em 320px).
+  - dois cartões lado a lado (`rounded-card bg-surface-raised px-3 py-2`, sem borda, `flex-wrap`: empilham em 320px).
   - `RatingAverage card`: média grande (`text-3xl font-bold`) na coluna da esquerda; na da direita, `StarRating` `md` em `oklch(0.656 0.241 354.308)` (`starClassName`) e "N notas no Flomo"; sem notas, "Sem notas ainda" no lugar do número e sem estrelas.
   - `TmdbRating`: menor que o da média, de propósito (apoio): "8,4" em `text-xl font-semibold` e "TMDB · 9,8 mil" (votos em notação compacta) embaixo, à parte porque escala e público são outros; crédito ao TMDB no rodapé.
   - Leitor de tela: a média e a contagem vêm das estrelas (`averageAria`), o texto visível fica `aria-hidden`.
@@ -297,7 +300,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** comentários na página do título: seção do título, e botão "Comentários" de cada temporada e de cada episódio
 - **Detalhes:**
   - `CommentBlock` (servidor) = o mesmo bloco nos três alvos, em `gap-6`: formulário (`CommentForm`), comentários próprios (`CommentItem`, com editar/apagar) e, abaixo, a `CommentList`.
-  - `CommentCard`: cartão `rounded-card border p-3` com `Avatar` de iniciais, nome (`font-medium`, link para `/@handle`), data e "editado" em `text-xs muted` e texto `whitespace-pre-wrap break-words`; autor sem perfil legível (perfil privado seguido) vira "Pessoa do Flomo", sem link e com "?" no avatar.
+  - `CommentCard`: cartão `rounded-card bg-surface shadow-card p-3` com `Avatar` de iniciais, nome (`font-medium`, link para `/@handle`), data e "editado" em `text-xs muted` e texto `whitespace-pre-wrap break-words`; autor sem perfil legível (perfil privado seguido) vira "Pessoa do Flomo", sem link e com "?" no avatar.
   - Com spoiler, `Badge` `secondary` "Spoiler" e o texto fica no lugar de um aviso `text-sm muted` + `Button` `outline` `sm` "Mostrar spoiler" (depois, "Esconder spoiler" `ghost`).
   - `CommentList`: cartões em `gap-3`, 10 por vez, `Button` `outline` `sm` "Carregar mais" centrado (sem rolagem infinita, para o rodapé continuar alcançável), `Spinner` ao carregar, `EmptyState` sem comentários e, na falha, `role="alert"` `text-sm text-destructive` + "Tentar de novo"; no título a primeira página vem do servidor, em temporada e episódio ela é pedida ao abrir.
   - `CommentsDisclosure`: `Button` `ghost` `sm` "Comentários" com chevron que gira 90° aberto (`aria-expanded`/`aria-controls`, nome acessível "Comentários: Episódio 3"); o bloco só é montado aberto.
@@ -315,7 +318,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `ScrollToTopButton` (#255)
 
 - **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas)
-- **Detalhes:** botão redondo `size-touch` `border` `bg-background/90` com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
+- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da barra inferior); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
 
 ### `BackLink`
 
@@ -408,7 +411,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - O "Ver tudo ›" de cada título de seção abre `/buscar`: o de Séries e filmes em Tudo (sem herdar Séries ou Filmes da tela atual, porque esse filtro é da tela de resultados) e o de Usuários com `tipo=pessoas` (não aparece com menos de 3 letras); Enter sem escolher uma sugestão abre a busca em Séries e filmes.
   - Clicar em "Ver tudo" não tira o foco do campo; Tab chega a ele, setas e Esc seguem no campo.
   - O termo só permanece na tela de busca (`/buscar?q=`, preenchido pela URL): ao navegar para outra tela, inclusive escolher uma sugestão e voltar, o campo do cabeçalho é apagado (#279).
-  - **Tela cheia no celular (#413, prop `mobileScreen`, só no `SearchForm`):** ao focar o campo, abaixo de `md`, o componente vira uma camada `fixed inset-0 z-50` com `bg-background` (a página de baixo não rola): linha com o campo e, à direita, um botão X (círculo `secondary` `bg-muted`, `aria-label` "Fechar a busca", 44px no toque, como o X do iOS); as seções de sugestões deixam de ser um menu flutuante e viram a lista da própria tela (`static`, sem borda nem sombra, `overflow-y-auto`, rola sozinha, com `overscroll-contain`).
+  - **Tela cheia no celular (#413, prop `mobileScreen`, só no `SearchForm`):** ao focar o campo, abaixo de `md`, o componente vira uma camada `fixed inset-0 z-overlay` com `bg-background` (a página de baixo não rola): linha com o campo e, à direita, um botão X (círculo `secondary` `bg-muted`, `aria-label` "Fechar a busca", 44px no toque, como o X do iOS); as seções de sugestões deixam de ser um menu flutuante e viram a lista da própria tela (`static`, sem borda nem sombra, `overflow-y-auto`, rola sozinha, com `overscroll-contain`).
   - A camada acompanha a área visível do iOS (`visualViewport`) e vai até o fim da janela, por baixo do teclado, que reserva o espaço na lista (`--search-keyboard`); enquanto aberta, a página de baixo fica `visibility: hidden` (o iOS ignora `overflow: hidden` no body e rolaria a página por trás); além disso o gesto de rolar (`touchmove`) é cancelado em tudo que não é a lista de sugestões, e nas pontas da lista `overscroll-contain` impede que o gesto passe para a página.
   - O X e o Esc fecham e apagam o texto (o "x" de dentro do campo só apaga); escolher uma sugestão ou enviar a busca navega e fecha.
   - Mockup H de `consolidado.png`.
