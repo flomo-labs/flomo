@@ -74,7 +74,8 @@ export function QuickMark({
       <Button
         type="button"
         variant={pending || done ? "default" : "outline"}
-        className="size-11 rounded-full disabled:opacity-100"
+        size="icon-touch"
+        className="rounded-full disabled:opacity-100"
         aria-label={label}
         aria-busy={pending}
         title={label}

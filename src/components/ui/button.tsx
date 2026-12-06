@@ -29,6 +29,7 @@ const buttonVariants = cva(
           "size-control-xs in-data-[slot=button-group]:rounded-field [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
           "size-control-sm pointer-coarse:size-touch in-data-[slot=button-group]:rounded-field",
+        "icon-touch": "size-touch",
         "icon-lg": "size-control-lg pointer-coarse:size-touch",
       },
     },

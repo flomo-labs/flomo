@@ -34,7 +34,7 @@ export async function Landing() {
             variant="outline"
             render={<Link href="/entrar" />}
             nativeButton={false}
-            className="h-9 rounded-full px-4"
+            className="rounded-full px-4"
           >
             {t("enter")}
           </Button>
