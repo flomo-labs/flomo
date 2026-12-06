@@ -308,7 +308,9 @@
     "description": "Em alta, nos cinemas e nos serviços de streaming.",
     "shelf": {
       "trending": "Em alta",
-      "now_playing": "Nos cinemas"
+      "now_playing": "Nos cinemas",
+      "expand": "mostrar a lista inteira",
+      "collapse": "mostrar menos"
     },
     "providerNav": "Serviço de streaming",
     "mediaNav": "Tudo, séries ou filmes",
