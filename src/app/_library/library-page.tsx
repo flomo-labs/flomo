@@ -22,7 +22,7 @@ export function LibraryPage({ type }: { type: LibraryType }) {
       <Suspense
         fallback={
           <LoadingRegion className="flex flex-col gap-6">
-            <Skeleton className="h-9 w-64 rounded-full" />
+            <Skeleton className="h-control w-64 rounded-full" />
             <PosterGridSkeleton />
           </LoadingRegion>
         }

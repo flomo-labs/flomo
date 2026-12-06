@@ -236,8 +236,8 @@ export function QuickAddButton({
         title={label}
         className={cn(
           "inline-flex shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-accent-text",
-          showText ? "size-9 sm:w-auto sm:px-3.5" : "size-9",
-          "pointer-coarse:size-11",
+          showText ? "size-control sm:w-auto sm:px-3.5" : "size-control",
+          "pointer-coarse:size-touch",
           !menu && className,
         )}
       >
@@ -289,9 +289,9 @@ export function QuickAddButton({
         }}
         className={cn(
           // Alvo de 44px no celular.
-          "size-9 pointer-coarse:size-11 disabled:opacity-100",
+          "size-control pointer-coarse:size-touch disabled:opacity-100",
           showText &&
-            "sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3.5 sm:pointer-coarse:h-11",
+            "sm:h-control sm:w-auto sm:gap-1.5 sm:px-3.5 sm:pointer-coarse:h-touch",
           inWatchlist && "text-accent-text",
           !(inWatchlist && menu) && className,
         )}

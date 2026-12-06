@@ -84,7 +84,7 @@ export function SeasonWatchControl({
   const complete = missing === 0;
   const toastId = `temporada-${seasonNumber}`;
   const buttonClass =
-    "h-auto min-h-8 rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-11";
+    "h-auto min-h-control-sm rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-touch";
 
   function undo(ids: string[]) {
     setError(null);
@@ -174,7 +174,7 @@ export function SeasonWatchControl({
           <DropdownMenuTrigger
             aria-label={labels.menu}
             disabled={pending}
-            className="grid size-8 shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-11"
+            className="grid size-control-sm shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-touch"
           >
             <Icon name="ellipsisVertical" className="size-4" />
           </DropdownMenuTrigger>
@@ -185,7 +185,7 @@ export function SeasonWatchControl({
             <DropdownMenuItem
               disabled={complete}
               onClick={() => setMode("single")}
-              className="pointer-coarse:min-h-11"
+              className="pointer-coarse:min-h-touch"
             >
               {labels.menuOnly}
             </DropdownMenuItem>
@@ -193,7 +193,7 @@ export function SeasonWatchControl({
               <DropdownMenuItem
                 disabled={missingThrough === 0}
                 onClick={() => setMode("through")}
-                className="pointer-coarse:min-h-11"
+                className="pointer-coarse:min-h-touch"
               >
                 {labels.menuThrough}
               </DropdownMenuItem>
@@ -201,7 +201,7 @@ export function SeasonWatchControl({
             <DropdownMenuItem
               disabled={watchedIds.length === 0}
               onClick={() => setUnmarkOpen(true)}
-              className="pointer-coarse:min-h-11"
+              className="pointer-coarse:min-h-touch"
             >
               {labels.menuUndo}
             </DropdownMenuItem>

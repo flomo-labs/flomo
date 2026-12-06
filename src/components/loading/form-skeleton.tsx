@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Esqueleto de formulário (Configurações): rótulo + campo `h-8` por linha e o
+// Esqueleto de formulário (Configurações): rótulo + campo `h-control-sm` por linha e o
 // botão no fim. O texto do botão real não muda.
 export function FormSkeleton({ fields = 1 }: { fields?: number }) {
   return (
@@ -8,10 +8,10 @@ export function FormSkeleton({ fields = 1 }: { fields?: number }) {
       {Array.from({ length: fields }, (_, i) => (
         <div key={i} className="flex flex-col gap-2">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-control-sm w-full" />
         </div>
       ))}
-      <Skeleton className="h-8 w-20 rounded-full" />
+      <Skeleton className="h-control-sm w-20 rounded-full" />
     </div>
   );
 }

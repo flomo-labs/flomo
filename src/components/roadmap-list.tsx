@@ -27,7 +27,7 @@ export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
           <span
             aria-hidden
             className={cn(
-              "flex size-9 items-center justify-center rounded-full text-sm font-semibold",
+              "flex size-control items-center justify-center rounded-full text-sm font-semibold",
               MARKER[item.status],
             )}
           >

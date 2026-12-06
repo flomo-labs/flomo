@@ -36,7 +36,7 @@ export async function SearchForm({
       </Label>
       {/* O campo lê a URL (useSearchParams): sem Suspense a tela não monta o
           casco estático, e a navegação cairia num esqueleto de página inteira. */}
-      <Suspense fallback={<Skeleton className="h-11 rounded-full" />}>
+      <Suspense fallback={<Skeleton className="h-touch rounded-full" />}>
         <SearchField query={query} people={people} />
       </Suspense>
     </form>
@@ -65,7 +65,7 @@ async function SearchField({
       peopleLabels={signedIn ? await getSearchPeopleLabels() : undefined}
       mobileScreen={{ close: t("closeSearch") }}
       recentLabels={await getSearchRecentLabels()}
-      className="h-11 rounded-full pl-9 text-base"
+      className="h-touch rounded-full pl-9 text-base"
       labels={{
         placeholder: t("placeholder"),
         clear: t("clear"),

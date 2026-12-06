@@ -21,7 +21,7 @@ export default function RedefinirSenhaPage() {
       <Suspense
         fallback={
           <LoadingRegion>
-            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-control-sm w-2/3" />
           </LoadingRegion>
         }
       >

@@ -13,6 +13,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Interno: alturas e tamanhos de controles (calendário, avatar, menus, navegações e botões) passam a usar os tokens `control*` e `touch`, sem mudança visual; um teste barra os tamanhos soltos (#513).
+- Prateleiras e grades de pôsteres (Descobrir, Biblioteca, perfil) mostram mais pôsteres por linha em telas largas: 6 colunas a partir de 1024px, aproveitando a página mais larga. "Em alta" e "Nos cinemas" passam a trazer 12 títulos (antes 10), para fechar as linhas em 3, 4 e 6 colunas. No celular, cada lista mostra 6 títulos e tocar no título (com uma seta ao lado) abre o resto da lista sem sair da página (#512).
 - Aparência: controles ficam um pouco maiores (36px, principais 40px), cartões ficam sem borda e com cantos mais arredondados, menus e avisos ganham sombras de dois níveis, a página no computador fica mais larga e as animações seguem três durações com curva de resposta rápida; o check de "marcar como visto" entra com uma leve mola (#463).
 - Cores: o rosa de destaque passa para uma variante mais viva, e textos e ícones de marca (links, "Ver tudo", item ativo, estrelas) usam um tom próprio com contraste adequado nos dois temas. A borda dos campos ficou mais visível (#462).
 

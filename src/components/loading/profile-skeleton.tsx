@@ -8,7 +8,7 @@ export function ProfileSkeleton() {
       <div className="flex items-start gap-4">
         <Skeleton className="size-16 shrink-0 rounded-full" />
         <div className="flex flex-1 flex-col gap-2">
-          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-control-sm w-48" />
           <Skeleton className="h-5 w-28" />
         </div>
       </div>
