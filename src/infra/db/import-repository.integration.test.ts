@@ -1,0 +1,267 @@
+import { and, eq } from "drizzle-orm";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  commitImport,
+  undoImport,
+  type ImportDeps,
+  type Prepared,
+} from "@/domain/import/apply";
+import type { Tx } from "./client";
+import { createImportRepository } from "./import-repository";
+import {
+  asUser,
+  closeTestDb,
+  createUser,
+  inRollback,
+} from "./integration-test-utils";
+import { createLibraryRepository } from "./library-repository";
+import {
+  episodes,
+  importBatches,
+  ratings,
+  seasons,
+  titles,
+  userEpisodeProgress,
+  userTitles,
+  watchEvents,
+} from "./schema";
+
+// Gravação da importação (#223) contra o banco de teste: idempotência, nunca
+// sobrescrever e desfazer só o que o lote criou.
+afterAll(closeTestDb);
+
+const NOW = new Date("2026-12-06T12:00:00Z");
+const SHOW = { mediaType: "tv", externalId: "1" } as const;
+
+async function catalog(tx: Tx) {
+  const [series] = await tx
+    .insert(titles)
+    .values({ mediaType: "tv", originalTitle: "Série" })
+    .returning({ id: titles.id });
+  const [movie] = await tx
+    .insert(titles)
+    .values({ mediaType: "movie", originalTitle: "Filme" })
+    .returning({ id: titles.id });
+  const [s1] = await tx
+    .insert(seasons)
+    .values({ titleId: series.id, seasonNumber: 1 })
+    .returning({ id: seasons.id });
+  const ep: string[] = [];
+  for (const n of [1, 2]) {
+    const [e] = await tx
+      .insert(episodes)
+      .values({ seasonId: s1.id, episodeNumber: n, airDate: "2020-01-01" })
+      .returning({ id: episodes.id });
+    ep.push(e.id);
+  }
+  return { seriesId: series.id, movieId: movie.id, ep };
+}
+
+function deps(tx: Tx): ImportDeps {
+  return {
+    imports: createImportRepository(tx),
+    library: createLibraryRepository(tx),
+    now: () => NOW,
+  };
+}
+
+const params = (prepared: Prepared[], batchId: string | null = null) => ({
+  batchId,
+  source: "tvtime" as const,
+  fileFormat: "tvtime_gdpr",
+  prepared,
+  pending: [],
+  skipped: 0,
+});
+
+const episode = (titleId: string, number: number, halfStars: number | null) =>
+  ({
+    kind: "episode",
+    show: SHOW,
+    season: 1,
+    number,
+    watchedAt: "2020-03-01T12:00:00.000Z",
+    precision: "day",
+    halfStars,
+    rawTitle: "Série",
+    titleId,
+  }) satisfies Prepared;
+
+const movie = (titleId: string, halfStars: number | null) =>
+  ({
+    kind: "movie",
+    ref: { mediaType: "movie", externalId: "2" },
+    watched: true,
+    watchlist: false,
+    watchedAt: null,
+    precision: "unknown",
+    halfStars,
+    rawTitle: "Filme",
+    year: 2010,
+    titleId,
+  }) satisfies Prepared;
+
+describe("importação: gravação (#223)", () => {
+  it("grava o que é novo, não mexe no que existe e reimportar não duplica", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      const items = [
+        episode(c.seriesId, 1, 8),
+        episode(c.seriesId, 2, 6),
+        movie(c.movieId, 9),
+      ];
+      await asUser(tx, a, async (utx) => {
+        // A pessoa já tinha o episódio 1 visto, sem data, com nota 10.
+        await utx
+          .insert(userTitles)
+          .values({ userId: a, titleId: c.seriesId, status: "paused" });
+        await utx
+          .insert(userEpisodeProgress)
+          .values({ userId: a, titleId: c.seriesId, episodeId: c.ep[0] });
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAtPrecision: "unknown",
+          source: "live",
+        });
+        await utx.insert(ratings).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          halfStars: 10,
+        });
+
+        const first = await commitImport(deps(utx), { id: a }, params(items));
+        expect(first.ok && first.value).toMatchObject({
+          imported: 2,
+          merged: 1,
+        });
+        const batchId = first.ok ? first.value.batchId : "";
+
+        // O que existia ficou como estava.
+        const [status] = await utx
+          .select({ status: userTitles.status })
+          .from(userTitles)
+          .where(eq(userTitles.titleId, c.seriesId));
+        expect(status.status).toBe("paused");
+        const [oldRating] = await utx
+          .select({ n: ratings.halfStars })
+          .from(ratings)
+          .where(eq(ratings.episodeId, c.ep[0]));
+        expect(oldRating.n).toBe(10);
+        expect(await utx.select().from(userEpisodeProgress)).toHaveLength(2);
+
+        // Reimportar o mesmo conteúdo não grava nada de novo.
+        const again = await commitImport(
+          deps(utx),
+          { id: a },
+          params(items, batchId),
+        );
+        expect(again.ok && again.value).toMatchObject({
+          imported: 0,
+          merged: 3,
+        });
+        expect(await utx.select().from(watchEvents)).toHaveLength(3);
+        expect(await utx.select().from(ratings)).toHaveLength(3);
+      });
+    });
+  });
+
+  it("desfazer apaga só o que o lote criou", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        await utx
+          .insert(userEpisodeProgress)
+          .values({ userId: a, titleId: c.seriesId, episodeId: c.ep[0] });
+        await utx.insert(userTitles).values({
+          userId: a,
+          titleId: c.seriesId,
+          status: "watching",
+        });
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([
+            episode(c.seriesId, 1, null),
+            episode(c.seriesId, 2, 6),
+            movie(c.movieId, 9),
+          ]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        const undone = await undoImport(
+          deps(utx),
+          { id: a },
+          done.value.batchId,
+        );
+        expect(undone.ok).toBe(true);
+
+        // Fica o episódio 1 de antes e a série; some o resto.
+        const progress = await utx.select().from(userEpisodeProgress);
+        expect(progress.map((p) => p.episodeId)).toEqual([c.ep[0]]);
+        expect(await utx.select().from(watchEvents)).toHaveLength(0);
+        expect(await utx.select().from(ratings)).toHaveLength(0);
+        const lib = await utx.select().from(userTitles);
+        expect(lib.map((l) => l.titleId)).toEqual([c.seriesId]);
+        const [batch] = await utx
+          .select({ status: importBatches.status })
+          .from(importBatches)
+          .where(and(eq(importBatches.userId, a)));
+        expect(batch.status).toBe("undone");
+
+        // Desfazer de novo não é possível.
+        const twice = await undoImport(
+          deps(utx),
+          { id: a },
+          done.value.batchId,
+        );
+        expect(!twice.ok && twice.error.code).toBe("BATCH_UNDONE");
+      });
+    });
+  });
+
+  it("nota trocada depois da importação não é apagada no desfazer", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([movie(c.movieId, 9)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        await utx
+          .update(ratings)
+          .set({ halfStars: 4 })
+          .where(eq(ratings.titleId, c.movieId));
+        await undoImport(deps(utx), { id: a }, done.value.batchId);
+        expect(await utx.select().from(ratings)).toHaveLength(1);
+      });
+    });
+  });
+
+  it("uma pessoa não enxerga nem desfaz o lote de outra", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const b = await createUser(tx, { full_name: "Pessoa B" });
+      const c = await catalog(tx);
+      const batchId = await asUser(tx, a, async (utx) => {
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([movie(c.movieId, null)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        return done.value.batchId;
+      });
+      await asUser(tx, b, async (utx) => {
+        const r = await undoImport(deps(utx), { id: b }, batchId);
+        expect(!r.ok && r.error.code).toBe("BATCH_NOT_FOUND");
+      });
+    });
+  });
+});
