@@ -4,7 +4,7 @@ import { SegmentedControl } from "@/components/segmented-control";
 import type { ImportSourceId } from "@/lib/import/detect";
 import { SOURCE_GUIDES, SOURCE_LABELS } from "./import-sources";
 
-// Escolha da origem (TV Time ou Letterboxd) com os passos curtos de como
+// Escolha da origem (TV Time, Letterboxd ou Bingers) com os passos curtos de como
 // obter o arquivo e os formatos aceitos (#224).
 export function ImportSourcePicker({
   value,
@@ -23,6 +23,7 @@ export function ImportSourcePicker({
         options={[
           { value: "tvtime", label: SOURCE_LABELS.tvtime },
           { value: "letterboxd", label: SOURCE_LABELS.letterboxd },
+          { value: "bingers", label: SOURCE_LABELS.bingers },
         ]}
       />
       <div className="flex flex-col gap-3 text-sm">

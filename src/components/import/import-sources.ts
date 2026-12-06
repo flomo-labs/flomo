@@ -5,6 +5,7 @@ export const SOURCE_LABELS: Record<ImportSourceId, string> = {
   tvtime: "TV Time",
   letterboxd: "Letterboxd",
   suitetv: "Suite TV",
+  bingers: "Bingers",
 };
 
 export const FORMAT_LABELS: Record<ImportFormat, string> = {
@@ -13,6 +14,7 @@ export const FORMAT_LABELS: Record<ImportFormat, string> = {
   tvtime_json2: "TV Time (JSON da extensão)",
   letterboxd: "Letterboxd",
   suitetv: "Suite TV (exportar meus dados)",
+  bingers: "Bingers (exportar meus dados)",
 };
 
 export type SourceGuide = {
@@ -57,5 +59,15 @@ export const SOURCE_GUIDES: Record<ImportSourceId, SourceGuide> = {
       "Escolha o arquivo .zip aqui, sem abrir nem descompactar.",
     ],
     accepts: ["Exportação do Suite TV (.zip)", "shows.ndjson e movies.ndjson"],
+  },  bingers: {
+    intro: "Séries e filmes que você viu, parou ou quer ver, com as notas.",
+    steps: [
+      "No Bingers, abra a tela Exportar meus dados e gere o arquivo .zip.",
+      "Escolha o arquivo .zip aqui, ou os CSVs soltos (library.csv, watches.csv e ratings.csv).",
+    ],
+    accepts: [
+      "Exportação do Bingers (.zip)",
+      "library.csv, watches.csv e ratings.csv",
+    ],
   },
 };

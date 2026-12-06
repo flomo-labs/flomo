@@ -44,6 +44,35 @@ describe("detectImport", () => {
     expect(r.items).toHaveLength(1);
   });
 
+  it("reconhece o Bingers pelas colunas, mesmo com ratings.csv", () => {
+    const r = detectImport(
+      {
+        "library.csv":
+          "type,title,original_title,year,tvdb_id,tmdb_id,favorite,list_status,added_at,for_later_at,stopped_watching_at,hidden_at\nseries,Série A,,2010,100,1000,false,watching,2024-01-01T00:00:00.000Z,,,",
+        "watches.csv":
+          "type,title,tvdb_id,tmdb_id,season_number,episode_number,first_watched_at,last_watched_at,plays\nepisode,Série A,100,1000,1,1,2024-05-01T20:00:00.000Z,2024-05-01T20:00:00.000Z,1",
+        "ratings.csv":
+          "type,title,tvdb_id,tmdb_id,season_number,episode_number,rating,favorite_character,emotions\nepisode,Série A,100,1000,1,1,4.5,,",
+      },
+      now,
+    );
+    expect(r.source).toBe("bingers");
+    expect(r.format).toBe("bingers");
+    expect(r.items.length).toBeGreaterThan(1);
+  });
+
+  it("não confunde as notas soltas do Bingers com o Letterboxd", () => {
+    expect(() =>
+      detectImport(
+        {
+          "ratings.csv":
+            "type,title,tvdb_id,tmdb_id,season_number,episode_number,rating,favorite_character,emotions\nmovie,Filme,,8000,,,3.5,,",
+        },
+        now,
+      ),
+    ).toThrow(ImportDetectError);
+  });
+
   it("reconhece o Suite TV pelos NDJSON", () => {
     const r = detectImport(
       {
