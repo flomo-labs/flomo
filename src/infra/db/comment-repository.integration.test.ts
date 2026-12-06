@@ -86,10 +86,7 @@ describe("comentários no banco", () => {
           body: "Mudei de ideia.",
         }),
       );
-      expect(edited).toMatchObject({
-        ok: true,
-        value: { body: "Mudei de ideia." },
-      });
+      expect(edited).toMatchObject({ ok: true, value: { body: "Mudei de ideia." } });
 
       await run(tx, user, (d, u) =>
         deleteComment(d, u, { commentId: first.value.id }),

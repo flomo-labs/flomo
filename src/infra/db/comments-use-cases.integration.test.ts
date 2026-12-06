@@ -1,6 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { createComment, listTitleComments } from "@/domain/comment/comments";
+import {
+  createComment,
+  listTitleComments,
+} from "@/domain/comment/comments";
 import type { Tx } from "./client";
 import { createCommentRepository } from "./comment-repository";
 import {
@@ -102,27 +105,15 @@ describe("comentários de outras pessoas e de temporada/episódio no banco", () 
       const author = await person(tx);
       const viewer = await person(tx);
       const { titleId, seasonId, episodeId } = await catalog(tx);
-      const onSeason = await write(tx, author, {
-        titleId,
-        seasonId,
-        body: "temporada",
-      });
-      const onEpisode = await write(tx, author, {
-        titleId,
-        episodeId,
-        body: "episódio",
-      });
+      const onSeason = await write(tx, author, { titleId, seasonId, body: "temporada" });
+      const onEpisode = await write(tx, author, { titleId, episodeId, body: "episódio" });
       await write(tx, author, { titleId, body: "título" });
       expect(onSeason).toMatchObject({ titleId, seasonId, episodeId: null });
       expect(onEpisode).toMatchObject({ titleId, seasonId: null, episodeId });
 
       expect(await bodiesFor(tx, viewer, { titleId })).toEqual(["título"]);
-      expect(await bodiesFor(tx, viewer, { titleId, seasonId })).toEqual([
-        "temporada",
-      ]);
-      expect(await bodiesFor(tx, viewer, { titleId, episodeId })).toEqual([
-        "episódio",
-      ]);
+      expect(await bodiesFor(tx, viewer, { titleId, seasonId })).toEqual(["temporada"]);
+      expect(await bodiesFor(tx, viewer, { titleId, episodeId })).toEqual(["episódio"]);
     }));
 
   it("recusa temporada de outro título", () =>
@@ -142,9 +133,7 @@ describe("comentários de outras pessoas e de temporada/episódio no banco", () 
       const { titleId } = await catalog(tx);
       await write(tx, author, { titleId, body: "dela" });
       await write(tx, viewer, { titleId, body: "meu" });
-      const r = await as(tx, viewer, (d, u) =>
-        listTitleComments(d, u, { titleId }),
-      );
+      const r = await as(tx, viewer, (d, u) => listTitleComments(d, u, { titleId }));
       expect(r.ok && r.value.items).toHaveLength(1);
       expect(r.ok && r.value.items[0]).toMatchObject({
         body: "dela",
@@ -178,9 +167,7 @@ describe("comentários de outras pessoas e de temporada/episódio no banco", () 
         .insert(blocks)
         .values({ blockerId: privateAuthor, blockedId: blockedByAuthor });
 
-      const seen = await as(tx, follower, (d, u) =>
-        listTitleComments(d, u, { titleId }),
-      );
+      const seen = await as(tx, follower, (d, u) => listTitleComments(d, u, { titleId }));
       expect(seen.ok && seen.value.items).toHaveLength(1);
       expect(seen.ok && seen.value.items[0].author).toMatchObject({
         id: privateAuthor,
@@ -197,9 +184,7 @@ describe("comentários de outras pessoas e de temporada/episódio no banco", () 
         ]);
       expect(await authorsFor(follower)).toHaveLength(1);
       for (const viewer of [pending, stranger, blockedByAuthor]) {
-        const r = await as(tx, viewer, (d, u) =>
-          listTitleComments(d, u, { titleId }),
-        );
+        const r = await as(tx, viewer, (d, u) => listTitleComments(d, u, { titleId }));
         expect(r.ok && r.value.items).toEqual([]);
         expect(await authorsFor(viewer)).toEqual([]);
       }
@@ -231,10 +216,7 @@ describe("comentários de outras pessoas e de temporada/episódio no banco", () 
       await tx.insert(blocks).values({ blockerId: author, blockedId: blocked });
 
       expect(await bodiesFor(tx, stranger, { titleId })).toEqual(["público"]);
-      expect(await bodiesFor(tx, follower, { titleId })).toEqual([
-        "privado",
-        "público",
-      ]);
+      expect(await bodiesFor(tx, follower, { titleId })).toEqual(["privado", "público"]);
       expect(await bodiesFor(tx, blocked, { titleId })).toEqual([]);
       // Quem bloqueou o autor também deixa de ver os comentários dele.
       await tx.insert(blocks).values({ blockerId: blocker, blockedId: author });

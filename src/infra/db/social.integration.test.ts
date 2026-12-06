@@ -7,14 +7,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import {
-  comments,
-  episodes,
-  profiles,
-  ratings,
-  seasons,
-  titles,
-} from "./schema";
+import { comments, episodes, profiles, ratings, seasons, titles } from "./schema";
 import { COMMENT_MAX_LENGTH } from "@/contracts/comment";
 
 // Exercita o SQL das migrations de avaliações (policies, CHECKs, cascata,
@@ -76,14 +69,9 @@ describe("notas (ratings) no banco", () => {
       ).rejects.toEqual(pgError(UNIQUE_VIOLATION));
 
       await asUser(tx, owner, (utx) =>
-        utx
-          .update(ratings)
-          .set({ halfStars: 9 })
-          .where(eq(ratings.titleId, titleId)),
+        utx.update(ratings).set({ halfStars: 9 }).where(eq(ratings.titleId, titleId)),
       );
-      const [row] = await asUser(tx, owner, (utx) =>
-        utx.select().from(ratings),
-      );
+      const [row] = await asUser(tx, owner, (utx) => utx.select().from(ratings));
       expect(row.halfStars).toBe(9);
 
       await asUser(tx, owner, (utx) =>
@@ -144,10 +132,7 @@ describe("notas (ratings) no banco", () => {
         .update(ratings)
         .set({ halfStars: 8 })
         .where(eq(ratings.userId, owner));
-      const [row] = await tx
-        .select()
-        .from(ratings)
-        .where(eq(ratings.userId, owner));
+      const [row] = await tx.select().from(ratings).where(eq(ratings.userId, owner));
       expect(row.updatedAt.getTime()).toBeGreaterThan(old.getTime());
     }));
 });
@@ -260,11 +245,7 @@ describe("notas de episódio no banco", () => {
         }>(sql`select * from app.title_rating_summary(${seriesId})`);
       });
       expect(
-        summary.map((r) => [
-          r.season_number,
-          Number(r.average),
-          r.ratings_count,
-        ]),
+        summary.map((r) => [r.season_number, Number(r.average), r.ratings_count]),
       ).toEqual([[1, 8, 3]]);
     }));
 
@@ -292,10 +273,7 @@ describe("notas de episódio no banco", () => {
       });
       expect(
         Object.fromEntries(
-          summary.map((r) => [
-            r.episode_id,
-            [Number(r.average), r.ratings_count],
-          ]),
+          summary.map((r) => [r.episode_id, [Number(r.average), r.ratings_count]]),
         ),
       ).toEqual({ [first]: [7.5, 2], [second]: [9, 1] });
     }));
@@ -311,9 +289,7 @@ describe("notas de episódio no banco", () => {
         halfStars: 7,
       });
       await expect(
-        tx.transaction((sp) =>
-          sp.delete(episodes).where(eq(episodes.id, first)),
-        ),
+        tx.transaction((sp) => sp.delete(episodes).where(eq(episodes.id, first))),
       ).rejects.toEqual(pgError(FOREIGN_KEY_VIOLATION));
     }));
 });
@@ -422,10 +398,7 @@ describe("comentários (comments) no banco", () => {
           .set({ body: "Texto editado." })
           .where(eq(comments.id, created.id)),
       );
-      const [row] = await tx
-        .select()
-        .from(comments)
-        .where(eq(comments.id, created.id));
+      const [row] = await tx.select().from(comments).where(eq(comments.id, created.id));
       expect(row.moderationStatus).toBe("hidden");
 
       // Nem junto com uma edição do texto.
@@ -452,10 +425,7 @@ describe("comentários (comments) no banco", () => {
         .update(comments)
         .set({ moderationStatus: "hidden" })
         .where(eq(comments.id, created.id));
-      const [row] = await tx
-        .select()
-        .from(comments)
-        .where(eq(comments.id, created.id));
+      const [row] = await tx.select().from(comments).where(eq(comments.id, created.id));
       expect(row.updatedAt).toEqual(old);
     }));
 
@@ -465,14 +435,9 @@ describe("comentários (comments) no banco", () => {
       const other = await createUser(tx);
       // Perfil público é lido por outros logados desde a 0032 (ver
       // comments-read.integration.test.ts); aqui o dono é privado.
-      await tx
-        .update(profiles)
-        .set({ isPrivate: true })
-        .where(eq(profiles.id, owner));
+      await tx.update(profiles).set({ isPrivate: true }).where(eq(profiles.id, owner));
       const titleId = await createTitle(tx);
-      await tx
-        .insert(comments)
-        .values({ userId: owner, titleId, body: "Minha." });
+      await tx.insert(comments).values({ userId: owner, titleId, body: "Minha." });
 
       expect(
         await asUser(tx, other, (utx) =>
@@ -493,9 +458,7 @@ describe("comentários (comments) no banco", () => {
       expect(removed).toEqual([]);
       await expect(
         asUser(tx, other, (utx) =>
-          utx
-            .insert(comments)
-            .values({ userId: owner, titleId, body: "Falsa." }),
+          utx.insert(comments).values({ userId: owner, titleId, body: "Falsa." }),
         ),
       ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
     }));
@@ -513,10 +476,7 @@ describe("comentários (comments) no banco", () => {
         .update(comments)
         .set({ body: "Outro texto." })
         .where(eq(comments.id, created.id));
-      const [row] = await tx
-        .select()
-        .from(comments)
-        .where(eq(comments.id, created.id));
+      const [row] = await tx.select().from(comments).where(eq(comments.id, created.id));
       expect(row.updatedAt.getTime()).toBeGreaterThan(old.getTime());
     }));
 });
@@ -527,9 +487,7 @@ describe("avaliações, conta e catálogo", () => {
       const owner = await createUser(tx);
       const titleId = await createTitle(tx);
       await tx.insert(ratings).values({ userId: owner, titleId, halfStars: 7 });
-      await tx
-        .insert(comments)
-        .values({ userId: owner, titleId, body: "Texto." });
+      await tx.insert(comments).values({ userId: owner, titleId, body: "Texto." });
 
       await tx.execute(sql`delete from auth.users where id = ${owner}`);
       expect(

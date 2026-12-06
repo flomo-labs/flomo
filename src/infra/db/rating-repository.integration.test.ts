@@ -133,9 +133,7 @@ describe("notas no banco", () => {
       await run(tx, user, (d, u) =>
         setRating(d, u, { episodeId: e1, halfStars: 8 }),
       );
-      await run(tx, user, (d, u) =>
-        unmarkEpisodeWatched(d, u, { episodeId: e1 }),
-      );
+      await run(tx, user, (d, u) => unmarkEpisodeWatched(d, u, { episodeId: e1 }));
       const mine = await run(tx, user, (d, u) =>
         getMyRatings(d, u, { titleId: c.seriesId }),
       );
@@ -205,9 +203,7 @@ describe("notas no banco", () => {
         [a, c.ep.S1E2, 8],
         [a, c.ep.S2E1, 2],
       ] as const) {
-        await run(tx, user, (d, u) =>
-          markEpisodeWatched(d, u, { episodeId: episode }),
-        );
+        await run(tx, user, (d, u) => markEpisodeWatched(d, u, { episodeId: episode }));
         await run(tx, user, (d, u) =>
           setRating(d, u, { episodeId: episode, halfStars: stars }),
         );
