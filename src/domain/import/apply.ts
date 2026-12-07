@@ -78,13 +78,15 @@ const refOf = (r: Resolved): CatalogRef =>
 
 // Pendência a partir do que o arquivo dizia, para confirmar depois sem perder
 // data nem nota.
-export function pendingFrom(
+function pendingFrom(
   r: Resolved,
   reason: "no_match" | "ambiguous",
   match: Extract<ImportMatch, { status: "unmatched" }> | null,
 ): NewImportPending {
-  // Sem resultado de casamento (o catálogo não tinha o título), o título já casado vira o
-  // único candidato. Episódio nunca entra assim na fila (`dropEpisodePending`).
+  // Sem resultado de casamento (o catálogo não tinha o título), o título já
+  // casado vira o único candidato. Exceção: episódio nunca oferece a série
+  // como candidato (confirmar casaria o episódio com a série inteira); a fila
+  // fica sem sugestão e a pessoa escolhe a série na busca.
   const candidates = match
     ? match.candidates.map((c) => ({
         ref: c.ref,
@@ -93,11 +95,17 @@ export function pendingFrom(
         posterPath: c.posterPath ?? null,
         releaseDate: c.releaseDate,
       }))
-    : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];
+    : r.kind === "episode"
+      ? []
+      : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];
   const base = {
     reason,
     candidates,
-    preselected: match ? match.preselected : refOf(r),
+    preselected: match
+      ? match.preselected
+      : r.kind === "episode"
+        ? null
+        : refOf(r),
     watchedAt: null as Date | null,
     watchedAtPrecision: null as ImportPendingRow["watchedAtPrecision"],
     ratingHalfStars: null as number | null,
@@ -215,17 +223,6 @@ export function splitEntries(
     }
   }
   return ok(out);
-}
-
-// Episódio que o catálogo não tem (ex.: especial T0:E55 do Bingers) não vai
-// para a fila: a única opção de candidato seria a série inteira, e confirmar
-// casaria um episódio com a série. Conta como ignorado.
-export function dropEpisodePending(pending: readonly NewImportPending[]): {
-  pending: NewImportPending[];
-  dropped: number;
-} {
-  const kept = pending.filter((p) => p.kind !== "episode");
-  return { pending: kept, dropped: pending.length - kept.length };
 }
 
 const FETCH_CONCURRENCY = 5;

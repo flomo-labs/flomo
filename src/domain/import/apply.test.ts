@@ -4,9 +4,7 @@ import { fakeDeps } from "../catalog/test-fakes";
 import type { LibraryRepository } from "../library/ports";
 import {
   commitImport,
-  dropEpisodePending,
   finishImport,
-  pendingFrom,
   pickCandidate,
   prepareTargets,
   previewImport,
@@ -360,13 +358,19 @@ describe("lote concluído e pendências sem casamento", () => {
     expect(b.ok).toBe(true);
   });
 
-  it("episódio cujo título o provedor não conhece sai da fila e conta como ignorado", () => {
+  it("episódio de série que o provedor não conhece vai para a fila sem oferecer a série", async () => {
+    const { deps: catalog } = fakeDeps({
+      provider: { fetchTitle: vi.fn(async () => null) },
+    });
     const split = splitEntries([matchedEp()]);
     if (!split.ok) throw new Error("x");
-    const r = dropEpisodePending([
-      pendingFrom(split.value.resolved[0], "no_match", null),
-    ]);
-    expect(r).toEqual({ pending: [], dropped: 1 });
+    const r = await prepareTargets(catalog, split.value.resolved, true);
+    expect(r.ok && r.value.pending[0]).toMatchObject({
+      kind: "episode",
+      candidates: [],
+      preselected: null,
+      seasonNumber: 1,
+    });
   });
 
   it("série sem estado que não casou não vai para a fila", () => {
