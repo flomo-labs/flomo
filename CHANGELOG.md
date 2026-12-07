@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Perfil: o cabeçalho (foto, nome, nome de usuário, contagens e bio) fica num cartão e o botão de editar do próprio perfil vira um botão de ícone (lápis) (#553).
 - Biblioteca: botão flutuante para voltar ao topo, o mesmo da página do título (#552).
 - Biblioteca: os títulos "Séries" e "Filmes" da visão por situação passam a ser links com chevron para a biblioteca só daquele tipo (#552).
 - Descobrir: os pôsteres das prateleiras e da grade mostram o ano de lançamento abaixo do título (#550).

@@ -27,7 +27,8 @@ import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { profileInitials } from "@/app/_profile/initials";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import type { ProfileStats } from "@/domain/profile/ports";
 import {
   watchedTime,
@@ -101,7 +102,7 @@ async function ProfileContent({
 
   return (
     <article className="flex flex-col gap-8">
-      <header className="flex items-start gap-4">
+      <Card render={<header />} padding="lg" className="flex items-start gap-4">
         <Avatar size="lg" className="size-16">
           <AvatarFallback className="text-lg">
             {profileInitials(profile.displayName, profile.handle)}
@@ -166,14 +167,14 @@ async function ProfileContent({
           ) : null}
         </div>
         {isOwn ? (
-          <Button
-            variant="outline"
-            size="sm"
+          <IconButton
+            className="shrink-0"
+            aria-label={t("edit")}
             render={<Link href="/configuracoes" />}
             nativeButton={false}
           >
-            {t("edit")}
-          </Button>
+            <Icon name="create" />
+          </IconButton>
         ) : (
           <div className="flex flex-col items-end gap-1">
             {isBlocked ? null : (
@@ -203,7 +204,7 @@ async function ProfileContent({
             />
           </div>
         )}
-      </header>
+      </Card>
       {isOwn && requests.length > 0 ? (
         <FollowRequests
           requests={requests}

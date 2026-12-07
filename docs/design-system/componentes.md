@@ -102,7 +102,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** o `h1` de toda tela (`src/components/page-header.tsx`): Seguintes, Descobrir, Buscar, Biblioteca, Configurações, Em breve, Sobre, Termos, Privacidade, Seguidores/Seguindo, Admin e as páginas de "não encontrado", incluindo o 404 geral (`src/app/not-found.tsx`, fora do cabeçalho do site). Títulos de seção continuam no `SectionHeader`.
 - **Visual:** `text-page-title` (24/30px, 700), apoio opcional abaixo em `text-muted-foreground` (`gap-1`), `back` opcional à esquerda (`BackLink variant="icon"`) e `action` opcional à direita.
-- **Comportamento:** a linha quebra (`flex-wrap`): o título (`flex-1 basis-48 min-w-0`, `break-words`) ocupa o que sobra e a ação desce, ainda à direita (`ml-auto`), quando não cabe, como em 320 px. Sem `"use client"`: serve páginas de servidor. Fora do componente (de propósito): o cabeçalho do perfil (com avatar), os painéis de entrar/redefinir senha (títulos dentro de cartão centrado) e a landing.
+- **Comportamento:** a linha quebra (`flex-wrap`): o título (`flex-1 basis-48 min-w-0`, `break-words`) ocupa o que sobra e a ação desce, ainda à direita (`ml-auto`), quando não cabe, como em 320 px. Sem `"use client"`: serve páginas de servidor. Fora do componente (de propósito): o cabeçalho do perfil (com avatar; é um `Card` `padding="lg"` com `header` e, no perfil próprio, `IconButton` com lápis e rótulo "Editar perfil", #553; os números já são `Card`), os painéis de entrar/redefinir senha (títulos dentro de cartão centrado) e a landing.
 
 ### `SectionHeader`
 
