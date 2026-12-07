@@ -27,7 +27,7 @@ export function SiteHeader() {
       {/* Desfoque progressivo atrás das pílulas (só no desktop). */}
       <div
         aria-hidden
-        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 hidden h-18 bg-linear-to-b from-background/80 to-transparent backdrop-blur-lg md:block"
+        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-background/50 to-transparent backdrop-blur-sm md:block"
       />
       <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-12.5 md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
