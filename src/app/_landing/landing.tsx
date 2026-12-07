@@ -6,6 +6,7 @@ import { listShelfCached } from "@/app/_catalog/cached-shelf";
 import { FOLLOWING_PATH } from "@/app/_profile/start-screen-path";
 import { LandingMenu } from "@/components/landing/landing-menu";
 import { PosterWall } from "@/components/landing/poster-wall";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 
 const WALL_SIZE = 25;
@@ -28,7 +29,7 @@ export async function Landing() {
       className="relative isolate flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:h-auto md:min-h-dvh md:p-0"
     >
       <header className="relative z-10 flex h-15 items-center justify-between px-5 md:h-18 md:px-12">
-        <span className="text-lg font-bold md:text-xl">Flomo</span>
+        <Logo className="md:text-xl" />
         <div className="flex items-center gap-3 md:gap-5">
           <Button
             variant="outline"

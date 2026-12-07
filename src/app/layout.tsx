@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Roboto } from "next/font/google";
+import { Archivo, Geist_Mono, Inter, Roboto } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/sonner";
@@ -10,6 +10,14 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+// Só para o nome da marca (Logo): Archivo ExtraBold com o eixo de largura,
+// usado a 125% (Expanded). Decisão #556.
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 // Só para o botão do Google, que pede Roboto Medium. Sem preload: só a tela de
@@ -65,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
         geistMono.variable,
         roboto.variable,
+        archivo.variable,
       )}
     >
       <body className="min-h-full flex flex-col">

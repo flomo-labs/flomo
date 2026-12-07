@@ -101,7 +101,7 @@ Padrões de uso de cor:
 - Sobre pôster, texto sempre branco sobre degradê preto (`from-black/85 via-black/50 to-transparent`), nos dois temas.
 - Escala de opacidade: hover `foreground/6`, selecionado `accent-text/12`, preenchimento sutil 4 a 5%. Passos permitidos (conferidos por `design-tokens-guard.test.ts`): 5, 6, 10, 12, 20, 30 (estrela vazia), 50 (anel de foco, fundo sutil, destaque de trilha), 80 (hover de preenchimento sólido), 85 e 90 (degradê sobre pôster e superfície translúcida). Fora deles, o teste falha.
 
-- **Nome "Flomo" (decisão de 2026-12-07, #556; aplicação na #612, em transição):** escrito com F maiúsculo em **Archivo Expanded ExtraBold** (peso 800, largura 125%), espaçamento padrão da fonte, sem ajuste entre letras. Só para o nome da marca (cabeçalho, landing, rodapé, preview); o texto do app segue em Inter. Descartadas: Nunito (infantil), Outfit (o "o" redondo demais), Bricolage Grotesque (comum em arte de IA) e o nome todo em minúsculas. Cuidado em tamanhos pequenos (16 a 22 px): conferir que f e l não parecem uma letra só.
+- **Nome "Flomo" (decisão de 2026-12-07, #556; aplicada na #556 pelo componente `Logo`, `src/components/logo.tsx`: cabeçalho e landing):** escrito com F maiúsculo em **Archivo Expanded ExtraBold** (peso 800, largura 125%), espaçamento padrão da fonte, sem ajuste entre letras. Só para o nome da marca (cabeçalho, landing, rodapé, preview); o texto do app segue em Inter. Descartadas: Nunito (infantil), Outfit (o "o" redondo demais), Bricolage Grotesque (comum em arte de IA) e o nome todo em minúsculas. Cuidado em tamanhos pequenos (16 a 22 px): conferir que f e l não parecem uma letra só.
 
 ### Tipografia (papéis)
 Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da marca usa **Archivo Expanded ExtraBold** (ver "Marca").
@@ -120,7 +120,7 @@ Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`-
 | `label-caps` (`text-label-caps`) | Padrão (11px, 600, caixa alta, tracking 0,1em) | rótulos de métrica e de seção (ex.: títulos das sugestões da busca) |
 | `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da navegação flutuante (cabe em 320px) |
 
-Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: `text-lg font-bold`, com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da navegação flutuante: `text-nav-label`.
+Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: componente `Logo` (`font-brand font-extrabold font-stretch-expanded`, `text-lg`; a landing sobe para `md:text-xl`), com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da navegação flutuante: `text-nav-label`.
 
 ### Espaçamento
 Escala Tailwind (4px). Mais usados: `gap-2` (8), `gap-3` (12), `gap-1`, `gap-4`, `gap-6` (entre blocos da página); entre seções de listas do Descobrir, `gap-10` (celular) / `gap-12` (`md+`). Grades de pôster: `gap-3`. Sem espaçamentos arbitrários.
@@ -197,7 +197,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 | Acento | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
 | Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462 |
 | Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
-| Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicação na #612 |
+| Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`) |
 | Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
 | Barra de navegação de vidro | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas |
 | Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários |
