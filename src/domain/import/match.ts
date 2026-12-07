@@ -16,7 +16,7 @@ import type { ImportUnmatchedReason } from "./values";
 export const MAX_CANDIDATES = 5;
 const SEARCH_LOCALE = CATALOG_LOCALE;
 
-export type MovieVia = "tmdb" | "imdb" | "tvdb" | "name" | "name_year";
+export type MovieVia = "tmdb" | "imdb" | "tvdb" | "name_year";
 
 export type MatchResult =
   | { status: "matched"; kind: "series"; ref: CatalogRef }
@@ -33,7 +33,8 @@ export type MatchResult =
       kind: "series" | "episode" | "movie";
       reason: Exclude<ImportUnmatchedReason, "invalid">;
       candidates: SearchItem[];
-      // Mais popular entre os candidatos que empatam; a pessoa confirma.
+      // Só vem preenchido quando há certeza; nos filmes (#579) a fila nunca
+      // pré-seleciona: a pessoa escolhe.
       preselected: CatalogRef | null;
     }
   // Especial (temporada 0) que o catálogo não tem: não vai para a fila.
@@ -147,17 +148,11 @@ export async function matchImportItems(
           via: "name_year",
         };
       }
-    } else if (sameName.length === 1) {
-      return {
-        status: "matched",
-        kind: "movie",
-        ref: sameName[0].ref,
-        via: "name",
-      };
     }
+    // Sem ano no arquivo, só o nome não basta (#579): vai para a revisão.
 
     // Vários títulos iguais: o ano de lançamento real do arquivo desempata.
-    if (pool.length > 1 && item.releaseYear) {
+    if (pool.length >= 1 && item.releaseYear) {
       const byYear = pool.filter(
         (c) => yearOf(c.releaseDate) === item.releaseYear,
       );
@@ -171,22 +166,26 @@ export async function matchImportItems(
       }
     }
 
-    if (pool.length > 1) {
+    if (pool.length >= 1) {
       const candidates = pool.slice(0, MAX_CANDIDATES);
       return {
         status: "unmatched",
         kind: "movie",
         reason: "ambiguous",
         candidates,
-        preselected: candidates[0].ref,
+        preselected: null,
       };
     }
-    // Nada com o mesmo nome: mostra os mais populares, sem pré-selecionar.
+    // Sem certeza (nada com o mesmo nome, ou nome igual com outro ano): os de
+    // mesmo nome vêm primeiro, depois os mais populares; nada é pré-selecionado.
+    const rest = [...page.items]
+      .filter((c) => !sameName.includes(c))
+      .sort(byPopularity);
     return {
       status: "unmatched",
       kind: "movie",
       reason: "no_match",
-      candidates: [...page.items].sort(byPopularity).slice(0, MAX_CANDIDATES),
+      candidates: [...sameName, ...rest].slice(0, MAX_CANDIDATES),
       preselected: null,
     };
   }
