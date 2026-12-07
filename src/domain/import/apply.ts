@@ -573,11 +573,15 @@ export function resolvedFromPending(
 export function pickCandidate(
   row: ImportPendingRow,
   chosen: CatalogRef | undefined,
+  // Título escolhido na busca (#574): vale qualquer um do tipo certo; a
+  // existência no catálogo é conferida depois, ao preparar a gravação.
+  fromSearch = false,
 ): CatalogRef | null {
-  const ref = chosen ?? row.preselected;
+  const ref = fromSearch ? chosen : (chosen ?? row.preselected);
   if (!ref) return null;
   const mediaType = row.kind === "movie" ? "movie" : "tv";
   if (ref.mediaType !== mediaType) return null;
+  if (fromSearch) return ref;
   const offered =
     row.candidates.some(
       (c) =>

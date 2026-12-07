@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Importação: na fila de pendências, "Nenhum desses: buscar outro título" abre uma busca no catálogo; o resultado escolhido entra junto dos candidatos e, ao confirmar, é gravado com a data, a nota e o estado que o arquivo trazia (#574).
 - Importação: filmes sem certeza do casamento (só o nome, sem ano no arquivo; nome igual com outro ano; vários iguais) nunca casam sozinhos nem vêm com um título marcado na fila de pendências; você escolhe, e os de mesmo nome aparecem primeiro (#579).
 - Estado vazio da Biblioteca: o botão "Trazer meu histórico de outro serviço" passa a ser preenchido (variante secundária), com a mesma altura e forma do botão principal, e os dois ficam lado a lado quando cabem (#637).
 - O menu da conta deixa de repetir o nome de usuário na primeira linha, em qualquer largura, já que ele aparece ao lado da foto no cabeçalho de telas grandes (#634).

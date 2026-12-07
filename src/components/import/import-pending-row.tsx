@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Poster } from "@/components/catalog/poster";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { CatalogRef } from "@/domain/catalog/types";
@@ -23,22 +24,47 @@ const KIND_LABEL = { series: "Série", episode: "Episódio", movie: "Filme" };
 // Um item sem correspondência certa (#224): o título do arquivo, até 5
 // candidatos do catálogo (o mais provável já marcado) e Confirmar ou Ignorar.
 // A linha não é um cartão: vive numa lista separada por divisor.
+export type SearchedTitle = PendingData["candidates"][number];
+
 export function ImportPendingRow({
   pending,
   busy,
   onConfirm,
   onIgnore,
+  onSearch,
 }: {
   pending: PendingData;
   busy: boolean;
-  onConfirm: (ref: CatalogRef) => void;
+  // `other`: o título veio da busca, não dos candidatos.
+  onConfirm: (ref: CatalogRef, other: boolean) => void;
   onIgnore: () => void;
+  // Busca outro título no catálogo; devolve null se falhar (o erro aparece na lista).
+  onSearch: (query: string) => Promise<SearchedTitle[] | null>;
 }) {
   const name = useId();
+  const searchId = useId();
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<SearchedTitle[] | null>(null);
+  const [looking, setLooking] = useState(false);
   const [chosen, setChosen] = useState<string | null>(
     pending.preselected ? refKey(pending.preselected) : null,
   );
-  const selected = pending.candidates.find((c) => refKey(c.ref) === chosen);
+  const shown = [
+    ...pending.candidates,
+    ...(found ?? []).filter(
+      (f) => !pending.candidates.some((c) => refKey(c.ref) === refKey(f.ref)),
+    ),
+  ];
+  const selected = shown.find((c) => refKey(c.ref) === chosen);
+
+  async function search() {
+    if (query.trim().length < 2) return;
+    setLooking(true);
+    const r = await onSearch(query.trim());
+    setLooking(false);
+    setFound(r);
+  }
   return (
     <li className="flex flex-col gap-3 py-4">
       <div className="flex flex-col gap-0.5">
@@ -47,14 +73,14 @@ export function ImportPendingRow({
         </p>
         <p className="font-medium break-words">{describe(pending)}</p>
       </div>
-      {pending.candidates.length > 0 ? (
+      {shown.length > 0 ? (
         <RadioGroup
           aria-label={`Escolha o título certo para ${pending.rawTitle}`}
           value={chosen ?? ""}
           onValueChange={(value) => setChosen(String(value))}
           disabled={busy}
         >
-          {pending.candidates.map((c) => {
+          {shown.map((c) => {
             const id = `${name}-${refKey(c.ref)}`;
             const original =
               c.originalTitle && c.originalTitle !== c.title
@@ -98,15 +124,68 @@ export function ImportPendingRow({
           Não achamos nenhum título parecido no catálogo.
         </p>
       )}
-      <p className="text-xs text-muted-foreground">
-        Nenhum é o certo? Ignore e adicione o título pela Busca.
-      </p>
+      {searching ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={searchId}>Buscar outro título no catálogo</Label>
+          <div className="flex gap-2">
+            <Input
+              id={searchId}
+              value={query}
+              maxLength={100}
+              disabled={busy}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void search();
+                }
+              }}
+            />
+            <Button
+              variant="outline"
+              disabled={busy || looking || query.trim().length < 2}
+              onClick={() => void search()}
+            >
+              Buscar
+            </Button>
+          </div>
+          <p role="status" className="text-xs text-muted-foreground">
+            {looking
+              ? "Buscando..."
+              : found && found.length === 0
+                ? "Nenhum resultado para essa busca."
+                : found
+                  ? `${found.length} resultado(s) acima, junto dos sugeridos.`
+                  : ""}
+          </p>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Nenhum é o certo?{" "}
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            disabled={busy}
+            onClick={() => setSearching(true)}
+          >
+            Nenhum desses: buscar outro título
+          </button>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {/* Tamanho padrão de propósito: com `size="sm"` o `cn` do projeto perde a
             cor do texto do `default` (ver PR). */}
         <Button
           disabled={busy || !selected}
-          onClick={() => selected && onConfirm(selected.ref)}
+          onClick={() =>
+            selected &&
+            onConfirm(
+              selected.ref,
+              !pending.candidates.some(
+                (c) => refKey(c.ref) === refKey(selected.ref),
+              ),
+            )
+          }
         >
           Confirmar
         </Button>

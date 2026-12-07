@@ -472,6 +472,17 @@ describe("pendências", () => {
     expect(pickCandidate({ ...row, preselected: null }, undefined)).toBeNull();
   });
 
+  it("título da busca vale fora dos candidatos, mas só do tipo certo e nunca sem escolha", () => {
+    expect(
+      pickCandidate(row, { mediaType: "movie", externalId: "99" }, true),
+    ).toEqual({ mediaType: "movie", externalId: "99" });
+    expect(
+      pickCandidate(row, { mediaType: "tv", externalId: "99" }, true),
+    ).toBeNull();
+    // sem título, não cai no pré-selecionado
+    expect(pickCandidate(row, undefined, true)).toBeNull();
+  });
+
   it("reconstrói o item com data e nota do arquivo", () => {
     expect(resolvedFromPending(row, row.preselected!)).toMatchObject({
       kind: "movie",
