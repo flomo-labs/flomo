@@ -30,7 +30,7 @@ export function SiteHeader() {
           disfarça a borda dele. */}
       <div
         aria-hidden
-        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-background/50 to-transparent md:backdrop-blur-sm"
+        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-background/80 to-transparent md:backdrop-blur-sm"
       />
       <div
         aria-hidden
