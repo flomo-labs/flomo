@@ -38,11 +38,11 @@ export function LibraryFilters<V extends string, T extends string>({
   // Os títulos de seção (Séries, Filmes) são links de verdade para a rota do
   // tipo. Como a troca pelo seletor só muda a URL sem navegar, o roteador acha
   // que ainda está na rota anterior e ignoraria o clique; então o clique
-  // simples vira troca de tipo aqui. Com Ctrl/Cmd, botão do meio ou nova aba,
+  // simples vira troca de tipo aqui, na fase de captura, antes de o `Link` do
+  // Next tratar o clique (ele navegaria e deixaria a lista em Tudo). Com Ctrl/Cmd, botão do meio ou nova aba,
   // o link segue o caminho normal.
   function onListClick(event: React.MouseEvent<HTMLDivElement>) {
     if (
-      event.defaultPrevented ||
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
@@ -77,7 +77,7 @@ export function LibraryFilters<V extends string, T extends string>({
           options={types.map((t) => ({ value: t, label: labels.type[t] }))}
         />
       </div>
-      <div onClick={onListClick}>{lists[`${view}:${type}`]}</div>
+      <div onClickCapture={onListClick}>{lists[`${view}:${type}`]}</div>
     </>
   );
 }

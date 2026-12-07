@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
+import Link from "next/link";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LibraryFilters } from "./library-filters";
 
@@ -13,7 +14,7 @@ function setup() {
       initialType="all"
       typePaths={paths}
       lists={{
-        "grouped:all": <a href="/biblioteca/series">Séries</a>,
+        "grouped:all": <Link href="/biblioteca/series">Séries</Link>,
         "grouped:tv": <p>só séries</p>,
       }}
       labels={{
