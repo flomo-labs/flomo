@@ -49,7 +49,7 @@ export function SiteHeader() {
           <Link
             href="/descobrir"
             aria-label="Buscar"
-            className="grid size-touch place-items-center rounded-full text-muted-foreground hover:text-foreground md:hidden [body:has([data-bottom-nav])_&]:hidden"
+            className="relative grid size-control-lg place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground md:hidden [body:has([data-bottom-nav])_&]:hidden"
           >
             <Icon name="search" className="size-5" />
           </Link>
@@ -119,7 +119,12 @@ async function Account() {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <Button size="sm" render={<Link href="/entrar" />} nativeButton={false}>
+      <Button
+        size="lg"
+        className="h-control-lg! px-4"
+        render={<Link href="/entrar" />}
+        nativeButton={false}
+      >
         Entrar
       </Button>
     );
