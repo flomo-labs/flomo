@@ -102,6 +102,73 @@ describe("ImportPendingRow", () => {
     );
   });
 
+  it("busca que lança erro não trava o botão nem a lista", async () => {
+    const onSearch = vi.fn().mockRejectedValue(new Error("rede"));
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending()}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+          onSearch={onSearch}
+        />
+      </ul>,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /buscar outro título/ }),
+    );
+    // o foco vai para o campo ao abrir a busca
+    const input = screen.getByLabelText("Buscar outro título no catálogo");
+    expect(document.activeElement).toBe(input);
+    await userEvent.type(input, "abc");
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    expect(
+      screen.getByRole("button", { name: "Buscar" }).hasAttribute("disabled"),
+    ).toBe(false);
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+  });
+
+  it("nova busca não derruba o título já escolhido, e falha mantém a lista", async () => {
+    const onSearch = vi
+      .fn()
+      .mockResolvedValueOnce([cand("9", "Outro Nome", "2011-01-01")])
+      .mockResolvedValueOnce([cand("8", "Mais Um", "2012-01-01")])
+      .mockResolvedValueOnce(null);
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending()}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+          onSearch={onSearch}
+        />
+      </ul>,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /buscar outro título/ }),
+    );
+    const input = screen.getByLabelText("Buscar outro título no catálogo");
+    await userEvent.type(input, "um{Enter}");
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Outro Nome/ }),
+    );
+    await userEvent.clear(input);
+    await userEvent.type(input, "dois{Enter}");
+    await screen.findByRole("radio", { name: /Mais Um/ });
+    expect(screen.getByRole("radio", { name: /Outro Nome/ })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Confirmar" })
+        .hasAttribute("disabled"),
+    ).toBe(false);
+    await userEvent.clear(input);
+    await userEvent.type(input, "tres{Enter}");
+    expect(onSearch).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("radio", { name: /Mais Um/ })).toBeTruthy();
+  });
+
   it("mostra o título original quando difere do traduzido, e pôster quando há", () => {
     render(
       <ul>
