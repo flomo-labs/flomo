@@ -645,14 +645,14 @@ export function SearchCombobox({
         {screen && mobileScreen ? (
           <Button
             type="button"
-            variant="secondary"
-            size="icon"
+            variant="outline"
+            size="icon-touch"
             aria-label={mobileScreen.close}
             title={mobileScreen.close}
             onClick={closeScreen}
-            className="shrink-0 rounded-full bg-muted hover:bg-muted/80 md:hidden"
+            className="shrink-0 rounded-full md:hidden"
           >
-            <Icon name="close" className="size-4 pointer-coarse:size-5" />
+            <Icon name="close" className="size-5" />
           </Button>
         ) : null}
       </div>
