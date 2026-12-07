@@ -13,9 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -110,11 +108,6 @@ export function UserMenu({
         sideOffset={8}
         className="w-72 max-w-[calc(100vw-1rem)] max-md:p-0 md:w-auto md:min-w-44"
       >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="max-w-64 truncate max-md:px-4 max-md:pt-3 max-md:pb-2">
-            {label}
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
         {needsHandle ? (
           <DropdownMenuItem render={<Link href="/cadastro" />} className={ITEM}>
             Escolher nome de usuário
