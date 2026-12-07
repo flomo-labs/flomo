@@ -12,15 +12,15 @@ import { cn } from "cn";
 const TONE: Record<RoadmapStatus, { fill: string; line: string }> = {
   "in-progress": {
     fill: "bg-primary text-primary-foreground",
-    line: "before:bg-primary",
+    line: "not-last:before:bg-primary",
   },
   planned: {
     fill: "bg-primary/50 text-foreground",
-    line: "before:bg-primary/50",
+    line: "not-last:before:bg-primary/50",
   },
   exploring: {
     fill: "bg-primary/12 text-foreground",
-    line: "before:bg-primary/12",
+    line: "not-last:before:bg-primary/12",
   },
 };
 
@@ -34,7 +34,7 @@ export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
           className={cn(
             "relative grid grid-cols-[2.25rem_1fr] gap-4 pb-5 last:pb-0",
             // Linha ligando este marcador ao próximo.
-            "not-last:before:absolute not-last:before:top-9 not-last:before:bottom-0 not-last:before:left-[1.0625rem] not-last:before:w-0.5 not-last:before:bg-border",
+            "not-last:before:absolute not-last:before:top-9 not-last:before:bottom-0 not-last:before:left-[1.0625rem] not-last:before:w-0.5",
             // A linha recebe a cor do próximo marcador.
             items[index + 1] && TONE[items[index + 1].status].line,
           )}
