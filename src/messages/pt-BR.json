@@ -237,6 +237,7 @@
     },
     "series": "Séries",
     "movies": "Filmes",
+    "seeAllIn": "Ver só {section}",
     "group": {
       "watching": "Assistindo",
       "watchlist": "Quero ver",
