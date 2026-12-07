@@ -34,6 +34,17 @@ export type PendingRequestsIndicator = {
 // Contagem curta no selo do item; o texto completo vai no `sr-only`.
 const MAX_BADGE = 99;
 
+// Nome de usuário ao lado da foto: até 10 caracteres (sem o "@"), o resto vira
+// reticências (#627).
+const MAX_TRIGGER_NAME = 10;
+
+function triggerName(label: string): string {
+  const chars = Array.from(label.replace(/^@/, ""));
+  return chars.length > MAX_TRIGGER_NAME
+    ? `${chars.slice(0, MAX_TRIGGER_NAME).join("")}…`
+    : chars.join("");
+}
+
 // `signOut` é a Server Action de `app/_auth/actions`, passada pelo servidor.
 export function UserMenu({
   label,
@@ -80,11 +91,11 @@ export function UserMenu({
         {profileHref ? (
           <span
             className={cn(
-              "hidden max-w-40 truncate text-sm lg:inline",
+              "hidden text-sm lg:inline",
               onProfile ? "font-semibold" : "font-medium",
             )}
           >
-            {label}
+            {triggerName(label)}
           </span>
         ) : null}
         <span className="relative">

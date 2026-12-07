@@ -8,7 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Desktop: o botão da foto no cabeçalho mostra o nome de usuário ao lado (de telas grandes em diante), com o destaque de item ativo quando você está no seu perfil, e a busca ficou um pouco mais estreita; o botão continua abrindo o menu (#627).
+- Desktop: o botão da foto no cabeçalho mostra o nome de usuário ao lado (de telas grandes em diante, até 10 caracteres), com o destaque de item ativo quando você está no seu perfil, e a busca ficou um pouco mais estreita; o botão continua abrindo o menu (#627).
 - Biblioteca: botão flutuante para voltar ao topo, o mesmo da página do título (#552).
 - Biblioteca: os títulos "Séries" e "Filmes" da visão por situação passam a ser links com chevron para a biblioteca só daquele tipo (#552).
 - Descobrir: os pôsteres das prateleiras e da grade mostram o ano de lançamento abaixo do título (#550).
