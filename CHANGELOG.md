@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- O menu da conta deixa de repetir o nome de usuário na primeira linha, em qualquer largura, já que ele aparece ao lado da foto no cabeçalho de telas grandes (#634).
 - A imagem de preview ao compartilhar o link passa a escrever "Flomo" na fonte da logo (Archivo Expanded ExtraBold); o símbolo não mudou (#554).
 - Desktop: o botão da foto no cabeçalho mostra o nome de usuário ao lado (de telas grandes em diante, até 10 caracteres), com o destaque de item ativo quando você está no seu perfil, e a busca ficou um pouco mais estreita; o botão continua abrindo o menu (#627).
 - Links de texto: novo `TextLink` sem sublinhado só no hover. Dentro de texto corrido o link tem cor de destaque e sublinhado fino sempre visível; links soltos (contagens do perfil, rodapé) ganham fundo suave no hover (#553).
