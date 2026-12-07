@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   IMPORT_BATCH_STATUSES,
+  IMPORT_CHANGE_FIELDS,
   IMPORT_FILE_FORMAT_MAX,
   IMPORT_RAW_TITLE_MAX,
   IMPORT_SOURCES,
@@ -21,6 +22,7 @@ import {
   IMPORT_UNMATCHED_RESOLUTIONS,
 } from "@/domain/import/values";
 import { inList } from "./in-list";
+import { titles, episodes } from "./catalog";
 import { profiles } from "./profiles";
 import { ownRowsOnly } from "./rls";
 
@@ -165,5 +167,48 @@ export const importUnmatched = pgTable(
       t.resolution,
     ),
     ownRowsOnly("import_unmatched", t.userId),
+  ],
+);
+
+// O que um lote mudou em itens que a pessoa já tinha (#584), com o valor de
+// antes e o de depois, para o desfazer devolver só o que ainda está como o
+// lote deixou (se a pessoa mexeu depois, a escolha dela vale). A importação só
+// preenche o que estava vazio ou sobe "Quero ver"; a escolha manual de "usar o
+// do arquivo" (#524) vai reaproveitar a mesma tabela.
+//
+// `prev_value` e `new_value` são texto, no formato de cada `field`:
+// `status` = status da biblioteca; `progress_watched_at` = data ISO; `event_watched_at` =
+// `<data ISO>|<precisão>`; `rating` = meias estrelas. Nulo = vazio.
+export const importChanges = pgTable(
+  "import_changes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    batchId: uuid("batch_id")
+      .notNull()
+      .references(() => importBatches.id, { onDelete: "cascade" }),
+    field: text("field").notNull(),
+    titleId: uuid("title_id")
+      .notNull()
+      .references(() => titles.id, { onDelete: "restrict" }),
+    // Nulo para filme e para estado de série.
+    episodeId: uuid("episode_id").references(() => episodes.id, {
+      onDelete: "restrict",
+    }),
+    // Só em `event_watched_at`: o registro do histórico que ganhou a data. Sem
+    // chave estrangeira: se a pessoa apagar o registro, o desfazer só ignora.
+    eventId: uuid("event_id"),
+    prevValue: text("prev_value"),
+    newValue: text("new_value"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("import_changes_field", inList(t.field, IMPORT_CHANGE_FIELDS)),
+    index("import_changes_batch_idx").on(t.batchId),
+    ownRowsOnly("import_changes", t.userId),
   ],
 );

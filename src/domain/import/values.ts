@@ -50,3 +50,13 @@ export const IMPORT_RAW_TITLE_MAX = 300;
 export const IMPORT_EXTERNAL_REF_MAX = 120;
 // Tamanho máximo do nome do formato detectado (ex.: `tvtime_gdpr`).
 export const IMPORT_FILE_FORMAT_MAX = 40;
+
+// Campos que o lote pode ter mudado em item que a pessoa já tinha (#584); o
+// banco tem os mesmos em CHECK (`import_changes`).
+export const IMPORT_CHANGE_FIELDS = [
+  "status",
+  "progress_watched_at",
+  "event_watched_at",
+  "rating",
+] as const;
+export type ImportChangeField = (typeof IMPORT_CHANGE_FIELDS)[number];
