@@ -12,9 +12,7 @@ import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
-import { NavLabel } from "./shell/nav-label";
-import { NavLink } from "./shell/nav-link";
-import { navLinkClass } from "./shell/nav-link-style";
+import { HeaderNav } from "./shell/header-nav";
 import {
   DISCOVER_ITEM,
   FOLLOWING_ITEM,
@@ -26,17 +24,15 @@ import { UserMenu } from "./user-menu";
 export function SiteHeader() {
   return (
     <header className="border-b border-border">
-      <div className="page-container flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-4 md:gap-6">
-          <Suspense fallback={<Logo href="/" />}>
-            <HomeLogo />
-          </Suspense>
-          <Suspense fallback={<DiscoverLink />}>
-            <NavLinks />
-          </Suspense>
-        </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <Suspense fallback={<div className="hidden h-control w-64 md:block" />}>
+      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Suspense fallback={<Logo href="/" />}>
+          <HomeLogo />
+        </Suspense>
+        <Suspense fallback={<HeaderNav items={[DISCOVER_ITEM]} />}>
+          <NavLinks />
+        </Suspense>
+        <div className="flex items-center gap-2 md:justify-self-end md:gap-3">
+          <Suspense fallback={<div className="hidden h-control w-48 lg:w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
           <Link
@@ -74,32 +70,18 @@ async function HomeLogo() {
   return <Logo href={signedIn ? FOLLOWING_ITEM.href : "/"} />;
 }
 
-// Enquanto a sessão não foi lida, só o Descobrir, que todos têm. Sem o hook
-// do caminho atual: ele não pode ficar fora de um Suspense.
-function DiscoverLink() {
-  return (
-    <Link
-      href={DISCOVER_ITEM.href}
-      className={`hidden md:block ${navLinkClass(false)}`}
-    >
-      <NavLabel active={false}>{DISCOVER_ITEM.label}</NavLabel>
-    </Link>
-  );
-}
-
 // No celular os destinos ficam na navegação flutuante; aqui só no desktop.
 // Seguintes e Biblioteca só existem para quem está logado.
 async function NavLinks() {
   const signedIn = Boolean(await getCurrentUser());
   return (
-    <nav
-      aria-label="Navegação principal"
-      className="hidden transform-gpu items-center gap-1 md:flex"
-    >
-      {signedIn && <NavLink item={FOLLOWING_ITEM} />}
-      <NavLink item={DISCOVER_ITEM} />
-      {signedIn && <NavLink item={LIBRARY_ITEM} />}
-    </nav>
+    <HeaderNav
+      items={
+        signedIn
+          ? [FOLLOWING_ITEM, DISCOVER_ITEM, LIBRARY_ITEM]
+          : [DISCOVER_ITEM]
+      }
+    />
   );
 }
 
