@@ -610,5 +610,28 @@
     "glassDescription": "Desfoca o que passa por trás da barra do celular. Fica só neste aparelho e pode pesar em celulares mais fracos; desligado por padrão. Não muda nada no computador.",
     "glassOff": "Desligado",
     "glassOn": "Ligado"
+  },
+  "Episode": {
+    "metaDescription": "Sinopse, estado, nota e comentários do episódio.",
+    "notFound": "Episódio não encontrado",
+    "notFoundHint": "Esse episódio não existe ou foi removido do catálogo.",
+    "backToTitle": "Ver o título",
+    "unavailable": "Não foi possível abrir este episódio agora",
+    "unavailableHint": "Tente de novo em instantes.",
+    "position": "{season, plural, =0 {Especial} other {Temporada #}} · Episódio {episode}",
+    "unnamed": "Episódio {episode}",
+    "watchedOn": "Visto em {date}",
+    "watchedNoDate": "Visto",
+    "notWatched": "Ainda não visto",
+    "airDate": "Exibido em",
+    "overview": "Sinopse",
+    "noOverview": "Este episódio ainda não tem sinopse.",
+    "seasonStrip": "Episódios da temporada",
+    "stripItem": "Episódio {episode}: {name}",
+    "navLabel": "Navegar entre episódios",
+    "previous": "Episódio anterior",
+    "next": "Próximo episódio",
+    "average": "Média no Flomo",
+    "yourRating": "Sua nota"
   }
 }

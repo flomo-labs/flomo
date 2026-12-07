@@ -31,6 +31,7 @@ function toRow(
       href: `/titulo/${item.titleId}?temporada=${seasonNumber}`,
       position,
       episodeName: episodeName || null,
+      episodeHref: `/episodio/${episodeId}`,
       mark: { kind: "episode", episodeId },
       markLabel: t("markEpisode", {
         title: item.title,
@@ -49,6 +50,7 @@ function toRow(
     href: `/titulo/${item.titleId}`,
     position: null,
     episodeName: null,
+    episodeHref: null,
     mark: { kind: "movie", titleId: item.titleId },
     markLabel: t("markMovie", { title: item.title }),
     markedLabel: t("markedMovie", { title: item.title }),

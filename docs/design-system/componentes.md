@@ -252,6 +252,16 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Painel `role="region"` com média e episódios.
   - O título da seção traz a contagem em `text-muted-foreground`: "Temporadas (8)"
 
+### Tela de episódio: `EpisodeStatusRow`, `SeasonStrip` (`episode/`, #561)
+
+- **Para quê:** tela própria do episódio em `/episodio/[id]` (linkada do episódio na página do título e do próximo episódio nos Seguintes); montada com `PageHeader` (voltar em ícone para a temporada do título), `Card`, `SectionHeader`, `ListGroup`/`ListRow` e o que já existia: `WatchSlot` (marcar/desmarcar/rever), `RatingSlot` (nota em meias estrelas), `RatingAverage`, `ScopedCommentBlock`
+- **Detalhes:**
+  - `EpisodeStatusRow`: à esquerda "Visto em dd/mm/aaaa" em `text-success-text` com o check (ou "Ainda não visto" em `text-muted-foreground`), à direita a ação vinda de fora; altura mínima de toque (`min-h-touch`). Não conhece regras: recebe o texto pronto.
+  - `SeasonStrip`: faixa de círculos com o número de cada episódio da temporada (`size-touch`, 44px), o atual em `bg-primary` e com `aria-current="page"`, o resto `bg-surface-raised`; cada link tem nome acessível "Episódio N: nome". Rola de lado no celular dentro do `ScrollHintRow` (leva o atual à vista). Some com menos de 2 episódios.
+  - Anterior e seguinte: `ListGroup` de duas `ListRow` com chevron; episódios regulares só navegam entre regulares, especiais entre especiais (regra da leitura, #560).
+  - Visitante vê só o que a página pública do título já mostra (sinopse, média, comentários pedem login); ações levam a entrar.
+  - Fora desta tela (issues próprias): reações e voto no personagem (#614/#615, encaixe em `EpisodeReactionsSlot`) e a folha do episódio nos Seguintes
+
 ### `DiscoverFilterBar` (`catalog/`, #235)
 
 - **Para quê:** barra de filtros do Descobrir, acima das listas
