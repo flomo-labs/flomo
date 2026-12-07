@@ -42,7 +42,7 @@ export function SiteHeader() {
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
+        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
           <Suspense fallback={<div className="hidden h-control w-48 lg:w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
@@ -62,7 +62,7 @@ export function SiteHeader() {
 
 function Logo({ href }: { href: string }) {
   return (
-    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
+    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
       <Link href={href} className="text-lg font-bold">
         Flomo
       </Link>

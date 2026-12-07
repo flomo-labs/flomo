@@ -604,6 +604,10 @@
     "ariaLabel": "Tema",
     "auto": "Automático",
     "light": "Claro",
-    "dark": "Escuro"
+    "dark": "Escuro",
+    "glassTitle": "Vidro na navegação (teste)",
+    "glassDescription": "Desfoca o que passa por trás da barra do celular. Fica só neste aparelho e pode pesar em celulares mais fracos; desligado por padrão. Não muda nada no computador.",
+    "glassOff": "Desligado",
+    "glassOn": "Ligado"
   }
 }
