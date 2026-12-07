@@ -18,7 +18,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
-- O que vem por aí: a lista agora vai do que está mais perto de sair ao mais distante, com o novo status "Em desenvolvimento". A importação sobe para o 1º lugar e o texto passa a citar também Suite TV e Bingers (#592).
+- O que vem por aí: a lista agora vai do que está mais perto de sair ao mais distante, com o novo status "Em desenvolvimento". Cada status tem um nível do rosa de marca (do mais forte ao mais suave) e a linha da linha do tempo recebe a cor do próximo círculo. A importação sobe para o 1º lugar e o texto passa a citar também Suite TV e Bingers (#592).
 - Títulos de página unificados em um único componente (`PageHeader`): mesmo tamanho, apoio e botão de voltar em Seguintes, Descobrir, Buscar, Biblioteca, Configurações, Em breve, Sobre, Termos, Privacidade, Seguidores/Seguindo e páginas de “não encontrado”; o 404 geral deixa de ser a página padrão em inglês e passa a seguir o tema e o idioma do Flomo (#543).
 - Celular: a barra inferior virou uma pílula flutuante e translúcida com Seguintes, Descobrir, Biblioteca e Perfil; Descobrir passa a usar a lupa e a busca sai do topo para quem está logado (#547).
 - Interno: novo componente `Card` (variantes padrão, destaque, selecionado, interativo, tracejado e destrutivo) e migração das telas do catálogo (título, busca, médias, comentários, esqueletos), sem mudança visual além de um anel de foco visível nas linhas de título clicáveis. Na página do título, os episódios de uma temporada deixam de ser cartões dentro de cartão e viram linhas com divisor fino (a divisão não aparecia no tema escuro), e a sombra dos cartões de métricas do perfil deixa de ser cortada no tema claro (#539).
