@@ -34,7 +34,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `PosterCard`
 
 - **Para quê:** cartão de grade
-- **Visual:** pôster + título em 2 linhas + complemento, sem fundo nem borda.
+- **Visual:** pôster + título em 2 linhas + ano (`year`, `text-xs muted`, colado ao título, opcional) + complemento, sem fundo nem borda. Usado nas prateleiras e na grade do Descobrir (#550); a prateleira Top 10 mantém o título sobre o pôster; a Biblioteca não mostra o ano.
 - **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`.
 
 ### `Card` (`ui/card.tsx`, #539)

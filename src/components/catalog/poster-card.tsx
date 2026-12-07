@@ -2,19 +2,22 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Poster } from "@/components/catalog/poster";
 
-// Cartão de pôster para grades: pôster, título em até duas linhas e, se houver,
-// um complemento (progresso, situação) embaixo.
+// Cartão de pôster para grades: pôster, título em até duas linhas, o ano (se
+// houver) e, se houver, um complemento (progresso, situação) embaixo.
 export function PosterCard({
   href,
   posterPath,
   posterAlt,
   title,
+  year,
   children,
 }: {
   href: string;
   posterPath: string | null;
   posterAlt: string;
   title: string;
+  // Ano de lançamento (AAAA), abaixo do título.
+  year?: string | null;
   children?: ReactNode;
 }) {
   return (
@@ -28,6 +31,11 @@ export function PosterCard({
       <span className="line-clamp-2 text-sm break-words leading-tight font-medium">
         {title}
       </span>
+      {year ? (
+        <span className="-mt-1 text-xs leading-tight text-muted-foreground">
+          {year}
+        </span>
+      ) : null}
       {children}
     </Link>
   );

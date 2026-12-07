@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { Poster } from "@/components/catalog/poster";
+import { PosterCard } from "@/components/catalog/poster-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchItem } from "@/domain/catalog/types";
 import { titleRefPath } from "@/lib/title-paths";
@@ -20,18 +21,18 @@ export async function Shelf({
     <ol className={POSTER_GRID_CLASS}>
       {items.map((item, index) => (
         <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
-          <Link
-            href={titleRefPath(item.ref)}
-            className="group flex flex-col gap-1.5"
-          >
-            <div className="relative">
-              <Poster
-                path={item.posterPath}
-                size="w342"
-                alt={t("poster", { title: item.title })}
-                className="transition-opacity group-hover:opacity-80"
-              />
-              {ranked ? (
+          {ranked ? (
+            <Link
+              href={titleRefPath(item.ref)}
+              className="group flex flex-col gap-1.5"
+            >
+              <div className="relative">
+                <Poster
+                  path={item.posterPath}
+                  size="w342"
+                  alt={t("poster", { title: item.title })}
+                  className="transition-opacity group-hover:opacity-80"
+                />
                 <div className="absolute inset-x-0 bottom-0 flex items-end rounded-b-poster gap-1.5 bg-linear-to-t from-black/85 via-black/50 to-transparent px-2 pt-10 pb-2.5">
                   <span
                     aria-hidden
@@ -44,14 +45,17 @@ export async function Shelf({
                     {item.title}
                   </span>
                 </div>
-              ) : null}
-            </div>
-            {ranked ? null : (
-              <span className="line-clamp-2 text-sm leading-tight font-medium">
-                {item.title}
-              </span>
-            )}
-          </Link>
+              </div>
+            </Link>
+          ) : (
+            <PosterCard
+              href={titleRefPath(item.ref)}
+              posterPath={item.posterPath}
+              posterAlt={t("poster", { title: item.title })}
+              title={item.title}
+              year={item.releaseDate?.slice(0, 4)}
+            />
+          )}
         </li>
       ))}
     </ol>
