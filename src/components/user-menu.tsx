@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { isNavItemActive, profileItem } from "@/components/shell/nav-items";
 import { ROADMAP_PATH } from "@/content/roadmap-link";
 import { NotificationDot } from "@/components/notification-dot";
 import { RoadmapMenuItem } from "@/components/roadmap-menu-item";
@@ -31,6 +34,17 @@ export type PendingRequestsIndicator = {
 // Contagem curta no selo do item; o texto completo vai no `sr-only`.
 const MAX_BADGE = 99;
 
+// Nome de usuário ao lado da foto: até 10 caracteres (sem o "@"), o resto vira
+// reticências (#627).
+const MAX_TRIGGER_NAME = 10;
+
+function triggerName(label: string): string {
+  const chars = Array.from(label.replace(/^@/, ""));
+  return chars.length > MAX_TRIGGER_NAME
+    ? `${chars.slice(0, MAX_TRIGGER_NAME).join("")}…`
+    : chars.join("");
+}
+
 // `signOut` é a Server Action de `app/_auth/actions`, passada pelo servidor.
 export function UserMenu({
   label,
@@ -52,12 +66,38 @@ export function UserMenu({
   pendingRequests: PendingRequestsIndicator;
 }) {
   const hasPending = pendingRequests.count > 0 && profileHref !== null;
+  // Destaque de item ativo só na página do próprio perfil (sem as
+  // Configurações, que a aba Perfil do celular também cobre).
+  const pathname = usePathname();
+  const onProfile =
+    profileHref !== null &&
+    isNavItemActive(
+      { ...profileItem(profileHref), prefixes: undefined },
+      pathname,
+    );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
-        className="relative grid size-control-lg place-items-center rounded-full outline-none after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
+        className={cn(
+          "relative grid size-control-lg place-items-center rounded-full outline-none transition-colors duration-fast after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:flex md:h-control-lg md:w-auto md:items-center md:gap-2",
+          profileHref && "lg:pl-3.5",
+          onProfile
+            ? "bg-nav-active text-accent-text"
+            : "text-muted-foreground hover:text-foreground",
+        )}
       >
+        {/* Nome de usuário à esquerda da foto, só de lg em diante (#627). */}
+        {profileHref ? (
+          <span
+            className={cn(
+              "hidden text-sm lg:inline",
+              onProfile ? "font-semibold" : "font-medium",
+            )}
+          >
+            {triggerName(label)}
+          </span>
+        ) : null}
         <span className="relative">
           <Avatar className="size-control-lg!">
             <AvatarFallback>{initials}</AvatarFallback>
@@ -83,7 +123,8 @@ export function UserMenu({
         {profileHref ? (
           <DropdownMenuItem
             render={<Link href={profileHref} />}
-            className={ITEM}
+            aria-current={onProfile ? "page" : undefined}
+            className={cn(ITEM, onProfile && "bg-nav-active text-accent-text")}
           >
             Meu perfil
           </DropdownMenuItem>
