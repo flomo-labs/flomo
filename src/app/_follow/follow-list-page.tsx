@@ -34,7 +34,7 @@ export async function FollowListPage({
   const canRemove = kind === "followers" && profile.id === user.id;
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         back={
           <BackLink fallbackHref={profilePath(profile.handle)} variant="icon" />

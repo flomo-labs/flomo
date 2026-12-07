@@ -180,7 +180,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - `PersonRow`: `Card` (`li`, padrão) com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
   - `PersonList` é o `ul` (`gap-2`).
-  - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", `max-w-reading`, 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
+  - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", na largura toda da página (sem `max-w-reading`), 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
   - `FollowCounts`: duas contagens `text-sm` sob o @handle do perfil, número em negrito + rótulo `muted` ("12 seguidores", "3 seguindo"); links para as listas, ou só texto quando o perfil é privado e a lista é fechada para quem vê
 
 ### `InfinitePersonList`, `PersonActionsMenu`, `RemoveFollowerDialog`, `useFollowToggle` (`follow/`, #352)
