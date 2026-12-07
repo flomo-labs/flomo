@@ -107,8 +107,11 @@ async function ProfileContent({
         padding="lg"
         className="flex items-start gap-4 md:gap-6 md:p-6"
       >
-        <Avatar size="lg" className="size-20 md:size-24">
-          <AvatarFallback className="text-xl md:text-2xl">
+        <Avatar
+          size="lg"
+          className="data-[size=lg]:size-20 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+        >
+          <AvatarFallback className="text-xl md:text-2xl lg:text-4xl">
             {profileInitials(profile.displayName, profile.handle)}
           </AvatarFallback>
         </Avatar>
