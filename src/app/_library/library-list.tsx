@@ -117,13 +117,13 @@ async function LibraryItems({
         icon={view === "hidden" ? undefined : <EmptyTv className="size-28" />}
         action={
           view === "hidden" ? undefined : (
-            <>
-              <Button render={<Link href="/descobrir" />} nativeButton={false}>
-                {t("search")}
-              </Button>
-              {canImport ? <ImportInvite /> : null}
-            </>
+            <Button render={<Link href="/descobrir" />} nativeButton={false}>
+              {t("search")}
+            </Button>
           )
+        }
+        secondaryAction={
+          view !== "hidden" && canImport ? <ImportInvite /> : undefined
         }
       />
     );
