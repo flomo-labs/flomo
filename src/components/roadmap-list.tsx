@@ -6,21 +6,27 @@ import {
 } from "@/content/roadmap";
 import { cn } from "cn";
 
-// Três níveis do rosa de marca, do mais forte (mais perto de sair) ao mais
-// suave. O mesmo tom vale para o marcador, a etiqueta e a linha que chega até
-// o marcador.
-const TONE: Record<RoadmapStatus, { fill: string; line: string }> = {
+// O nível do status vem do peso: cheio (em desenvolvimento), contorno rosa
+// (planejado) e contorno cinza (em estudo). O marcador, a etiqueta e a linha que
+// chega até o marcador usam o mesmo tom.
+const TONE: Record<
+  RoadmapStatus,
+  { marker: string; badge: string; line: string }
+> = {
   "in-progress": {
-    fill: "bg-primary text-primary-foreground",
+    marker: "bg-primary text-primary-foreground",
+    badge: "",
     line: "not-last:before:bg-primary",
   },
   planned: {
-    fill: "bg-primary/50 text-foreground",
-    line: "not-last:before:bg-primary/50",
+    marker: "border-2 border-accent-text text-accent-text",
+    badge: "border-accent-text! text-accent-text!",
+    line: "not-last:before:bg-accent-text",
   },
   exploring: {
-    fill: "bg-primary/12 text-foreground",
-    line: "not-last:before:bg-primary/12",
+    marker: "border-2 border-muted-foreground text-muted-foreground",
+    badge: "border-muted-foreground! text-muted-foreground!",
+    line: "not-last:before:bg-muted-foreground",
   },
 };
 
@@ -43,7 +49,7 @@ export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
             aria-hidden
             className={cn(
               "flex size-control items-center justify-center rounded-full text-sm font-semibold",
-              TONE[item.status].fill,
+              TONE[item.status].marker,
             )}
           >
             {index + 1}
@@ -51,7 +57,10 @@ export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
           <div className="flex flex-col gap-1 pt-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-lg font-semibold">{item.title}</h2>
-              <Badge className={TONE[item.status].fill}>
+              <Badge
+                variant={item.status === "in-progress" ? "default" : "outline"}
+                className={TONE[item.status].badge}
+              >
                 {ROADMAP_STATUS_LABEL[item.status]}
               </Badge>
             </div>
