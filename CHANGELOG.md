@@ -60,6 +60,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Importação: na busca por outro título das pendências, a busca que falha não trava mais o botão, o título já escolhido não some numa nova busca, o campo recebe o foco ao abrir e a busca usa o cache do catálogo (#648).
 - Importação: episódio que o catálogo não tem (por exemplo especiais T0 do Bingers) conta como ignorado; episódio de série que o TMDB não conhece fica na fila sem a série como opção, e você a escolhe na busca (#642).
 - Navegação flutuante (pílulas do celular e do cabeçalho): fundo um pouco mais opaco (90%), para o pôster por trás atrapalhar menos a leitura, e o item ativo e o campo de busca do cabeçalho ficam visíveis no tema claro também sobre pôster escuro; o contraste de rótulos e ícones passa de 4,5:1 sobre branco e preto puros nos dois temas (#569).
 - A página do título não cai mais quando o banco demora a responder ao ler os episódios de uma temporada (aconteceu logo depois de comentar): ela abre sem os episódios daquela temporada e o erro é registrado no Sentry (#516).

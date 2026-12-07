@@ -27,7 +27,6 @@ import {
 import type { ImportConflicts } from "@/domain/import/plan";
 import type { ImportBatchRow, ImportPendingRow } from "@/domain/import/ports";
 import { matchImportItems, type MatchResult } from "@/domain/import/match";
-import { CATALOG_LOCALE } from "@/domain/catalog/types";
 import { fail, ok, type Result } from "@/domain/result";
 import { createCatalogDeps } from "@/infra/catalog";
 import { withUser } from "@/infra/db/client";
@@ -35,6 +34,7 @@ import { createImportRepository } from "@/infra/db/import-repository";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
+import { searchCatalog } from "../_catalog/gateway";
 import { featureEnabled } from "../_early-access/feature";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
@@ -320,7 +320,7 @@ export async function resolveImportPending(
 
   const chosen = pickCandidate(row, ref, action === "confirm_other");
   if (!chosen) {
-    return fail("NO_CANDIDATE", "Escolha um dos títulos sugeridos.");
+    return fail("NO_CANDIDATE", "Escolha um título da lista.");
   }
   const prepared = await prepareTargets(
     catalogForImport(),
@@ -406,28 +406,29 @@ export async function searchImportCatalog(
   if (row.resolution !== "pending") {
     return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
   }
-  try {
-    const { provider } = createCatalogDeps(() => {});
-    const page = await provider.search(
-      parsed.data.query,
-      1,
-      CATALOG_LOCALE,
-      row.kind === "movie" ? "movie" : "tv",
-    );
-    return ok(
-      page.items.slice(0, SEARCH_RESULTS_MAX).map((i) => ({
-        ref: i.ref,
-        title: i.title,
-        originalTitle: i.originalTitle,
-        posterPath: i.posterPath,
-        releaseDate: i.releaseDate,
-      })),
-    );
-  } catch (error) {
-    console.error("Falha ao buscar no catálogo (importação):", error);
+  // Pelo caso de uso da busca do catálogo: query normalizada, cache e erros do
+  // provedor tratados num lugar só.
+  const found = await searchCatalog({
+    query: parsed.data.query,
+    page: 1,
+    mediaType: row.kind === "movie" ? "movie" : "tv",
+  });
+  if (!found.ok) {
+    if (found.error.code === "INVALID_INPUT") {
+      return fail("INVALID_INPUT", "Busca inválida.");
+    }
     return fail(
       "CATALOG_UNAVAILABLE",
       "O catálogo está indisponível. Tente de novo em instantes.",
     );
   }
+  return ok(
+    found.value.items.slice(0, SEARCH_RESULTS_MAX).map((i) => ({
+      ref: i.ref,
+      title: i.title,
+      originalTitle: i.originalTitle,
+      posterPath: i.posterPath,
+      releaseDate: i.releaseDate,
+    })),
+  );
 }

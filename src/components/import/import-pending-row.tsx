@@ -1,11 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Poster } from "@/components/catalog/poster";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  IMPORT_SEARCH_MAX_LENGTH,
+  IMPORT_SEARCH_MIN_LENGTH,
+} from "@/contracts/import";
 import type { CatalogRef } from "@/domain/catalog/types";
 import type { ImportPendingRow as PendingData } from "@/domain/import/ports";
 
@@ -47,6 +51,8 @@ export function ImportPendingRow({
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<SearchedTitle[] | null>(null);
   const [looking, setLooking] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const lastRequest = useRef(0);
   const [chosen, setChosen] = useState<string | null>(
     pending.preselected ? refKey(pending.preselected) : null,
   );
@@ -58,12 +64,31 @@ export function ImportPendingRow({
   ];
   const selected = shown.find((c) => refKey(c.ref) === chosen);
 
+  // Ao abrir a busca, o foco vai para o campo (o link que o abriu some).
+  useEffect(() => {
+    if (searching) inputRef.current?.focus();
+  }, [searching]);
+
   async function search() {
-    if (query.trim().length < 2) return;
+    const term = query.trim();
+    if (term.length < IMPORT_SEARCH_MIN_LENGTH || looking || busy) return;
+    const request = ++lastRequest.current;
     setLooking(true);
-    const r = await onSearch(query.trim());
-    setLooking(false);
-    setFound(r);
+    try {
+      const r = await onSearch(term);
+      // Resposta velha ou busca que falhou: mantém o que já está na lista.
+      if (request !== lastRequest.current || r === null) return;
+      // O título já escolhido numa busca anterior não some da lista.
+      const keep =
+        selected && !r.some((f) => refKey(f.ref) === refKey(selected.ref))
+          ? [selected]
+          : [];
+      setFound([...keep, ...r]);
+    } catch {
+      // A lista mostra o erro; aqui só deixa buscar de novo.
+    } finally {
+      if (request === lastRequest.current) setLooking(false);
+    }
   }
   return (
     <li className="flex flex-col gap-3 py-4">
@@ -130,12 +155,14 @@ export function ImportPendingRow({
           <div className="flex gap-2">
             <Input
               id={searchId}
+              ref={inputRef}
               value={query}
-              maxLength={100}
+              maxLength={IMPORT_SEARCH_MAX_LENGTH}
               disabled={busy}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                // Enter que confirma uma composição (IME) não é busca.
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   void search();
                 }
@@ -143,7 +170,11 @@ export function ImportPendingRow({
             />
             <Button
               variant="outline"
-              disabled={busy || looking || query.trim().length < 2}
+              disabled={
+                busy ||
+                looking ||
+                query.trim().length < IMPORT_SEARCH_MIN_LENGTH
+              }
               onClick={() => void search()}
             >
               Buscar

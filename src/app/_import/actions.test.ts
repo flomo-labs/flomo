@@ -1,19 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getCurrentUser, featureEnabled, match } = vi.hoisted(() => ({
-  getCurrentUser: vi.fn(),
-  featureEnabled: vi.fn(),
-  match: vi.fn(),
-}));
+const { getCurrentUser, featureEnabled, match, findPending, searchCatalog } =
+  vi.hoisted(() => ({
+    getCurrentUser: vi.fn(),
+    featureEnabled: vi.fn(),
+    match: vi.fn(),
+    findPending: vi.fn(),
+    searchCatalog: vi.fn(),
+  }));
 
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
 vi.mock("../_early-access/feature", () => ({ featureEnabled }));
 vi.mock("@/infra/catalog", () => ({
   createCatalogDeps: () => ({ provider: {} }),
 }));
+vi.mock("@/infra/db/client", () => ({
+  withUser: (_claims: unknown, fn: (tx: unknown) => unknown) => fn({}),
+}));
+vi.mock("@/infra/db/import-repository", () => ({
+  createImportRepository: () => ({ findPending }),
+}));
+vi.mock("../_catalog/gateway", () => ({ searchCatalog }));
 vi.mock("@/domain/import/match", () => ({ matchImportItems: match }));
 
-import { matchImportBatch, searchImportCatalog } from "./actions";
+import {
+  matchImportBatch,
+  resolveImportPending,
+  searchImportCatalog,
+} from "./actions";
 
 const item = {
   kind: "series",
@@ -96,5 +110,101 @@ describe("searchImportCatalog", () => {
     expect(await searchImportCatalog({ id: "x", query: "abc" })).toMatchObject({
       error: { code: "INVALID_INPUT" },
     });
+  });
+
+  const ID = "00000000-0000-4000-8000-000000000000";
+  const pendingRow = (over = {}) => ({
+    id: ID,
+    kind: "movie",
+    resolution: "pending",
+    ...over,
+  });
+
+  it("pendência de outro usuário ou inexistente não busca", async () => {
+    findPending.mockReset().mockResolvedValue(null);
+    expect(await searchImportCatalog({ id: ID, query: "abc" })).toMatchObject({
+      error: { code: "PENDING_NOT_FOUND" },
+    });
+    expect(searchCatalog).not.toHaveBeenCalled();
+  });
+
+  it("pendência já resolvida não busca", async () => {
+    findPending
+      .mockReset()
+      .mockResolvedValue(pendingRow({ resolution: "confirmed" }));
+    expect(await searchImportCatalog({ id: ID, query: "abc" })).toMatchObject({
+      error: { code: "PENDING_RESOLVED" },
+    });
+  });
+
+  it("busca pelo caso de uso do catálogo com o tipo da pendência", async () => {
+    findPending.mockReset().mockResolvedValue(pendingRow({ kind: "episode" }));
+    searchCatalog.mockReset().mockResolvedValue({
+      ok: true,
+      value: {
+        items: [
+          {
+            ref: { mediaType: "tv", externalId: "5" },
+            title: "Série",
+            originalTitle: "Show",
+            posterPath: null,
+            releaseDate: null,
+            overview: "x",
+          },
+        ],
+      },
+    });
+    const r = await searchImportCatalog({ id: ID, query: "abc" });
+    expect(searchCatalog).toHaveBeenCalledWith({
+      query: "abc",
+      page: 1,
+      mediaType: "tv",
+    });
+    expect(r).toMatchObject({
+      ok: true,
+      value: [{ title: "Série", originalTitle: "Show" }],
+    });
+  });
+
+  it("catálogo fora do ar vira CATALOG_UNAVAILABLE", async () => {
+    findPending.mockReset().mockResolvedValue(pendingRow());
+    searchCatalog
+      .mockReset()
+      .mockResolvedValue({ ok: false, error: { code: "CATALOG_UNAVAILABLE" } });
+    expect(await searchImportCatalog({ id: ID, query: "abc" })).toMatchObject({
+      error: { code: "CATALOG_UNAVAILABLE" },
+    });
+  });
+});
+
+describe("resolveImportPending com título da busca", () => {
+  const ID = "00000000-0000-4000-8000-000000000000";
+  beforeEach(() => {
+    getCurrentUser.mockReset().mockResolvedValue({ id: "u1", claims: {} });
+    featureEnabled.mockReset().mockResolvedValue(true);
+    findPending.mockReset().mockResolvedValue({
+      id: ID,
+      batchId: "b1",
+      kind: "movie",
+      resolution: "pending",
+      candidates: [],
+      preselected: { mediaType: "movie", externalId: "1" },
+    });
+  });
+
+  it("sem título não cai no pré-selecionado", async () => {
+    expect(
+      await resolveImportPending({ id: ID, action: "confirm_other" }),
+    ).toMatchObject({ error: { code: "NO_CANDIDATE" } });
+  });
+
+  it("título de tipo errado é recusado", async () => {
+    expect(
+      await resolveImportPending({
+        id: ID,
+        action: "confirm_other",
+        ref: { mediaType: "tv", externalId: "7" },
+      }),
+    ).toMatchObject({ error: { code: "NO_CANDIDATE" } });
   });
 });
