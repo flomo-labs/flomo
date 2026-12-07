@@ -55,7 +55,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `PosterRow`
 
 - **Para quê:** linha de título
-- **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
+- **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`). `highlight` troca para a variante `highlight` do `Card` (degradê do acento): em Seguintes marca o primeiro da fila, o próximo a assistir (#551).
 - **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
 
 ### `Shelf` / `ShelfSkeleton`

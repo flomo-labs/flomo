@@ -19,6 +19,7 @@ export function PosterRow({
   posterAlt,
   size = "md",
   centered = false,
+  highlight = false,
   trailing,
   children,
 }: {
@@ -27,11 +28,17 @@ export function PosterRow({
   posterAlt: string;
   size?: keyof typeof POSTER_WIDTH;
   centered?: boolean;
+  // Destaque (degradê do acento): o item que pede atenção, como o próximo
+  // episódio da fila de Seguintes.
+  highlight?: boolean;
   trailing?: ReactNode;
   children: ReactNode;
 }) {
   const className = cn(
-    cardVariants({ interactive: Boolean(href) }),
+    cardVariants({
+      variant: highlight ? "highlight" : "default",
+      interactive: Boolean(href),
+    }),
     "flex gap-4",
     centered && "items-center",
   );

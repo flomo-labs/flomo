@@ -174,6 +174,8 @@ export function FollowingList({
                     posterAlt={row.posterAlt}
                     size="sm"
                     centered
+                    // O primeiro da fila é o próximo a assistir.
+                    highlight={index === 0}
                     trailing={
                       <div className="relative z-10">
                         <QuickMark
