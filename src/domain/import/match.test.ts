@@ -180,7 +180,7 @@ describe("matchImportItems", () => {
     });
   });
 
-  it("vários iguais sem data real vão para a fila com o mais popular pré-selecionado", async () => {
+  it("vários iguais sem data real vão para a fila sem nenhum pré-selecionado", async () => {
     const d = deps(undefined, [
       sItem("1", "Filme Teste", "1999-01-01", 5),
       sItem("2", "Filme Teste", "2015-01-01", 40),
@@ -189,8 +189,9 @@ describe("matchImportItems", () => {
     expect(r).toMatchObject({
       status: "unmatched",
       reason: "ambiguous",
-      preselected: movieRef("2"),
+      preselected: null,
     });
+    if (r.status === "unmatched") expect(r.candidates).toHaveLength(2);
   });
 
   it("vários iguais: o ano de lançamento real desempata", async () => {
@@ -214,5 +215,77 @@ describe("matchImportItems", () => {
       reason: "no_match",
       preselected: null,
     });
+  });
+
+  it("título original igual e ano igual casa sozinho (nome traduzido diferente)", async () => {
+    const d = deps(undefined, [
+      {
+        ...sItem("1", "A Chegada", "2016-11-10", 50),
+        originalTitle: "Arrival",
+      },
+      sItem("2", "Arrival", "1996-01-01", 5),
+    ]);
+    const [r] = await matchImportItems(d, [
+      movie({ title: "Arrival", year: 2016 }),
+    ]);
+    expect(r).toMatchObject({ status: "matched", ref: movieRef("1") });
+  });
+
+  it("homônimos: o ano do arquivo bate com um só, casa", async () => {
+    const d = deps(undefined, [
+      sItem("1", "Refilmagem", "1980-01-01", 5),
+      sItem("2", "Refilmagem", "2015-01-01", 40),
+    ]);
+    const [r] = await matchImportItems(d, [
+      movie({ title: "Refilmagem", year: 1980 }),
+    ]);
+    expect(r).toMatchObject({ status: "matched", ref: movieRef("1") });
+  });
+
+  it("homônimos: ano não bate com nenhum, revisão sem seleção e os de mesmo nome primeiro", async () => {
+    const d = deps(undefined, [
+      sItem("9", "Outro Famoso", "2020-01-01", 99),
+      sItem("1", "Refilmagem", "1980-01-01", 5),
+      sItem("2", "Refilmagem", "2015-01-01", 40),
+    ]);
+    const [r] = await matchImportItems(d, [
+      movie({ title: "Refilmagem", year: 2001 }),
+    ]);
+    expect(r).toMatchObject({ status: "unmatched", preselected: null });
+    if (r.status === "unmatched") {
+      expect(r.candidates.map((c) => c.ref.externalId)).toEqual([
+        "2",
+        "1",
+        "9",
+      ]);
+    }
+  });
+
+  it("homônimos: dois com o mesmo ano, revisão sem seleção", async () => {
+    const d = deps(undefined, [
+      sItem("1", "Refilmagem", "2015-01-01", 5),
+      sItem("2", "Refilmagem", "2015-06-01", 40),
+    ]);
+    const [r] = await matchImportItems(d, [
+      movie({ title: "Refilmagem", year: 2015 }),
+    ]);
+    expect(r).toMatchObject({
+      status: "unmatched",
+      reason: "ambiguous",
+      preselected: null,
+    });
+  });
+
+  it("título original igual com ano diferente nunca casa nem vem marcado", async () => {
+    const d = deps(undefined, [
+      {
+        ...sItem("1", "A Chegada", "2016-11-10", 50),
+        originalTitle: "Arrival",
+      },
+    ]);
+    const [r] = await matchImportItems(d, [
+      movie({ title: "Arrival", year: 2000 }),
+    ]);
+    expect(r).toMatchObject({ status: "unmatched", preselected: null });
   });
 });

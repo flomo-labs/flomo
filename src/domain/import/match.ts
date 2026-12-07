@@ -33,7 +33,8 @@ export type MatchResult =
       kind: "series" | "episode" | "movie";
       reason: Exclude<ImportUnmatchedReason, "invalid">;
       candidates: SearchItem[];
-      // Mais popular entre os candidatos que empatam; a pessoa confirma.
+      // Só vem preenchido quando há certeza; nos filmes (#579) a fila nunca
+      // pré-seleciona: a pessoa escolhe.
       preselected: CatalogRef | null;
     }
   // Especial (temporada 0) que o catálogo não tem: não vai para a fila.
@@ -178,15 +179,19 @@ export async function matchImportItems(
         kind: "movie",
         reason: "ambiguous",
         candidates,
-        preselected: candidates[0].ref,
+        preselected: null,
       };
     }
-    // Nada com o mesmo nome: mostra os mais populares, sem pré-selecionar.
+    // Sem certeza (nada com o mesmo nome, ou nome igual com outro ano): os de
+    // mesmo nome vêm primeiro, depois os mais populares; nada é pré-selecionado.
+    const rest = [...page.items]
+      .filter((c) => !sameName.includes(c))
+      .sort(byPopularity);
     return {
       status: "unmatched",
       kind: "movie",
       reason: "no_match",
-      candidates: [...page.items].sort(byPopularity).slice(0, MAX_CANDIDATES),
+      candidates: [...sameName, ...rest].slice(0, MAX_CANDIDATES),
       preselected: null,
     };
   }
