@@ -27,7 +27,8 @@ import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { profileInitials } from "@/app/_profile/initials";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import type { ProfileStats } from "@/domain/profile/ports";
 import {
   watchedTime,
@@ -101,79 +102,94 @@ async function ProfileContent({
 
   return (
     <article className="flex flex-col gap-8">
-      <header className="flex items-start gap-4">
-        <Avatar size="lg" className="size-16">
-          <AvatarFallback className="text-lg">
+      <Card
+        render={<header />}
+        padding="lg"
+        className="flex items-start gap-4 md:gap-6 md:p-6"
+      >
+        <Avatar
+          size="lg"
+          className="data-[size=lg]:size-20 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+        >
+          <AvatarFallback className="text-xl md:text-2xl lg:text-4xl">
             {profileInitials(profile.displayName, profile.handle)}
           </AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-page-title break-words">{name}</h1>
-          <p className="text-muted-foreground break-words">@{profile.handle}</p>
-          {isBlocked ? null : (
-            <FollowCounts
-              label={tf("countsLabel")}
-              listsHref={
-                profile.canSeeDetails
-                  ? {
-                      followers: `${profilePath(profile.handle)}/seguidores`,
-                      following: `${profilePath(profile.handle)}/seguindo`,
-                    }
-                  : null
-              }
-              followers={
-                <>
-                  <strong className="tabular-nums">
-                    {format.format(counts.followers)}
-                  </strong>{" "}
-                  <span className="text-muted-foreground">
-                    {tf("followersLabel", { count: counts.followers })}
-                  </span>
-                </>
-              }
-              following={
-                <>
-                  <strong className="tabular-nums">
-                    {format.format(counts.following)}
-                  </strong>{" "}
-                  <span className="text-muted-foreground">
-                    {tf("followingLabel")}
-                  </span>
-                </>
-              }
-            />
-          )}
-          {followsMe ? (
-            <Badge variant="outline" className="w-fit">
-              {tf("followsYou")}
-            </Badge>
-          ) : null}
-          {profile.isPrivate ? (
-            <Badge
-              variant="secondary"
-              className="w-fit"
-              title={isOwn ? t("privateHint") : undefined}
-            >
-              {t("private")}
-            </Badge>
-          ) : null}
-          {profile.canSeeDetails ? (
-            <p className="mt-2 whitespace-pre-line break-words">
-              {profile.bio ?? (
-                <span className="text-muted-foreground">{t("noBio")}</span>
-              )}
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
+              {name}
+            </h1>
+            <p className="text-muted-foreground break-words">
+              @{profile.handle}
             </p>
-          ) : null}
+            {followsMe ? (
+              <Badge variant="outline" className="w-fit">
+                {tf("followsYou")}
+              </Badge>
+            ) : null}
+            {profile.isPrivate ? (
+              <Badge
+                variant="secondary"
+                className="w-fit"
+                title={isOwn ? t("privateHint") : undefined}
+              >
+                {t("private")}
+              </Badge>
+            ) : null}
+            {isBlocked ? null : (
+              <FollowCounts
+                label={tf("countsLabel")}
+                listsHref={
+                  profile.canSeeDetails
+                    ? {
+                        followers: `${profilePath(profile.handle)}/seguidores`,
+                        following: `${profilePath(profile.handle)}/seguindo`,
+                      }
+                    : null
+                }
+                followers={
+                  <>
+                    <strong className="tabular-nums">
+                      {format.format(counts.followers)}
+                    </strong>{" "}
+                    <span className="text-muted-foreground">
+                      {tf("followersLabel", { count: counts.followers })}
+                    </span>
+                  </>
+                }
+                following={
+                  <>
+                    <strong className="tabular-nums">
+                      {format.format(counts.following)}
+                    </strong>{" "}
+                    <span className="text-muted-foreground">
+                      {tf("followingLabel")}
+                    </span>
+                  </>
+                }
+              />
+            )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            {profile.canSeeDetails ? (
+              <p className="whitespace-pre-line break-words">
+                {profile.bio ?? (
+                  <span className="text-muted-foreground">{t("noBio")}</span>
+                )}
+              </p>
+            ) : null}
+          </div>
         </div>
         {isOwn ? (
-          <Button
-            variant="outline"
-            size="sm"
+          <IconButton
+            className="shrink-0"
+            aria-label={t("edit")}
             render={<Link href="/configuracoes" />}
             nativeButton={false}
           >
-            {t("edit")}
-          </Button>
+            <Icon name="create" />
+          </IconButton>
         ) : (
           <div className="flex flex-col items-end gap-1">
             {isBlocked ? null : (
@@ -203,7 +219,7 @@ async function ProfileContent({
             />
           </div>
         )}
-      </header>
+      </Card>
       {isOwn && requests.length > 0 ? (
         <FollowRequests
           requests={requests}

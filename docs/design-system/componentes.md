@@ -102,7 +102,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** o `h1` de toda tela (`src/components/page-header.tsx`): Seguintes, Descobrir, Buscar, Biblioteca, Configurações, Em breve, Sobre, Termos, Privacidade, Seguidores/Seguindo, Admin e as páginas de "não encontrado", incluindo o 404 geral (`src/app/not-found.tsx`, fora do cabeçalho do site). Títulos de seção continuam no `SectionHeader`.
 - **Visual:** `text-page-title` (24/30px, 700), apoio opcional abaixo em `text-muted-foreground` (`gap-1`), `back` opcional à esquerda (`BackLink variant="icon"`) e `action` opcional à direita.
-- **Comportamento:** a linha quebra (`flex-wrap`): o título (`flex-1 basis-48 min-w-0`, `break-words`) ocupa o que sobra e a ação desce, ainda à direita (`ml-auto`), quando não cabe, como em 320 px. Sem `"use client"`: serve páginas de servidor. Fora do componente (de propósito): o cabeçalho do perfil (com avatar), os painéis de entrar/redefinir senha (títulos dentro de cartão centrado) e a landing.
+- **Comportamento:** a linha quebra (`flex-wrap`): o título (`flex-1 basis-48 min-w-0`, `break-words`) ocupa o que sobra e a ação desce, ainda à direita (`ml-auto`), quando não cabe, como em 320 px. Sem `"use client"`: serve páginas de servidor. Fora do componente (de propósito): o cabeçalho do perfil (com avatar; é um `Card` `padding="lg"` com `header` e, no perfil próprio, `IconButton` com lápis e rótulo "Editar perfil", #553; os números já são `Card`; a partir de `md` o cartão tem duas colunas (nome, nome de usuário, selos e contagens à esquerda, com espaço abaixo do nome de usuário para os links de redes; bio à direita), foto de 128 px a partir de `lg`, 96 px em `md` e 80 px no celular (as classes usam `data-[size=lg]:` para vencer o tamanho padrão do `Avatar`) e o nome na fonte da marca, `font-brand` 800 expandida), os painéis de entrar/redefinir senha (títulos dentro de cartão centrado) e a landing.
 
 ### `SectionHeader`
 
@@ -492,3 +492,10 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 - **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão preenchido centralizado (era texto solto; tracejado até a #613); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
+
+### `TextLink` (#553)
+
+- **Para quê:** links de texto (`src/components/text-link.tsx`; `textLinkVariants` para `<a>` e quando o `Link` precisa de outras props). Substitui o sublinhado só no hover, que parecia elemento sem estilo.
+- **`inline`** (padrão): dentro de texto corrido (Termos, Privacidade, e-mail de contato, "Sobre"). `text-accent-text`, sublinhado fino sempre visível (`underline-offset-4`), que engrossa no hover.
+- **`standalone`**: link solto (contagens de seguidores/seguindo, rodapé). Sem sublinhado; no hover, `bg-muted` e `text-foreground`, com `-mx-1 px-1` para o texto não sair do lugar. Foco visível com anel.
+- Fora (de propósito): `Button variant="link"` e `Badge variant="link"` (continuam), nome do título na lista de seguindo (todo o cartão é o link; o hover só muda a cor para `accent-text`) e o `Prose`.

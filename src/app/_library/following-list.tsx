@@ -192,7 +192,7 @@ export function FollowingList({
                   >
                     <Link
                       href={row.href}
-                      className="truncate font-semibold hover:underline after:absolute after:inset-0 after:rounded-card"
+                      className="truncate font-semibold hover:text-accent-text after:absolute after:inset-0 after:rounded-card"
                     >
                       {row.title}
                     </Link>
@@ -232,7 +232,11 @@ export function FollowingList({
 // "Ver mais" em magenta, por cima da linha esmaecida.
 function SeeMore({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button type="button" className="rounded-full px-5 shadow-elevation-1" onClick={onClick}>
+    <Button
+      type="button"
+      className="rounded-full px-5 shadow-elevation-1"
+      onClick={onClick}
+    >
       {label}
     </Button>
   );

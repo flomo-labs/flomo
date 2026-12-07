@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { CommentBlock } from "./comment-block";
 import { getCommentLabels } from "./labels";
 import { commentsFor, getMyComments, getOtherComments } from "./state";
+import { textLinkVariants } from "@/components/text-link";
 
 // Seção "Comentários" da página do título: o formulário, os comentários do
 // próprio usuário e os de outras pessoas (primeira página lida aqui; as
@@ -29,7 +30,7 @@ export async function CommentSection({
       <SectionHeader id="comentarios" title={t("title")} />
       {view.kind === "anonymous" ? (
         <p>
-          <Link href={loginHref} className="underline underline-offset-4">
+          <Link href={loginHref} className={textLinkVariants()}>
             {t("login")}
           </Link>
         </p>

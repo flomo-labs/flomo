@@ -18,6 +18,7 @@ import {
   type DiscoverState,
 } from "@/lib/discover-url";
 import { titleRefPath } from "@/lib/title-paths";
+import { textLinkVariants } from "@/components/text-link";
 
 // Grade de resultados do Descobrir com filtros: no lugar das prateleiras
 // quando há algum filtro. Lê o catálogo (com cache no banco) pelo caso de uso
@@ -160,7 +161,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
             href="https://www.justwatch.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-4"
+            className={textLinkVariants()}
           >
             JustWatch
           </a>

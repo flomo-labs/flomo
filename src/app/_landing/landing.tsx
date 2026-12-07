@@ -8,6 +8,7 @@ import { LandingMenu } from "@/components/landing/landing-menu";
 import { PosterWall } from "@/components/landing/poster-wall";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { textLinkVariants } from "@/components/text-link";
 
 const WALL_SIZE = 25;
 
@@ -88,12 +89,12 @@ export async function Landing() {
       <p className="relative z-10 mt-auto px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-muted-foreground md:max-w-[45%] md:px-12 md:pt-0 md:pb-8">
         {t.rich("consent", {
           terms: (chunks) => (
-            <Link href="/termos" className="underline underline-offset-4">
+            <Link href="/termos" className={textLinkVariants()}>
               {chunks}
             </Link>
           ),
           privacy: (chunks) => (
-            <Link href="/privacidade" className="underline underline-offset-4">
+            <Link href="/privacidade" className={textLinkVariants()}>
               {chunks}
             </Link>
           ),
