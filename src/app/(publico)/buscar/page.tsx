@@ -197,11 +197,13 @@ async function Results({
       );
     }
     return (
-      <p className="text-muted-foreground">
-        {media === "tudo"
-          ? t("empty", { query })
-          : t("emptyFiltered", { query, media })}
-      </p>
+      <EmptyState
+        title={
+          media === "tudo"
+            ? t("empty", { query })
+            : t("emptyFiltered", { query, media })
+        }
+      />
     );
   }
 

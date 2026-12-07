@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Estado vazio (biblioteca, Seguintes, busca, Descobrir, comentários, listas de pessoas e prévia do perfil) deixa de ter borda tracejada e passa a ser um cartão preenchido, nos dois temas (#613).
 - Teste do vidro na navegação do celular: interruptor "Vidro na navegação (teste)" em Configurações > Aparência, por aparelho e desligado por padrão, que desfoca o fundo da barra de baixo e das pílulas do cabeçalho (#549).
 - Linhas de pessoas (seguidores, seguindo, solicitações) e o bloco "Você aparece assim" das Configurações passam a usar o componente de cartão; no bloco, o fundo passa do cinza translúcido para o tom de bloco secundário do tema (#540).
 - Formulários (entrar, cadastro, esqueci a senha, redefinir senha, conta, perfil, nome de usuário, exclusão de conta, acesso antecipado e códigos de convite) passam a usar um campo único com rótulo, ajuda e erro ligados ao campo para leitores de tela; as mensagens e o comportamento continuam os mesmos (#542).
