@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Configurações: a lista de grupos no celular agora é uma lista agrupada com divisores finos, nos dois temas (#545).
 - Importar histórico: leitura da exportação do Suite TV (séries, episódios com nota e data, filmes pelo id do TMDB e estado da série). (#583).
 - Importar histórico (em acesso antecipado): em Configurações > Importar, traga séries e filmes do TV Time (exportação oficial ou JSON) e filmes do Letterboxd. O arquivo é lido no navegador, a prévia mostra só contagens, o que já existe no Flomo fica como está, os títulos sem correspondência certa entram numa fila para confirmar ou ignorar, e cada importação pode ser desfeita no histórico (#224).
 - Importar histórico (em acesso antecipado): o Suite TV entra na tela de importar, com os passos para exportar os dados e o aviso de que perfil, comentários e imagens não são lidos (#585).

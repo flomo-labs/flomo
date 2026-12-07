@@ -7,6 +7,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 **Entregue (#462, #463) para todos os componentes:** tamanhos de controle (`h-control*`, 28/32/36/40 e 44 no toque), raios nomeados (`rounded-field` 12, `rounded-card` 20, `rounded-sheet` 28, `rounded-poster` 12), elevação (`shadow-card`, `shadow-elevation-1/2`), camadas (`z-sticky/nav/overlay/toast`), durações (`duration-fast/base/slow` = 120/200/350ms) e tokens de cor nos dois temas. **Cartão** = `rounded-card bg-surface shadow-card`, sem borda; borda só em campo, botão `outline` e estado vazio tracejado. Valores soltos (`size-8`, `h-9` em chip) que aparecem abaixo são os que o código ainda usa (#513); em dúvida vale o código e `docs/design-system.md`.
 
 ## Primitivos (`src/components/ui/`, shadcn + Base UI)
+
 - **Button**: variantes `default` (magenta), `outline`, `secondary`, `ghost`, `destructive` (translúcido), `link`. Tamanhos: `xs` 28, `sm` 32, `default` 36, `lg` 40, `icon`/`icon-xs/sm/lg` (mesmas alturas). No toque vira 44px (`h-touch`). **Todo botão é pílula (`rounded-full`) por padrão, em todos os tamanhos** (#162); não repetir `rounded-full` na tela. Dentro de `button-group` os botões voltam a `rounded-field`. Ícone dentro: `data-icon="inline-start|inline-end"`.
 - **Badge**: pílula `h-5`, variantes `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`.
 - **Input / Textarea / Checkbox / RadioGroup / Label**: altura `h-control` (36; 44 no toque), `rounded-field`, borda `field-border`, fundo `field`, foco com ring 3px, erro via `aria-invalid`.
@@ -41,6 +42,13 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Padding:** `padding` = `md` (`p-3`, padrão), `sm` (`px-3 py-2`, blocos compactos), `lg` (`p-4`) ou `none` (conteúdo cuida do espaço, ex. acordeão de temporada).
 - **Comportamento:** `interactive` liga hover (`bg-muted/50`) e anel de foco visível. `render={<li />}`/`<article />`/`<aside />` troca a tag. Sem `CardHeader`/`CardContent` (nenhum uso real).
 - **Usado em:** `PosterRow` (via `cardVariants`), `RatingAverage`/`TmdbRating`, `DiscoverHint`, `CommentCard`, `SeasonAccordionItem`, cartão da busca, métricas do perfil e os esqueletos. **Cartão não entra em cartão:** dentro de um grupo (a temporada, com os episódios) os itens são linhas separadas por divisor fino (`divide-y divide-border`), como a lista agrupada do iOS; assim a divisão aparece nos dois temas (no escuro a superfície não tem sombra). Ficam fora (issues próprias): Biblioteca/perfil, Configurações, convites, `EmptyState` (tracejado, na issue do estado vazio).
+
+### `ListGroup` / `ListRow` (`ui/list-group.tsx`, `ui/list-row.tsx`, #545)
+
+- **Para quê:** lista agrupada estilo iOS (configurações, menu de conta, linhas de ajuste). Um `ListGroup` é um único cartão (`cardVariants` com `padding="none"`, `divide-y divide-border`, `overflow-hidden`); as `ListRow` dentro não têm fundo nem borda próprios (cartão não entra em cartão). `render={<ul />}` no grupo e `li` nas linhas quando for lista.
+- **Visual:** linha com ícone opcional (`icon`, 20px muted), `title` (`font-medium`, trunca), `description` (`text-xs muted`), `trailing` (valor ou ação, `text-sm muted`) e `chevron` (seta de "abre outra tela"). `destructive` pinta de `text-destructive`.
+- **Comportamento:** `min-h-touch` (44px). `render={<Link href="..." />}` faz a linha inteira ser o link; com `render`, `interactive` liga sozinho (hover `bg-muted/50`, foco visível em anel interno). `titleClassName`, `descriptionClassName` e `chevronClassName` servem para ajuste por breakpoint.
+- **Usado em:** `SettingsNav` (lista de grupos no celular; no desktop o mesmo componente vira a coluna lateral sem cartão). Fora desta entrega: menu da conta (`UserMenu`, itens do `DropdownMenu` com semântica de menu) e `SettingsSection` (cartão com formulário; migra na #572).
 
 ### `PosterRow`
 
@@ -418,7 +426,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** linha de uma busca recente (sem o "+" de guardar que as sugestões têm: a recente só reabre) no menu da busca, com o campo vazio
 - **Detalhes:**
-  - termo buscado: relógio (`time`, `muted`) e o termo (`text-sm`, truncado); sugestão aceita: mesmo conteúdo da sugestão (`Poster`, ou `SearchPersonSuggestion`); em todos,  "×" à direita (`size-8`, 44px no toque, hover `bg-background`) com `aria-label` "Remover “{termo}” das buscas recentes".
+  - termo buscado: relógio (`time`, `muted`) e o termo (`text-sm`, truncado); sugestão aceita: mesmo conteúdo da sugestão (`Poster`, ou `SearchPersonSuggestion`); em todos, "×" à direita (`size-8`, 44px no toque, hover `bg-background`) com `aria-label` "Remover “{termo}” das buscas recentes".
   - A linha (`li`, clique, destaque, setas) é do `SearchCombobox`; o clique no "×" não executa a busca.
   - A seção usa `SearchSuggestionSection` com título "Buscas recentes" e "Limpar" à direita
 
@@ -472,9 +480,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `following-list` (Seguintes; o card inteiro é o link do título, estendido por `after:absolute after:inset-0`, e o check fica acima com `z-10`), `library-card`, `watch-control` e `quick-mark` (check em círculo `size-11 rounded-full`, mesmo botão em Seguintes e no episódio). Visitante no episódio (#310): `WatchSlot` mostra o mesmo círculo `outline` `size-11 rounded-full`, na mesma posição do logado, como `Link` para `/entrar` (com retorno à tela), sem texto visível e com `aria-label`/`title` "Entre para marcar o que você já viu"; a frase longa espremia a coluna do texto em 320px (#139). O filme deslogado mantém a frase, `status-control`, `rating-control`.
 
 ## Pendências do desenho (PR 3) ainda sem componente
+
 `ProgressBar` com rótulo (S2:E4 · 9 de 16; hoje só o cartão da Biblioteca tem barra, estreito demais para rótulo ao lado) e `StatCard` (números do perfil; hoje são marcação local do perfil, sem componente). Só nascem com o 2º uso. Visual do SegmentedControl no desenho: pílula ativa em magenta sobre trilha cinza; padronizado em #122.
 
 ## Inventário #123 (desenho PR 3 × código)
+
 - **Já igual**: `PosterCard` (pôster 2:3 `rounded-poster`, título 2 linhas), `PosterRow` (`rounded-card`, 12px de padding), barra `h-1` (4px) magenta, `SectionHeader` com títulos maiores no Descobrir.
 - **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
