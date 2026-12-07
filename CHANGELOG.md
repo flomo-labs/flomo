@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Base da tela de episódio: leitura de um episódio com o catálogo, os episódios anterior e seguinte, a média do Flomo e, para quem entrou, o que você viu e a sua nota. Ainda sem tela (#560).
 - Navegação (celular e desktop): o destaque da aba ativa desliza até a nova aba ao trocar de tela, em vez de aparecer de uma vez; com "reduzir movimento" a troca é instantânea (#570).
 - Importação: ao importar, o que você já tinha só é melhorado, nunca perdido: episódio ou filme visto sem data ou sem nota ganha os do arquivo, e série em Quero ver com episódios importados passa a Assistindo. Notas e datas que você já tem, e séries Pausadas ou Abandonadas, ficam como estão. A prévia conta o que será preenchido, e desfazer o lote devolve tudo ao que era (#584).
 - Importação: na fila de pendências, "Nenhum desses: buscar outro título" abre uma busca no catálogo; o resultado escolhido entra junto dos candidatos e, ao confirmar, é gravado com a data, a nota e o estado que o arquivo trazia (#574).
