@@ -9,6 +9,7 @@ import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
+import { Logo } from "./logo";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
 import { MobileSearch } from "./shell/mobile-search";
@@ -36,7 +37,7 @@ export function SiteHeader() {
         className="absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-black/30 to-transparent"
       />
       <div className="page-container flex h-12.5 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
-        <Suspense fallback={<Logo href="/" />}>
+        <Suspense fallback={<HeaderLogo href="/" />}>
           <HomeLogo />
         </Suspense>
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
@@ -60,11 +61,11 @@ export function SiteHeader() {
   );
 }
 
-function Logo({ href }: { href: string }) {
+function HeaderLogo({ href }: { href: string }) {
   return (
     <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
-      <Link href={href} className="text-lg font-bold">
-        Flomo
+      <Link href={href}>
+        <Logo />
       </Link>
       <Badge variant="outline" className="text-muted-foreground">
         beta
@@ -76,7 +77,7 @@ function Logo({ href }: { href: string }) {
 // O logo leva ao Seguintes para quem entrou e à landing para o visitante.
 async function HomeLogo() {
   const signedIn = Boolean(await getCurrentUser());
-  return <Logo href={signedIn ? FOLLOWING_ITEM.href : "/"} />;
+  return <HeaderLogo href={signedIn ? FOLLOWING_ITEM.href : "/"} />;
 }
 
 // No celular os destinos ficam na navegação flutuante; aqui só no desktop.
