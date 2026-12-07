@@ -25,7 +25,11 @@ export function HeaderNavItems({ items }: { items: NavItem[] }) {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
-      const li = list.children[activeIndex + 1] as HTMLElement | undefined;
+      // filho 0 é o indicador; sem aba ativa (ex.: Perfil) não há o que medir
+      const li =
+        activeIndex < 0
+          ? undefined
+          : (list.children[activeIndex + 1] as HTMLElement | undefined);
       setBox(li ? { left: li.offsetLeft, width: li.offsetWidth } : null);
     };
     measure();
