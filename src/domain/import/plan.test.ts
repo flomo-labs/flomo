@@ -5,6 +5,7 @@ import {
   resolveImportDate,
   type ResolvedDate,
   type Snapshot,
+  type WatchedItem,
   type Target,
 } from "./plan";
 
@@ -274,5 +275,132 @@ describe("planImport: prévia com título fora do catálogo", () => {
     );
     expect(plan.imported).toBe(2);
     expect(plan.events).toEqual([]);
+  });
+});
+
+describe("planImport: só acrescenta ou melhora (#584)", () => {
+  const item = (over: Partial<WatchedItem> = {}): WatchedItem => ({
+    dateMissing: true,
+    undatedEventId: "ev1",
+    progressDateMissing: true,
+    hasRating: false,
+    batchId: null,
+    ...over,
+  });
+  const watched = (details: Record<string, WatchedItem>) =>
+    snap({
+      watchedEpisodeIds: new Set(Object.keys(details).map((k) => k.slice(3))),
+      watchedDetails: new Map(Object.entries(details)),
+    });
+
+  it("episódio visto sem data e sem nota ganha os do arquivo", () => {
+    const plan = planImport(
+      [ep("e1", { date: day("2020-05-01T12:00:00Z"), halfStars: 8 })],
+      watched({ "ep:e1": item() }),
+      BATCH,
+    );
+    expect(plan.dateFills).toEqual([
+      {
+        titleId: "s1",
+        episodeId: "e1",
+        eventId: "ev1",
+        watchedAt: new Date("2020-05-01T12:00:00Z"),
+        precision: "day",
+        progress: true,
+      },
+    ]);
+    expect(plan.ratingFills).toEqual([
+      { titleId: "s1", episodeId: "e1", halfStars: 8 },
+    ]);
+    expect(plan.conflicts).toMatchObject({
+      datesFilled: 1,
+      ratingsFilled: 1,
+      ratingsKept: 0,
+      episodesAlreadyWatched: 1,
+    });
+  });
+
+  it("data e nota que a pessoa já tem não mudam", () => {
+    const plan = planImport(
+      [ep("e1", { date: day("2020-05-01T12:00:00Z"), halfStars: 8 })],
+      watched({
+        "ep:e1": item({ dateMissing: false, hasRating: true }),
+      }),
+      BATCH,
+    );
+    expect(plan.dateFills).toEqual([]);
+    expect(plan.ratingFills).toEqual([]);
+    expect(plan.conflicts.ratingsKept).toBe(1);
+  });
+
+  it("arquivo sem data real não preenche data", () => {
+    const plan = planImport(
+      [ep("e1", { date: NO_DATE })],
+      watched({ "ep:e1": item() }),
+      BATCH,
+    );
+    expect(plan.dateFills).toEqual([]);
+  });
+
+  it("item criado por este mesmo lote não é preenchido (vale o primeiro)", () => {
+    const plan = planImport(
+      [ep("e1", { date: day("2020-05-01T12:00:00Z"), halfStars: 8 })],
+      watched({ "ep:e1": item({ batchId: BATCH }) }),
+      BATCH,
+    );
+    expect(plan.dateFills).toEqual([]);
+    expect(plan.ratingFills).toEqual([]);
+  });
+
+  it("filme visto sem data e sem nota ganha os do arquivo", () => {
+    const plan = planImport(
+      [movie("m1", { date: day("2019-01-02T12:00:00Z"), halfStars: 6 })],
+      snap({
+        watchedMovieTitleIds: new Set(["m1"]),
+        watchedDetails: new Map([
+          ["mv:m1", item({ progressDateMissing: false })],
+        ]),
+      }),
+      BATCH,
+    );
+    expect(plan.dateFills[0]).toMatchObject({
+      episodeId: null,
+      progress: false,
+    });
+    expect(plan.ratingFills).toEqual([
+      { titleId: "m1", episodeId: null, halfStars: 6 },
+    ]);
+  });
+
+  it.each([
+    ["watchlist", true],
+    ["paused", false],
+    ["dropped", false],
+    ["watching", false],
+    ["watched", false],
+  ] as const)("série em %s com episódios novos: sobe = %s", (status, up) => {
+    const plan = planImport(
+      [ep("e9")],
+      snap({
+        library: new Map([["s1", { status, importBatchId: null }]]),
+      }),
+      BATCH,
+    );
+    expect(plan.promotedSeries).toEqual(up ? ["s1"] : []);
+    expect(plan.seriesToSync).toEqual(up ? ["s1"] : []);
+    expect(plan.conflicts.seriesPromoted).toBe(up ? 1 : 0);
+  });
+
+  it("série em Quero ver sem episódios novos continua em Quero ver", () => {
+    const plan = planImport(
+      [{ kind: "series", titleId: "s1", state: "watchlist" }],
+      snap({
+        library: new Map([
+          ["s1", { status: "watchlist", importBatchId: null }],
+        ]),
+      }),
+      BATCH,
+    );
+    expect(plan.promotedSeries).toEqual([]);
   });
 });

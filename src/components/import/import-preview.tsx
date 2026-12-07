@@ -18,7 +18,7 @@ export function ImportPreview({
     {
       label: "Já existem no Flomo",
       value: preview.merged,
-      hint: "Ficam como estão: nada é sobrescrito nem removido.",
+      hint: "Ficam como estão: nada seu é trocado nem removido.",
     },
     {
       label: "Para você revisar",
@@ -32,6 +32,21 @@ export function ImportPreview({
     },
   ];
   const kept = c.ratingsKept + c.statesKept;
+  // O que a importação melhora em itens que você já tinha (#584).
+  const improved: string[] = [];
+  const plural = (n: number, one: string, many: string) =>
+    `${n} ${n === 1 ? one : many}`;
+  if (c.datesFilled > 0) {
+    improved.push(plural(c.datesFilled, "data", "datas"));
+  }
+  if (c.ratingsFilled > 0) {
+    improved.push(plural(c.ratingsFilled, "nota", "notas"));
+  }
+  if (c.seriesPromoted > 0) {
+    improved.push(
+      plural(c.seriesPromoted, "série em Assistindo", "séries em Assistindo"),
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
@@ -53,6 +68,12 @@ export function ImportPreview({
           </div>
         ))}
       </dl>
+      {improved.length > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          Nos itens que você já tinha, vamos preencher o que estava vazio e
+          melhorar o que o histórico mostra: {improved.join(", ")}.
+        </p>
+      ) : null}
       {kept > 0 ? (
         <p className="text-xs text-muted-foreground">
           Em {kept} {kept === 1 ? "item" : "itens"} que você já tinha, mantemos

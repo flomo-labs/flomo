@@ -6,9 +6,12 @@ import type { LibraryEntry, NewImportEvent, NewImportRating } from "./ports";
 // e o que a pessoa já tem, e devolvem o que gravar e o que conflitou. Regras
 // em docs/regras-de-negocio.md, seção Importação.
 //
-// Regra geral: importar nunca sobrescreve nem remove o que a pessoa já tem.
-// Onde o arquivo e o Flomo discordam, o Flomo fica como está e o conflito é
-// só contado, para a prévia avisar.
+// Regra geral (#584): importar só acrescenta ou melhora; nunca troca nem
+// remove o que a pessoa escolheu ou escreveu. Onde o arquivo e o Flomo
+// discordam, o Flomo fica como está e o conflito é só contado, para a prévia
+// avisar. O que o arquivo pode fazer em item que a pessoa já tem: preencher o
+// que está vazio (data, nota) e subir série de "Quero ver" para "Assistindo"
+// quando o histórico importado mostra que foi vista.
 
 export type SeriesState = "watchlist" | "paused" | "dropped";
 
@@ -37,10 +40,27 @@ export type Target =
       halfStars: number | null;
     };
 
+// O que a pessoa já tem de um episódio ou filme visto, para saber o que está
+// vazio e pode ser preenchido (#584).
+export type WatchedItem = {
+  // Nenhum registro do histórico do item tem data.
+  dateMissing: boolean;
+  // O registro sem data que ganha a data do arquivo (o mais recente).
+  undatedEventId: string | null;
+  // Só episódio: a data do progresso está vazia.
+  progressDateMissing: boolean;
+  hasRating: boolean;
+  // Lote que criou o item, se foi importação: dentro do mesmo lote vale o
+  // primeiro gravado, nunca preenche.
+  batchId: string | null;
+};
+
 export type Snapshot = {
   watchedEpisodeIds: ReadonlySet<string>;
   watchedMovieTitleIds: ReadonlySet<string>;
   library: ReadonlyMap<string, LibraryEntry>;
+  // Por `ep:<episódio>` ou `mv:<título>`; sem entrada, nada é preenchido.
+  watchedDetails?: ReadonlyMap<string, WatchedItem>;
 };
 
 export type ImportConflicts = {
@@ -53,6 +73,20 @@ export type ImportConflicts = {
   ratingsKept: number;
   // Estado de série do arquivo descartado porque a pessoa já tem o dela.
   statesKept: number;
+  // O que a importação preenche ou melhora em itens que já existiam (#584).
+  datesFilled: number;
+  ratingsFilled: number;
+  seriesPromoted: number;
+};
+
+export type DateFill = {
+  titleId: string;
+  episodeId: string | null;
+  eventId: string;
+  watchedAt: Date;
+  precision: WatchedAtPrecision;
+  // Episódio: o progresso também estava sem data e ganha o dia.
+  progress: boolean;
 };
 
 export type ImportPlan = {
@@ -68,6 +102,12 @@ export type ImportPlan = {
   // Séries novas, sem estado no arquivo, que ganharam episódios: o estado
   // (Assistindo ou Assistido) sai do progresso, como ao marcar à mão.
   seriesToSync: string[];
+  // Itens que já existiam e ganham a data do arquivo (#584).
+  dateFills: DateFill[];
+  // Itens vistos sem nota que ganham a do arquivo (#584).
+  ratingFills: NewImportRating[];
+  // Séries em "Quero ver" que sobem para "Assistindo" (#584).
+  promotedSeries: string[];
   imported: number;
   conflicts: ImportConflicts;
 };
@@ -136,6 +176,9 @@ export function planImport(
     events: [],
     ratings: [],
     seriesToSync: [],
+    dateFills: [],
+    ratingFills: [],
+    promotedSeries: [],
     imported: 0,
     conflicts: {
       episodesAlreadyWatched: 0,
@@ -143,9 +186,58 @@ export function planImport(
       titlesAlreadyInLibrary: 0,
       ratingsKept: 0,
       statesKept: 0,
+      datesFilled: 0,
+      ratingsFilled: 0,
+      seriesPromoted: 0,
     },
   };
   const c = plan.conflicts;
+
+  // Item já visto: preenche data e nota vazias com as do arquivo; o que já
+  // tem valor fica como está.
+  const fillExisting = (
+    ref: string,
+    t: {
+      titleId: string;
+      episodeId: string | null;
+      date: ResolvedDate;
+      halfStars: number | null;
+    },
+  ) => {
+    const d = snapshot.watchedDetails?.get(ref);
+    const mine = d?.batchId === batchId;
+    if (
+      d &&
+      !mine &&
+      d.dateMissing &&
+      d.undatedEventId &&
+      t.date.watchedAt !== null
+    ) {
+      plan.dateFills.push({
+        titleId: t.titleId,
+        episodeId: t.episodeId,
+        eventId: d.undatedEventId,
+        watchedAt: t.date.watchedAt,
+        precision: t.date.precision,
+        progress:
+          t.episodeId !== null &&
+          d.progressDateMissing &&
+          PROGRESS_PRECISIONS.includes(t.date.precision),
+      });
+      c.datesFilled += 1;
+    }
+    if (t.halfStars === null) return;
+    if (d && !mine && !d.hasRating) {
+      plan.ratingFills.push({
+        titleId: t.titleId,
+        episodeId: t.episodeId,
+        halfStars: t.halfStars,
+      });
+      c.ratingsFilled += 1;
+    } else {
+      c.ratingsKept += 1;
+    }
+  };
 
   // Reassistidos e repetidos viram um registro só, com a data mais antiga.
   const episodes = new Map<string, Extract<Target, { kind: "episode" }>>();
@@ -204,7 +296,12 @@ export function planImport(
     if (e.titleId === null || e.episodeId === null) continue;
     if (snapshot.watchedEpisodeIds.has(e.episodeId)) {
       c.episodesAlreadyWatched += 1;
-      if (e.halfStars !== null) c.ratingsKept += 1;
+      fillExisting(episodeRef(e.episodeId), {
+        titleId: e.titleId,
+        episodeId: e.episodeId,
+        date: e.date,
+        halfStars: e.halfStars,
+      });
       continue;
     }
     plan.imported += 1;
@@ -273,6 +370,20 @@ export function planImport(
       }
       continue;
     }
+    if (gotEpisodes && existing.status === "watchlist") {
+      // Episódios novos mostram que a pessoa viu a série: "Quero ver" sobe
+      // para "Assistindo" (ou "Assistido", pela regra de série encerrada).
+      // Pausado, Abandonado e Assistido nunca mudam.
+      plan.statusUpdates.push({
+        titleId,
+        status: "watching",
+        replaceable: ["watchlist"],
+      });
+      plan.seriesToSync.push(titleId);
+      plan.promotedSeries.push(titleId);
+      c.seriesPromoted += 1;
+      continue;
+    }
     if (state) {
       if (SERIES_STATUS[state] === existing.status) {
         c.titlesAlreadyInLibrary += 1;
@@ -290,7 +401,12 @@ export function planImport(
     if (m.watched) {
       if (snapshot.watchedMovieTitleIds.has(titleId)) {
         c.moviesAlreadyWatched += 1;
-        if (m.halfStars !== null) c.ratingsKept += 1;
+        fillExisting(movieRef(titleId), {
+          titleId,
+          episodeId: null,
+          date: m.date,
+          halfStars: m.halfStars,
+        });
         continue;
       }
       plan.imported += 1;

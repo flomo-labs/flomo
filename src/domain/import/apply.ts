@@ -18,6 +18,7 @@ import type {
   ImportWatchSource,
   ImportPendingRow,
   ImportRepository,
+  NewImportChange,
   NewImportPending,
 } from "./ports";
 import type { ImportSource } from "./values";
@@ -361,8 +362,17 @@ async function snapshotOf(
     movieIds,
   );
   const library = await deps.imports.findLibraryEntries(userId, titleIds);
-  return { watchedEpisodeIds, watchedMovieTitleIds, library };
+  const watchedDetails = await deps.imports.findWatchedDetails(
+    userId,
+    [...watchedEpisodeIds],
+    [...watchedMovieTitleIds],
+  );
+  return { watchedEpisodeIds, watchedMovieTitleIds, library, watchedDetails };
 }
+
+// Formato de `import_changes.new_value` do histórico: `<data ISO>|<precisão>`.
+export const eventDateValue = (at: Date, precision: string) =>
+  `${at.toISOString()}|${precision}`;
 
 function mergedOf(c: ImportConflicts): number {
   return (
@@ -480,6 +490,77 @@ export async function commitImport(
   for (const titleId of plan.seriesToSync) {
     await syncSeriesStatus(deps, user.id, titleId, false);
   }
+
+  // Preenchimentos em itens que já existiam (#584), com o valor de antes
+  // guardado para o desfazer.
+  const changes: NewImportChange[] = [];
+  for (const f of plan.dateFills) {
+    if (
+      await deps.imports.fillEventDate(
+        user.id,
+        f.eventId,
+        f.watchedAt,
+        f.precision,
+      )
+    ) {
+      changes.push({
+        field: "event_watched_at",
+        titleId: f.titleId,
+        episodeId: f.episodeId,
+        eventId: f.eventId,
+        prevValue: null,
+        newValue: eventDateValue(f.watchedAt, f.precision),
+      });
+    }
+    if (
+      f.progress &&
+      f.episodeId &&
+      (await deps.imports.fillProgressDate(user.id, f.episodeId, f.watchedAt))
+    ) {
+      changes.push({
+        field: "progress_watched_at",
+        titleId: f.titleId,
+        episodeId: f.episodeId,
+        prevValue: null,
+        newValue: f.watchedAt.toISOString(),
+      });
+    }
+  }
+  if (plan.ratingFills.length > 0) {
+    const created = await deps.imports.insertRatingsIfAbsent(
+      user.id,
+      plan.ratingFills,
+    );
+    for (const r of plan.ratingFills) {
+      const key = r.episodeId ? episodeRef(r.episodeId) : movieRef(r.titleId);
+      if (!created.has(key)) continue;
+      changes.push({
+        field: "rating",
+        titleId: r.titleId,
+        episodeId: r.episodeId,
+        prevValue: null,
+        newValue: String(r.halfStars),
+      });
+    }
+  }
+  if (plan.promotedSeries.length > 0) {
+    const after = await deps.imports.findLibraryEntries(
+      user.id,
+      plan.promotedSeries,
+    );
+    for (const titleId of plan.promotedSeries) {
+      const status = after.get(titleId)?.status;
+      if (!status || status === "watchlist") continue;
+      changes.push({
+        field: "status",
+        titleId,
+        episodeId: null,
+        prevValue: "watchlist",
+        newValue: status,
+      });
+    }
+  }
+  await deps.imports.recordChanges(user.id, batchId, changes);
   if (pending.length > 0) {
     await deps.imports.insertPending(user.id, batchId, pending);
   }

@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { CatalogRef } from "@/domain/catalog/types";
-import { episodeRef, movieRef } from "@/domain/import/plan";
+import { episodeRef, movieRef, type WatchedItem } from "@/domain/import/plan";
 import type {
   ImportBatchRow,
   ImportPendingRow,
@@ -15,6 +15,7 @@ import type { Tx } from "./client";
 import {
   episodes,
   importBatches,
+  importChanges,
   importUnmatched,
   ratings,
   seasons,
@@ -288,6 +289,159 @@ export function createImportRepository(tx: Tx): ImportRepository {
       return created;
     },
 
+    async findWatchedDetails(userId, episodeIds, movieTitleIds) {
+      const out = new Map<string, WatchedItem>();
+      const item = (ref: string): WatchedItem => {
+        let it = out.get(ref);
+        if (!it) {
+          it = {
+            dateMissing: true,
+            undatedEventId: null,
+            progressDateMissing: false,
+            hasRating: false,
+            batchId: null,
+          };
+          out.set(ref, it);
+        }
+        return it;
+      };
+      // Histórico: o item sem nenhuma data guarda o registro mais recente sem
+      // data (é ele que ganha a do arquivo). Uma consulta de cada vez (#527).
+      const events =
+        episodeIds.length + movieTitleIds.length === 0
+          ? []
+          : await tx
+              .select({
+                id: watchEvents.id,
+                titleId: watchEvents.titleId,
+                episodeId: watchEvents.episodeId,
+                watchedAt: watchEvents.watchedAt,
+                importBatchId: watchEvents.importBatchId,
+              })
+              .from(watchEvents)
+              .where(
+                and(
+                  eq(watchEvents.userId, userId),
+                  or(
+                    episodeIds.length > 0
+                      ? inArray(watchEvents.episodeId, [...episodeIds])
+                      : undefined,
+                    movieTitleIds.length > 0
+                      ? and(
+                          isNull(watchEvents.episodeId),
+                          inArray(watchEvents.titleId, [...movieTitleIds]),
+                        )
+                      : undefined,
+                  ),
+                ),
+              )
+              .orderBy(desc(watchEvents.createdAt), desc(watchEvents.id));
+      for (const e of events) {
+        const it = item(
+          e.episodeId ? episodeRef(e.episodeId) : movieRef(e.titleId),
+        );
+        if (e.watchedAt !== null) it.dateMissing = false;
+        else it.undatedEventId ??= e.id;
+        it.batchId ??= e.importBatchId;
+        if (e.importBatchId === null) it.batchId = null;
+      }
+      if (episodeIds.length > 0) {
+        const progress = await tx
+          .select({
+            episodeId: userEpisodeProgress.episodeId,
+            watchedAt: userEpisodeProgress.watchedAt,
+          })
+          .from(userEpisodeProgress)
+          .where(
+            and(
+              eq(userEpisodeProgress.userId, userId),
+              inArray(userEpisodeProgress.episodeId, [...episodeIds]),
+            ),
+          );
+        for (const p of progress) {
+          item(episodeRef(p.episodeId)).progressDateMissing =
+            p.watchedAt === null;
+        }
+      }
+      const rated =
+        episodeIds.length + movieTitleIds.length === 0
+          ? []
+          : await tx
+              .select({
+                titleId: ratings.titleId,
+                episodeId: ratings.episodeId,
+              })
+              .from(ratings)
+              .where(
+                and(
+                  eq(ratings.userId, userId),
+                  or(
+                    episodeIds.length > 0
+                      ? inArray(ratings.episodeId, [...episodeIds])
+                      : undefined,
+                    movieTitleIds.length > 0
+                      ? and(
+                          isNull(ratings.episodeId),
+                          inArray(ratings.titleId, [...movieTitleIds]),
+                        )
+                      : undefined,
+                  ),
+                ),
+              );
+      for (const r of rated) {
+        item(
+          r.episodeId ? episodeRef(r.episodeId) : movieRef(r.titleId),
+        ).hasRating = true;
+      }
+      return out;
+    },
+
+    async fillEventDate(userId, eventId, watchedAt, precision) {
+      const rows = await tx
+        .update(watchEvents)
+        .set({ watchedAt, watchedAtPrecision: precision })
+        .where(
+          and(
+            eq(watchEvents.id, eventId),
+            eq(watchEvents.userId, userId),
+            isNull(watchEvents.watchedAt),
+          ),
+        )
+        .returning({ id: watchEvents.id });
+      return rows.length > 0;
+    },
+
+    async fillProgressDate(userId, episodeId, watchedAt) {
+      const rows = await tx
+        .update(userEpisodeProgress)
+        .set({ watchedAt })
+        .where(
+          and(
+            eq(userEpisodeProgress.userId, userId),
+            eq(userEpisodeProgress.episodeId, episodeId),
+            isNull(userEpisodeProgress.watchedAt),
+          ),
+        )
+        .returning({ id: userEpisodeProgress.episodeId });
+      return rows.length > 0;
+    },
+
+    async recordChanges(userId, batchId, rows) {
+      if (rows.length === 0) return;
+      await tx.insert(importChanges).values(
+        rows.map((r) => ({
+          userId,
+          batchId,
+          field: r.field,
+          titleId: r.titleId,
+          episodeId: r.episodeId,
+          eventId: r.eventId ?? null,
+          prevValue: r.prevValue,
+          newValue: r.newValue,
+        })),
+      );
+    },
+
     async insertPending(userId, batchId, rows) {
       if (rows.length === 0) return;
       await tx.insert(importUnmatched).values(
@@ -348,6 +502,94 @@ export function createImportRepository(tx: Tx): ImportRepository {
     },
 
     async undoBatch(userId, batchId) {
+      // 0. O que o lote mudou em itens que já existiam (#584): só volta o que
+      //    ainda está como o lote deixou; se a pessoa mexeu depois, a escolha
+      //    dela vale.
+      const changes = await tx
+        .select()
+        .from(importChanges)
+        .where(
+          and(
+            eq(importChanges.userId, userId),
+            eq(importChanges.batchId, batchId),
+          ),
+        );
+      let reverted = 0;
+      for (const ch of changes) {
+        if (ch.field === "status" && ch.prevValue && ch.newValue) {
+          const r = await tx
+            .update(userTitles)
+            .set({ status: ch.prevValue })
+            .where(
+              and(
+                eq(userTitles.userId, userId),
+                eq(userTitles.titleId, ch.titleId),
+                eq(userTitles.status, ch.newValue),
+              ),
+            )
+            .returning({ id: userTitles.titleId });
+          reverted += r.length;
+        } else if (
+          ch.field === "progress_watched_at" &&
+          ch.episodeId &&
+          ch.newValue
+        ) {
+          const r = await tx
+            .update(userEpisodeProgress)
+            .set({ watchedAt: ch.prevValue ? new Date(ch.prevValue) : null })
+            .where(
+              and(
+                eq(userEpisodeProgress.userId, userId),
+                eq(userEpisodeProgress.episodeId, ch.episodeId),
+                eq(userEpisodeProgress.watchedAt, new Date(ch.newValue)),
+              ),
+            )
+            .returning({ id: userEpisodeProgress.episodeId });
+          reverted += r.length;
+        } else if (
+          ch.field === "event_watched_at" &&
+          ch.eventId &&
+          ch.newValue
+        ) {
+          const [at, precision] = ch.newValue.split("|");
+          const r = await tx
+            .update(watchEvents)
+            .set({ watchedAt: null, watchedAtPrecision: "unknown" })
+            .where(
+              and(
+                eq(watchEvents.id, ch.eventId),
+                eq(watchEvents.userId, userId),
+                eq(watchEvents.watchedAt, new Date(at)),
+                eq(watchEvents.watchedAtPrecision, precision),
+              ),
+            )
+            .returning({ id: watchEvents.id });
+          reverted += r.length;
+        } else if (ch.field === "rating" && ch.newValue) {
+          const r = await tx
+            .delete(ratings)
+            .where(
+              and(
+                eq(ratings.userId, userId),
+                eq(ratings.titleId, ch.titleId),
+                ch.episodeId
+                  ? eq(ratings.episodeId, ch.episodeId)
+                  : isNull(ratings.episodeId),
+                eq(ratings.halfStars, Number(ch.newValue)),
+              ),
+            )
+            .returning({ id: ratings.id });
+          reverted += r.length;
+        }
+      }
+      await tx
+        .delete(importChanges)
+        .where(
+          and(
+            eq(importChanges.userId, userId),
+            eq(importChanges.batchId, batchId),
+          ),
+        );
       // 1. Notas que o lote criou: as que ainda valem o que o lote gravou.
       //    Nota que a pessoa trocou depois fica.
       await tx.execute(sql`
@@ -490,7 +732,7 @@ export function createImportRepository(tx: Tx): ImportRepository {
         .where(
           and(eq(importBatches.id, batchId), eq(importBatches.userId, userId)),
         );
-      return events.length + progress.length + removedTitles;
+      return events.length + progress.length + removedTitles + reverted;
     },
   };
 }
