@@ -82,8 +82,8 @@ export function pendingFrom(
   reason: "no_match" | "ambiguous",
   match: Extract<ImportMatch, { status: "unmatched" }> | null,
 ): NewImportPending {
-  // Sem resultado de casamento (o catálogo não tinha o título ou o episódio),
-  // o título já casado vira o único candidato: dá para confirmar depois.
+  // Sem resultado de casamento (o catálogo não tinha o título), o título já casado vira o
+  // único candidato. Episódio nunca entra assim na fila (`dropEpisodePending`).
   const candidates = match
     ? match.candidates.map((c) => ({
         ref: c.ref,
