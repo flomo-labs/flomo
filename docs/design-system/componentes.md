@@ -4,7 +4,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 **Como ler:** cada componente tem "Para quê" e "Detalhes". `Poster`, `PosterCard` e `PosterRow` já separam **Visual** e **Comportamento**; as demais entradas ainda misturam os dois em "Detalhes". Cada PR que tocar um componente separa as entradas dele. Regras marcadas "Em transição (#N)" ainda não estão no código; vale o "Hoje".
 
-**Entregue (#462, #463) para todos os componentes:** tamanhos de controle (`h-control*`, 28/32/36/40 e 44 no toque), raios nomeados (`rounded-field` 12, `rounded-card` 20, `rounded-sheet` 28, `rounded-poster` 12), elevação (`shadow-card`, `shadow-elevation-1/2`), camadas (`z-sticky/nav/overlay/toast`), durações (`duration-fast/base/slow` = 120/200/350ms) e tokens de cor nos dois temas. **Cartão** = `rounded-card bg-surface shadow-card`, sem borda; borda só em campo, botão `outline` e estado vazio tracejado. Valores soltos (`size-8`, `h-9` em chip) que aparecem abaixo são os que o código ainda usa (#513); em dúvida vale o código e `docs/design-system.md`.
+**Entregue (#462, #463) para todos os componentes:** tamanhos de controle (`h-control*`, 28/32/36/40 e 44 no toque), raios nomeados (`rounded-field` 12, `rounded-card` 20, `rounded-sheet` 28, `rounded-poster` 12), elevação (`shadow-card`, `shadow-elevation-1/2`), camadas (`z-sticky/nav/overlay/toast`), durações (`duration-fast/base/slow` = 120/200/350ms) e tokens de cor nos dois temas. **Cartão** = `rounded-card bg-surface shadow-card`, sem borda; borda só em campo e botão `outline` (o estado vazio é preenchido, #558). Valores soltos (`size-8`, `h-9` em chip) que aparecem abaixo são os que o código ainda usa (#513); em dúvida vale o código e `docs/design-system.md`.
 
 ## Primitivos (`src/components/ui/`, shadcn + Base UI)
 
@@ -40,10 +40,10 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `Card` (`ui/card.tsx`, #539)
 
 - **Para quê:** todo cartão do app (linha, bloco, média, aviso). Não reescrever `rounded-card bg-surface shadow-card` à mão: usar `Card` ou, em link/botão que precisa parecer cartão, `cardVariants` no próprio elemento (evita aninhar interativos).
-- **Visual:** `rounded-card`, sem borda. Variantes: `default` (`bg-surface shadow-card`), `raised` (`bg-surface-raised`, bloco secundário: médias, aviso do Descobrir), `highlight` (degradê suave do acento, `rank-from`/`rank-to` a 12%), `selected` (`surface-raised` + `ring-2 ring-accent-text`), `dashed` (borda tracejada, estado vazio) e `destructive` (`bg-destructive/10`). Só tokens: vale nos dois temas.
+- **Visual:** `rounded-card`, sem borda. Variantes: `default` (`bg-surface shadow-card`), `raised` (`bg-surface-raised`, bloco secundário: médias, aviso do Descobrir), `highlight` (degradê suave do acento, `rank-from`/`rank-to` a 12%), `selected` (`surface-raised` + `ring-2 ring-accent-text`), `dashed` (borda tracejada, só para a área de soltar do import e o cartão do roadmap) e `destructive` (`bg-destructive/10`). Só tokens: vale nos dois temas.
 - **Padding:** `padding` = `md` (`p-3`, padrão), `sm` (`px-3 py-2`, blocos compactos), `lg` (`p-4`) ou `none` (conteúdo cuida do espaço, ex. acordeão de temporada).
 - **Comportamento:** `interactive` liga hover (`bg-muted/50`) e anel de foco visível. `render={<li />}`/`<article />`/`<aside />` troca a tag. Sem `CardHeader`/`CardContent` (nenhum uso real).
-- **Usado em:** `PosterRow` (via `cardVariants`), `RatingAverage`/`TmdbRating`, `DiscoverHint`, `CommentCard`, `SeasonAccordionItem`, cartão da busca, métricas do perfil e os esqueletos. **Cartão não entra em cartão:** dentro de um grupo (a temporada, com os episódios) os itens são linhas separadas por divisor fino (`divide-y divide-border`), como a lista agrupada do iOS; assim a divisão aparece nos dois temas (no escuro a superfície não tem sombra). Configurações e administração usam `SettingsRows`/`SettingsRow` (`src/components/settings-rows.tsx`, #572): linhas com divisor fino dentro do cartão da `SettingsSection`, sem `ListGroup` porque ele já é um cartão. Ficam fora (issues próprias): Biblioteca/perfil, `EmptyState` (tracejado, na issue do estado vazio).
+- **Usado em:** `PosterRow` (via `cardVariants`), `RatingAverage`/`TmdbRating`, `DiscoverHint`, `CommentCard`, `SeasonAccordionItem`, cartão da busca, métricas do perfil e os esqueletos. **Cartão não entra em cartão:** dentro de um grupo (a temporada, com os episódios) os itens são linhas separadas por divisor fino (`divide-y divide-border`), como a lista agrupada do iOS; assim a divisão aparece nos dois temas (no escuro a superfície não tem sombra). Configurações e administração usam `SettingsRows`/`SettingsRow` (`src/components/settings-rows.tsx`, #572): linhas com divisor fino dentro do cartão da `SettingsSection`, sem `ListGroup` porque ele já é um cartão. Ficam fora (issues próprias): Biblioteca/perfil, `EmptyState` (já migrado, #558).
 
 ### `ListGroup` / `ListRow` (`ui/list-group.tsx`, `ui/list-row.tsx`, #545)
 
@@ -310,7 +310,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `EmptyState`
 
 - **Para quê:** lista vazia
-- **Detalhes:** cartão tracejado (`rounded-card border-dashed`) centralizado: ilustração opcional (`icon`, ex.: `illustrations/empty-tv`, TV fora do ar com chuvisco que pisca (`.tv-static-cell` em `globals.css`, para com `prefers-reduced-motion`); é a ilustração padrão dos estados vazios, `size-28`), título em negrito (`title`), descrição `muted` (`description`) e botão do próximo passo
+- **Detalhes:** cartão preenchido (`Card` `default`: `bg-surface`, `shadow-card` no claro, sem borda; decisão B da #557) centralizado: ilustração opcional (`icon`, ex.: `illustrations/empty-tv`, TV fora do ar com chuvisco que pisca (`.tv-static-cell` em `globals.css`, para com `prefers-reduced-motion`); é a ilustração padrão dos estados vazios, `size-28`), título em negrito (`title`), descrição `muted` (`description`) e botão do próximo passo
 
 ### `StarRating`
 
@@ -490,5 +490,5 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 
 - **Já igual**: `PosterCard` (pôster 2:3 `rounded-poster`, título 2 linhas), `PosterRow` (`rounded-card`, 12px de padding), barra `h-1` (4px) magenta, `SectionHeader` com títulos maiores no Descobrir.
 - **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
-- **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
+- **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão preenchido centralizado (era texto solto; tracejado até a #558); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
