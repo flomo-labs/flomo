@@ -378,7 +378,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `ProseBlock`, `RoadmapList`, `ContactInfo`
 
 - **Para quê:** páginas de texto
-- **Detalhes:** 
+- **Detalhes:** `RoadmapList` numera os itens (1 = mais próximo de lançar) e mostra o status numa `Badge` única: "Em desenvolvimento" `default` (marcador magenta), "Planejado" `secondary` e "Em estudo" `outline` (marcador `muted`). Status e ordem em `content/roadmap.ts`; um teste exige em desenvolvimento, depois planejado, depois em estudo (#592)
 
 ### `RoadmapTeaser` (#250)
 

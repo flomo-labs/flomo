@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROADMAP_STATUS_LABEL, roadmap } from "./roadmap";
+import { ROADMAP_STATUS_LABEL, ROADMAP_STATUS_ORDER, roadmap } from "./roadmap";
 
 describe("roadmap", () => {
   it("tem ids únicos", () => {
@@ -13,5 +13,12 @@ describe("roadmap", () => {
       expect(item.description.trim()).not.toBe("");
       expect(ROADMAP_STATUS_LABEL[item.status]).toBeDefined();
     }
+  });
+
+  it("está na ordem de proximidade de lançamento (por status)", () => {
+    const ranks = roadmap.map((item) =>
+      ROADMAP_STATUS_ORDER.indexOf(item.status),
+    );
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
 });

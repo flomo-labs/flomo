@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge, type badgeVariants } from "@/components/ui/badge";
 import {
   ROADMAP_STATUS_LABEL,
   type RoadmapItem,
@@ -7,11 +7,21 @@ import {
 import { cn } from "cn";
 
 const MARKER: Record<RoadmapStatus, string> = {
-  planned: "bg-primary text-primary-foreground",
+  "in-progress": "bg-primary text-primary-foreground",
+  planned: "bg-secondary text-secondary-foreground",
   exploring: "bg-muted text-foreground",
 };
 
-// A posição na lista é a ordem de implementação.
+const BADGE_VARIANT: Record<
+  RoadmapStatus,
+  NonNullable<Parameters<typeof badgeVariants>[0]>["variant"]
+> = {
+  "in-progress": "default",
+  planned: "secondary",
+  exploring: "outline",
+};
+
+// A posição na lista é a proximidade de lançamento (1 = mais próximo).
 export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
   return (
     <ol className="flex flex-col">
@@ -36,9 +46,7 @@ export function RoadmapList({ items }: { items: readonly RoadmapItem[] }) {
           <div className="flex flex-col gap-1 pt-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-lg font-semibold">{item.title}</h2>
-              <Badge
-                variant={item.status === "planned" ? "default" : "outline"}
-              >
+              <Badge variant={BADGE_VARIANT[item.status]}>
                 {ROADMAP_STATUS_LABEL[item.status]}
               </Badge>
             </div>
