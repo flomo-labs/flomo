@@ -51,6 +51,7 @@ describe("ImportPendingRow", () => {
           busy={false}
           onConfirm={onConfirm}
           onIgnore={() => {}}
+          onSearch={async () => null}
         />
       </ul>,
     );
@@ -58,10 +59,47 @@ describe("ImportPendingRow", () => {
       screen.getByRole("radio", { name: /Filme A \(2010\)/ }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
-    expect(onConfirm).toHaveBeenCalledWith({
-      mediaType: "movie",
-      externalId: "1",
-    });
+    expect(onConfirm).toHaveBeenCalledWith(
+      {
+        mediaType: "movie",
+        externalId: "1",
+      },
+      false,
+    );
+  });
+
+  it("busca outro título, mostra o resultado junto dos candidatos e confirma como 'outro'", async () => {
+    const onConfirm = vi.fn();
+    const onSearch = vi
+      .fn()
+      .mockResolvedValue([cand("9", "Outro Nome", "2011-01-01")]);
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending()}
+          busy={false}
+          onConfirm={onConfirm}
+          onIgnore={() => {}}
+          onSearch={onSearch}
+        />
+      </ul>,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /buscar outro título/ }),
+    );
+    await userEvent.type(
+      screen.getByLabelText("Buscar outro título no catálogo"),
+      "outro{Enter}",
+    );
+    expect(onSearch).toHaveBeenCalledWith("outro");
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Outro Nome \(2011\)/ }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(onConfirm).toHaveBeenCalledWith(
+      { mediaType: "movie", externalId: "9" },
+      true,
+    );
   });
 
   it("mostra o título original quando difere do traduzido, e pôster quando há", () => {
@@ -84,6 +122,7 @@ describe("ImportPendingRow", () => {
           busy={false}
           onConfirm={() => {}}
           onIgnore={() => {}}
+          onSearch={async () => null}
         />
       </ul>,
     );
@@ -100,6 +139,7 @@ describe("ImportPendingRow", () => {
           busy={false}
           onConfirm={() => {}}
           onIgnore={onIgnore}
+          onSearch={async () => null}
         />
       </ul>,
     );

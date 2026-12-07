@@ -8,6 +8,7 @@ import {
   importItemsBatchSchema,
   importPreviewInputSchema,
   importResolveInputSchema,
+  importSearchInputSchema,
   importUndoInputSchema,
 } from "@/contracts/import";
 import {
@@ -26,6 +27,7 @@ import {
 import type { ImportConflicts } from "@/domain/import/plan";
 import type { ImportBatchRow, ImportPendingRow } from "@/domain/import/ports";
 import { matchImportItems, type MatchResult } from "@/domain/import/match";
+import { CATALOG_LOCALE } from "@/domain/catalog/types";
 import { fail, ok, type Result } from "@/domain/result";
 import { createCatalogDeps } from "@/infra/catalog";
 import { withUser } from "@/infra/db/client";
@@ -316,7 +318,7 @@ export async function resolveImportPending(
     return ok({ resolved: "ignored" });
   }
 
-  const chosen = pickCandidate(row, ref);
+  const chosen = pickCandidate(row, ref, action === "confirm_other");
   if (!chosen) {
     return fail("NO_CANDIDATE", "Escolha um dos títulos sugeridos.");
   }
@@ -366,4 +368,66 @@ export async function resolveImportPending(
   });
   if (result.ok) revalidateLibrary();
   return result;
+}
+
+export type ImportSearchResult = {
+  ref: { mediaType: "movie" | "tv"; externalId: string };
+  title: string;
+  originalTitle: string | null;
+  posterPath: string | null;
+  releaseDate: string | null;
+};
+
+const SEARCH_RESULTS_MAX = 8;
+
+// Busca no catálogo para escolher outro título numa pendência (#574). Só lê:
+// nada é gravado. O tipo (filme/série) vem da pendência e ela precisa ser do
+// usuário e estar aberta.
+export async function searchImportCatalog(
+  input: unknown,
+): Promise<
+  Result<ImportSearchResult[], ImportWriteError | "CATALOG_UNAVAILABLE">
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  const parsed = importSearchInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Busca inválida.");
+  if (!checkRate(user.id, Date.now()).allowed) {
+    return fail(
+      "RATE_LIMITED",
+      "Muitas requisições. Tente de novo em instantes.",
+    );
+  }
+  const row = await withUser(user.claims, (tx) =>
+    createImportRepository(tx).findPending(user.id, parsed.data.id),
+  );
+  if (!row) return fail("PENDING_NOT_FOUND", "Pendência não encontrada.");
+  if (row.resolution !== "pending") {
+    return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+  }
+  try {
+    const { provider } = createCatalogDeps(() => {});
+    const page = await provider.search(
+      parsed.data.query,
+      1,
+      CATALOG_LOCALE,
+      row.kind === "movie" ? "movie" : "tv",
+    );
+    return ok(
+      page.items.slice(0, SEARCH_RESULTS_MAX).map((i) => ({
+        ref: i.ref,
+        title: i.title,
+        originalTitle: i.originalTitle,
+        posterPath: i.posterPath,
+        releaseDate: i.releaseDate,
+      })),
+    );
+  } catch (error) {
+    console.error("Falha ao buscar no catálogo (importação):", error);
+    return fail(
+      "CATALOG_UNAVAILABLE",
+      "O catálogo está indisponível. Tente de novo em instantes.",
+    );
+  }
 }

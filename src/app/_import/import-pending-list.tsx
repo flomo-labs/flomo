@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import type { ImportPendingRow as PendingData } from "@/domain/import/ports";
 import { ImportPendingRow } from "@/components/import/import-pending-row";
-import { listImportPending, resolveImportPending } from "./actions";
+import {
+  listImportPending,
+  resolveImportPending,
+  searchImportCatalog,
+} from "./actions";
 
 const ERRORS: Record<string, string> = {
   RATE_LIMITED: "Muitas ações seguidas. Espere alguns segundos.",
@@ -42,7 +46,7 @@ export function ImportPendingList({
 
   async function resolve(
     pending: PendingData,
-    action: "confirm" | "ignore",
+    action: "confirm" | "confirm_other" | "ignore",
     ref?: {
       mediaType: PendingData["candidates"][number]["ref"]["mediaType"];
       externalId: string;
@@ -58,11 +62,21 @@ export function ImportPendingList({
     }
     setItems((list) => (list ?? []).filter((p) => p.id !== pending.id));
     setNotice(
-      action === "confirm"
+      action !== "ignore"
         ? `${pending.rawTitle}: importado.`
         : `${pending.rawTitle}: ignorado.`,
     );
     onChange?.();
+  }
+
+  async function search(pending: PendingData, query: string) {
+    setError(null);
+    const r = await searchImportCatalog({ id: pending.id, query });
+    if (!r.ok) {
+      setError(ERRORS[r.error.code] ?? r.error.message);
+      return null;
+    }
+    return r.value;
   }
 
   if (items === null && !error) {
@@ -94,7 +108,10 @@ export function ImportPendingList({
               key={p.id}
               pending={p}
               busy={busyId !== null}
-              onConfirm={(ref) => void resolve(p, "confirm", ref)}
+              onConfirm={(ref, other) =>
+                void resolve(p, other ? "confirm_other" : "confirm", ref)
+              }
+              onSearch={(q) => search(p, q)}
               onIgnore={() => void resolve(p, "ignore")}
             />
           ))}

@@ -13,7 +13,7 @@ vi.mock("@/infra/catalog", () => ({
 }));
 vi.mock("@/domain/import/match", () => ({ matchImportItems: match }));
 
-import { matchImportBatch } from "./actions";
+import { matchImportBatch, searchImportCatalog } from "./actions";
 
 const item = {
   kind: "series",
@@ -66,6 +66,35 @@ describe("matchImportBatch", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await matchImportBatch([item])).toMatchObject({
       error: { code: "CATALOG_UNAVAILABLE" },
+    });
+  });
+});
+
+describe("searchImportCatalog", () => {
+  beforeEach(() => {
+    getCurrentUser.mockReset().mockResolvedValue({ id: "u1", claims: {} });
+    featureEnabled.mockReset().mockResolvedValue(true);
+  });
+
+  it("visitante recebe UNAUTHENTICATED", async () => {
+    getCurrentUser.mockResolvedValue(null);
+    expect(
+      await searchImportCatalog({
+        id: "00000000-0000-4000-8000-000000000000",
+        query: "abc",
+      }),
+    ).toMatchObject({ ok: false, error: { code: "UNAUTHENTICATED" } });
+  });
+
+  it("recusa busca curta demais ou id inválido", async () => {
+    expect(
+      await searchImportCatalog({
+        id: "00000000-0000-4000-8000-000000000000",
+        query: " a ",
+      }),
+    ).toMatchObject({ error: { code: "INVALID_INPUT" } });
+    expect(await searchImportCatalog({ id: "x", query: "abc" })).toMatchObject({
+      error: { code: "INVALID_INPUT" },
     });
   });
 });

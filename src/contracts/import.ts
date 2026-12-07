@@ -127,7 +127,12 @@ export const importEntrySchema = z.object({
 });
 export type ImportEntry = z.infer<typeof importEntrySchema>;
 
-export const IMPORT_APPLY_SOURCES = ["tvtime", "letterboxd", "suitetv", "bingers"] as const;
+export const IMPORT_APPLY_SOURCES = [
+  "tvtime",
+  "letterboxd",
+  "suitetv",
+  "bingers",
+] as const;
 
 export const importApplyInputSchema = z.object({
   // `null` na primeira chamada: o servidor cria o lote e devolve o id.
@@ -149,7 +154,22 @@ export const importUndoInputSchema = z.object({ batchId: z.uuid() });
 
 export const importResolveInputSchema = z.object({
   id: z.uuid(),
-  action: z.enum(["confirm", "ignore"]),
-  // Candidato escolhido ao confirmar (cai no pré-selecionado se omitido).
+  // `confirm_other`: título escolhido na busca, fora dos candidatos (#574).
+  action: z.enum(["confirm", "confirm_other", "ignore"]),
+  // Candidato escolhido ao confirmar (cai no pré-selecionado se omitido,
+  // menos em `confirm_other`, que exige o título).
   ref: catalogRefSchema.optional(),
+});
+
+// Busca no catálogo para uma pendência (#574): o tipo (filme ou série) vem da
+// própria pendência, não do cliente.
+export const IMPORT_SEARCH_MIN_LENGTH = 2;
+export const IMPORT_SEARCH_MAX_LENGTH = 100;
+export const importSearchInputSchema = z.object({
+  id: z.uuid(),
+  query: z
+    .string()
+    .trim()
+    .min(IMPORT_SEARCH_MIN_LENGTH)
+    .max(IMPORT_SEARCH_MAX_LENGTH),
 });
