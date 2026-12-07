@@ -471,8 +471,13 @@ export async function resolveImportPendingGroup(
   }
 
   if (action === "ignore") {
-    await withUser(user.claims, async (tx) => {
+    const done = await withUser(user.claims, async (tx) => {
       const imports = createImportRepository(tx);
+      // Relê dentro da transação: clique duplo ou duas abas não contam duas vezes.
+      if (!(await imports.lockBatch(user.id, row.batchId))) return false;
+      const open = await imports.listPending(user.id, row.batchId, "pending");
+      const openIds = new Set(open.map((p) => p.id));
+      if (group.some((p) => !openIds.has(p.id))) return false;
       for (const p of group) {
         await imports.setPendingResolution(user.id, p.id, "ignored");
       }
@@ -482,7 +487,11 @@ export async function resolveImportPendingGroup(
         ignored: group.length,
         unmatched: -group.length,
       });
+      return true;
     });
+    if (!done) {
+      return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+    }
     revalidateLibrary();
     return ok({
       resolved: "ignored",
