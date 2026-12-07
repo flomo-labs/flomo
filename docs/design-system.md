@@ -38,7 +38,7 @@ Estado: **Padrão** como direção; a aplicação nos tokens e componentes está
 
 - **Personalidade:** calma e polida, pôster como protagonista, uma única cor de marca (magenta/rosa). Referência de método: HIG da Apple (detalhe, clareza, hierarquia sem caixas). Não copiar o desenho de nenhum concorrente.
 - **Hierarquia por espaço, peso e tamanho**, não por bordas.
-- **Superfícies preenchidas em camadas** (fundo, superfície, superfície elevada), levemente quentes; borda só onde ela tem função (campo, botão `outline`, estado vazio tracejado).
+- **Superfícies preenchidas em camadas** (fundo, superfície, superfície elevada), levemente quentes; borda só onde ela tem função (campo, botão `outline`).
 - **Cor com significado:** magenta = marca e ação; verde = concluído/visto; vermelho = erro e ação destrutiva. Nunca decorativa.
 - **Cantos concêntricos e poucas formas:** o raio de um elemento dentro de outro é o raio externo menos o espaço entre eles.
 - **Movimento curto e responsivo**, no estilo iOS; respeita "reduzir movimento".
@@ -101,8 +101,10 @@ Padrões de uso de cor:
 - Sobre pôster, texto sempre branco sobre degradê preto (`from-black/85 via-black/50 to-transparent`), nos dois temas.
 - Escala de opacidade: hover `foreground/6`, selecionado `accent-text/12`, preenchimento sutil 4 a 5%. Passos permitidos (conferidos por `design-tokens-guard.test.ts`): 5, 6, 10, 12, 20, 30 (estrela vazia), 50 (anel de foco, fundo sutil, destaque de trilha), 80 (hover de preenchimento sólido), 85 e 90 (degradê sobre pôster e superfície translúcida). Fora deles, o teste falha.
 
+- **Nome "Flomo" (decisão de 2026-12-07, #556; aplicação na #612, em transição):** escrito com F maiúsculo em **Archivo Expanded ExtraBold** (peso 800, largura 125%), espaçamento padrão da fonte, sem ajuste entre letras. Só para o nome da marca (cabeçalho, landing, rodapé, preview); o texto do app segue em Inter. Descartadas: Nunito (infantil), Outfit (o "o" redondo demais), Bricolage Grotesque (comum em arte de IA) e o nome todo em minúsculas. Cuidado em tamanhos pequenos (16 a 22 px): conferir que f e l não parecem uma letra só.
+
 ### Tipografia (papéis)
-Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da fonte da marca ainda não foi escolhido (ver "Decisões em aberto").
+Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da marca usa **Archivo Expanded ExtraBold** (ver "Marca").
 
 | Papel | Estado | Uso |
 |---|---|---|
@@ -130,7 +132,7 @@ Tokens do app: `rounded-poster` (12px, pôsteres), `rounded-field` (12px, campos
 `rounded-[...]` solto só para `inherit` e o raio concêntrico (checkbox 4px, seta da dica 2px), conferido pelo teste de tokens.
 
 ### Profundidade
-Cartões não têm borda e vêm do componente `Card` (`ui/card.tsx`, variantes em `docs/design-system/componentes.md`): a separação vem da cor da superfície (`bg-surface`) e, no tema claro, de `shadow-card`. Borda fica para campo, botão `outline`, estado vazio tracejado, divisor fino de lista e a lista flutuante da busca. Elevação em três níveis: **0** padrão (sem sombra); **1** `shadow-elevation-1` (menu, popover, lista do seletor, aba ativa, botões flutuantes); **2** `shadow-elevation-2` (avisos e menu "···" da landing). Os valores mudam por tema (`--elevation-1/2` em `:root` e `.dark`); `shadow-sm/md/lg` e `shadow-[...]` são barrados pelo teste de tokens. Painéis flutuantes mantêm `ring-1 ring-foreground/10`. Overlay de diálogo: `bg-black/20` + `backdrop-blur-xs`. Listas de linhas (configurações, ajustes) usam `ListGroup`/`ListRow` (`ui/`): um cartão com divisor fino `divide-border` entre linhas, sem cartão dentro de cartão.
+Cartões não têm borda e vêm do componente `Card` (`ui/card.tsx`, variantes em `docs/design-system/componentes.md`): a separação vem da cor da superfície (`bg-surface`) e, no tema claro, de `shadow-card`. Borda fica para campo, botão `outline`, divisor fino de lista e a lista flutuante da busca. Elevação em três níveis: **0** padrão (sem sombra); **1** `shadow-elevation-1` (menu, popover, lista do seletor, aba ativa, botões flutuantes); **2** `shadow-elevation-2` (avisos e menu "···" da landing). Os valores mudam por tema (`--elevation-1/2` em `:root` e `.dark`); `shadow-sm/md/lg` e `shadow-[...]` são barrados pelo teste de tokens. Painéis flutuantes mantêm `ring-1 ring-foreground/10`. Overlay de diálogo: `bg-black/20` + `backdrop-blur-xs`. Listas de linhas (configurações, ajustes) usam `ListGroup`/`ListRow` (`ui/`): um cartão com divisor fino `divide-border` entre linhas, sem cartão dentro de cartão.
 
 Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-nav` 40 (navegação flutuante e botão "voltar ao topo"), `z-overlay` 50 (diálogos, menus, popovers, dica) e `z-toast` 60 (avisos e a barra de progresso do topo). `z-10`/`z-20` dentro de um bloco `relative` (empilhar só ali) continuam livres.
 
@@ -158,7 +160,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - Ícone sem texto leva rótulo acessível (`aria-label` ou `sr-only`). Ícone decorativo leva `aria-hidden`.
 - Campo de formulário: rótulo, ajuda e erro sempre pelo `FormField`/`FieldError` (`role="alert"`, `aria-describedby`, `aria-invalid`); ver `design-system/componentes.md`.
 - Abas (Seguintes: círculo com play; Descobrir: bússola no celular e no desktop (a busca tem a lupa do cabeçalho no celular); Biblioteca: marcador; Perfil: pessoa em círculo). No celular a navegação flutuante já usa esses ícones (`NAV_ICONS` em `shell/nav-icons.ts`), os mesmos da pílula do cabeçalho do desktop (#548).
-- Emoji não é ícone nem ornamento. Só entra, no futuro, na escolha de reação do episódio.
+- Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 10 reações (chocado, emocionado, entretido, assustado, entediado, empolgado, confuso, tenso, triste, com raiva), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
 
 ### Estados dos componentes
 Todo componente interativo cobre os estados abaixo, no escuro e no claro:
@@ -172,7 +174,7 @@ Todo componente interativo cobre os estados abaixo, no escuro e no claro:
 | Desativado | `disabled` ou `aria-disabled="true"`; sem cursor de mão; quando a razão não é óbvia, explicar (tooltip ou texto de apoio) |
 | Erro | `aria-invalid` no campo e mensagem `role="alert"` `text-sm text-destructive` perto do campo; mensagem de bloco no próprio bloco |
 | Carregando | esqueleto do bloco dentro de `LoadingRegion`, ou botão com texto curto ("Salvando...") e o mesmo tamanho; ver "Carregamento" em `padroes-de-tela.md` |
-| Vazio | `EmptyState` (forma final em aberto) com texto que diz o que fazer |
+| Vazio | `EmptyState` **preenchido**, sem borda tracejada (decisão de 2026-12-07, #557; aplicação na #613, em transição; hoje ainda tracejado), com texto que diz o que fazer |
 
 ### Voz do texto
 Estado: **Padrão** (já praticado; vale para texto novo).
@@ -194,9 +196,9 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 |---|---|
 | Acento | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
 | Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462 |
-| Estado vazio | preenchido ou tracejado (hoje tracejado) |
-| Fonte e nome do logo | a fonte do nome ainda não foi escolhida; trava só as issues que dependem dela |
-| Reação com emoji no episódio | conjunto de emojis e lugar; só quando a funcionalidade existir |
+| Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
+| Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicação na #612 |
+| Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
 | Barra de navegação de vidro | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas |
 | Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários |
 
