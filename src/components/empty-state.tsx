@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 
-// Lista vazia: cartão preenchido (`Card`, sem borda; #557/#558) centralizado com ilustração opcional, título em
+// Lista vazia: cartão preenchido (`Card`, sem borda; #557/#613) centralizado com ilustração opcional, título em
 // negrito, descrição e, se houver, o botão que leva ao próximo passo (desenho
 // aprovado do PR 3).
 export function EmptyState({

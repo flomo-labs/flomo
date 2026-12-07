@@ -11,7 +11,7 @@ export const cardVariants = cva("rounded-card", {
   variants: {
     // `default` sobe da página; `raised` é um bloco secundário dentro dela
     // (médias, avisos); `highlight` chama atenção com o degradê do acento;
-    // `selected` marca o item escolhido; `dashed` é só para áreas de soltar arquivo e o cartão do roadmap (o estado vazio é preenchido, #558); `destructive`
+    // `selected` marca o item escolhido; `dashed` é só para áreas de soltar arquivo e o cartão do roadmap (o estado vazio é preenchido, #613); `destructive`
     // avisa de algo que apaga ou falhou.
     variant: {
       default: "bg-surface shadow-card",
