@@ -115,7 +115,7 @@ async function ProfileContent({
             {profileInitials(profile.displayName, profile.handle)}
           </AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8 lg:grid-cols-[auto_auto_1fr]">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
               {name}
@@ -137,8 +137,6 @@ async function ProfileContent({
                 {t("private")}
               </Badge>
             ) : null}
-          </div>
-          <div className="flex min-w-0 flex-col gap-3 lg:contents">
             {isBlocked ? null : (
               <FollowCounts
                 label={tf("countsLabel")}
@@ -172,6 +170,8 @@ async function ProfileContent({
                 }
               />
             )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
             {profile.canSeeDetails ? (
               <p className="whitespace-pre-line break-words">
                 {profile.bio ?? (
