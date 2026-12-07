@@ -351,6 +351,13 @@
       "when": 1796593287110,
       "tag": "0049_importacao_origens_suitetv_bingers",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796679154480,
+      "tag": "0050_importacao_alteracoes",
+      "breakpoints": true
     }
   ]
 }
