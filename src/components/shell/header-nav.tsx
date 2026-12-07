@@ -1,7 +1,7 @@
 import { NAV_ICONS } from "./nav-icons";
 import type { NavItem } from "./nav-items";
 import { NavPillItem } from "./nav-pill-item";
-import { NavPillLink } from "./nav-pill-link";
+import { HeaderNavItems } from "./header-nav-items";
 
 // Pílula de navegação do cabeçalho no desktop (versão B, como a do celular),
 // centralizada. O Perfil fica no menu da foto, então aqui só entram os
@@ -12,13 +12,7 @@ const PILL_CLASS =
 export function HeaderNav({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="Navegação principal" className={PILL_CLASS}>
-      <ul className="flex items-stretch">
-        {items.map((item) => (
-          <li key={item.href} className="flex">
-            <NavPillLink item={item} icons={NAV_ICONS} layout="inline" />
-          </li>
-        ))}
-      </ul>
+      <HeaderNavItems items={items} />
     </nav>
   );
 }
