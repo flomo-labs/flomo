@@ -378,7 +378,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `ProseBlock`, `RoadmapList`, `ContactInfo`
 
 - **Para quê:** páginas de texto
-- **Detalhes:** 
+- **Detalhes:** `RoadmapList` numera os itens (1 = mais próximo de lançar). O status vem do peso, igual no marcador e na `Badge`: "Em desenvolvimento" cheio (`bg-primary`, texto branco), "Planejado" em contorno rosa (`accent-text`) e "Em estudo" em contorno cinza (`muted-foreground`). A linha entre os marcadores tem sempre a cor do próximo marcador. Status e ordem em `content/roadmap.ts`; um teste exige em desenvolvimento, depois planejado, depois em estudo (#592)
 
 ### `RoadmapTeaser` (#250)
 

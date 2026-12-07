@@ -1,10 +1,19 @@
-// Itens da página /em-breve, na ordem de implementação: o que sai antes vem
-// primeiro. Mantenha em dia: ao entregar uma funcionalidade, remova o item (ou
-// mova para o que já existe); ao planejar uma nova, acrescente na posição certa.
+// Itens da página /em-breve, na ordem de proximidade de lançamento: o item 1 é
+// o mais próximo de sair. Revise a ordem sempre que uma funcionalidade mudar de
+// estágio (o teste exige em desenvolvimento, depois planejado, depois em
+// estudo). Ao entregar uma funcionalidade, remova o item (ou mova para o que já
+// existe); ao planejar uma nova, acrescente na posição certa.
 // Só o que pode ser público: sem datas, preços nem estratégia (ver a avaliação
 // em docs/regras-de-negocio.md).
 
-export type RoadmapStatus = "planned" | "exploring";
+// Do mais próximo de lançar ao mais distante.
+export const ROADMAP_STATUS_ORDER = [
+  "in-progress",
+  "planned",
+  "exploring",
+] as const;
+
+export type RoadmapStatus = (typeof ROADMAP_STATUS_ORDER)[number];
 
 export type RoadmapItem = {
   id: string;
@@ -14,11 +23,25 @@ export type RoadmapItem = {
 };
 
 export const ROADMAP_STATUS_LABEL: Record<RoadmapStatus, string> = {
+  "in-progress": "Em desenvolvimento",
   planned: "Planejado",
   exploring: "Em estudo",
 };
 
 export const roadmap: readonly RoadmapItem[] = [
+  {
+    id: "importacao",
+    title: "Importar de outros apps",
+    description:
+      "Traga o seu histórico do TV Time, do Letterboxd, do Suite TV e do Bingers para não recomeçar do zero.",
+    status: "in-progress",
+  },
+  {
+    id: "wrapped",
+    title: "Resumo do ano",
+    description: "Um retrospecto do que você assistiu e avaliou em cada ano.",
+    status: "planned",
+  },
   {
     id: "descobrir-personalizado",
     title: "Personalizar o Descobrir",
@@ -54,12 +77,6 @@ export const roadmap: readonly RoadmapItem[] = [
     status: "planned",
   },
   {
-    id: "wrapped",
-    title: "Resumo do ano",
-    description: "Um retrospecto do que você assistiu e avaliou em cada ano.",
-    status: "planned",
-  },
-  {
     id: "gamificacao",
     title: "Conquistas",
     description:
@@ -91,13 +108,6 @@ export const roadmap: readonly RoadmapItem[] = [
     title: "Jogos",
     description: "Desafios e jogos entre amigos usando o catálogo de títulos.",
     status: "exploring",
-  },
-  {
-    id: "importacao",
-    title: "Importar de outros apps",
-    description:
-      "Traga o seu histórico do TV Time, do Letterboxd, do Suite TV e do Bingers para não recomeçar do zero.",
-    status: "planned",
   },
   {
     id: "apps-nativos",

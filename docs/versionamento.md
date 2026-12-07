@@ -53,4 +53,4 @@ Branch `fix/curto-nome` a partir da `main`, PR normal, entrada em "Corrigido", r
 
 - Rodapé de Configurações: "Flomo X.Y.Z beta", lida de `NEXT_PUBLIC_APP_VERSION`, definida em `next.config.ts` a partir do `package.json`. Não preencher a variável à mão.
 - O diálogo "O que há de novo" (#230) lê essa mesma versão; o changelog é o registro completo e o diálogo mostra o resumo ao usuário.
-- `/em-breve` (`src/content/roadmap.ts`) é o que vem; o changelog é o que saiu. Ao entregar um item do roadmap, remova-o de lá e registre no changelog, no mesmo PR.
+- `/em-breve` (`src/content/roadmap.ts`) é o que vem; o changelog é o que saiu. Ao entregar um item do roadmap, remova-o de lá e registre no changelog, no mesmo PR. A ordem da página reflete a proximidade de lançamento (o item 1 é o mais próximo de sair) e deve ser revisada sempre que uma funcionalidade mudar de estágio (planejado, em desenvolvimento, em acesso antecipado, lançado).
