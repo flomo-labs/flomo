@@ -4,8 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { grantAccess } from "@/app/_early-access/actions";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
@@ -42,18 +42,19 @@ export function GrantAccessForm({ labels }: { labels: AdminLabels }) {
         );
       }}
     >
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Label htmlFor="grant-target">{labels.grantLabel}</Label>
-        <Input
-          id="grant-target"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder={labels.grantPlaceholder}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-        />
-      </div>
+      <FormField id="grant-target" label={labels.grantLabel} className="flex-1">
+        {(control) => (
+          <Input
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={labels.grantPlaceholder}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            {...control}
+          />
+        )}
+      </FormField>
       <Button type="submit" disabled={pending || !value.trim()}>
         {labels.grantButton}
       </Button>

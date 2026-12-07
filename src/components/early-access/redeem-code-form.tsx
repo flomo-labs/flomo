@@ -4,8 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { redeemInviteCode } from "@/app/_early-access/actions";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { MyLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
@@ -38,29 +38,25 @@ export function RedeemCodeForm({ labels }: { labels: MyLabels }) {
         );
       }}
     >
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Label htmlFor="redeem-code">{labels.redeemLabel}</Label>
-        <Input
-          id="redeem-code"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          maxLength={64}
-          aria-invalid={error ? true : undefined}
-          aria-describedby="redeem-code-hint"
-        />
-        <p
-          id="redeem-code-hint"
-          className={
-            error ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-          }
-          role={error ? "alert" : undefined}
-        >
-          {error ?? labels.redeemHint}
-        </p>
-      </div>
+      <FormField
+        id="redeem-code"
+        label={labels.redeemLabel}
+        hint={error ? undefined : labels.redeemHint}
+        error={error}
+        className="flex-1"
+      >
+        {(control) => (
+          <Input
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={64}
+            {...control}
+          />
+        )}
+      </FormField>
       <Button type="submit" disabled={pending || !code.trim()}>
         {labels.redeemButton}
       </Button>

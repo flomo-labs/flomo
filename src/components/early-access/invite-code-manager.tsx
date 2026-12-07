@@ -8,8 +8,8 @@ import {
 } from "@/app/_early-access/actions";
 import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { fill, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
@@ -85,27 +85,29 @@ export function InviteCodeManager({
           create();
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="code-max-uses">{labels.maxUsesLabel}</Label>
-          <Input
-            id="code-max-uses"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={1000}
-            value={maxUses}
-            onChange={(event) => setMaxUses(event.target.value)}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="code-expires">{labels.expiresLabel}</Label>
-          <Input
-            id="code-expires"
-            type="date"
-            value={expires}
-            onChange={(event) => setExpires(event.target.value)}
-          />
-        </div>
+        <FormField id="code-max-uses" label={labels.maxUsesLabel}>
+          {(control) => (
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={1000}
+              value={maxUses}
+              onChange={(event) => setMaxUses(event.target.value)}
+              {...control}
+            />
+          )}
+        </FormField>
+        <FormField id="code-expires" label={labels.expiresLabel}>
+          {(control) => (
+            <Input
+              type="date"
+              value={expires}
+              onChange={(event) => setExpires(event.target.value)}
+              {...control}
+            />
+          )}
+        </FormField>
         <Button type="submit" disabled={pending}>
           {labels.createCode}
         </Button>

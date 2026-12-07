@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Formulários (entrar, cadastro, esqueci a senha, redefinir senha, conta, perfil, nome de usuário, exclusão de conta, acesso antecipado e códigos de convite) passam a usar um campo único com rótulo, ajuda e erro ligados ao campo para leitores de tela; as mensagens e o comportamento continuam os mesmos (#542).
 - Botões só de ícone (voltar e rolar ao topo) passam a usar um componente único, com o mesmo círculo preenchido ou translúcido nos dois temas e alvo de 44px no toque (#544).
 - Celular: a lupa do cabeçalho (ao lado da foto, em todas as telas, logado ou não) abre a busca em tela cheia, que cresce a partir da pílula do cabeçalho, com o campo já pronto para digitar; o X ou o voltar do aparelho fecham só a busca e voltam à tela em que você estava (#601).
 - Configurações e administração: "Formas de entrar", pessoas bloqueadas, acesso antecipado e códigos de convite deixam de ter cartão dentro de cartão; os itens viram linhas separadas por divisor fino, nos dois temas (#572).

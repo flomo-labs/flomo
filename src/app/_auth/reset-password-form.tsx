@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
+import { FieldError } from "@/components/ui/field-error";
 import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import { resetPassword, type NewPasswordState } from "./actions";
@@ -59,14 +60,10 @@ export function ResetPasswordForm() {
           name="confirmPassword"
           label="Confirmar senha"
           required
-          aria-invalid={mismatch || undefined}
+          error={mismatch ? PASSWORD_ERRORS.PASSWORD_MISMATCH : undefined}
           onChange={() => setMismatch(false)}
         />
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+        <FieldError>{mismatch ? null : error}</FieldError>
         <Button type="submit" disabled={pending}>
           {pending ? "Salvando..." : "Salvar senha"}
         </Button>

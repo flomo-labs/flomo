@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FieldError } from "@/components/ui/field-error";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,37 +62,44 @@ export function ProfileForm({ defaults, labels }: Props) {
       <p id="nome-ajuda" className="text-sm text-muted-foreground">
         {labels.displayNameHint}
       </p>
-      <Label htmlFor="displayName" className="sr-only">
-        {labels.displayName}
-      </Label>
-      <Input
+      <FormField
         id="displayName"
-        name="displayName"
-        value={displayName}
-        onChange={(event) => {
-          setDisplayName(event.target.value);
-          preview?.setDisplayName(event.target.value);
-        }}
-        autoComplete="name"
-        aria-invalid={state.error ? true : undefined}
-        aria-describedby={state.error ? `${errorId} nome-ajuda` : "nome-ajuda"}
-      />
-      <Label htmlFor="bio">{labels.bio}</Label>
-      <Textarea
+        label={labels.displayName}
+        labelHidden
+        invalid={Boolean(state.error)}
+        describedBy={state.error ? `${errorId} nome-ajuda` : "nome-ajuda"}
+      >
+        {(control) => (
+          <Input
+            name="displayName"
+            value={displayName}
+            onChange={(event) => {
+              setDisplayName(event.target.value);
+              preview?.setDisplayName(event.target.value);
+            }}
+            autoComplete="name"
+            {...control}
+          />
+        )}
+      </FormField>
+      <FormField
         id="bio"
-        name="bio"
-        value={bio}
-        onChange={(event) => setBio(event.target.value)}
-        aria-invalid={state.error ? true : undefined}
-        aria-describedby={
-          state.error ? `${errorId} bio-contador` : "bio-contador"
-        }
-      />
-      <p id="bio-contador" className="text-xs text-muted-foreground">
-        {labels.bioCounter
+        label={labels.bio}
+        invalid={Boolean(state.error)}
+        describedBy={state.error ? errorId : undefined}
+        hint={labels.bioCounter
           .replace("{count}", String(bioLength))
           .replace("{max}", String(BIO_MAX_LENGTH))}
-      </p>
+      >
+        {(control) => (
+          <Textarea
+            name="bio"
+            value={bio}
+            onChange={(event) => setBio(event.target.value)}
+            {...control}
+          />
+        )}
+      </FormField>
       <Label className="gap-2 font-normal">
         <Checkbox
           name="isPrivate"
@@ -100,11 +109,7 @@ export function ProfileForm({ defaults, labels }: Props) {
         {labels.private}
       </Label>
       <p className="text-xs text-muted-foreground">{labels.privateHint}</p>
-      {state.error ? (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
-          {state.error.message}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{state.error?.message}</FieldError>
       <Button type="submit" disabled={pending || !changed}>
         {pending ? labels.saving : labels.submit}
       </Button>

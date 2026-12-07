@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { FieldError } from "@/components/ui/field-error";
 import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,11 +111,7 @@ export function ChangePasswordDialog() {
               setError(null);
             }}
           />
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
+          <FieldError>{error}</FieldError>
           <DialogFooter>
             <Button
               type="button"

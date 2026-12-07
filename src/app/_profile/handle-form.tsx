@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/contracts/profile";
 import type { HandleFormState } from "./actions";
 import type { HandleFormLabels } from "./form-labels";
@@ -50,7 +50,6 @@ export function HandleForm({
   }
   // O servidor corta espaços e passa para minúsculas: isso não é mudança.
   const changed = handle.trim().toLowerCase() !== saved;
-  const errorId = "handle-erro";
   useEffect(() => {
     const handle = state.savedHandle;
     if (!handle) return;
@@ -72,48 +71,41 @@ export function HandleForm({
           )}
         </p>
       ) : null}
-      <Label htmlFor="handle" className={labels.help ? "sr-only" : undefined}>
-        {labels.label}
-      </Label>
-      <div className="relative">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-muted-foreground md:text-sm"
-        >
-          @
-        </span>
-        <Input
-          id="handle"
-          name="handle"
-          className="pl-7"
-          value={handle}
-          onChange={(event) => {
-            setHandle(event.target.value);
-            preview?.setHandle(event.target.value);
-          }}
-          required
-          minLength={HANDLE_MIN_LENGTH}
-          maxLength={HANDLE_MAX_LENGTH}
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={state.error ? true : undefined}
-          aria-describedby={[
-            state.error ? errorId : "handle-dica",
-            labels.help && "handle-ajuda",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-      </div>
-      <p id="handle-dica" className="text-xs text-muted-foreground">
-        {labels.hint}
-      </p>
-      {state.error ? (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
-          {state.error.message}
-        </p>
-      ) : null}
+      <FormField
+        id="handle"
+        label={labels.label}
+        labelHidden={Boolean(labels.help)}
+        hint={labels.hint}
+        error={state.error?.message}
+        describedBy={labels.help ? "handle-ajuda" : undefined}
+      >
+        {(control) => (
+          <div className="relative">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-muted-foreground md:text-sm"
+            >
+              @
+            </span>
+            <Input
+              name="handle"
+              className="pl-7"
+              value={handle}
+              onChange={(event) => {
+                setHandle(event.target.value);
+                preview?.setHandle(event.target.value);
+              }}
+              required
+              minLength={HANDLE_MIN_LENGTH}
+              maxLength={HANDLE_MAX_LENGTH}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              {...control}
+            />
+          </div>
+        )}
+      </FormField>
       <Button
         type="submit"
         variant={submitVariant}

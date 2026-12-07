@@ -12,8 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { SignInMethod } from "@/domain/account/ports";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -127,20 +127,22 @@ export function DeleteAccountDialog({
                   confirmWithPassword();
                 }}
               >
-                <Label htmlFor="senha-exclusao">Senha</Label>
-                <Input
+                <FormField
                   id="senha-exclusao"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                {passwordError ? (
-                  <p role="alert" className="text-sm text-destructive">
-                    {passwordError}
-                  </p>
-                ) : null}
+                  label="Senha"
+                  error={passwordError}
+                >
+                  {(control) => (
+                    <Input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      {...control}
+                    />
+                  )}
+                </FormField>
                 <DialogFooter>
                   <Button
                     type="submit"
@@ -177,25 +179,27 @@ export function DeleteAccountDialog({
                 serão apagados. Não dá para desfazer.
               </DialogDescription>
             </DialogHeader>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmar-exclusao">
-                Para confirmar, digite{" "}
-                <strong className="font-semibold">{confirmWord}</strong>
-              </Label>
-              <Input
-                id="confirmar-exclusao"
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
-              {state.error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {state.error.message}
-                </p>
-              ) : null}
-            </div>
+            <FormField
+              id="confirmar-exclusao"
+              label={
+                <>
+                  Para confirmar, digite{" "}
+                  <strong className="font-semibold">{confirmWord}</strong>
+                </>
+              }
+              error={state.error?.message}
+            >
+              {(control) => (
+                <Input
+                  value={typed}
+                  onChange={(event) => setTyped(event.target.value)}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  {...control}
+                />
+              )}
+            </FormField>
             <DialogFooter>
               <Button
                 variant="outline"

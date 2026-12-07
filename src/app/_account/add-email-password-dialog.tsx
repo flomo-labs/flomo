@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { FieldError } from "@/components/ui/field-error";
+import { FormField } from "@/components/ui/form-field";
 import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +15,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { addEmailAndPassword } from "../_auth/actions";
 import { passwordsMatch } from "../_auth/auth-mode";
 import { PASSWORD_ERRORS, PASSWORD_HINT } from "../_auth/password-messages";
@@ -96,22 +97,23 @@ export function AddEmailPasswordDialog() {
                 submit();
               }}
             >
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email-novo">E-mail</Label>
-                <Input
-                  id="email-novo"
-                  type="email"
-                  autoComplete="email"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setError(null);
-                  }}
-                />
-              </div>
+              <FormField id="email-novo" label="E-mail">
+                {(control) => (
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setError(null);
+                    }}
+                    {...control}
+                  />
+                )}
+              </FormField>
               <PasswordField
                 id="senha-nova-email"
                 label="Senha"
@@ -134,11 +136,7 @@ export function AddEmailPasswordDialog() {
                   setError(null);
                 }}
               />
-              {error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              ) : null}
+              <FieldError>{error}</FieldError>
               <DialogFooter>
                 <Button
                   type="button"

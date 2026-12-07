@@ -5,7 +5,8 @@ import { useActionState, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldError } from "@/components/ui/field-error";
+import { FormField } from "@/components/ui/form-field";
 import {
   requestPasswordReset,
   type PasswordResetRequestState,
@@ -55,25 +56,22 @@ export function ForgotPasswordForm() {
         nova.
       </p>
       <form action={action} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">E-mail</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        {state.error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {ERRORS[state.error]}
-          </p>
-        ) : null}
+        <FormField id="email" label="E-mail">
+          {(control) => (
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              {...control}
+            />
+          )}
+        </FormField>
+        <FieldError>{state.error ? ERRORS[state.error] : null}</FieldError>
         <Button type="submit" disabled={pending}>
           {pending ? "Enviando..." : "Enviar link"}
         </Button>

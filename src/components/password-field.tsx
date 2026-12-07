@@ -1,35 +1,33 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
-// Campo de senha com rótulo (e dica opcional). Usado nas telas e diálogos de
-// senha nova; o "autoComplete" diz ao navegador se é a senha atual ou nova.
+// Campo de senha com rótulo (e dica e erro opcionais). Usado nas telas e
+// diálogos de senha; o "autoComplete" diz ao navegador se é a senha atual ou
+// nova.
 export function PasswordField({
   id,
   label,
   hint,
+  error,
   autoComplete = "new-password",
   ...props
 }: Omit<ComponentProps<typeof Input>, "type" | "id"> & {
   id: string;
   label: string;
   hint?: string;
+  error?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        type="password"
-        autoComplete={autoComplete}
-        aria-describedby={hint ? `${id}-dica` : undefined}
-        {...props}
-      />
-      {hint ? (
-        <p id={`${id}-dica`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    <FormField id={id} label={label} hint={hint} error={error}>
+      {(control) => (
+        <Input
+          type="password"
+          autoComplete={autoComplete}
+          {...props}
+          {...control}
+        />
+      )}
+    </FormField>
   );
 }
