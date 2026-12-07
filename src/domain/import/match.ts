@@ -16,7 +16,7 @@ import type { ImportUnmatchedReason } from "./values";
 export const MAX_CANDIDATES = 5;
 const SEARCH_LOCALE = CATALOG_LOCALE;
 
-export type MovieVia = "tmdb" | "imdb" | "tvdb" | "name" | "name_year";
+export type MovieVia = "tmdb" | "imdb" | "tvdb" | "name_year";
 
 export type MatchResult =
   | { status: "matched"; kind: "series"; ref: CatalogRef }
@@ -148,17 +148,11 @@ export async function matchImportItems(
           via: "name_year",
         };
       }
-    } else if (sameName.length === 1) {
-      return {
-        status: "matched",
-        kind: "movie",
-        ref: sameName[0].ref,
-        via: "name",
-      };
     }
+    // Sem ano no arquivo, só o nome não basta (#579): vai para a revisão.
 
     // Vários títulos iguais: o ano de lançamento real do arquivo desempata.
-    if (pool.length > 1 && item.releaseYear) {
+    if (pool.length >= 1 && item.releaseYear) {
       const byYear = pool.filter(
         (c) => yearOf(c.releaseDate) === item.releaseYear,
       );
@@ -172,7 +166,7 @@ export async function matchImportItems(
       }
     }
 
-    if (pool.length > 1) {
+    if (pool.length >= 1) {
       const candidates = pool.slice(0, MAX_CANDIDATES);
       return {
         status: "unmatched",

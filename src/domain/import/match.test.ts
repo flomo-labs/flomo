@@ -167,17 +167,15 @@ describe("matchImportItems", () => {
     expect(d.provider.search).not.toHaveBeenCalled();
   });
 
-  it("filme só por nome: um único igual casa", async () => {
+  it("filme só por nome, sem ano no arquivo: nunca casa sozinho", async () => {
     const d = deps(undefined, [
       sItem("1", "Filme Teste", "2010-01-01", 5),
       sItem("2", "Outro Filme", "2011-01-01", 50),
     ]);
     const [r] = await matchImportItems(d, [movie()]);
-    expect(r).toMatchObject({
-      status: "matched",
-      via: "name",
-      ref: movieRef("1"),
-    });
+    expect(r).toMatchObject({ status: "unmatched", preselected: null });
+    if (r.status === "unmatched")
+      expect(r.candidates[0].ref).toEqual(movieRef("1"));
   });
 
   it("vários iguais sem data real vão para a fila sem nenhum pré-selecionado", async () => {
