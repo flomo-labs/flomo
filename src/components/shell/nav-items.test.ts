@@ -6,7 +6,7 @@ import {
   LIBRARY_ITEM,
   profileItem,
 } from "./nav-items";
-import { MOBILE_NAV_ICONS } from "./nav-icons";
+import { NAV_ICONS } from "./nav-icons";
 
 describe("isNavItemActive", () => {
   it("marca Seguintes na raiz e em /seguintes", () => {
@@ -37,11 +37,11 @@ describe("isNavItemActive", () => {
   });
 });
 
-describe("MOBILE_NAV_ICONS", () => {
+describe("NAV_ICONS", () => {
   it("usa a lupa em Descobrir no celular e mantém os demais ícones", () => {
-    expect(MOBILE_NAV_ICONS[DISCOVER_ITEM.icon]).toBe("search");
-    expect(MOBILE_NAV_ICONS[FOLLOWING_ITEM.icon]).toBe("playCircle");
-    expect(MOBILE_NAV_ICONS[LIBRARY_ITEM.icon]).toBe("bookmark");
-    expect(MOBILE_NAV_ICONS[profileItem("/@a").icon]).toBe("personCircle");
+    expect(NAV_ICONS[DISCOVER_ITEM.icon]).toBe("compass");
+    expect(NAV_ICONS[FOLLOWING_ITEM.icon]).toBe("playCircle");
+    expect(NAV_ICONS[LIBRARY_ITEM.icon]).toBe("bookmark");
+    expect(NAV_ICONS[profileItem("/@a").icon]).toBe("personCircle");
   });
 });

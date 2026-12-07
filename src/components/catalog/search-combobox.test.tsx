@@ -10,8 +10,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchCombobox, type SearchPeopleLabels } from "./search-combobox";
 
-const { push, suggestPeople, recentActions } = vi.hoisted(() => ({
+const { push, replace, suggestPeople, recentActions } = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   suggestPeople: vi.fn(),
   recentActions: {
     listRecents: vi.fn(),
@@ -21,7 +22,7 @@ const { push, suggestPeople, recentActions } = vi.hoisted(() => ({
   },
 }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, replace }),
   usePathname: () => "/buscar",
   useSearchParams: () => new URLSearchParams("q=x&midia=series"),
 }));
@@ -223,6 +224,43 @@ describe("SearchCombobox: tela cheia no celular (#413)", () => {
     await userEvent.click(closeButton()!);
     expect(closeButton()).toBeNull();
     expect((field as HTMLInputElement).value).toBe("");
+  });
+
+  it("startEngaged abre a tela cheia já ao montar e avisa ao fechar (#601)", async () => {
+    const onScreenClose = vi.fn();
+    render(
+      <SearchCombobox
+        labels={labels}
+        ariaLabel="Buscar"
+        mobileScreen={mobileScreen}
+        startEngaged
+        onScreenClose={onScreenClose}
+      />,
+    );
+    expect(closeButton()).not.toBeNull();
+    await userEvent.click(closeButton()!);
+    expect(onScreenClose).toHaveBeenCalledWith("dismiss");
+  });
+
+  it("com replaceNavigation, enviar a busca usa replace e avisa 'navigate' (#601)", async () => {
+    const onScreenClose = vi.fn();
+    push.mockClear();
+    replace.mockClear();
+    render(
+      <SearchCombobox
+        labels={labels}
+        ariaLabel="Buscar"
+        mobileScreen={mobileScreen}
+        startEngaged
+        replaceNavigation
+        onScreenClose={onScreenClose}
+        peopleLabels={peopleLabels}
+      />,
+    );
+    await userEvent.type(screen.getByRole("combobox"), "ana{Enter}");
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    expect(onScreenClose).toHaveBeenCalledWith("navigate");
   });
 
   it("Esc também fecha e apaga", async () => {

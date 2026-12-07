@@ -2,7 +2,6 @@ import { profileInitials } from "@/app/_profile/initials";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Icon } from "@/components/icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isProvisionalHandle } from "@/contracts/profile";
@@ -12,6 +11,7 @@ import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
+import { MobileSearch } from "./shell/mobile-search";
 import { HeaderNav, HeaderNavFallback } from "./shell/header-nav";
 import {
   DISCOVER_ITEM,
@@ -46,13 +46,11 @@ export function SiteHeader() {
           <Suspense fallback={<div className="hidden h-control w-48 lg:w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
-          <Link
-            href="/descobrir"
-            aria-label="Buscar"
-            className="relative grid size-control-lg place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground md:hidden [body:has([data-bottom-nav])_&]:hidden"
+          <Suspense
+            fallback={<div className="size-control-lg md:hidden" aria-hidden />}
           >
-            <Icon name="search" className="size-5" />
-          </Link>
+            <MobileSearch />
+          </Suspense>
           <Suspense fallback={<div className="size-control-lg" />}>
             <Account />
           </Suspense>
