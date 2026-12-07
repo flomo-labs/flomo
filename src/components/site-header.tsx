@@ -24,10 +24,16 @@ import { UserMenu } from "./user-menu";
 export function SiteHeader() {
   return (
     <header className="border-b border-border md:pointer-events-none md:sticky md:top-2 md:z-nav md:mt-2 md:border-b-0">
-      {/* Desfoque progressivo atrás das pílulas (só no desktop). */}
+      {/* Desfoque progressivo atrás das pílulas (só no desktop), com um
+          degradê preto leve e contínuo por cima de todo o desfoque, que
+          disfarça a borda dele. */}
       <div
         aria-hidden
         className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-background/50 to-transparent backdrop-blur-sm md:block"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-black/20 to-transparent md:block"
       />
       <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-12.5 md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
