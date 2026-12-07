@@ -23,26 +23,26 @@ import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border md:pointer-events-none md:sticky md:top-2 md:z-nav md:mt-2 md:border-b-0">
-      {/* Desfoque progressivo atrás das pílulas (só no desktop), com um
+    <header className="pointer-events-none sticky top-2 z-nav mt-2">
+      {/* Desfoque progressivo atrás das pílulas, com um
           degradê preto leve e contínuo por cima de todo o desfoque, que
           disfarça a borda dele. */}
       <div
         aria-hidden
-        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-background/50 to-transparent backdrop-blur-sm md:block"
+        className="nav-blur-fade absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-background/50 to-transparent md:backdrop-blur-sm"
       />
       <div
         aria-hidden
-        className="absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-black/30 to-transparent md:block"
+        className="absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-black/30 to-transparent"
       />
-      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-12.5 md:grid-cols-[1fr_auto_1fr]">
+      <div className="page-container flex h-12.5 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
           <HomeLogo />
         </Suspense>
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="flex items-center gap-2 md:pointer-events-auto md:h-12.5 md:justify-self-end md:rounded-full md:border md:border-border md:bg-nav-surface md:p-1 md:shadow-elevation-1 md:backdrop-blur-md">
+        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
           <Suspense fallback={<div className="hidden h-control w-48 lg:w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
@@ -53,7 +53,7 @@ export function SiteHeader() {
           >
             <Icon name="search" className="size-5" />
           </Link>
-          <Suspense fallback={<div className="size-touch md:size-control-sm" />}>
+          <Suspense fallback={<div className="size-control-lg" />}>
             <Account />
           </Suspense>
         </div>
@@ -64,7 +64,7 @@ export function SiteHeader() {
 
 function Logo({ href }: { href: string }) {
   return (
-    <div className="flex items-center gap-1.5 md:pointer-events-auto md:h-12.5 md:justify-self-start md:rounded-full md:border md:border-border md:bg-nav-surface md:px-4 md:shadow-elevation-1 md:backdrop-blur-md">
+    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
       <Link href={href} className="text-lg font-bold">
         Flomo
       </Link>
