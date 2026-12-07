@@ -23,8 +23,8 @@ import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border md:pointer-events-none md:sticky md:top-3 md:z-nav md:mt-3 md:border-b-0">
-      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-14 md:grid-cols-[1fr_auto_1fr]">
+    <header className="border-b border-border md:pointer-events-none md:sticky md:top-2 md:z-nav md:mt-2 md:border-b-0">
+      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-12.5 md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
           <HomeLogo />
         </Suspense>
