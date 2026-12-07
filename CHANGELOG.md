@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Importação: ao importar, o que você já tinha só é melhorado, nunca perdido: episódio ou filme visto sem data ou sem nota ganha os do arquivo, e série em Quero ver com episódios importados passa a Assistindo. Notas e datas que você já tem, e séries Pausadas ou Abandonadas, ficam como estão. A prévia conta o que será preenchido, e desfazer o lote devolve tudo ao que era (#584).
 - Importação: na fila de pendências, "Nenhum desses: buscar outro título" abre uma busca no catálogo; o resultado escolhido entra junto dos candidatos e, ao confirmar, é gravado com a data, a nota e o estado que o arquivo trazia (#574).
 - Importação: filmes sem certeza do casamento (só o nome, sem ano no arquivo; nome igual com outro ano; vários iguais) nunca casam sozinhos nem vêm com um título marcado na fila de pendências; você escolhe, e os de mesmo nome aparecem primeiro (#579).
 - Estado vazio da Biblioteca: o botão "Trazer meu histórico de outro serviço" passa a ser preenchido (variante secundária), com a mesma altura e forma do botão principal, e os dois ficam lado a lado quando cabem (#637).

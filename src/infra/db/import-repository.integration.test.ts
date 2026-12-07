@@ -244,6 +244,171 @@ describe("importação: gravação (#223)", () => {
     });
   });
 
+  it("só melhora o que já existe: preenche vazios, sobe Quero ver e o desfazer devolve", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        // Série em Quero ver, episódio 1 visto sem data e sem nota; filme visto
+        // sem data com nota 10 (a dela).
+        await utx
+          .insert(userTitles)
+          .values({ userId: a, titleId: c.seriesId, status: "watchlist" });
+        await utx
+          .insert(userTitles)
+          .values({ userId: a, titleId: c.movieId, status: "watched" });
+        await utx
+          .insert(userEpisodeProgress)
+          .values({ userId: a, titleId: c.seriesId, episodeId: c.ep[0] });
+        await utx.insert(watchEvents).values([
+          {
+            userId: a,
+            titleId: c.seriesId,
+            episodeId: c.ep[0],
+            watchedAtPrecision: "unknown",
+            source: "live",
+          },
+          {
+            userId: a,
+            titleId: c.movieId,
+            watchedAtPrecision: "unknown",
+            source: "live",
+          },
+        ]);
+        await utx.insert(ratings).values({
+          userId: a,
+          titleId: c.movieId,
+          halfStars: 10,
+        });
+
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([
+            episode(c.seriesId, 1, 8),
+            episode(c.seriesId, 2, null),
+            {
+              ...movie(c.movieId, 4),
+              watchedAt: "2019-05-01T12:00:00.000Z",
+              precision: "day" as const,
+            },
+          ]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        expect(done.value.conflicts).toMatchObject({
+          datesFilled: 2,
+          ratingsFilled: 1,
+          ratingsKept: 1,
+          seriesPromoted: 1,
+        });
+
+        const [lib] = await utx
+          .select({ status: userTitles.status })
+          .from(userTitles)
+          .where(eq(userTitles.titleId, c.seriesId));
+        expect(lib.status).toBe("watching");
+        const [p1] = await utx
+          .select({ at: userEpisodeProgress.watchedAt })
+          .from(userEpisodeProgress)
+          .where(eq(userEpisodeProgress.episodeId, c.ep[0]));
+        expect(p1.at?.toISOString()).toBe("2020-03-01T12:00:00.000Z");
+        const [r1] = await utx
+          .select({ n: ratings.halfStars })
+          .from(ratings)
+          .where(eq(ratings.episodeId, c.ep[0]));
+        expect(r1.n).toBe(8);
+        // A nota que ela já tinha no filme não muda.
+        const [r2] = await utx
+          .select({ n: ratings.halfStars })
+          .from(ratings)
+          .where(eq(ratings.titleId, c.movieId));
+        expect(r2.n).toBe(10);
+
+        // Reimportar não muda mais nada.
+        const again = await commitImport(
+          deps(utx),
+          { id: a },
+          params(
+            [episode(c.seriesId, 1, 8), episode(c.seriesId, 2, null)],
+            done.value.batchId,
+          ),
+        );
+        expect(again.ok && again.value.conflicts.datesFilled).toBe(0);
+
+        // Desfazer devolve tudo ao que era.
+        const undone = await undoImport(
+          deps(utx),
+          { id: a },
+          done.value.batchId,
+        );
+        expect(undone.ok).toBe(true);
+        const [back] = await utx
+          .select({ status: userTitles.status })
+          .from(userTitles)
+          .where(eq(userTitles.titleId, c.seriesId));
+        expect(back.status).toBe("watchlist");
+        const events = await utx
+          .select({
+            at: watchEvents.watchedAt,
+            p: watchEvents.watchedAtPrecision,
+            ep: watchEvents.episodeId,
+          })
+          .from(watchEvents);
+        expect(events).toHaveLength(2);
+        for (const e of events) {
+          expect(e.at).toBeNull();
+          expect(e.p).toBe("unknown");
+        }
+        const [p1b] = await utx
+          .select({ at: userEpisodeProgress.watchedAt })
+          .from(userEpisodeProgress)
+          .where(eq(userEpisodeProgress.episodeId, c.ep[0]));
+        expect(p1b.at).toBeNull();
+        const left = await utx.select().from(ratings);
+        expect(left.map((r) => r.halfStars)).toEqual([10]);
+      });
+    });
+  });
+
+  it("desfazer não mexe no que a pessoa mudou depois da importação", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        await utx
+          .insert(userTitles)
+          .values({ userId: a, titleId: c.seriesId, status: "watchlist" });
+        await utx
+          .insert(userEpisodeProgress)
+          .values({ userId: a, titleId: c.seriesId, episodeId: c.ep[0] });
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAtPrecision: "unknown",
+          source: "live",
+        });
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 2, 6)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        // Depois, a pessoa pausou a série e trocou a nota.
+        await utx
+          .update(userTitles)
+          .set({ status: "paused" })
+          .where(eq(userTitles.titleId, c.seriesId));
+        await undoImport(deps(utx), { id: a }, done.value.batchId);
+        const [lib] = await utx
+          .select({ status: userTitles.status })
+          .from(userTitles)
+          .where(eq(userTitles.titleId, c.seriesId));
+        expect(lib.status).toBe("paused");
+      });
+    });
+  });
+
   it("uma pessoa não enxerga nem desfaz o lote de outra", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });

@@ -29,6 +29,7 @@ import {
   userRoles,
   userTitles,
   importBatches,
+  importChanges,
   importUnmatched,
   watchEvents,
 } from "./schema";
@@ -134,6 +135,13 @@ async function seedEverything(tx: Tx, userId: string) {
       kind: "movie",
       rawTitle: "Filme sem par",
       reason: "no_match",
+    });
+    await utx.insert(importChanges).values({
+      userId,
+      batchId: batch.id,
+      field: "rating",
+      titleId: movie.id,
+      newValue: "7",
     });
   });
 
