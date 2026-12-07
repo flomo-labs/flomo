@@ -139,14 +139,14 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `IdentityPreviewCard` (`_profile/identity-preview.tsx`, #256)
 
 - **Para quê:** topo de Configurações, "Você aparece assim"
-- **Detalhes:** bloco `rounded-card bg-muted/50 p-4` (dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
+- **Detalhes:** `Card` `variant="raised"` `padding="lg"` (`section`, dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
 
 ### `FollowButton`, `FollowRequests` (`follow/`, #76)
 
 - **Para quê:** perfil de outra pessoa (botão no cabeçalho) e perfil próprio (solicitações pendentes)
 - **Detalhes:**
   - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; clicar nos dois últimos desfaz; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
-  - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com linhas de `PersonRow` (`rounded-card bg-surface shadow-card p-3`; avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
+  - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com linhas de `PersonRow` (`Card` `li`; avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
 
 ### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity` (`early-access/`, #450)
 
@@ -178,7 +178,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** listas de seguidores e de seguindo (`/@handle/seguidores`, `/@handle/seguindo`), solicitações pendentes e contagens do perfil
 - **Detalhes:**
-  - `PersonRow`: `li` `rounded-card bg-surface shadow-card p-3` com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
+  - `PersonRow`: `Card` (`li`, padrão) com `Avatar` de iniciais, nome (`font-medium`), `@handle` `text-sm muted` com `badge` opcional ("Segue você", `Badge` `outline`) e, à direita, os botões (`children`: `FollowButton` nas listas, Aceitar/Recusar nas solicitações); a linha inteira à esquerda é link para o perfil.
   - `PersonList` é o `ul` (`gap-2`).
   - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", `max-w-reading`, 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
   - `FollowCounts`: duas contagens `text-sm` sob o @handle do perfil, número em negrito + rótulo `muted` ("12 seguidores", "3 seguindo"); links para as listas, ou só texto quando o perfil é privado e a lista é fechada para quem vê
