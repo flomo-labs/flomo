@@ -30,6 +30,36 @@ export function LibraryFilters<V extends string, T extends string>({
   const [view, setView] = useState<V>(views[0]);
   const [type, setType] = useState<T>(initialType);
 
+  function selectType(next: T) {
+    setType(next);
+    window.history.replaceState(null, "", typePaths[next]);
+  }
+
+  // Os títulos de seção (Séries, Filmes) são links de verdade para a rota do
+  // tipo. Como a troca pelo seletor só muda a URL sem navegar, o roteador acha
+  // que ainda está na rota anterior e ignoraria o clique; então o clique
+  // simples vira troca de tipo aqui. Com Ctrl/Cmd, botão do meio ou nova aba,
+  // o link segue o caminho normal.
+  function onListClick(event: React.MouseEvent<HTMLDivElement>) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const link = (event.target as Element).closest("a[href]");
+    if (!link || !event.currentTarget.contains(link)) return;
+    const href = link.getAttribute("href");
+    const next = types.find((t) => typePaths[t] === href);
+    if (next === undefined) return;
+    event.preventDefault();
+    selectType(next);
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -42,15 +72,12 @@ export function LibraryFilters<V extends string, T extends string>({
         <SegmentedControl
           compactOnMobile
           value={type}
-          onChange={(next) => {
-            setType(next);
-            window.history.replaceState(null, "", typePaths[next]);
-          }}
+          onChange={selectType}
           ariaLabel={labels.types}
           options={types.map((t) => ({ value: t, label: labels.type[t] }))}
         />
       </div>
-      {lists[`${view}:${type}`]}
+      <div onClick={onListClick}>{lists[`${view}:${type}`]}</div>
     </>
   );
 }
