@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Biblioteca: botão flutuante para voltar ao topo, o mesmo da página do título (#552).
 - Biblioteca: os títulos "Séries" e "Filmes" da visão por situação passam a ser links com chevron para a biblioteca só daquele tipo (#552).
 - Descobrir: os pôsteres das prateleiras e da grade mostram o ano de lançamento abaixo do título (#550).
 - Sombra dos cartões no tema claro mais fina (só uma linha de contorno, sem o halo largo), e as seções de Configurações passam a usar o componente de cartão (#566, #541).

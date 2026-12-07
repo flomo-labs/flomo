@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
+import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +17,8 @@ export async function libraryMetadata(): Promise<Metadata> {
 
 // Tela da Biblioteca. As três rotas (tudo, séries, filmes) usam esta mesma
 // tela; só muda o recorte com que ela abre.
-export function LibraryPage({ type }: { type: LibraryType }) {
+export async function LibraryPage({ type }: { type: LibraryType }) {
+  const t = await getTranslations("Title");
   return (
     <>
       <Heading />
@@ -30,6 +32,7 @@ export function LibraryPage({ type }: { type: LibraryType }) {
       >
         <Body type={type} />
       </Suspense>
+      <ScrollToTopButton label={t("backToTop")} />
     </>
   );
 }
