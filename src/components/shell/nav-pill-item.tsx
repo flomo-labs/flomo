@@ -30,7 +30,7 @@ export function NavPillItem({
           ? "h-12 min-w-14 flex-col gap-0.5"
           : "h-control-lg min-w-11 gap-2 px-3.5 pointer-coarse:h-touch lg:px-4",
         active
-          ? "bg-surface-raised text-accent-text"
+          ? "bg-nav-active text-accent-text"
           : "text-muted-foreground hover:text-foreground",
       )}
     >

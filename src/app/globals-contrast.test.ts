@@ -124,15 +124,15 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
   );
 
   it("texto sobre o preenchimento de acento (5:1)", () => {
-    expect(
-      ratio(c("primary-foreground"), c("primary")),
-    ).toBeGreaterThanOrEqual(5);
+    expect(ratio(c("primary-foreground"), c("primary"))).toBeGreaterThanOrEqual(
+      5,
+    );
   });
 
   it("texto sobre o aviso de sucesso (4,5:1)", () => {
-    expect(
-      ratio(c("success-foreground"), c("success")),
-    ).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c("success-foreground"), c("success"))).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it.each(["background", "surface"])(
@@ -144,3 +144,48 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     },
   );
 });
+
+// Navegação flutuante (#569): o fundo é translúcido, então o que passa por
+// trás (pôster branco, preto ou com texto) muda a cor real. Os piores casos
+// são o branco e o preto puros por trás; cada par de texto/ícone precisa
+// passar nos dois. Texto 4,5:1 (ícones usam as
+// mesmas cores do texto, critério 3:1 já coberto). O item ativo também se
+// distingue por ícone preenchido, cor e peso, não só pelo fundo (1,1:1).
+describe.each(Object.entries(themes))(
+  "navegação flutuante, tema %s",
+  (_name, vars) => {
+    const c = (token: string) => parse(vars[token], vars);
+    const white: Color = { rgb: [1, 1, 1], alpha: 1 };
+    const black: Color = { rgb: [0, 0, 0], alpha: 1 };
+    const backdrops = { branco: white, preto: black };
+
+    it.each(Object.entries(backdrops))(
+      "rótulo e ícone inativos legíveis com %s por trás (4,5:1)",
+      (_n, backdrop) => {
+        const pill = over(c("nav-surface"), backdrop);
+        expect(ratio(c("muted-foreground"), pill)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(c("foreground"), pill)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it.each(Object.entries(backdrops))(
+      "item ativo legível com %s por trás (4,5:1)",
+      (_n, backdrop) => {
+        // O item ativo pinta o véu `nav-active` sobre a pílula.
+        const pill = over(c("nav-surface"), backdrop);
+        const active = over(c("nav-active"), pill);
+        expect(ratio(c("accent-text"), active)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it.each(Object.entries(backdrops))(
+      "o item ativo se distingue da pílula com %s por trás (1,1:1)",
+      (_n, backdrop) => {
+        const pill = over(c("nav-surface"), backdrop);
+        expect(ratio(over(c("nav-active"), pill), pill)).toBeGreaterThanOrEqual(
+          1.1,
+        );
+      },
+    );
+  },
+);

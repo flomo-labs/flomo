@@ -40,7 +40,7 @@ export function HeaderSearchField({
         defaultValue={query}
         withIcon
         ariaLabel={ariaLabel}
-        className="h-control-lg rounded-full border-transparent! bg-surface-raised! pl-9"
+        className="h-control-lg rounded-full border-transparent! bg-nav-active! pl-9"
         listClassName="right-0 left-auto w-[22rem]"
         labels={labels}
         peopleLabels={peopleLabels}
