@@ -10,7 +10,7 @@ export function FloatingNav({ items }: { items: NavItem[] }) {
     <nav
       aria-label="Navegação principal"
       data-bottom-nav
-      className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-nav mx-auto max-w-md rounded-full border border-border bg-nav-surface p-1 shadow-elevation-1 md:hidden"
+      className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-nav mx-auto max-w-md rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:hidden"
     >
       <ul className="flex items-stretch">
         {items.map((item) => (

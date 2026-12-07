@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
+import { NAV_GLASS_INIT_SCRIPT } from "@/lib/nav-glass";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // Aplica o tema salvo antes da primeira pintura (sem piscar). Entra no HTML do
@@ -12,7 +13,12 @@ export function ThemeScript() {
   useServerInsertedHTML(() => {
     if (inserted.current) return null;
     inserted.current = true;
-    return <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />;
+    return (
+      <>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: NAV_GLASS_INIT_SCRIPT }} />
+      </>
+    );
   });
   return null;
 }

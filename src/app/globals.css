@@ -307,6 +307,28 @@
   }
 }
 
+/* Vidro na navegação do celular (#549, versão A): só com <html data-nav-glass>
+   (escolha do aparelho em Configurações > Aparência), com suporte do
+   navegador e sem "reduzir transparência". Sem isso vale o fundo
+   translúcido de --nav-surface. No desktop o vidro é md:backdrop-blur-md. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (max-width: 47.99rem) {
+    html[data-nav-glass] .nav-glass {
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+  }
+}
+
+/* Consulta positiva de propósito: "not (prefers-reduced-transparency)" vira
+   "desconhecido" no Safari, que não conhece a feature, e o vidro nunca ligava. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-nav-glass] .nav-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
