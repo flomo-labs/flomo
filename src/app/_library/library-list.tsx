@@ -156,6 +156,7 @@ async function LibraryItems({
       {mediaType === "movie" ? null : (
         <LibrarySection
           title={mediaType ? undefined : t("series")}
+          href={LIBRARY_TYPE_PATH.tv}
           groups={series}
           kind="tv"
         />
@@ -163,6 +164,7 @@ async function LibraryItems({
       {mediaType === "tv" ? null : (
         <LibrarySection
           title={mediaType ? undefined : t("movies")}
+          href={LIBRARY_TYPE_PATH.movie}
           groups={movies}
           kind="movie"
         />
@@ -175,18 +177,31 @@ async function LibraryItems({
 // título da página já diz qual é.
 async function LibrarySection({
   title,
+  href,
   groups,
   kind,
 }: {
   title?: string;
+  // Rota da biblioteca só desse tipo; o título vira o link (com chevron).
+  href: string;
   groups: LibraryGroup[];
   kind: LibraryMedia;
 }) {
   if (groups.length === 0) return null;
   const t = await getTranslations("LibraryPage");
   return (
-    <section className="flex flex-col gap-4">
-      {title ? <SectionHeader title={title} /> : null}
+    <section
+      aria-labelledby={title ? `library-${kind}` : undefined}
+      className="flex flex-col gap-4"
+    >
+      {title ? (
+        <SectionHeader
+          id={`library-${kind}`}
+          title={title}
+          href={href}
+          linkLabel={t("seeAllIn", { section: title })}
+        />
+      ) : null}
       {groups.map(({ status, items }) => (
         <div key={status} className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-muted-foreground">

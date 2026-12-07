@@ -106,7 +106,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `SectionHeader`
 
-- **Para quê:** título de seção + ação opcional. Com `href` (e `linkLabel`) o título vira o link para a lista completa, com chevron (`SectionTitleLink`; Biblioteca no perfil); a ação à direita (`wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela). No celular, o `ShelfSection` do Descobrir continua com o título como botão que expande/recolhe (chevron que gira), não link
+- **Para quê:** título de seção + ação opcional. Com `href` (e `linkLabel`) o título vira o link para a lista completa, com chevron (`SectionTitleLink`; Biblioteca no perfil e títulos Séries/Filmes da Biblioteca por situação, #552); a ação à direita (`wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela). No celular, o `ShelfSection` do Descobrir continua com o título como botão que expande/recolhe (chevron que gira), não link
 - **Detalhes:** `size` `default` (`text-section-title`) ou `lg` (`text-section-title-lg`, Descobrir)
 
 ### `SettingsSection` (#256)
@@ -350,7 +350,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `ScrollToTopButton` (#255)
 
-- **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas)
+- **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas, e a Biblioteca, #552)
 - **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; no celular `bottom` acima da navegação flutuante); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
 
 ### `BackLink`
