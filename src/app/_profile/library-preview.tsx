@@ -6,7 +6,6 @@ import { loadLibraryPreview } from "@/app/_library/queries";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { SectionHeader } from "@/components/section-header";
-import { SeeAllLink } from "@/components/see-all-link";
 import { Button } from "@/components/ui/button";
 import type { LibraryItem } from "@/domain/library/ports";
 
@@ -73,13 +72,8 @@ async function PreviewSection({
       <SectionHeader
         id={id}
         title={title}
-        action={
-          <SeeAllLink
-            href={href}
-            label={t("seeAll")}
-            ariaLabel={t("seeAllIn", { section: title })}
-          />
-        }
+        href={href}
+        linkLabel={t("seeAllIn", { section: title })}
       />
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6 max-sm:[&>li:nth-child(n+4)]:hidden">
         {items.map((item) => (

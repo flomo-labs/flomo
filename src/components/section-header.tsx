@@ -1,11 +1,16 @@
+import { SectionTitleLink } from "@/components/section-title-link";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-// Cabeçalho de seção: título à esquerda e, opcionalmente, uma ação (ex.: "Ver tudo") à direita.
+// Cabeçalho de seção: título à esquerda e, opcionalmente, uma ação à direita.
+// Com `href` o próprio título vira o link para a lista completa, com chevron
+// (no lugar do antigo "Ver tudo"); `linkLabel` é o nome acessível desse link.
 export function SectionHeader({
   title,
   id,
   action,
+  href,
+  linkLabel,
   size = "default",
   wrap = false,
 }: {
@@ -13,6 +18,8 @@ export function SectionHeader({
   title: ReactNode;
   id?: string;
   action?: ReactNode;
+  href?: string;
+  linkLabel?: string;
   // "lg" para telas feitas só de listas (Descobrir), onde o título precisa separar as seções.
   size?: "default" | "lg";
   // A ação fica ao lado do título, à direita, e desce (ainda à direita) só
@@ -32,7 +39,13 @@ export function SectionHeader({
           size === "lg" ? "text-section-title-lg" : "text-section-title"
         }
       >
-        {title}
+        {href ? (
+          <SectionTitleLink href={href} ariaLabel={linkLabel}>
+            {title}
+          </SectionTitleLink>
+        ) : (
+          title
+        )}
       </h2>
       {wrap && action ? (
         // `min-w-0`: sem ele o item de flex cresce até a largura da ação, e

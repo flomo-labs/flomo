@@ -106,7 +106,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `SectionHeader`
 
-- **Para quê:** título de seção + ação ("Ver tudo"; `wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela)
+- **Para quê:** título de seção + ação opcional. Com `href` (e `linkLabel`) o título vira o link para a lista completa, com chevron (`SectionTitleLink`; Biblioteca no perfil); a ação à direita (`wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela). No celular, o `ShelfSection` do Descobrir continua com o título como botão que expande/recolhe (chevron que gira), não link
 - **Detalhes:** `size` `default` (`text-section-title`) ou `lg` (`text-section-title-lg`, Descobrir)
 
 ### `SettingsSection` (#256)
@@ -302,10 +302,10 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** cinco cartões `rounded-card` (séries, filmes, episódios, tempo assistido, notas)
 - **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
 
-### `SeeAllLink`
+### `SectionTitleLink` (#546)
 
-- **Para quê:** "Ver tudo ›" na `action` do `SectionHeader`
-- **Detalhes:** magenta (`text-accent-text`), seta `chevronForward`, hover em pílula (`rounded-full`, fundo `bg-accent-text/12`, igual ao item do cabeçalho; a cor do texto não muda), `ariaLabel` por seção
+- **Para quê:** título que é link para a lista completa, com chevron `muted` depois (`src/components/section-title-link.tsx`). Substitui o antigo `SeeAllLink` ("Ver tudo ›" magenta, removido). Usado pelo `SectionHeader` (`href`) e pelo cartão do roadmap
+- **Detalhes:** herda o papel tipográfico de quem o envolve; chevron `chevronForward` `size-5`, vira `foreground` no hover; foco com anel; `ariaLabel` diz aonde leva ("Ver tudo em Séries"); 44px de alvo no toque (`pointer-coarse`, área ampliada sem mudar o layout)
 
 ### `EmptyState`
 
@@ -393,7 +393,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `RoadmapTeaser` (#250)
 
 - **Para quê:** fecho da tela Descobrir, abaixo das listas, e do Perfil próprio no celular (`md:hidden`)
-- **Detalhes:** cartão tracejado sem preenchimento (`rounded-card border-dashed`): ícone `sparkles` magenta, "O que vem por aí no Flomo", apoio em `text-sm text-muted-foreground`, `Badge` "Novo" (`RoadmapNewBadge`, mesma regra do menu da foto) ao lado do título e `SeeAllLink` "Ver tudo ›" para `/em-breve`. Curiosidade, não compete com as listas. A página chama "O que vem por aí no Flomo" (nome e rota em `content/roadmap-link.ts`; rota `/em-breve` mantida)
+- **Detalhes:** cartão tracejado sem preenchimento (`rounded-card border-dashed`): ícone `sparkles` magenta, "O que vem por aí no Flomo", apoio em `text-sm text-muted-foreground`, `Badge` "Novo" (`RoadmapNewBadge`, mesma regra do menu da foto) ao lado do título e o título como `SectionTitleLink` (chevron) para `/em-breve`, sem o antigo "Ver tudo". Curiosidade, não compete com as listas. A página chama "O que vem por aí no Flomo" (nome e rota em `content/roadmap-link.ts`; rota `/em-breve` mantida)
 
 ### `QuickAddButton` (`catalog/`, #234, #415)
 
@@ -490,5 +490,5 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 
 - **Já igual**: `PosterCard` (pôster 2:3 `rounded-poster`, título 2 linhas), `PosterRow` (`rounded-card`, 12px de padding), barra `h-1` (4px) magenta, `SectionHeader` com títulos maiores no Descobrir.
 - **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
-- **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
+- **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão tracejado centralizado (era texto solto); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
