@@ -291,6 +291,7 @@ export function createImportRepository(tx: Tx): ImportRepository {
 
     async findWatchedDetails(userId, episodeIds, movieTitleIds) {
       const out = new Map<string, WatchedItem>();
+      const manual = new Set<WatchedItem>();
       const item = (ref: string): WatchedItem => {
         let it = out.get(ref);
         if (!it) {
@@ -342,8 +343,9 @@ export function createImportRepository(tx: Tx): ImportRepository {
         );
         if (e.watchedAt !== null) it.dateMissing = false;
         else it.undatedEventId ??= e.id;
-        it.batchId ??= e.importBatchId;
-        if (e.importBatchId === null) it.batchId = null;
+        // Só é "do lote" se todos os registros vieram de importação.
+        if (e.importBatchId === null) manual.add(it);
+        else if (!manual.has(it)) it.batchId ??= e.importBatchId;
       }
       if (episodeIds.length > 0) {
         const progress = await tx
@@ -393,6 +395,7 @@ export function createImportRepository(tx: Tx): ImportRepository {
           r.episodeId ? episodeRef(r.episodeId) : movieRef(r.titleId),
         ).hasRating = true;
       }
+      for (const it of manual) it.batchId = null;
       return out;
     },
 

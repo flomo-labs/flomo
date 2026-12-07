@@ -550,7 +550,8 @@ export async function commitImport(
     );
     for (const titleId of plan.promotedSeries) {
       const status = after.get(titleId)?.status;
-      if (!status || status === "watchlist") continue;
+      // Só o que o próprio lote subiu: outro estado veio de fora dele.
+      if (status !== "watching" && status !== "watched") continue;
       changes.push({
         field: "status",
         titleId,
