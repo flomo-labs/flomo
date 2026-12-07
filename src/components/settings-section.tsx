@@ -1,5 +1,7 @@
 import { cn } from "cn";
 
+import { Card } from "@/components/ui/card";
+
 // Grupo de Configurações (#256): cartão com título, frase de apoio e o
 // conteúdo. `destructive` marca a zona de ação sem volta (borda vermelha
 // suave). Um por assunto: perfil, formas de entrar, conta.
@@ -17,9 +19,11 @@ export function SettingsSection({
   children: React.ReactNode;
 }) {
   return (
-    <section
+    <Card
+      render={<section />}
+      padding="none"
       className={cn(
-        "flex flex-col gap-4 rounded-card bg-surface shadow-card p-5",
+        "flex flex-col gap-4 p-5",
         destructive && "ring-1 ring-destructive/50",
         className,
       )}
@@ -31,6 +35,6 @@ export function SettingsSection({
         ) : null}
       </header>
       {children}
-    </section>
+    </Card>
   );
 }
