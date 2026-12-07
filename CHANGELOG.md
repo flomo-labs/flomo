@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Estado vazio da Biblioteca: o botão "Trazer meu histórico de outro serviço" passa a ser preenchido (variante secundária), com a mesma altura e forma do botão principal, e os dois ficam lado a lado quando cabem (#637).
 - O menu da conta deixa de repetir o nome de usuário na primeira linha, em qualquer largura, já que ele aparece ao lado da foto no cabeçalho de telas grandes (#634).
 - A imagem de preview ao compartilhar o link passa a escrever "Flomo" na fonte da logo (Archivo Expanded ExtraBold); o símbolo não mudou (#554).
 - Desktop: o botão da foto no cabeçalho mostra o nome de usuário ao lado (de telas grandes em diante, até 10 caracteres), com o destaque de item ativo quando você está no seu perfil, e a busca ficou um pouco mais estreita; o botão continua abrindo o menu (#627).

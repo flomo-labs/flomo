@@ -174,7 +174,7 @@ Todo componente interativo cobre os estados abaixo, no escuro e no claro:
 | Desativado | `disabled` ou `aria-disabled="true"`; sem cursor de mão; quando a razão não é óbvia, explicar (tooltip ou texto de apoio) |
 | Erro | `aria-invalid` no campo e mensagem `role="alert"` `text-sm text-destructive` perto do campo; mensagem de bloco no próprio bloco |
 | Carregando | esqueleto do bloco dentro de `LoadingRegion`, ou botão com texto curto ("Salvando...") e o mesmo tamanho; ver "Carregamento" em `padroes-de-tela.md` |
-| Vazio | `EmptyState` **preenchido**, sem borda tracejada (decisão de 2026-12-07, #557; aplicado na #613), com texto que diz o que fazer |
+| Vazio | `EmptyState` **preenchido**, sem borda tracejada (decisão de 2026-12-07, #557; aplicado na #613), com texto que diz o que fazer. Ação principal em `action` (`Button` padrão) e ação secundária em `secondaryAction` (`Button variant="secondary"`, nunca `outline`): mesma altura e forma, lado a lado quando cabem |
 
 ### Voz do texto
 Estado: **Padrão** (já praticado; vale para texto novo).
