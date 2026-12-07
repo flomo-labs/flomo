@@ -30,6 +30,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Menu da foto de perfil: o item "Biblioteca" saiu, porque a aba Biblioteca já está sempre na navegação (#625).
 - Temporada aberta: o título fixo ganha borda e sombra para se destacar do conteúdo que rola, e a faixa atrás do cabeçalho flutuante fica mais firme, escondendo o texto que aparecia entre as pílulas (#621).
 - Celular: a aba Descobrir da barra inferior volta a usar a bússola e a tela Descobrir deixa de ter campo de busca, que agora fica na lupa do cabeçalho (#601).
 - O que vem por aí: a lista agora vai do que está mais perto de sair ao mais distante, com o novo status "Em desenvolvimento". Cada status tem o seu peso (cheio, contorno rosa e contorno cinza) e a linha da linha do tempo recebe a cor do próximo círculo. A importação sobe para o 1º lugar e o texto passa a citar também Suite TV e Bingers (#592).

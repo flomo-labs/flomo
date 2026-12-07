@@ -102,9 +102,6 @@ export function UserMenu({
             </Badge>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem render={<Link href="/biblioteca" />} className={ITEM}>
-          Biblioteca
-        </DropdownMenuItem>
         <DropdownMenuItem
           render={<Link href="/configuracoes" />}
           className={ITEM}
