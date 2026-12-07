@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
 import { DiscoverShelves } from "@/app/_catalog/discover-shelves";
 import { ShelfSkeleton } from "@/components/catalog/shelf";
-import { SearchForm } from "@/components/catalog/search-form";
 import {
   DiscoverFilterBar,
   type DiscoverFilterLabels,
@@ -36,7 +35,6 @@ export default async function DescobrirPage({
   return (
     <>
       <PageHeader title={t("title")} />
-      <SearchForm />
       <Suspense
         fallback={
           <LoadingRegion>

@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Celular: a lupa do cabeçalho (ao lado da foto, em todas as telas, logado ou não) abre a busca em tela cheia com o campo já pronto para digitar; o X ou o voltar do aparelho fecham só a busca e voltam à tela em que você estava (#601).
 - Configurações: a lista de grupos no celular agora é uma lista agrupada com divisores finos, nos dois temas (#545).
 - Importar histórico: leitura da exportação do Suite TV (séries, episódios com nota e data, filmes pelo id do TMDB e estado da série). (#583).
 - Importar histórico (em acesso antecipado): em Configurações > Importar, traga séries e filmes do TV Time (exportação oficial ou JSON) e filmes do Letterboxd. O arquivo é lido no navegador, a prévia mostra só contagens, o que já existe no Flomo fica como está, os títulos sem correspondência certa entram numa fila para confirmar ou ignorar, e cada importação pode ser desfeita no histórico (#224).
@@ -19,6 +20,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Celular: a aba Descobrir da barra inferior volta a usar a bússola e a tela Descobrir deixa de ter campo de busca, que agora fica na lupa do cabeçalho (#601).
 - O que vem por aí: a lista agora vai do que está mais perto de sair ao mais distante, com o novo status "Em desenvolvimento". Cada status tem o seu peso (cheio, contorno rosa e contorno cinza) e a linha da linha do tempo recebe a cor do próximo círculo. A importação sobe para o 1º lugar e o texto passa a citar também Suite TV e Bingers (#592).
 - Títulos de página unificados em um único componente (`PageHeader`): mesmo tamanho, apoio e botão de voltar em Seguintes, Descobrir, Buscar, Biblioteca, Configurações, Em breve, Sobre, Termos, Privacidade, Seguidores/Seguindo e páginas de “não encontrado”; o 404 geral deixa de ser a página padrão em inglês e passa a seguir o tema e o idioma do Flomo (#543).
 - O cabeçalho passa a flutuar e ficar fixo no topo ao rolar, com um desfoque progressivo atrás: no desktop, o logo, a navegação e a busca com a foto em três pílulas translúcidas no mesmo estilo; no celular, o logo e a foto (ou Entrar) em duas pílulas (#548).

@@ -1,4 +1,4 @@
-import { DESKTOP_NAV_ICONS } from "./nav-icons";
+import { NAV_ICONS } from "./nav-icons";
 import type { NavItem } from "./nav-items";
 import { NavPillItem } from "./nav-pill-item";
 import { NavPillLink } from "./nav-pill-link";
@@ -15,7 +15,7 @@ export function HeaderNav({ items }: { items: NavItem[] }) {
       <ul className="flex items-stretch">
         {items.map((item) => (
           <li key={item.href} className="flex">
-            <NavPillLink item={item} icons={DESKTOP_NAV_ICONS} layout="inline" />
+            <NavPillLink item={item} icons={NAV_ICONS} layout="inline" />
           </li>
         ))}
       </ul>
@@ -32,7 +32,7 @@ export function HeaderNavFallback({ item }: { item: NavItem }) {
         <li className="flex">
           <NavPillItem
             item={item}
-            icons={DESKTOP_NAV_ICONS}
+            icons={NAV_ICONS}
             layout="inline"
             active={false}
           />

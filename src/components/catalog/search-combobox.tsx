@@ -110,6 +110,9 @@ export function SearchCombobox({
   ariaLabel,
   peopleLabels,
   mobileScreen,
+  startEngaged = false,
+  onScreenClose,
+  replaceNavigation = false,
   recentLabels,
 }: {
   id?: string;
@@ -126,6 +129,14 @@ export function SearchCombobox({
   // um X à direita do campo, e as sugestões viram a lista da própria
   // tela, que rola sozinha, em vez de um menu sobre a página (#413).
   mobileScreen?: SearchMobileScreenLabels;
+  // A tela cheia já nasce aberta (a lupa do cabeçalho, #601).
+  startEngaged?: boolean;
+  // Avisa quem abriu a tela cheia que ela fechou: "dismiss" no X/Esc, "navigate"
+  // ao escolher uma sugestão ou enviar a busca.
+  onScreenClose?: (reason: "dismiss" | "navigate") => void;
+  // Navega com replace: a tela cheia aberta pela lupa ocupa uma entrada do
+  // histórico (para o botão voltar do Android), e a escolha a substitui.
+  replaceNavigation?: boolean;
   // Liga as buscas recentes (#414): com o campo vazio o menu lista as últimas
   // buscas guardadas neste aparelho.
   recentLabels?: SearchRecentLabels;
@@ -147,7 +158,7 @@ export function SearchCombobox({
   // ao voltar de outra tela a busca é refeita e não deve reabrir o menu antigo.
   const [open, setOpen] = useState(false);
   // Modo tela cheia do celular ligado (só com `mobileScreen`).
-  const [engaged, setEngaged] = useState(false);
+  const [engaged, setEngaged] = useState(startEngaged);
   const screen = Boolean(mobileScreen) && engaged;
   // Só busca sugestões depois que a pessoa digita: em /buscar?q=… o campo já
   // vem preenchido e a lista não deve abrir sozinha por cima dos resultados.
@@ -406,6 +417,13 @@ export function SearchCombobox({
     setOpen(false);
     setActive(-1);
     input.current?.blur();
+    onScreenClose?.("dismiss");
+  }
+
+  function go(href: string) {
+    onScreenClose?.("navigate");
+    if (replaceNavigation) router.replace(href);
+    else router.push(href);
   }
 
   function clear() {
@@ -427,7 +445,7 @@ export function SearchCombobox({
     setOpen(false);
     setEngaged(false);
     remember({ kind: "query", term });
-    router.push(
+    go(
       peopleLabels
         ? searchHref({ query: term })
         : nextSearchHref(term, pathname, searchParams),
@@ -444,16 +462,14 @@ export function SearchCombobox({
     setOpen(false);
     setEngaged(false);
     remember(item);
-    router.push(
-      item.kind === "title" ? titleRefPath(item) : `/@${item.handle}`,
-    );
+    go(item.kind === "title" ? titleRefPath(item) : `/@${item.handle}`);
   }
 
   function openPeopleSearch() {
     setOpen(false);
     setEngaged(false);
     remember({ kind: "query", term: query });
-    router.push(searchHref({ query, people: true }));
+    go(searchHref({ query, people: true }));
   }
 
   function openSuggestion(index: number) {
@@ -471,11 +487,11 @@ export function SearchCombobox({
         year,
         posterPath,
       });
-      router.push(titleRefPath(items[index]));
+      go(titleRefPath(items[index]));
     } else {
       const { handle, displayName } = people[index - items.length];
       remember({ kind: "person", handle, displayName });
-      router.push(`/@${handle}`);
+      go(`/@${handle}`);
     }
   }
 

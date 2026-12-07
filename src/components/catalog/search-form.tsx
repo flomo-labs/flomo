@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/app/_auth/session";
 import { Suspense } from "react";
-import { getQuickAddLabels } from "@/components/catalog/quick-add-labels";
+import { getSearchComboboxLabels } from "@/components/catalog/search-combobox-labels";
 import { getSearchPeopleLabels } from "@/components/catalog/search-people-labels";
 import { getSearchRecentLabels } from "@/components/catalog/search-recent-labels";
 import { SearchStateFields } from "@/components/catalog/search-state-fields";
@@ -53,7 +53,6 @@ async function SearchField({
   people: boolean;
 }) {
   const t = await getTranslations("Search");
-  const tm = await getTranslations("MediaType");
   const signedIn = Boolean(await getCurrentUser());
   return (
     <SearchCombobox
@@ -66,17 +65,7 @@ async function SearchField({
       mobileScreen={{ close: t("closeSearch") }}
       recentLabels={await getSearchRecentLabels()}
       className="h-touch rounded-full pl-9 text-base"
-      labels={{
-        placeholder: t("placeholder"),
-        clear: t("clear"),
-        suggestions: t("suggestions"),
-        titlesHeading: t("kindTitles"),
-        seeAllShort: t("seeAllShort"),
-        seeAll: t.raw("seeAll"),
-        movie: tm("movie"),
-        tv: tm("tv"),
-        quickAdd: await getQuickAddLabels(),
-      }}
+      labels={await getSearchComboboxLabels("placeholder")}
     />
   );
 }

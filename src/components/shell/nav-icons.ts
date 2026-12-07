@@ -1,18 +1,12 @@
 import type { IconName } from "@/components/icon";
 import type { NavIcon } from "./nav-items";
 
-// Ícones das abas na navegação flutuante do celular. Descobrir usa a lupa
-// porque no celular a busca não fica no topo.
-export const MOBILE_NAV_ICONS: Record<NavIcon, IconName> = {
+// Ícones das abas, iguais no celular (navegação flutuante) e no desktop
+// (pílula do cabeçalho). Descobrir usa a bússola em ambos: a busca tem a lupa
+// própria no cabeçalho (#601).
+export const NAV_ICONS: Record<NavIcon, IconName> = {
   following: "playCircle",
-  discover: "search",
+  discover: "compass",
   library: "bookmark",
   profile: "personCircle",
-};
-
-// No desktop a busca fica sempre visível no cabeçalho, então Descobrir usa a
-// bússola.
-export const DESKTOP_NAV_ICONS: Record<NavIcon, IconName> = {
-  ...MOBILE_NAV_ICONS,
-  discover: "compass",
 };

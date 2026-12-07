@@ -1,4 +1,4 @@
-import { MOBILE_NAV_ICONS } from "./nav-icons";
+import { NAV_ICONS } from "./nav-icons";
 import type { NavItem } from "./nav-items";
 import { NavPillLink } from "./nav-pill-link";
 
@@ -15,7 +15,7 @@ export function FloatingNav({ items }: { items: NavItem[] }) {
       <ul className="flex items-stretch">
         {items.map((item) => (
           <li key={item.href} className="flex flex-1">
-            <NavPillLink item={item} icons={MOBILE_NAV_ICONS} layout="stack" />
+            <NavPillLink item={item} icons={NAV_ICONS} layout="stack" />
           </li>
         ))}
       </ul>
