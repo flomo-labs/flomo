@@ -10,11 +10,13 @@ export function EmptyState({
   description,
   icon,
   action,
+  secondaryAction,
 }: {
   title: string;
   description?: string;
   icon?: ReactNode;
   action?: ReactNode;
+  secondaryAction?: ReactNode;
 }) {
   return (
     <Card className="flex flex-col items-center gap-3 px-4 py-8 text-center">
@@ -25,7 +27,12 @@ export function EmptyState({
           <p className="text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {action}
+      {action || secondaryAction ? (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {action}
+          {secondaryAction}
+        </div>
+      ) : null}
     </Card>
   );
 }

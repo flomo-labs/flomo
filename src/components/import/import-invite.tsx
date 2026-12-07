@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export function ImportInvite() {
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       render={<Link href="/configuracoes/importar" />}
       nativeButton={false}
     >
