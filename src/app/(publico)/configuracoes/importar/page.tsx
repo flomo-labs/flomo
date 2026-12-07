@@ -39,7 +39,7 @@ async function Importar() {
     <>
       <SettingsSection
         title="Importar histórico"
-        description="Traga o que você já assistiu no TV Time ou no Letterboxd. Vale só para a sua conta."
+        description="Traga o que você já assistiu no TV Time, no Letterboxd ou no Suite TV. Vale só para a sua conta."
       >
         <ImportPanel />
       </SettingsSection>
