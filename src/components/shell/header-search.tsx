@@ -15,7 +15,7 @@ export async function HeaderSearch() {
     <form
       action="/buscar"
       role="search"
-      className="relative hidden w-64 md:flex"
+      className="relative hidden w-48 md:flex lg:w-64"
     >
       <HeaderSearchField
         ariaLabel={t("Search.headerLabel")}

@@ -56,10 +56,10 @@ export function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
-        className="grid size-touch place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
+        className="relative grid size-control-lg place-items-center rounded-full outline-none after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
       >
         <span className="relative">
-          <Avatar>
+          <Avatar className="size-control-lg!">
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           {hasPending ? <NotificationDot /> : null}

@@ -83,6 +83,36 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Desfoque progressivo atrás do cabeçalho flutuante do desktop: discreto,
+   forte no topo e some a partir da metade da barra. A máscara tem vários
+   passos (curva suave) para não aparecer uma linha onde o degradê muda. */
+@utility nav-blur-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0) 35%,
+    rgb(0 0 0 / 0.85) 45%,
+    rgb(0 0 0 / 0.62) 55%,
+    rgb(0 0 0 / 0.4) 66%,
+    rgb(0 0 0 / 0.22) 77%,
+    rgb(0 0 0 / 0.09) 88%,
+    rgb(0 0 0 / 0.02) 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0) 35%,
+    rgb(0 0 0 / 0.85) 45%,
+    rgb(0 0 0 / 0.62) 55%,
+    rgb(0 0 0 / 0.4) 66%,
+    rgb(0 0 0 / 0.22) 77%,
+    rgb(0 0 0 / 0.09) 88%,
+    rgb(0 0 0 / 0.02) 95%,
+    transparent 100%
+  );
+}
+
 /* Coluna principal: margem de 16px no celular e 32px a partir de 768px. */
 @utility page-container {
   margin-inline: auto;
