@@ -23,15 +23,15 @@ import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border">
-      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+    <header className="border-b border-border md:pointer-events-none md:sticky md:top-3 md:z-nav md:mt-3 md:border-b-0">
+      <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-14 md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
           <HomeLogo />
         </Suspense>
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="flex items-center gap-2 md:justify-self-end md:gap-3">
+        <div className="flex items-center gap-2 md:pointer-events-auto md:justify-self-end md:rounded-full md:border md:border-border md:bg-nav-surface md:p-1 md:shadow-elevation-1">
           <Suspense fallback={<div className="hidden h-control w-48 lg:w-64 md:block" />}>
             <HeaderSearch />
           </Suspense>
@@ -53,7 +53,7 @@ export function SiteHeader() {
 
 function Logo({ href }: { href: string }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 md:pointer-events-auto md:h-control-lg md:justify-self-start md:rounded-full md:border md:border-border md:bg-nav-surface md:px-4 md:shadow-elevation-1">
       <Link href={href} className="text-lg font-bold">
         Flomo
       </Link>
