@@ -13,6 +13,8 @@ import { Icon } from "@/components/icon";
 import { searchHref } from "@/lib/search-url";
 
 const FIELD_ID = "mobile-search-q";
+// Duração da abertura (--duration-slow): a página de baixo só some depois dela.
+const REVEAL_MS = 350;
 
 // Lupa do cabeçalho do celular + a busca em tela cheia (#601).
 // - O foco do campo acontece dentro do toque (flushSync + focus): no iOS o
@@ -21,6 +23,8 @@ const FIELD_ID = "mobile-search-q";
 //   fechar só a busca. O X desfaz essa entrada (history.back); escolher uma
 //   sugestão a substitui (router.replace), então o voltar seguinte leva à
 //   tela de onde a pessoa saiu.
+// - A tela cheia abre como um círculo que cresce a partir da lupa (CSS,
+//   `animate-search-reveal`); o fechar é instantâneo.
 // - A tela cheia vai para o body (portal): a pílula do cabeçalho e a
 //   navegação flutuante têm camadas próprias e ficariam por cima.
 export function MobileSearchTrigger({
@@ -38,9 +42,13 @@ export function MobileSearchTrigger({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Centro da lupa, de onde a tela cheia cresce.
+  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const pushed = useRef(false);
 
-  function show() {
+  function show(event: React.MouseEvent<HTMLButtonElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     // O estado novo do history é ignorado pelo Next (a URL não muda).
     window.history.pushState(null, "");
     pushed.current = true;
@@ -83,7 +91,15 @@ export function MobileSearchTrigger({
             <form
               role="search"
               action="/buscar"
-              className="md:hidden"
+              className="animate-search-reveal fixed inset-0 z-overlay md:hidden"
+              style={
+                origin
+                  ? ({
+                      "--reveal-x": `${origin.x}px`,
+                      "--reveal-y": `${origin.y}px`,
+                    } as React.CSSProperties)
+                  : undefined
+              }
               onSubmit={(event) => {
                 // Enter sem escolher sugestão: busca como a tela /buscar.
                 event.preventDefault();
@@ -101,6 +117,7 @@ export function MobileSearchTrigger({
                 withIcon
                 required
                 startEngaged
+                pageHideDelay={REVEAL_MS}
                 replaceNavigation
                 onScreenClose={onScreenClose}
                 mobileScreen={{ close: closeLabel }}

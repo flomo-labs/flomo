@@ -111,6 +111,7 @@ export function SearchCombobox({
   peopleLabels,
   mobileScreen,
   startEngaged = false,
+  pageHideDelay = 0,
   onScreenClose,
   replaceNavigation = false,
   recentLabels,
@@ -131,6 +132,9 @@ export function SearchCombobox({
   mobileScreen?: SearchMobileScreenLabels;
   // A tela cheia já nasce aberta (a lupa do cabeçalho, #601).
   startEngaged?: boolean;
+  // Espera (ms) antes de esconder a página de baixo, para uma animação de
+  // abertura mostrá-la por trás.
+  pageHideDelay?: number;
   // Avisa quem abriu a tela cheia que ela fechou: "dismiss" no X/Esc, "navigate"
   // ao escolher uma sugestão ou enviar a busca.
   onScreenClose?: (reason: "dismiss" | "navigate") => void;
@@ -367,10 +371,13 @@ export function SearchCombobox({
     // novo (visibility herda, mas o filho pode sobrescrever).
     const body = document.body;
     const previousVisibility = body.style.visibility;
-    body.style.visibility = "hidden";
+    const hideTimer = window.setTimeout(() => {
+      body.style.visibility = "hidden";
+    }, pageHideDelay);
     layer.style.visibility = "visible";
     if (!viewport) {
       return () => {
+        window.clearTimeout(hideTimer);
         body.style.visibility = previousVisibility;
         layer.style.visibility = "";
       };
@@ -400,9 +407,10 @@ export function SearchCombobox({
       layer.style.bottom = "";
       layer.style.removeProperty("--search-keyboard");
       layer.style.visibility = "";
+      window.clearTimeout(hideTimer);
       body.style.visibility = previousVisibility;
     };
-  }, [screen]);
+  }, [screen, pageHideDelay]);
 
   // Relê as recentes, só com o campo vazio (digitando a lista não aparece).
   function refreshRecents() {

@@ -474,6 +474,23 @@ body:has([data-landing]) > footer {
   animation: confirm-pop var(--duration-base) var(--ease-spring) both;
 }
 
+/* Abertura da busca em tela cheia no celular (#601): a tela cresce como um
+   círculo a partir da lupa (`--reveal-x/y`, em px, definidos no componente).
+   Só `clip-path`, uma vez ao abrir. Com "reduzir movimento" a regra global no
+   fim do arquivo a torna instantânea. */
+@keyframes search-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+
+.animate-search-reveal {
+  animation: search-reveal var(--duration-slow) var(--ease-standard) both;
+}
+
 /* Onda do mosaico da landing: cada pôster sobe e desce no mesmo ritmo, com
    atraso conforme a posição (definido no componente). Parada com "reduzir
    movimento". */
