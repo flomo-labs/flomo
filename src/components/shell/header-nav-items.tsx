@@ -6,7 +6,7 @@ import { NAV_ICONS } from "./nav-icons";
 import { isNavItemActive, type NavItem } from "./nav-items";
 import { NavPillItem } from "./nav-pill-item";
 
-type Box = { left: number; width: number };
+type Box = { left: number; width: number; visible: boolean };
 
 // Itens da pílula do desktop com o indicador deslizante (#570). Aqui os itens
 // têm larguras diferentes (rótulo só de `lg` em diante), então o indicador
@@ -16,7 +16,9 @@ type Box = { left: number; width: number };
 // medida não anima, só as trocas seguintes.
 export function HeaderNavItems({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  const activeIndex = items.findIndex((item) => isNavItemActive(item, pathname));
+  const activeIndex = items.findIndex((item) =>
+    isNavItemActive(item, pathname),
+  );
   const listRef = useRef<HTMLUListElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [animate, setAnimate] = useState(false);
@@ -25,12 +27,19 @@ export function HeaderNavItems({ items }: { items: NavItem[] }) {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
-      // filho 0 é o indicador; sem aba ativa (ex.: Perfil) não há o que medir
-      const li =
-        activeIndex < 0
-          ? undefined
-          : (list.children[activeIndex + 1] as HTMLElement | undefined);
-      setBox(li ? { left: li.offsetLeft, width: li.offsetWidth } : null);
+      // filho 0 é o indicador. Sem aba ativa (ex.: Perfil) ele encolhe até a
+      // borda direita do último item e some, como se fosse para o Perfil.
+      const kids = Array.from(list.children).slice(1) as HTMLElement[];
+      const li = activeIndex < 0 ? undefined : kids[activeIndex];
+      const last = kids[kids.length - 1];
+      if (li)
+        setBox({ left: li.offsetLeft, width: li.offsetWidth, visible: true });
+      else if (last)
+        setBox({
+          left: last.offsetLeft + last.offsetWidth,
+          width: 0,
+          visible: false,
+        });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -60,7 +69,7 @@ export function HeaderNavItems({ items }: { items: NavItem[] }) {
         style={{
           width: box?.width ?? 0,
           transform: `translateX(${box?.left ?? 0}px)`,
-          opacity: measured ? 1 : 0,
+          opacity: box?.visible ? 1 : 0,
         }}
       />
       {items.map((item, index) => (
