@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/text-link";
 import type { ReactNode } from "react";
 
 // Contagens "N seguidores" e "N seguindo" no cabeçalho do perfil. Cada uma
@@ -24,9 +24,9 @@ export function FollowCounts({
       {items.map(({ key, text, href }) => (
         <li key={key}>
           {href ? (
-            <Link href={href} className="hover:underline">
+            <TextLink href={href} variant="standalone">
               {text}
-            </Link>
+            </TextLink>
           ) : (
             <span>{text}</span>
           )}

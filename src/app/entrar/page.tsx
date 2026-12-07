@@ -10,6 +10,7 @@ import { EmailAuthPanel } from "../_auth/email-auth-panel";
 import { safeNextPath } from "../_auth/redirect";
 import { getCurrentUser } from "../_auth/session";
 import { destinationAfterLogin } from "../_profile/queries";
+import { textLinkVariants } from "@/components/text-link";
 
 export const metadata: Metadata = { title: "Entrar · Flomo" };
 
@@ -59,11 +60,11 @@ async function LoginForm({
       <p className="text-xs text-muted-foreground">
         Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e
         concorda com os{" "}
-        <Link href="/termos" className="underline underline-offset-4">
+        <Link href="/termos" className={textLinkVariants()}>
           Termos de uso
         </Link>{" "}
         e com a{" "}
-        <Link href="/privacidade" className="underline underline-offset-4">
+        <Link href="/privacidade" className={textLinkVariants()}>
           Política de privacidade
         </Link>
         .

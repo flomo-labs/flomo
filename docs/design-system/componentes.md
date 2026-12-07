@@ -492,3 +492,10 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 - **Ajustes de propósito que viram padrão (mantidos)**: ranking em degradê no lugar da bolinha numerada do desenho; check em círculo dos episódios; largura da página `60rem`; cantos do card de episódio (substituído em #539 por linhas com divisor dentro da temporada, seguindo a lista agrupada do iOS; decisão do Renato 2026-12-06); título de seção `lg` e espaço entre seções do Descobrir; peso da aba do cabeçalho (#109/#110, `nav-link-style`); cursor de mão global (#118).
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão preenchido centralizado (era texto solto; tracejado até a #613); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
+
+### `TextLink` (#553)
+
+- **Para quê:** links de texto (`src/components/text-link.tsx`; `textLinkVariants` para `<a>` e quando o `Link` precisa de outras props). Substitui o sublinhado só no hover, que parecia elemento sem estilo.
+- **`inline`** (padrão): dentro de texto corrido (Termos, Privacidade, e-mail de contato, "Sobre"). `text-accent-text`, sublinhado fino sempre visível (`underline-offset-4`), que engrossa no hover.
+- **`standalone`**: link solto (contagens de seguidores/seguindo, rodapé). Sem sublinhado; no hover, `bg-muted` e `text-foreground`, com `-mx-1 px-1` para o texto não sair do lugar. Foco visível com anel.
+- Fora (de propósito): `Button variant="link"` e `Badge variant="link"` (continuam), nome do título na lista de seguindo (todo o cartão é o link; o hover só muda a cor para `accent-text`) e o `Prose`.
