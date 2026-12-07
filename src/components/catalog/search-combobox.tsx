@@ -15,7 +15,7 @@ import { SearchRecentItem } from "@/components/catalog/search-recent-item";
 import { SearchTitleSuggestion } from "@/components/catalog/search-title-suggestion";
 import { SearchSuggestionSection } from "@/components/catalog/search-suggestion-section";
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import {
   normalizePeopleQuery,
@@ -627,17 +627,15 @@ export function SearchCombobox({
           ) : null}
         </div>
         {screen && mobileScreen ? (
-          <Button
+          <IconButton
             type="button"
-            variant="secondary"
-            size="icon"
             aria-label={mobileScreen.close}
             title={mobileScreen.close}
             onClick={closeScreen}
-            className="shrink-0 rounded-full bg-muted hover:bg-muted/80 md:hidden"
+            className="shrink-0 md:hidden"
           >
-            <Icon name="close" className="size-4 pointer-coarse:size-5" />
-          </Button>
+            <Icon name="close" />
+          </IconButton>
         ) : null}
       </div>
       <div

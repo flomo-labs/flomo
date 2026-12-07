@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Botões só de ícone (voltar, rolar ao topo, fechar a busca no celular) passam a usar um componente único, com o mesmo círculo preenchido ou translúcido nos dois temas e alvo de 44px no toque (#544).
 - Configurações e administração: "Formas de entrar", pessoas bloqueadas, acesso antecipado e códigos de convite deixam de ter cartão dentro de cartão; os itens viram linhas separadas por divisor fino, nos dois temas (#572).
 - Configurações: a lista de grupos no celular agora é uma lista agrupada com divisores finos, nos dois temas (#545).
 - Importar histórico: leitura da exportação do Suite TV (séries, episódios com nota e data, filmes pelo id do TMDB e estado da série). (#583).

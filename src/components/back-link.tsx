@@ -4,6 +4,7 @@ import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 // Navigation API (`window.navigation`), ainda fora dos tipos do TypeScript.
 // `canGoBack` só considera as entradas do próprio site na aba: chegando de
@@ -39,10 +40,8 @@ export function BackLink({
   };
   if (variant === "icon") {
     return (
-      <Button
-        variant="secondary"
-        size="icon"
-        className="relative shrink-0 rounded-full bg-muted hover:bg-muted/80 after:absolute after:inset-0 after:rounded-full after:border after:border-border"
+      <IconButton
+        className="shrink-0"
         aria-label="Voltar"
         render={<Link href={fallbackHref} />}
         nativeButton={false}
@@ -50,9 +49,9 @@ export function BackLink({
       >
         <Icon
           name="chevronForward"
-          className="size-4 -translate-x-[0.5px] rotate-180 pointer-coarse:size-5.5"
+          className="-translate-x-[0.5px] rotate-180"
         />
-      </Button>
+      </IconButton>
     );
   }
   return (
