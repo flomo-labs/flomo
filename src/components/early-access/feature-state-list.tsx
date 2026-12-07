@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { setFeatureState } from "@/app/_early-access/actions";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import {
   Select,
   SelectContent,
@@ -42,12 +43,9 @@ export function FeatureStateList({
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <SettingsRows>
       {features.map((feature) => (
-        <li
-          key={feature.key}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
-        >
+        <SettingsRow key={feature.key}>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium break-words">{feature.name}</span>
             {feature.description ? (
@@ -82,8 +80,8 @@ export function FeatureStateList({
               ))}
             </SelectContent>
           </Select>
-        </li>
+        </SettingsRow>
       ))}
-    </ul>
+    </SettingsRows>
   );
 }

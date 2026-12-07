@@ -6,6 +6,7 @@ import {
   createInviteCode,
   deactivateInviteCode,
 } from "@/app/_early-access/actions";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -113,7 +114,7 @@ export function InviteCodeManager({
       {newCode ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-muted/50 p-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3"
         >
           <span className="flex flex-col">
             <span className="text-xs text-muted-foreground">
@@ -141,7 +142,7 @@ export function InviteCodeManager({
       {codes.length === 0 ? (
         <p className="text-sm text-muted-foreground">{labels.codesEmpty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <SettingsRows>
           {codes.map((code) => {
             const status = !code.active
               ? labels.inactive
@@ -149,10 +150,7 @@ export function InviteCodeManager({
                 ? labels.expired
                 : labels.active;
             return (
-              <li
-                key={code.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
-              >
+              <SettingsRow key={code.id}>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">
                     {status} ·{" "}
@@ -187,10 +185,10 @@ export function InviteCodeManager({
                     {labels.deactivate}
                   </Button>
                 ) : null}
-              </li>
+              </SettingsRow>
             );
           })}
-        </ul>
+        </SettingsRows>
       )}
     </div>
   );

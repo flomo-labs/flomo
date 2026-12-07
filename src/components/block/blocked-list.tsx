@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { unblock } from "@/app/_block/actions";
 import { profileInitials } from "@/app/_profile/initials";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -62,14 +63,11 @@ export function BlockedList({
     return <p className="text-sm text-muted-foreground">{labels.empty}</p>;
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <SettingsRows>
       {items.map((item) => {
         const name = item.displayName ?? `@${item.handle}`;
         return (
-          <li
-            key={item.profileId}
-            className="flex flex-wrap items-center gap-3 rounded-card bg-surface shadow-card p-3"
-          >
+          <SettingsRow key={item.profileId}>
             <Link
               href={`/@${item.handle}`}
               className="flex min-w-0 flex-1 items-center gap-3"
@@ -95,9 +93,9 @@ export function BlockedList({
             >
               {labels.unblock}
             </Button>
-          </li>
+          </SettingsRow>
         );
       })}
-    </ul>
+    </SettingsRows>
   );
 }
