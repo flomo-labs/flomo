@@ -161,6 +161,13 @@ export const importResolveInputSchema = z.object({
   ref: catalogRefSchema.optional(),
 });
 
+// Resolve de uma vez as pendências de episódio da mesma série do arquivo.
+export const importResolveGroupInputSchema = z.object({
+  id: z.uuid(),
+  action: z.enum(["confirm_other", "ignore"]),
+  ref: catalogRefSchema.optional(),
+});
+
 // Busca no catálogo para uma pendência (#574): o tipo (filme ou série) vem da
 // própria pendência, não do cliente.
 export const IMPORT_SEARCH_MIN_LENGTH = 2;

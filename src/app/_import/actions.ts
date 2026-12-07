@@ -7,12 +7,15 @@ import {
   importFinishInputSchema,
   importItemsBatchSchema,
   importPreviewInputSchema,
+  importResolveGroupInputSchema,
   importResolveInputSchema,
   importSearchInputSchema,
   importUndoInputSchema,
 } from "@/contracts/import";
 import {
   commitImport,
+  confirmPendingGroup,
+  episodeGroupOf,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -430,4 +433,116 @@ export async function searchImportCatalog(
       "O catálogo está indisponível. Tente de novo em instantes.",
     );
   }
+}
+
+// Confirmar ou ignorar de uma vez todos os episódios pendentes da mesma série
+// do arquivo (as séries que o catálogo não achou). O título vem da busca.
+export async function resolveImportPendingGroup(
+  input: unknown,
+): Promise<
+  Result<
+    { resolved: "confirmed" | "ignored"; count: number; ignored: number },
+    ImportWriteError
+  >
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  const parsed = importResolveGroupInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Pendência inválida.");
+  if (!checkRate(user.id, Date.now()).allowed) {
+    return fail(
+      "RATE_LIMITED",
+      "Muitas requisições. Tente de novo em instantes.",
+    );
+  }
+  const { id, action, ref } = parsed.data;
+  const found = await withUser(user.claims, async (tx) => {
+    const imports = createImportRepository(tx);
+    const row = await imports.findPending(user.id, id);
+    if (!row) return null;
+    const open = await imports.listPending(user.id, row.batchId, "pending");
+    return { row, group: episodeGroupOf(row, open) };
+  });
+  if (!found) return fail("PENDING_NOT_FOUND", "Pendência não encontrada.");
+  const { row, group } = found;
+  if (row.resolution !== "pending") {
+    return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+  }
+
+  if (action === "ignore") {
+    const done = await withUser(user.claims, async (tx) => {
+      const imports = createImportRepository(tx);
+      // Relê dentro da transação: clique duplo ou duas abas não contam duas vezes.
+      if (!(await imports.lockBatch(user.id, row.batchId))) return false;
+      const open = await imports.listPending(user.id, row.batchId, "pending");
+      const openIds = new Set(open.map((p) => p.id));
+      if (group.some((p) => !openIds.has(p.id))) return false;
+      for (const p of group) {
+        await imports.setPendingResolution(user.id, p.id, "ignored");
+      }
+      await imports.addBatchCounts(user.id, row.batchId, {
+        imported: 0,
+        merged: 0,
+        ignored: group.length,
+        unmatched: -group.length,
+      });
+      return true;
+    });
+    if (!done) {
+      return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+    }
+    revalidateLibrary();
+    return ok({
+      resolved: "ignored",
+      count: group.length,
+      ignored: group.length,
+    });
+  }
+
+  const chosen = pickCandidate(row, ref, true);
+  if (!chosen) {
+    return fail("NO_CANDIDATE", "Escolha um dos títulos sugeridos.");
+  }
+  const prepared = await prepareTargets(
+    catalogForImport(),
+    group.map((p) => resolvedFromPending(p, chosen)),
+    true,
+  );
+  if (!prepared.ok) return prepared;
+  if (prepared.value.pending.length > 0) {
+    return fail("NOT_FOUND", "O catálogo não conhece esse título.");
+  }
+  const result = await withUser(user.claims, async (tx) => {
+    const deps = importDeps(tx);
+    const imports = deps.imports;
+    // Relê dentro da transação: só vale o que ainda está aberto.
+    const batch = await imports.lockBatch(user.id, row.batchId);
+    if (!batch)
+      return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
+    const open = await imports.listPending(user.id, row.batchId, "pending");
+    const openIds = new Set(open.map((p) => p.id));
+    if (group.some((p) => !openIds.has(p.id))) {
+      return fail(
+        "PENDING_RESOLVED" as const,
+        "Esta pendência já foi resolvida.",
+      );
+    }
+    return confirmPendingGroup(
+      deps,
+      { id: user.id },
+      {
+        batch,
+        rows: group,
+        prepared: prepared.value.prepared,
+      },
+    );
+  });
+  if (!result.ok) return result;
+  revalidateLibrary();
+  return ok({
+    resolved: "confirmed",
+    count: result.value.confirmed,
+    ignored: result.value.ignored,
+  });
 }

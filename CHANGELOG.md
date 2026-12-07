@@ -61,6 +61,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Corrigido
 
 - Importação: episódio que o catálogo não tem (por exemplo especiais T0 do Bingers) conta como ignorado; episódio de série que o TMDB não conhece fica na fila sem a série como opção, e você a escolhe na busca (#642).
+- Importação: os episódios pendentes da mesma série do arquivo aparecem numa linha só; escolher o título uma vez confirma todos, e ignorar também vale para todos (#581).
 - Navegação flutuante (pílulas do celular e do cabeçalho): fundo um pouco mais opaco (90%), para o pôster por trás atrapalhar menos a leitura, e o item ativo e o campo de busca do cabeçalho ficam visíveis no tema claro também sobre pôster escuro; o contraste de rótulos e ícones passa de 4,5:1 sobre branco e preto puros nos dois temas (#569).
 - A página do título não cai mais quando o banco demora a responder ao ler os episódios de uma temporada (aconteceu logo depois de comentar): ela abre sem os episódios daquela temporada e o erro é registrado no Sentry (#516).
 - Importação: gravar um lote não fica mais preso no pooler do banco; as consultas que conferem o que já está na biblioteca rodam uma de cada vez dentro da transação, em vez de em paralelo (#527).

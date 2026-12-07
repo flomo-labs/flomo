@@ -15,6 +15,7 @@ import {
   type Target,
 } from "./plan";
 import type {
+  ImportBatchRow,
   ImportWatchSource,
   ImportPendingRow,
   ImportRepository,
@@ -686,4 +687,77 @@ export function pickCandidate(
     (row.preselected?.mediaType === ref.mediaType &&
       row.preselected.externalId === ref.externalId);
   return offered ? ref : null;
+}
+
+// Confirma de uma vez todas as pendências de episódio de uma mesma série do
+// arquivo (as que não achamos no catálogo) com o título escolhido. Episódio que
+// o título escolhido não tem vira ignorado; os demais são gravados com a data
+// e a nota do arquivo, sem sobrescrever nada que a pessoa já tinha.
+export async function confirmPendingGroup(
+  deps: ImportDeps,
+  user: AuthenticatedUser,
+  params: {
+    batch: ImportBatchRow;
+    rows: readonly ImportPendingRow[];
+    prepared: readonly Prepared[];
+  },
+): Promise<Result<{ confirmed: number; ignored: number }, ImportErrorCode>> {
+  const { batch, rows, prepared } = params;
+  if (rows.length === 0 || rows.length !== prepared.length) {
+    return fail("INVALID_INPUT", "Grupo inválido.");
+  }
+  const titleId = prepared[0].titleId;
+  if (!titleId || prepared.some((p) => p.kind !== "episode")) {
+    return fail("NOT_FOUND", "O catálogo não conhece esse título.");
+  }
+  const wanted = prepared.flatMap((p) =>
+    p.kind === "episode" ? [{ season: p.season, number: p.number }] : [],
+  );
+  const found = await deps.imports.findEpisodeIds(titleId, wanted);
+  const has = (p: Prepared) =>
+    p.kind === "episode" && found.has(`${p.season}:${p.number}`);
+  const present = prepared.filter(has);
+  if (present.length > 0) {
+    const committed = await commitImport(deps, user, {
+      batchId: batch.id,
+      source: batch.source as ImportSource,
+      fileFormat: batch.fileFormat,
+      prepared: present,
+      pending: [],
+      skipped: 0,
+      recordPending: false,
+    });
+    if (!committed.ok) return committed;
+  }
+  let ignored = 0;
+  for (const [i, row] of rows.entries()) {
+    const present_ = has(prepared[i]);
+    if (!present_) ignored += 1;
+    await deps.imports.setPendingResolution(
+      user.id,
+      row.id,
+      present_ ? "confirmed" : "ignored",
+    );
+  }
+  await deps.imports.addBatchCounts(user.id, batch.id, {
+    imported: 0,
+    merged: 0,
+    ignored,
+    unmatched: -rows.length,
+  });
+  return ok({ confirmed: rows.length - ignored, ignored });
+}
+
+// As pendências de episódio abertas que vieram da mesma série do arquivo.
+export function episodeGroupOf(
+  row: ImportPendingRow,
+  open: readonly ImportPendingRow[],
+): ImportPendingRow[] {
+  if (row.kind !== "episode") return [row];
+  return open.filter(
+    (p) =>
+      p.kind === "episode" &&
+      p.batchId === row.batchId &&
+      p.rawTitle === row.rawTitle,
+  );
 }
