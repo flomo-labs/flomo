@@ -12,7 +12,7 @@ import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
-import { HeaderNav } from "./shell/header-nav";
+import { HeaderNav, HeaderNavFallback } from "./shell/header-nav";
 import {
   DISCOVER_ITEM,
   FOLLOWING_ITEM,
@@ -28,7 +28,7 @@ export function SiteHeader() {
         <Suspense fallback={<Logo href="/" />}>
           <HomeLogo />
         </Suspense>
-        <Suspense fallback={<HeaderNav items={[DISCOVER_ITEM]} />}>
+        <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
         <div className="flex items-center gap-2 md:justify-self-end md:gap-3">
