@@ -56,7 +56,7 @@ Estado: **Padrão** (#462, entrega também a #202).
 - **Regras:**
   - Todo token de cor tem um par claro e um escuro, no mesmo arquivo (`globals.css`); só os tokens mudam entre temas.
   - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`), avisos do `Toaster` (mesmas cores nos dois temas) e o brilho/mosaico da landing, que derivam de `primary`.
-  - O claro segue o HIG: fundo cinza quente e cartões brancos (a superfície "sobe" em vez de escurecer). `shadow-card` dá a elevação no claro; no escuro ela vem da cor da superfície.
+  - O claro segue o HIG: fundo cinza quente e cartões brancos (a superfície "sobe" em vez de escurecer). `shadow-card` (#566: decidido **suavizar**, não remover) é só uma linha de contorno quase sem desfoque (`0 1px 2px` a 7% + `0 1px 1px` a 3%), porque o branco sobre `oklch(0.965)` quase não se destaca sozinho; sombra larga fica para `shadow-elevation-*` (o que flutua). No escuro ela vem da cor da superfície.
   - Pôsteres e fotos não mudam entre temas; muda a moldura.
   - Gráficos e marcas de progresso usam `primary` e `success-text`, nunca cor fixa.
   - Contraste conferido por teste (`src/app/globals-contrast.test.ts`, que lê `globals.css`): texto 4,5:1 ou mais; borda de campo 3:1 ou mais; texto sobre `primary` 5:1 ou mais.
@@ -88,7 +88,7 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
 | `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
 | `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |
-| `shadow-card` | nenhuma | sombra suave | elevação real (menu "···" da landing; barra flutuante e folhas, nas próximas fases) |
+| `shadow-card` | nenhuma | linha de contorno fina | elevação real (menu "···" da landing; barra flutuante e folhas, nas próximas fases) |
 | `tmdb` | `#01b4e4` | igual | só o nome do TMDB na atribuição |
 
 Os `sidebar-*` e `chart-*` do shadcn saíram (nenhum código os usava além de `sidebar-primary`, que virou `accent-text`).
