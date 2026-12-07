@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { isNavItemActive, profileItem } from "@/components/shell/nav-items";
 import { ROADMAP_PATH } from "@/content/roadmap-link";
 import { NotificationDot } from "@/components/notification-dot";
 import { RoadmapMenuItem } from "@/components/roadmap-menu-item";
@@ -52,11 +55,26 @@ export function UserMenu({
   pendingRequests: PendingRequestsIndicator;
 }) {
   const hasPending = pendingRequests.count > 0 && profileHref !== null;
+  // Destaque de item ativo só na página do próprio perfil (sem as
+  // Configurações, que a aba Perfil do celular também cobre).
+  const pathname = usePathname();
+  const onProfile =
+    profileHref !== null &&
+    isNavItemActive(
+      { ...profileItem(profileHref), prefixes: undefined },
+      pathname,
+    );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
-        className="relative grid size-control-lg place-items-center rounded-full outline-none after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
+        className={cn(
+          "relative grid size-control-lg place-items-center rounded-full outline-none transition-colors duration-fast after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:flex md:h-control-lg md:w-auto md:items-center md:gap-2",
+          profileHref && "lg:pr-3.5",
+          onProfile
+            ? "bg-nav-active text-accent-text"
+            : "text-muted-foreground hover:text-foreground",
+        )}
       >
         <span className="relative">
           <Avatar className="size-control-lg!">
@@ -64,6 +82,17 @@ export function UserMenu({
           </Avatar>
           {hasPending ? <NotificationDot /> : null}
         </span>
+        {/* Nome de usuário ao lado da foto só de lg em diante (#627). */}
+        {profileHref ? (
+          <span
+            className={cn(
+              "hidden max-w-40 truncate text-sm lg:inline",
+              onProfile ? "font-semibold" : "font-medium",
+            )}
+          >
+            {label}
+          </span>
+        ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -83,7 +112,8 @@ export function UserMenu({
         {profileHref ? (
           <DropdownMenuItem
             render={<Link href={profileHref} />}
-            className={ITEM}
+            aria-current={onProfile ? "page" : undefined}
+            className={cn(ITEM, onProfile && "bg-nav-active text-accent-text")}
           >
             Meu perfil
           </DropdownMenuItem>
