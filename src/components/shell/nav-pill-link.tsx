@@ -10,13 +10,17 @@ export function NavPillLink({
   item,
   icons,
   layout,
+  ownHighlight,
 }: {
   item: NavItem;
   icons: Record<NavIcon, IconName>;
   layout: "stack" | "inline";
+  ownHighlight?: boolean;
 }) {
   const active = isNavItemActive(item, usePathname());
   return (
-    <NavPillItem item={item} icons={icons} layout={layout} active={active} />
+    <NavPillItem item={item} icons={icons} layout={layout} active={active}
+      ownHighlight={ownHighlight}
+    />
   );
 }
