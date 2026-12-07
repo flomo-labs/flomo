@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
 import { profileInitials } from "./initials";
 
 type Identity = { displayName: string; handle: string };
@@ -48,9 +49,12 @@ export function IdentityPreviewCard({ label }: { label: string }) {
   const handle = preview.handle.trim().toLowerCase();
   const name = preview.displayName.trim() || (handle ? `@${handle}` : "");
   return (
-    <section
+    <Card
+      render={<section />}
+      variant="raised"
+      padding="lg"
       aria-label={label}
-      className="flex items-center gap-4 rounded-card bg-muted/50 p-4"
+      className="flex items-center gap-4"
     >
       <Avatar size="lg" className="size-14">
         <AvatarFallback className="text-base font-semibold">
@@ -64,6 +68,6 @@ export function IdentityPreviewCard({ label }: { label: string }) {
           {handle ? `@${handle}` : "@…"}
         </p>
       </div>
-    </section>
+    </Card>
   );
 }

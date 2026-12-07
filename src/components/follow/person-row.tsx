@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { profileInitials } from "@/app/_profile/initials";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
 
 export type PersonRowPerson = {
   handle: string;
@@ -27,7 +28,7 @@ export function PersonRow({
 }) {
   const name = person.displayName ?? `@${person.handle}`;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-card bg-surface shadow-card p-3">
+    <Card render={<li />} className="flex flex-wrap items-center gap-3">
       <Link
         href={`/@${person.handle}`}
         className="flex min-w-0 flex-1 items-center gap-3"
@@ -46,6 +47,6 @@ export function PersonRow({
         </span>
       </Link>
       {children ? <div className="flex gap-2">{children}</div> : null}
-    </li>
+    </Card>
   );
 }
