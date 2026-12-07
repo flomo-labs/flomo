@@ -132,6 +132,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
               posterPath={item.posterPath}
               posterAlt={tTitle("poster", { title: item.title })}
               title={item.title}
+              year={item.releaseDate?.slice(0, 4)}
             />
           </li>
         ))}

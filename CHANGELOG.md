@@ -9,6 +9,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Adicionado
 
 - Seguintes: o próximo item a assistir (primeiro da fila) ganha o destaque em degradê do acento, e os demais seguem como cartões preenchidos, nos dois temas (#551).
+- Descobrir: os pôsteres das prateleiras e da grade mostram o ano de lançamento abaixo do título (#550).
 - Sombra dos cartões no tema claro mais fina (só uma linha de contorno, sem o halo largo), e as seções de Configurações passam a usar o componente de cartão (#566, #541).
 - O nome "Flomo" no cabeçalho e na landing passa a usar a fonte da marca, Archivo Expanded ExtraBold (#556).
 - Estado vazio (biblioteca, Seguintes, busca, Descobrir, comentários, listas de pessoas e prévia do perfil) deixa de ter borda tracejada e passa a ser um cartão preenchido, nos dois temas (#613).
