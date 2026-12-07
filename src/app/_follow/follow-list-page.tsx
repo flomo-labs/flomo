@@ -36,9 +36,7 @@ export async function FollowListPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={
-          <BackLink fallbackHref={profilePath(profile.handle)} variant="icon" />
-        }
+        back={<BackLink fallbackHref={profilePath(profile.handle)} />}
         title={tf(kind === "followers" ? "followersTitle" : "followingTitle")}
       />
       {list === null ? (

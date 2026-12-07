@@ -48,7 +48,7 @@ export function SettingsShell({
             </div>
             {isIndex ? null : (
               <div className="md:hidden">
-                <BackLink fallbackHref={SETTINGS_INDEX_PATH} variant="icon" />
+                <BackLink fallbackHref={SETTINGS_INDEX_PATH} />
               </div>
             )}
           </>

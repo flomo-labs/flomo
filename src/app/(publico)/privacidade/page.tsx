@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 export default function PrivacidadePage() {
   return (
     <>
-      <BackLink />
       <Prose>
         <PageHeader
+          back={<BackLink fallbackHref="/" />}
           title="Política de privacidade"
           description={`Última atualização: ${LEGAL_UPDATED_AT}`}
         />

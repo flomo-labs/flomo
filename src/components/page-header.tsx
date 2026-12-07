@@ -18,7 +18,7 @@ export function PageHeader({
   // Ação à direita (botão, menu). Quando não cabe na linha, desce e continua
   // alinhada à direita, sem estourar a tela em 320 px.
   action?: ReactNode;
-  // Voltar à esquerda do título (`BackLink variant="icon"`).
+  // Voltar à esquerda do título (`BackLink`).
   back?: ReactNode;
   className?: string;
 }) {

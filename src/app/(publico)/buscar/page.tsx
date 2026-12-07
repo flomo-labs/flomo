@@ -58,7 +58,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   return (
     <>
       <header className="flex items-center gap-3">
-        <BackLink fallbackHref="/descobrir" variant="icon" />
+        <BackLink fallbackHref="/descobrir" />
         <SearchHeading />
       </header>
       <Suspense

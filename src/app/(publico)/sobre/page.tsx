@@ -14,9 +14,11 @@ export const metadata: Metadata = {
 export default function SobrePage() {
   return (
     <>
-      <BackLink />
       <Prose>
-        <PageHeader title="Sobre o Flomo" />
+        <PageHeader
+          back={<BackLink fallbackHref="/" />}
+          title="Sobre o Flomo"
+        />
         <div className="flex flex-col gap-3">
           <p>
             O Flomo é um lugar para acompanhar filmes e séries, saber qual é o
