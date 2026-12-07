@@ -13,6 +13,7 @@ import {
 } from "@/contracts/import";
 import {
   commitImport,
+  dropEpisodePending,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -197,6 +198,7 @@ export async function applyImportBatch(
     true,
   );
   if (!prepared.ok) return prepared;
+  const noEpisodes = dropEpisodePending(prepared.value.pending);
   const result = await withUser(user.claims, (tx) =>
     commitImport(
       importDeps(tx),
@@ -206,8 +208,8 @@ export async function applyImportBatch(
         source: parsed.data.source,
         fileFormat: parsed.data.fileFormat,
         prepared: prepared.value.prepared,
-        pending: [...split.value.pending, ...prepared.value.pending],
-        skipped: split.value.skipped,
+        pending: [...split.value.pending, ...noEpisodes.pending],
+        skipped: split.value.skipped + noEpisodes.dropped,
       },
     ),
   );

@@ -77,7 +77,7 @@ const refOf = (r: Resolved): CatalogRef =>
 
 // Pendência a partir do que o arquivo dizia, para confirmar depois sem perder
 // data nem nota.
-function pendingFrom(
+export function pendingFrom(
   r: Resolved,
   reason: "no_match" | "ambiguous",
   match: Extract<ImportMatch, { status: "unmatched" }> | null,
@@ -214,6 +214,17 @@ export function splitEntries(
     }
   }
   return ok(out);
+}
+
+// Episódio que o catálogo não tem (ex.: especial T0:E55 do Bingers) não vai
+// para a fila: a única opção de candidato seria a série inteira, e confirmar
+// casaria um episódio com a série. Conta como ignorado.
+export function dropEpisodePending(pending: readonly NewImportPending[]): {
+  pending: NewImportPending[];
+  dropped: number;
+} {
+  const kept = pending.filter((p) => p.kind !== "episode");
+  return { pending: kept, dropped: pending.length - kept.length };
 }
 
 const FETCH_CONCURRENCY = 5;
@@ -386,8 +397,8 @@ export async function previewImport(
   return {
     imported: plan.imported,
     merged: mergedOf(plan.conflicts),
-    ignored: skipped,
-    unmatched: pendingCount + missing.length,
+    ignored: skipped + missing.length,
+    unmatched: pendingCount,
     conflicts: plan.conflicts,
   };
 }
@@ -447,8 +458,13 @@ export async function commitImport(
   const plan = planImport(targets, snapshot, batchId);
 
   const pending: NewImportPending[] = [...params.pending];
-  for (const m of missing) pending.push(pendingFrom(m, "no_match", null));
-  if (params.recordPending === false && pending.length > 0) {
+  // Ao confirmar uma pendência, o episódio que falta ainda avisa a pessoa; no
+  // lote, ele conta como ignorado (nunca vira pendência da série).
+  const confirming = params.recordPending === false;
+  if (confirming) {
+    for (const m of missing) pending.push(pendingFrom(m, "no_match", null));
+  }
+  if (confirming && pending.length > 0) {
     return fail("NOT_FOUND", "O item ainda não existe no catálogo.");
   }
 
@@ -487,7 +503,7 @@ export async function commitImport(
   const counts: ImportCounts = {
     imported: plan.imported,
     merged: mergedOf(plan.conflicts),
-    ignored: params.skipped,
+    ignored: params.skipped + (confirming ? 0 : missing.length),
     unmatched: pending.length,
   };
   await deps.imports.addBatchCounts(user.id, batchId, counts);
