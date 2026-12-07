@@ -70,19 +70,13 @@ export function UserMenu({
         aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
         className={cn(
           "relative grid size-control-lg place-items-center rounded-full outline-none transition-colors duration-fast after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:flex md:h-control-lg md:w-auto md:items-center md:gap-2",
-          profileHref && "lg:pr-3.5",
+          profileHref && "lg:pl-3.5",
           onProfile
             ? "bg-nav-active text-accent-text"
             : "text-muted-foreground hover:text-foreground",
         )}
       >
-        <span className="relative">
-          <Avatar className="size-control-lg!">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          {hasPending ? <NotificationDot /> : null}
-        </span>
-        {/* Nome de usuário ao lado da foto só de lg em diante (#627). */}
+        {/* Nome de usuário à esquerda da foto, só de lg em diante (#627). */}
         {profileHref ? (
           <span
             className={cn(
@@ -93,6 +87,12 @@ export function UserMenu({
             {label}
           </span>
         ) : null}
+        <span className="relative">
+          <Avatar className="size-control-lg!">
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          {hasPending ? <NotificationDot /> : null}
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
