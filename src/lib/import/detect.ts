@@ -1,4 +1,5 @@
 import type { ImportItem } from "@/contracts/import";
+import { detectBingersFiles, parseBingers } from "@/domain/import/bingers";
 import { parseLetterboxd } from "@/domain/import/letterboxd";
 import { parseSuiteTv } from "@/domain/import/suitetv";
 import { parseTvTimeExtension } from "@/domain/import/tvtime-extension";
@@ -9,7 +10,7 @@ import { parseTvTimeOfficial } from "@/domain/import/tvtime-official";
 // arquivos úteis (nome sem pasta, em minúsculas) e devolve a origem, o formato
 // e os itens normalizados. Roda no navegador: o arquivo bruto nunca sai de lá.
 
-export type ImportSourceId = "tvtime" | "letterboxd" | "suitetv";
+export type ImportSourceId = "tvtime" | "letterboxd" | "suitetv" | "bingers";
 
 // Mesmo nome gravado no lote (`fileFormat`) e usado no histórico.
 export type ImportFormat =
@@ -17,7 +18,8 @@ export type ImportFormat =
   | "tvtime_json3"
   | "tvtime_json2"
   | "letterboxd"
-  | "suitetv";
+  | "suitetv"
+  | "bingers";
 
 export type ImportTexts = Readonly<Record<string, string>>;
 
@@ -35,6 +37,8 @@ export const WANTED_FILES = [
   "diary.csv",
   "ratings.csv",
   "watchlist.csv",
+  "library.csv",
+  "watches.csv",
 ] as const;
 
 export type ImportErrorKind = "unknown_format" | "empty" | "invalid";
@@ -118,11 +122,30 @@ export function detectImport(texts: ImportTexts, now: Date): DetectedImport {
   return found;
 }
 
+function isBingersRatings(text: string): boolean {
+  const first = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
+  return first.includes("favorite_character");
+}
+
 function skippedOf(stats: Record<string, number>): number {
   return Object.values(stats).reduce((a, b) => a + b, 0);
 }
 
 function parseKnown(texts: ImportTexts, now: Date): DetectedImport | null {
+  // Bingers primeiro: reconhece pelas colunas, porque `ratings.csv` também é
+  // nome de arquivo do Letterboxd.
+  const bingers = detectBingersFiles(texts);
+  if (bingers) {
+    const r = parseBingers({ ...bingers, now });
+    return {
+      source: "bingers",
+      format: "bingers",
+      items: r.items,
+      skipped: skippedOf(r.stats),
+    };
+  }
+  // Só as notas do Bingers, sem biblioteca nem vistos: não é Letterboxd.
+  if (Object.values(texts).some(isBingersRatings)) return null;
   if (has(texts, "shows.ndjson", "movies.ndjson")) {
     const r = parseSuiteTv({
       showsNdjson: texts["shows.ndjson"],
