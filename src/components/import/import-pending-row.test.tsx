@@ -151,4 +151,27 @@ describe("ImportPendingRow", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ignorar" }));
     expect(onIgnore).toHaveBeenCalled();
   });
+
+  it("episódios da mesma série aparecem numa linha só, com a contagem", () => {
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending({
+            kind: "episode",
+            rawTitle: "Black Mirror",
+            seasonNumber: 1,
+            episodeNumber: 2,
+            candidates: [],
+            preselected: null,
+          })}
+          count={12}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+          onSearch={async () => null}
+        />
+      </ul>,
+    );
+    expect(screen.getByText("Black Mirror (12 episódios)")).toBeTruthy();
+  });
 });

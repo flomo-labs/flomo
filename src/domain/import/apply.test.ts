@@ -4,6 +4,8 @@ import { fakeDeps } from "../catalog/test-fakes";
 import type { LibraryRepository } from "../library/ports";
 import {
   commitImport,
+  confirmPendingGroup,
+  episodeGroupOf,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -498,5 +500,76 @@ describe("pendências", () => {
       watchedAt: "2020-01-01T12:00:00.000Z",
       year: 2010,
     });
+  });
+});
+
+describe("confirmar a série do arquivo de uma vez", () => {
+  const epRow = (id: string, over: Partial<ImportPendingRow> = {}) =>
+    ({
+      id,
+      batchId: "b1",
+      kind: "episode",
+      rawTitle: "Game of Thrones",
+      year: null,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      reason: "no_match",
+      resolution: "pending",
+      watchedAt: null,
+      watchedAtPrecision: null,
+      ratingHalfStars: null,
+      watched: null,
+      watchlist: null,
+      seriesState: null,
+      candidates: [],
+      preselected: null,
+      ...over,
+    }) as ImportPendingRow;
+
+  it("junta só os episódios abertos da mesma série do arquivo", () => {
+    const a = epRow("a");
+    const open = [
+      a,
+      epRow("b", { episodeNumber: 2 }),
+      epRow("c", { rawTitle: "Outra" }),
+      epRow("d", { kind: "movie" }),
+    ];
+    expect(episodeGroupOf(a, open).map((r) => r.id)).toEqual(["a", "b"]);
+    expect(episodeGroupOf(open[3], open)).toEqual([open[3]]);
+  });
+
+  it("grava o que o título tem e ignora o que ele não tem", async () => {
+    const { repo, calls } = fakeImports({
+      findEpisodeIds: vi.fn(async () => new Map([["1:1", "ep-1"]])),
+    });
+    const rows = [epRow("a"), epRow("b", { episodeNumber: 2 })];
+    const r = await confirmPendingGroup(deps(repo), USER, {
+      batch: batchRow(),
+      rows,
+      prepared: [prepared(), prepared({ number: 2 })],
+    });
+    expect(r.ok && r.value).toEqual({ confirmed: 1, ignored: 1 });
+    expect(calls.progress).toHaveLength(1);
+    expect(repo.setPendingResolution).toHaveBeenCalledWith(
+      "u1",
+      "a",
+      "confirmed",
+    );
+    expect(repo.setPendingResolution).toHaveBeenCalledWith(
+      "u1",
+      "b",
+      "ignored",
+    );
+  });
+
+  it("recusa grupo sem título no catálogo", async () => {
+    const { repo } = fakeImports();
+    const r = await confirmPendingGroup(deps(repo), USER, {
+      batch: batchRow(),
+      rows: [epRow("a")],
+      prepared: [prepared({ titleId: null })],
+    });
+    expect(!r.ok && r.error.code).toBe("NOT_FOUND");
+    expect(repo.setPendingResolution).not.toHaveBeenCalled();
   });
 });

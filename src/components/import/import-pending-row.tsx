@@ -11,8 +11,11 @@ import type { ImportPendingRow as PendingData } from "@/domain/import/ports";
 
 const refKey = (r: CatalogRef) => `${r.mediaType}:${r.externalId}`;
 
-function describe(p: PendingData): string {
+function describe(p: PendingData, count: number): string {
   const year = p.year ? ` (${p.year})` : "";
+  if (p.kind === "episode" && count > 1) {
+    return `${p.rawTitle} (${count} episódios)`;
+  }
   if (p.kind === "episode" && p.seasonNumber !== null) {
     return `${p.rawTitle} T${p.seasonNumber}:E${p.episodeNumber ?? "?"}`;
   }
@@ -28,12 +31,15 @@ export type SearchedTitle = PendingData["candidates"][number];
 
 export function ImportPendingRow({
   pending,
+  count = 1,
   busy,
   onConfirm,
   onIgnore,
   onSearch,
 }: {
   pending: PendingData;
+  // Episódios da mesma série do arquivo resolvidos juntos (esta linha vale por todos).
+  count?: number;
   busy: boolean;
   // `other`: o título veio da busca, não dos candidatos.
   onConfirm: (ref: CatalogRef, other: boolean) => void;
@@ -69,9 +75,9 @@ export function ImportPendingRow({
     <li className="flex flex-col gap-3 py-4">
       <div className="flex flex-col gap-0.5">
         <p className="text-xs text-muted-foreground">
-          {KIND_LABEL[pending.kind]} do arquivo
+          {count > 1 ? "Episódios" : KIND_LABEL[pending.kind]} do arquivo
         </p>
-        <p className="font-medium break-words">{describe(pending)}</p>
+        <p className="font-medium break-words">{describe(pending, count)}</p>
       </div>
       {shown.length > 0 ? (
         <RadioGroup
