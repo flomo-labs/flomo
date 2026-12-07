@@ -13,8 +13,8 @@ import { Icon } from "@/components/icon";
 import { searchHref } from "@/lib/search-url";
 
 const FIELD_ID = "mobile-search-q";
-// Duração da abertura (--duration-slow): a página de baixo só some depois dela.
-const REVEAL_MS = 350;
+// Duração da abertura (450ms em globals.css): a página de baixo só some depois dela.
+const REVEAL_MS = 450;
 
 // Lupa do cabeçalho do celular + a busca em tela cheia (#601).
 // - O foco do campo acontece dentro do toque (flushSync + focus): no iOS o
@@ -23,7 +23,7 @@ const REVEAL_MS = 350;
 //   fechar só a busca. O X desfaz essa entrada (history.back); escolher uma
 //   sugestão a substitui (router.replace), então o voltar seguinte leva à
 //   tela de onde a pessoa saiu.
-// - A tela cheia abre como um círculo que cresce a partir da lupa (CSS,
+// - A tela cheia abre crescendo a partir da pílula do cabeçalho (CSS,
 //   `animate-search-reveal`); o fechar é instantâneo.
 // - A tela cheia vai para o body (portal): a pílula do cabeçalho e a
 //   navegação flutuante têm camadas próprias e ficariam por cima.
@@ -42,13 +42,25 @@ export function MobileSearchTrigger({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  // Centro da lupa, de onde a tela cheia cresce.
-  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
+  // Retângulo da pílula do cabeçalho (distâncias às bordas da janela), de onde
+  // a tela cheia cresce.
+  const [origin, setOrigin] = useState<{
+    t: number;
+    r: number;
+    b: number;
+    l: number;
+  } | null>(null);
   const pushed = useRef(false);
 
   function show(event: React.MouseEvent<HTMLButtonElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    setOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    const pill = event.currentTarget.parentElement ?? event.currentTarget;
+    const rect = pill.getBoundingClientRect();
+    setOrigin({
+      t: rect.top,
+      r: window.innerWidth - rect.right,
+      b: window.innerHeight - rect.bottom,
+      l: rect.left,
+    });
     // O estado novo do history é ignorado pelo Next (a URL não muda).
     window.history.pushState(null, "");
     pushed.current = true;
@@ -95,8 +107,10 @@ export function MobileSearchTrigger({
               style={
                 origin
                   ? ({
-                      "--reveal-x": `${origin.x}px`,
-                      "--reveal-y": `${origin.y}px`,
+                      "--reveal-t": `${origin.t}px`,
+                      "--reveal-r": `${origin.r}px`,
+                      "--reveal-b": `${origin.b}px`,
+                      "--reveal-l": `${origin.l}px`,
                     } as React.CSSProperties)
                   : undefined
               }

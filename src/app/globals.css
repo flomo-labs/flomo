@@ -474,21 +474,38 @@ body:has([data-landing]) > footer {
   animation: confirm-pop var(--duration-base) var(--ease-spring) both;
 }
 
-/* Abertura da busca em tela cheia no celular (#601): a tela cresce como um
-   círculo a partir da lupa (`--reveal-x/y`, em px, definidos no componente).
-   Só `clip-path`, uma vez ao abrir. Com "reduzir movimento" a regra global no
-   fim do arquivo a torna instantânea. */
+/* Abertura da busca em tela cheia no celular (#601): a tela cresce a partir
+   da pílula do cabeçalho (retângulo de cantos redondos, `--reveal-t/r/b/l` em
+   px, definidos no componente) até ocupar tudo, e o conteúdo (campo e lista)
+   aparece em seguida. Só `clip-path` e `opacity`, uma vez ao abrir. Com
+   "reduzir movimento" a regra global no fim do arquivo a torna instantânea. */
 @keyframes search-reveal {
   from {
-    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+    clip-path: inset(
+      var(--reveal-t, 0) var(--reveal-r, 0) var(--reveal-b, 100%)
+        var(--reveal-l, 0) round 25px
+    );
   }
   to {
-    clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0));
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+@keyframes search-reveal-content {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
 .animate-search-reveal {
-  animation: search-reveal var(--duration-slow) var(--ease-standard) both;
+  animation: search-reveal 450ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.animate-search-reveal > * > * {
+  animation: search-reveal-content var(--duration-base) ease-out 150ms both;
 }
 
 /* Onda do mosaico da landing: cada pôster sobe e desce no mesmo ritmo, com
