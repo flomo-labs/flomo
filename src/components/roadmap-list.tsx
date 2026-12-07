@@ -15,12 +15,12 @@ const TONE: Record<RoadmapStatus, { fill: string; line: string }> = {
     line: "before:bg-primary",
   },
   planned: {
-    fill: "bg-primary/45 text-foreground",
-    line: "before:bg-primary/45",
+    fill: "bg-primary/50 text-foreground",
+    line: "before:bg-primary/50",
   },
   exploring: {
-    fill: "bg-primary/15 text-foreground",
-    line: "before:bg-primary/15",
+    fill: "bg-primary/12 text-foreground",
+    line: "before:bg-primary/12",
   },
 };
 
