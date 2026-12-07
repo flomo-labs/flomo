@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 export default function TermosPage() {
   return (
     <>
-      <BackLink />
       <Prose>
         <PageHeader
+          back={<BackLink fallbackHref="/" />}
           title="Termos de uso"
           description={`Última atualização: ${LEGAL_UPDATED_AT}`}
         />

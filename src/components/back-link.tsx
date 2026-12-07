@@ -3,7 +3,6 @@
 import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 
 // Navigation API (`window.navigation`), ainda fora dos tipos do TypeScript.
@@ -22,15 +21,9 @@ function canGoBackInApp(): boolean {
 // do app; sem tela anterior do app (link aberto direto, aba nova, vindo de
 // outro site, ou navegador sem a Navigation API), leva ao `fallbackHref`,
 // a tela-pai de quem usa. É um link de verdade: funciona sem JavaScript, que
-// só troca o clique por "voltar".
-export function BackLink({
-  fallbackHref = "/",
-  variant = "text",
-}: {
-  fallbackHref?: string;
-  // "icon": círculo só com a seta, para ficar na linha do título (#320).
-  variant?: "text" | "icon";
-}) {
+// só troca o clique por "voltar". Sempre em ícone (círculo só com a seta),
+// na linha do título (#320, #573).
+export function BackLink({ fallbackHref = "/" }: { fallbackHref?: string }) {
   const router = useRouter();
   const onClick = (event: React.MouseEvent) => {
     if (canGoBackInApp()) {
@@ -38,33 +31,15 @@ export function BackLink({
       router.back();
     }
   };
-  if (variant === "icon") {
-    return (
-      <IconButton
-        className="shrink-0"
-        aria-label="Voltar"
-        render={<Link href={fallbackHref} />}
-        nativeButton={false}
-        onClick={onClick}
-      >
-        <Icon
-          name="chevronForward"
-          className="-translate-x-[0.5px] rotate-180"
-        />
-      </IconButton>
-    );
-  }
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="self-start"
+    <IconButton
+      className="shrink-0"
+      aria-label="Voltar"
       render={<Link href={fallbackHref} />}
       nativeButton={false}
       onClick={onClick}
     >
-      <Icon name="arrowBack" data-icon="inline-start" />
-      Voltar
-    </Button>
+      <Icon name="chevronForward" className="-translate-x-[0.5px] rotate-180" />
+    </IconButton>
   );
 }

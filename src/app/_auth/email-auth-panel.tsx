@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import {
+  useActionState,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { PageHeader } from "@/components/page-header";
 import { passwordsMatch, type AuthMode } from "./auth-mode";
 import { GoogleButton } from "@/components/google-button";
 import { Icon } from "@/components/icon";
@@ -58,10 +64,13 @@ export function EmailAuthPanel({
   next,
   googleError,
   initialMode = "signIn",
+  back,
 }: {
   next: string;
   googleError?: string;
   initialMode?: Mode;
+  // Voltar em ícone, na linha do título.
+  back?: ReactNode;
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
@@ -82,8 +91,8 @@ export function EmailAuthPanel({
   if (signUpState.confirmationSent && dismissed !== signUpState) {
     return (
       <div className="flex flex-col items-start gap-3" role="status">
+        <PageHeader back={back} title="Confira seu e-mail" />
         <Icon name="mail" className="size-8 text-accent-text" />
-        <h1 className="text-page-title">Confira seu e-mail</h1>
         <p className="text-sm text-muted-foreground break-words">
           Se <strong className="font-semibold">{email}</strong> puder ser usado,
           enviamos um link para ativar a conta. Abra o link para continuar.
@@ -119,7 +128,7 @@ export function EmailAuthPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-page-title">{TITLES[mode]}</h1>
+      <PageHeader back={back} title={TITLES[mode]} />
       <SegmentedControl
         value={mode}
         onChange={(next) => {

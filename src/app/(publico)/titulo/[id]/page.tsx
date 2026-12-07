@@ -73,7 +73,6 @@ export default function TitlePage({
 }: PageProps<"/titulo/[id]">) {
   return (
     <>
-      <BackLink fallbackHref="/descobrir" />
       <Suspense
         fallback={
           <LoadingRegion>
@@ -121,7 +120,12 @@ async function TitleContent({
           className="w-24 shrink-0 sm:w-44"
         />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-          <h1 className="text-page-title break-words">{title.title}</h1>
+          <div className="flex w-full items-start gap-3">
+            <BackLink fallbackHref="/descobrir" />
+            <h1 className="text-page-title min-w-0 flex-1 break-words">
+              {title.title}
+            </h1>
+          </div>
           {title.originalTitle !== title.title ? (
             <p className="text-sm text-muted-foreground italic break-words">
               {t("Title.originalTitle", { title: title.originalTitle })}

@@ -15,7 +15,7 @@ export default function ConfiguracoesLayout({
       <SettingsShell
         groups={visibleGroups()}
         backToProfile={
-          <Suspense fallback={<BackLink variant="icon" />}>
+          <Suspense fallback={<BackLink />}>
             <BackToProfile />
           </Suspense>
         }
@@ -47,5 +47,5 @@ async function BackToProfile() {
     profile && !isProvisionalHandle(profile.handle)
       ? profilePath(profile.handle)
       : "/";
-  return <BackLink fallbackHref={href} variant="icon" />;
+  return <BackLink fallbackHref={href} />;
 }

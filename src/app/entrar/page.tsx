@@ -21,7 +21,6 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <main className="mx-auto flex flex-1 w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <BackLink />
       <Suspense
         fallback={
           <LoadingRegion>
@@ -56,6 +55,7 @@ async function LoginForm({
         next={next}
         googleError={error}
         initialMode={authModeFromParam(params.modo)}
+        back={<BackLink />}
       />
       <p className="text-xs text-muted-foreground">
         Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e

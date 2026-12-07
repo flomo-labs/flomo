@@ -15,8 +15,8 @@ export default function EmBrevePage() {
   return (
     <>
       <MarkRoadmapSeen />
-      <BackLink />
       <PageHeader
+        back={<BackLink fallbackHref="/" />}
         title={ROADMAP_TITLE}
         description="O que está planejado, na ordem aproximada em que deve chegar. Itens “planejados” já têm lugar no nosso caminho; os “em estudo” ainda podem mudar ou não sair."
       />

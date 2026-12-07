@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field-error";
@@ -20,7 +21,7 @@ const ERRORS = {
 
 // Pedir o link para redefinir a senha (#288). Depois do pedido, a tela é
 // sempre a mesma, exista conta com o e-mail ou não.
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
   const [email, setEmail] = useState("");
   const [state, action, pending] = useActionState<
     PasswordResetRequestState,
@@ -30,8 +31,8 @@ export function ForgotPasswordForm() {
   if (state.sent) {
     return (
       <div className="flex flex-col items-start gap-3" role="status">
+        <PageHeader back={back} title="Confira seu e-mail" />
         <Icon name="mail" className="size-8 text-accent-text" />
-        <h1 className="text-page-title">Confira seu e-mail</h1>
         <p className="text-sm text-muted-foreground break-words">
           Se <strong className="font-semibold">{email}</strong> tiver uma conta,
           enviamos um link para redefinir a senha. Abra o link no mesmo
@@ -50,7 +51,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-page-title">Esqueceu a senha?</h1>
+      <PageHeader back={back} title="Esqueceu a senha?" />
       <p className="text-sm text-muted-foreground">
         Digite o e-mail da sua conta e enviamos um link para criar uma senha
         nova.
