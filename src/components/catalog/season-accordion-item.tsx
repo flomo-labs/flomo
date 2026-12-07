@@ -40,7 +40,9 @@ export function SeasonAccordionItem({
           // episódios da temporada passa: o botão de marcar e o menu ficam à mão.
           // Raio = o do cartão menos a borda de 1px, para não esconder a borda
           // nos cantos, e arredondado embaixo também (ele encosta nos episódios).
-          open && "sticky top-16 z-sticky rounded-card bg-surface",
+          // Fundo opaco, borda e sombra de elevação o separam do que rola atrás.
+          open &&
+            "sticky top-16 z-sticky rounded-card border border-border bg-surface shadow-elevation-2",
         )}
       >
         {/* Chevron no meio da altura do cabeçalho (como no mockup); o botão
