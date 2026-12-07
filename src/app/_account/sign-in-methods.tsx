@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { GoogleButton } from "@/components/google-button";
 import { GoogleLogo } from "@/components/google-logo";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -68,40 +69,42 @@ export function SignInMethods({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <Row
-        name="E-mail e senha"
-        status={hasEmail ? "Vinculado" : "Não vinculado"}
-      >
-        {hasEmail ? <ChangePasswordDialog /> : <AddEmailPasswordDialog />}
-      </Row>
-      <Row
-        name="Google"
-        icon={<GoogleLogo />}
-        status={hasGoogle ? "Vinculado" : "Não vinculado"}
-      >
-        {hasGoogle ? (
-          <form action={unlinkAction}>
-            {isLast ? (
-              <Tooltip>
-                <TooltipTrigger render={<span tabIndex={0} />}>
-                  {unlinkButton}
-                </TooltipTrigger>
-                <TooltipContent>
-                  Você precisa de pelo menos uma forma de entrar
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              unlinkButton
-            )}
-          </form>
-        ) : (
-          <form action={linkGoogle}>
-            <GoogleButton className="h-control-sm text-xs pointer-coarse:h-touch">
-              Vincular conta do Google
-            </GoogleButton>
-          </form>
-        )}
-      </Row>
+      <SettingsRows>
+        <Row
+          name="E-mail e senha"
+          status={hasEmail ? "Vinculado" : "Não vinculado"}
+        >
+          {hasEmail ? <ChangePasswordDialog /> : <AddEmailPasswordDialog />}
+        </Row>
+        <Row
+          name="Google"
+          icon={<GoogleLogo />}
+          status={hasGoogle ? "Vinculado" : "Não vinculado"}
+        >
+          {hasGoogle ? (
+            <form action={unlinkAction}>
+              {isLast ? (
+                <Tooltip>
+                  <TooltipTrigger render={<span tabIndex={0} />}>
+                    {unlinkButton}
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Você precisa de pelo menos uma forma de entrar
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                unlinkButton
+              )}
+            </form>
+          ) : (
+            <form action={linkGoogle}>
+              <GoogleButton className="h-control-sm text-xs pointer-coarse:h-touch">
+                Vincular conta do Google
+              </GoogleButton>
+            </form>
+          )}
+        </Row>
+      </SettingsRows>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -123,7 +126,7 @@ function Row({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3">
+    <SettingsRow className="flex-nowrap">
       <div className="flex min-w-0 items-center gap-3">
         {icon}
         <div className="flex min-w-0 flex-col">
@@ -132,6 +135,6 @@ function Row({
         </div>
       </div>
       {children}
-    </div>
+    </SettingsRow>
   );
 }

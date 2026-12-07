@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { revokeAccess } from "@/app/_early-access/actions";
 import type { ProfileSummary } from "@/domain/early-access/ports";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
 import { PersonIdentity } from "./person-identity";
 import { fill, personName, type AdminLabels } from "./labels";
@@ -37,14 +38,11 @@ export function MemberList({
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <SettingsRows>
       {members.map((member) => {
         const name = personName(member, labels);
         return (
-          <li
-            key={member.userId}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
-          >
+          <SettingsRow key={member.userId}>
             <PersonIdentity profile={member.profile} fallbackName={name}>
               <span className="text-sm text-muted-foreground">
                 {sourceLabel[member.source]}
@@ -64,9 +62,9 @@ export function MemberList({
             >
               {labels.revoke}
             </Button>
-          </li>
+          </SettingsRow>
         );
       })}
-    </ul>
+    </SettingsRows>
   );
 }
