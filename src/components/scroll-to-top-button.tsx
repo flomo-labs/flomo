@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
 // Quanto rolar (px) antes de o botão aparecer: mais de uma tela e meia.
@@ -21,8 +22,10 @@ export function ScrollToTopButton({ label }: { label: string }) {
   }, []);
 
   return (
-    <button
+    <IconButton
       type="button"
+      tone="translucent"
+      size="touch"
       aria-label={label}
       title={label}
       tabIndex={visible ? 0 : -1}
@@ -37,11 +40,11 @@ export function ScrollToTopButton({ label }: { label: string }) {
         })
       }
       className={cn(
-        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav grid size-touch place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-elevation-1 backdrop-blur transition-opacity duration-base outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none md:right-6 md:bottom-6",
+        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
-      <Icon name="arrowUp" className="size-5" />
-    </button>
+      <Icon name="arrowUp" />
+    </IconButton>
   );
 }

@@ -1,0 +1,64 @@
+import type { ComponentProps } from "react";
+import { cva } from "class-variance-authority";
+import { Button } from "@/components/ui/button";
+
+// Fundo e contorno de cada estilo. O contorno de `filled` vai num pseudo
+// elemento (como no `Avatar`) para não mexer no tamanho do botão.
+const toneClass = {
+  // Preenchido: superfície elevada, para telas comuns (voltar, mais).
+  filled:
+    "relative bg-muted hover:bg-muted/80 after:absolute after:inset-0 after:rounded-full after:border after:border-border",
+  // Translúcido: sobre conteúdo que rola (rolar ao topo, fechar a busca).
+  translucent:
+    "border-border bg-nav-surface shadow-elevation-1 hover:bg-surface-raised!",
+} as const;
+
+// Ícone: 16px no mouse, 20px no toque (alvo de 44px).
+const iconSizeClass =
+  "[&_svg:not([class*='size-'])]:size-4 pointer-coarse:[&_svg:not([class*='size-'])]:size-5";
+
+const sizeMap = {
+  // 36px, 44px no toque.
+  default: "icon",
+  // 32px, 44px no toque.
+  sm: "icon-sm",
+  // 40px, 44px no toque.
+  lg: "icon-lg",
+  // Sempre 44px (botão flutuante).
+  touch: "icon-touch",
+} as const;
+
+export const iconButtonVariants = cva(iconSizeClass, {
+  variants: { tone: toneClass },
+  defaultVariants: { tone: "filled" },
+});
+
+type IconButtonProps = Omit<
+  ComponentProps<typeof Button>,
+  "variant" | "size" | "aria-label"
+> & {
+  // Obrigatório: o botão não tem texto visível.
+  "aria-label": string;
+  tone?: keyof typeof toneClass;
+  size?: keyof typeof sizeMap;
+};
+
+// Botão circular só com ícone (voltar, rolar ao topo, fechar a busca).
+// O ícone vem como filho (`<Icon />`) e herda o tamanho (16/20px).
+function IconButton({
+  tone = "filled",
+  size = "default",
+  className,
+  ...props
+}: IconButtonProps) {
+  return (
+    <Button
+      variant={tone === "filled" ? "secondary" : "ghost"}
+      size={sizeMap[size]}
+      className={iconButtonVariants({ tone, className })}
+      {...props}
+    />
+  );
+}
+
+export { IconButton };
