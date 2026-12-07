@@ -133,7 +133,7 @@ describe("leitura de episódio no banco", () => {
         episodeId: c.ep.S1E1,
         watchedAt: new Date("2026-01-02T12:00:00Z"),
         watchedAtPrecision: "day",
-        source: "manual",
+        source: "live",
       });
       await tx.insert(ratings).values([
         {
