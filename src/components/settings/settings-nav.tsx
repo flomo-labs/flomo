@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, use } from "react";
-import { Icon } from "@/components/icon";
 import {
   type SettingsGroup,
   visibleSettingsGroups,
 } from "@/components/settings/settings-groups";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 import { cn } from "@/lib/utils";
 
 // Grupos de Configurações (#320). Desktop: coluna à esquerda, item da tela
@@ -58,13 +59,16 @@ function SettingsNavList({
   const router = useRouter();
   return (
     <nav aria-label="Grupos de configurações" className={className}>
-      <ul className="flex flex-col gap-2 md:gap-1">
+      <ListGroup
+        render={<ul />}
+        className="md:flex md:flex-col md:gap-1 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
+      >
         {groups.map((group) => {
           const active = pathname === group.href;
           return (
             <li key={group.href}>
-              <Link
-                href={group.href}
+              <ListRow
+                render={<Link href={group.href} />}
                 aria-current={active ? "page" : undefined}
                 onClick={(event) => {
                   if (
@@ -78,29 +82,21 @@ function SettingsNavList({
                     router.replace(group.href);
                   }
                 }}
+                title={group.label}
+                description={group.description}
+                chevron
+                titleClassName={active ? "md:font-medium" : "md:font-normal"}
+                descriptionClassName="md:hidden"
+                chevronClassName="md:hidden"
                 className={cn(
-                  "flex min-h-touch items-center justify-between gap-3 rounded-card bg-surface shadow-card p-4 transition-colors",
-                  "md:min-h-0 md:rounded-field md:bg-transparent md:shadow-none md:px-3 md:py-2 md:text-sm md:text-muted-foreground md:hover:text-foreground",
-                  active && "md:bg-muted md:font-medium md:text-foreground",
+                  "md:min-h-0 md:rounded-field md:px-3 md:py-2 md:text-sm md:text-muted-foreground md:hover:text-foreground",
+                  active && "md:bg-muted md:text-foreground",
                 )}
-              >
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-medium md:font-[inherit]">
-                    {group.label}
-                  </span>
-                  <span className="text-xs text-muted-foreground md:hidden">
-                    {group.description}
-                  </span>
-                </span>
-                <Icon
-                  name="chevronForward"
-                  className="size-4 text-muted-foreground md:hidden"
-                />
-              </Link>
+              />
             </li>
           );
         })}
-      </ul>
+      </ListGroup>
     </nav>
   );
 }
