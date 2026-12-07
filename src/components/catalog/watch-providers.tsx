@@ -6,6 +6,7 @@ import type {
   WatchProvider,
   WatchProviders as WatchProvidersData,
 } from "@/domain/catalog/types";
+import { textLinkVariants } from "@/components/text-link";
 
 const GROUPS = ["flatrate", "free", "rent", "buy"] as const;
 
@@ -29,7 +30,7 @@ export async function WatchProviders({ titleId }: { titleId: string }) {
           href="https://www.justwatch.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline underline-offset-4"
+          className={textLinkVariants()}
         >
           JustWatch
         </a>

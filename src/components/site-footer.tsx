@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ROADMAP_PATH, ROADMAP_TITLE } from "@/content/roadmap-link";
+import { TextLink } from "@/components/text-link";
 
 export const FOOTER_LINKS = [
   { href: "/sobre", label: "Sobre" },
@@ -16,12 +16,9 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="underline-offset-4 hover:text-foreground hover:underline"
-                >
+                <TextLink href={link.href} variant="standalone">
                   {link.label}
-                </Link>
+                </TextLink>
               </li>
             ))}
           </ul>
@@ -32,10 +29,7 @@ export function SiteFooter() {
           aplicação inteira, não só em /sobre. */}
       <p className="page-container mt-3 text-xs">
         This website uses TMDB and the TMDB APIs but is not endorsed, certified,
-        or otherwise approved by TMDB.{" "}
-        <Link href="/sobre" className="underline underline-offset-4">
-          Sobre
-        </Link>
+        or otherwise approved by TMDB. <TextLink href="/sobre">Sobre</TextLink>
       </p>
     </footer>
   );
