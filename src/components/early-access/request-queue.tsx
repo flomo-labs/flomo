@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { decideRequest } from "@/app/_early-access/actions";
 import type { ProfileSummary } from "@/domain/early-access/ports";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
 import { PersonIdentity } from "./person-identity";
 import { fill, personName, type AdminLabels } from "./labels";
@@ -42,14 +43,11 @@ export function RequestQueue({
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <SettingsRows>
       {requests.map((item) => {
         const name = personName(item, labels);
         return (
-          <li
-            key={item.userId}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface shadow-card p-3"
-          >
+          <SettingsRow key={item.userId}>
             <PersonIdentity profile={item.profile} fallbackName={name} />
             <span className="flex gap-2">
               <Button
@@ -70,9 +68,9 @@ export function RequestQueue({
                 {labels.deny}
               </Button>
             </span>
-          </li>
+          </SettingsRow>
         );
       })}
-    </ul>
+    </SettingsRows>
   );
 }
