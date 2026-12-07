@@ -286,16 +286,14 @@ describe("commitImport", () => {
     expect(calls.events[0]).toMatchObject({ halfStars: null });
   });
 
-  it("episódio que o catálogo não tem vai para a fila", async () => {
+  it("episódio que o catálogo não tem é ignorado, nunca vira pendência da série", async () => {
     const { repo, calls } = fakeImports({
       findEpisodeIds: vi.fn(async () => new Map()),
     });
     const r = await commitImport(deps(repo), USER, params());
-    expect(r.ok && r.value.unmatched).toBe(1);
-    expect(calls.pending[0]).toMatchObject({
-      reason: "no_match",
-      seasonNumber: 1,
-    });
+    expect(r.ok && r.value.unmatched).toBe(0);
+    expect(r.ok && r.value.ignored).toBe(1);
+    expect(calls.pending).toEqual([]);
     expect(calls.progress).toEqual([]);
   });
 
@@ -360,14 +358,18 @@ describe("lote concluído e pendências sem casamento", () => {
     expect(b.ok).toBe(true);
   });
 
-  it("episódio fora do catálogo vira pendência confirmável (candidato = série casada)", async () => {
-    const { repo, calls } = fakeImports({
-      findEpisodeIds: vi.fn(async () => new Map()),
+  it("episódio de série que o provedor não conhece vai para a fila sem oferecer a série", async () => {
+    const { deps: catalog } = fakeDeps({
+      provider: { fetchTitle: vi.fn(async () => null) },
     });
-    await commitImport(deps(repo), USER, params());
-    expect(calls.pending[0]).toMatchObject({
-      preselected: SHOW,
-      candidates: [{ ref: SHOW, title: "Game of Thrones" }],
+    const split = splitEntries([matchedEp()]);
+    if (!split.ok) throw new Error("x");
+    const r = await prepareTargets(catalog, split.value.resolved, true);
+    expect(r.ok && r.value.pending[0]).toMatchObject({
+      kind: "episode",
+      candidates: [],
+      preselected: null,
+      seasonNumber: 1,
     });
   });
 

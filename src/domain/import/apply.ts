@@ -83,8 +83,10 @@ function pendingFrom(
   reason: "no_match" | "ambiguous",
   match: Extract<ImportMatch, { status: "unmatched" }> | null,
 ): NewImportPending {
-  // Sem resultado de casamento (o catálogo não tinha o título ou o episódio),
-  // o título já casado vira o único candidato: dá para confirmar depois.
+  // Sem resultado de casamento (o catálogo não tinha o título), o título já
+  // casado vira o único candidato. Exceção: episódio nunca oferece a série
+  // como candidato (confirmar casaria o episódio com a série inteira); a fila
+  // fica sem sugestão e a pessoa escolhe a série na busca.
   const candidates = match
     ? match.candidates.map((c) => ({
         ref: c.ref,
@@ -93,11 +95,17 @@ function pendingFrom(
         posterPath: c.posterPath ?? null,
         releaseDate: c.releaseDate,
       }))
-    : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];
+    : r.kind === "episode"
+      ? []
+      : [{ ref: refOf(r), title: r.rawTitle.slice(0, 300), releaseDate: null }];
   const base = {
     reason,
     candidates,
-    preselected: match ? match.preselected : refOf(r),
+    preselected: match
+      ? match.preselected
+      : r.kind === "episode"
+        ? null
+        : refOf(r),
     watchedAt: null as Date | null,
     watchedAtPrecision: null as ImportPendingRow["watchedAtPrecision"],
     ratingHalfStars: null as number | null,
@@ -396,8 +404,8 @@ export async function previewImport(
   return {
     imported: plan.imported,
     merged: mergedOf(plan.conflicts),
-    ignored: skipped,
-    unmatched: pendingCount + missing.length,
+    ignored: skipped + missing.length,
+    unmatched: pendingCount,
     conflicts: plan.conflicts,
   };
 }
@@ -457,8 +465,13 @@ export async function commitImport(
   const plan = planImport(targets, snapshot, batchId);
 
   const pending: NewImportPending[] = [...params.pending];
-  for (const m of missing) pending.push(pendingFrom(m, "no_match", null));
-  if (params.recordPending === false && pending.length > 0) {
+  // Ao confirmar uma pendência, o episódio que falta ainda avisa a pessoa; no
+  // lote, ele conta como ignorado (nunca vira pendência da série).
+  const confirming = params.recordPending === false;
+  if (confirming) {
+    for (const m of missing) pending.push(pendingFrom(m, "no_match", null));
+  }
+  if (confirming && pending.length > 0) {
     return fail("NOT_FOUND", "O item ainda não existe no catálogo.");
   }
 
@@ -569,7 +582,7 @@ export async function commitImport(
   const counts: ImportCounts = {
     imported: plan.imported,
     merged: mergedOf(plan.conflicts),
-    ignored: params.skipped,
+    ignored: params.skipped + (confirming ? 0 : missing.length),
     unmatched: pending.length,
   };
   await deps.imports.addBatchCounts(user.id, batchId, counts);
