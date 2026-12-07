@@ -84,6 +84,10 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     findWatchedEpisodeIds: vi.fn(async () => new Set<string>()),
     findWatchedMovieTitleIds: vi.fn(async () => new Set<string>()),
     findLibraryEntries: vi.fn(async () => new Map()),
+    findWatchedDetails: vi.fn(async () => new Map()),
+    fillEventDate: vi.fn(async () => true),
+    fillProgressDate: vi.fn(async () => true),
+    recordChanges: vi.fn(async () => {}),
     insertLibraryEntries: vi.fn(
       async (_u, _b, rows) => void calls.library.push(...rows),
     ),

@@ -1,7 +1,9 @@
 import type { CatalogRef } from "../catalog/types";
+import type { WatchedItem } from "./plan";
 import type { LibraryStatus, WatchedAtPrecision } from "../library/values";
 import type {
   ImportBatchStatus,
+  ImportChangeField,
   ImportSource,
   ImportUnmatchedKind,
   ImportUnmatchedReason,
@@ -85,6 +87,15 @@ export type ImportPendingRow = {
   preselected: CatalogRef | null;
 };
 
+export type NewImportChange = {
+  field: ImportChangeField;
+  titleId: string;
+  episodeId: string | null;
+  eventId?: string | null;
+  prevValue: string | null;
+  newValue: string | null;
+};
+
 export type NewImportPending = Omit<
   ImportPendingRow,
   "id" | "batchId" | "resolution"
@@ -133,6 +144,14 @@ export interface ImportRepository {
     titleIds: readonly string[],
   ): Promise<Map<string, LibraryEntry>>;
 
+  // O que já está preenchido nos itens vistos (#584), por `ep:<episódio>` ou
+  // `mv:<título>`, para a importação só preencher o que está vazio.
+  findWatchedDetails(
+    userId: string,
+    episodeIds: readonly string[],
+    movieTitleIds: readonly string[],
+  ): Promise<Map<string, WatchedItem>>;
+
   // Escritas. Nunca sobrescrevem: o que já existe fica como está.
   insertLibraryEntries(
     userId: string,
@@ -168,6 +187,25 @@ export interface ImportRepository {
     userId: string,
     rows: readonly NewImportRating[],
   ): Promise<Set<string>>;
+
+  // Preenchem só o que está vazio (`watched_at` nulo) e devolvem se mudaram.
+  fillEventDate(
+    userId: string,
+    eventId: string,
+    watchedAt: Date,
+    precision: WatchedAtPrecision,
+  ): Promise<boolean>;
+  fillProgressDate(
+    userId: string,
+    episodeId: string,
+    watchedAt: Date,
+  ): Promise<boolean>;
+  // Guarda o que o lote mudou em item que já existia, para o desfazer.
+  recordChanges(
+    userId: string,
+    batchId: string,
+    rows: readonly NewImportChange[],
+  ): Promise<void>;
 
   insertPending(
     userId: string,

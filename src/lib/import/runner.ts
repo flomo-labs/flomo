@@ -145,6 +145,9 @@ const ZERO: Preview = {
     titlesAlreadyInLibrary: 0,
     ratingsKept: 0,
     statesKept: 0,
+    datesFilled: 0,
+    ratingsFilled: 0,
+    seriesPromoted: 0,
   },
 };
 
@@ -155,6 +158,9 @@ function addConflicts(a: ImportConflicts, b: ImportConflicts): ImportConflicts {
     titlesAlreadyInLibrary: a.titlesAlreadyInLibrary + b.titlesAlreadyInLibrary,
     ratingsKept: a.ratingsKept + b.ratingsKept,
     statesKept: a.statesKept + b.statesKept,
+    datesFilled: a.datesFilled + b.datesFilled,
+    ratingsFilled: a.ratingsFilled + b.ratingsFilled,
+    seriesPromoted: a.seriesPromoted + b.seriesPromoted,
   };
 }
 
