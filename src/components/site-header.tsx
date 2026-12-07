@@ -33,7 +33,7 @@ export function SiteHeader() {
       />
       <div
         aria-hidden
-        className="absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-black/20 to-transparent md:block"
+        className="absolute inset-x-0 -top-2 -z-10 hidden h-14.5 bg-linear-to-b from-black/30 to-transparent md:block"
       />
       <div className="page-container flex h-16 items-center justify-between gap-4 md:grid md:h-12.5 md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<Logo href="/" />}>
