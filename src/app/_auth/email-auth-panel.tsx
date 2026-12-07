@@ -7,7 +7,8 @@ import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldError } from "@/components/ui/field-error";
+import { FormField } from "@/components/ui/form-field";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import {
@@ -143,64 +144,65 @@ export function EmailAuthPanel({
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="next" value={next} />
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">E-mail</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="senha">Senha</Label>
-          <Input
-            id="senha"
-            name="password"
-            type="password"
-            autoComplete={isSignUp ? "new-password" : "current-password"}
-            required
-            minLength={isSignUp ? 8 : undefined}
-            aria-describedby={isSignUp ? "senha-dica" : undefined}
-            onChange={() => setMismatch(false)}
-          />
-          {isSignUp ? (
-            <p id="senha-dica" className="text-xs text-muted-foreground">
-              Mínimo de 8 caracteres.
-            </p>
-          ) : (
-            <Link
-              href="/esqueci-senha"
-              className="self-start text-xs text-muted-foreground underline underline-offset-4"
-            >
-              Esqueci a senha
-            </Link>
-          )}
-        </div>
-        {isSignUp ? (
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="confirmar-senha">Confirmar senha</Label>
+        <FormField id="email" label="E-mail">
+          {(control) => (
             <Input
-              id="confirmar-senha"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
+              name="email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               required
-              aria-invalid={mismatch || undefined}
-              onChange={() => setMismatch(false)}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              {...control}
             />
-          </div>
+          )}
+        </FormField>
+        <FormField
+          id="senha"
+          label="Senha"
+          hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
+        >
+          {(control) => (
+            <Input
+              name="password"
+              type="password"
+              autoComplete={isSignUp ? "new-password" : "current-password"}
+              required
+              minLength={isSignUp ? 8 : undefined}
+              onChange={() => setMismatch(false)}
+              {...control}
+            />
+          )}
+        </FormField>
+        {!isSignUp ? (
+          <Link
+            href="/esqueci-senha"
+            className="-mt-1 self-start text-xs text-muted-foreground underline underline-offset-4"
+          >
+            Esqueci a senha
+          </Link>
         ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
+        {isSignUp ? (
+          <FormField
+            id="confirmar-senha"
+            label="Confirmar senha"
+            invalid={mismatch}
+          >
+            {(control) => (
+              <Input
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                required
+                onChange={() => setMismatch(false)}
+                {...control}
+              />
+            )}
+          </FormField>
         ) : null}
+        <FieldError>{error}</FieldError>
         <Button type="submit" disabled={pending}>
           {pending
             ? isSignUp
