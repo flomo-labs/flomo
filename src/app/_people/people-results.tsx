@@ -39,7 +39,7 @@ export async function PeopleResults({ query }: { query: string }) {
   return (
     <section
       aria-label={t("title")}
-      className="flex max-w-reading flex-col gap-4"
+      className="flex flex-col gap-4"
     >
       <InfinitePersonList
         key={term}
