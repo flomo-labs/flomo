@@ -7,7 +7,7 @@ import { NavPillLink } from "./nav-pill-link";
 // centralizada. O Perfil fica no menu da foto, então aqui só entram os
 // destinos de conteúdo. Para o visitante, só o Descobrir.
 const PILL_CLASS =
-  "hidden rounded-full border border-border bg-nav-surface p-1 shadow-elevation-1 md:pointer-events-auto md:block";
+  "hidden rounded-full border border-border bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md md:pointer-events-auto md:block";
 
 export function HeaderNav({ items }: { items: NavItem[] }) {
   return (

@@ -59,7 +59,7 @@ export function UserMenu({
         className="grid size-touch place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:size-auto"
       >
         <span className="relative">
-          <Avatar>
+          <Avatar className="md:size-control-lg!">
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           {hasPending ? <NotificationDot /> : null}
