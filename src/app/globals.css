@@ -411,8 +411,9 @@ body:has([data-auth]) > footer {
   );
 }
 
-/* Fundo das telas de conta (PosterBackdrop): os pôsteres surgem de baixo e
-   somem em degradê de vários passos rumo ao topo, sem linha visível. */
+/* Fundo das telas de conta (PosterBackdrop): no desktop os pôsteres surgem de
+   baixo e somem em degradê de vários passos rumo ao topo; no celular surgem do
+   topo e somem rumo a baixo. Sem linha visível. */
 .auth-backdrop {
   mask-image: linear-gradient(
     to bottom,
@@ -422,6 +423,19 @@ body:has([data-auth]) > footer {
     rgb(0 0 0 / 0.8) 75%,
     black
   );
+}
+
+@media (max-width: 47.99rem) {
+  .auth-backdrop {
+    mask-image: linear-gradient(
+      to top,
+      transparent,
+      rgb(0 0 0 / 0.15) 18%,
+      rgb(0 0 0 / 0.45) 45%,
+      rgb(0 0 0 / 0.8) 75%,
+      black
+    );
+  }
 }
 
 /* Brilho: um único ponto de luz no tom do accent, atrás dos pôsteres. */
