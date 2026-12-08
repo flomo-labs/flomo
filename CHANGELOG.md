@@ -71,6 +71,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Tela de episódio no celular: os botões de voltar e "..." do cabeçalho voltam a responder ao toque, e as estrelas da nota ficam centralizadas (#695).
 - Importação: na busca por outro título das pendências, a busca que falha não trava mais o botão, o título já escolhido não some numa nova busca, o campo recebe o foco ao abrir e a busca usa o cache do catálogo (#648).
 - Importação: episódio que o catálogo não tem (por exemplo especiais T0 do Bingers) conta como ignorado; episódio de série que o TMDB não conhece fica na fila sem a série como opção, e você a escolhe na busca (#642).
 - Importação: os episódios pendentes da mesma série do arquivo aparecem numa linha só; escolher o título uma vez confirma todos, e ignorar também vale para todos (#581).

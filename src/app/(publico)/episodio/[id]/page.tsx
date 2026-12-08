@@ -104,6 +104,8 @@ async function EpisodeContent({
   return (
     <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
       <div className="flex min-w-0 flex-col gap-6">
+        {/* Os botões ficam com `z-10`: o `header` é `relative` e vem depois, com
+            `pt-10`, e cobria o toque neles (voltar e menu não respondiam). */}
         {/* Cabeçalho da tela (aprovado nos exemplos visuais): bloco em degradê
             com o frame do episódio ao fundo (degradê quando não há) e o voltar em ícone, a série e a temporada, o número do episódio
             em destaque e o nome com a duração. Centralizado no celular; no
@@ -114,10 +116,10 @@ async function EpisodeContent({
           className="relative overflow-hidden lg:flex lg:h-64 lg:items-end"
         >
           <EpisodeStillBackdrop path={view.stillPath} />
-          <div className="absolute top-3 left-3">
+          <div className="absolute top-3 left-3 z-10">
             <BackLink fallbackHref={titleHref} />
           </div>
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 z-10">
             <EpisodeMenu
               episodeId={view.id}
               titleHref={`/titulo/${view.title.id}`}
