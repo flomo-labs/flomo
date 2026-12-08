@@ -252,15 +252,18 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Painel `role="region"` com média e episódios.
   - O título da seção traz a contagem em `text-muted-foreground`: "Temporadas (8)"
 
-### Tela de episódio: `SeasonStrip`, `SeasonEpisodeList` (`episode/`, #561)
+### Tela de episódio: `SeasonStrip`, `SeasonEpisodeList`, `SeasonNavLinks`, `EpisodeMenu` (`episode/`, #561)
 
 - **Para quê:** tela própria do episódio em `/episodio/[id]` (linkada do nome do episódio na página do título e do próximo episódio nos Seguintes), seguindo os exemplos visuais aprovados
 - **Detalhes:**
   - Layout (`lg+`): grade `minmax(0,1fr) + 22rem`; a coluna principal tem o cabeçalho (só na largura dela), o botão de marcar com a nota ao lado, a sinopse e os comentários; a lista da temporada (`SeasonEpisodeList`) fica na coluna da direita, alinhada ao topo da página. No celular, uma coluna.
   - Cabeçalho: `Card` `highlight` com o `BackLink` em ícone no canto, a série (link, mesma cor muted da temporada, sublinhado só no hover) e a temporada, o título numa linha só ("Episódio N · nome", `text-page-title`) e, abaixo, "Exibido em data · duração". Centralizado no celular; no desktop, à esquerda e embaixo (`lg:h-64`). Não usa `PageHeader` porque o desenho aprovado centraliza o título. O fundo será o frame do episódio quando o catálogo o guardar (#666, #667).
   - `SeasonStrip` (só no celular, `lg:hidden`): um segmento por episódio da temporada, visto em `bg-primary`, por ver em `bg-surface-raised`, o atual maior (`h-2.5`, `bg-accent-text` com halo) e `aria-current="page"`; cada segmento é link com 44px de altura no toque. Abaixo, "N de M vistos nesta temporada" (só logado). No desktop a lista ao lado já mostra os vistos, então a faixa não aparece.
-  - Marcar: `WatchControl`/`WatchSlot` com `layout="page"`: botão grande de destaque (`h-14`, texto `base` em negrito, check, sombra) "Marcar como assistido"; depois de visto, selo `outline` verde (`text-success-text`) "Assistido · data" (abre o histórico) e "Desmarcar" em `ghost`. Visitante vê o mesmo botão grande levando a entrar.
-  - `SeasonEpisodeList`: título "Temporada N · X de Y vistos" (sem login, "Y episódios") e, abaixo, número, nome, duração e círculo com check nos vistos; o atual sobre `bg-surface`; cada linha é link de 44px.
+  - Marcar: `WatchControl`/`WatchSlot` com `layout="page"`: botão grande de destaque (`h-14`, texto `base` em negrito, check, sombra) "Marcar como assistido"; depois de visto, selo `outline` verde (`text-success-text`) "Assistido · data"; clicar nele abre um diálogo com "Trocar a data assistida" (abre o histórico de registros) e "Desmarcar" (não há botão Desmarcar solto). Visitante vê o mesmo botão grande levando a entrar.
+  - Nota: `RatingSlot` com `layout="page"`: só as estrelas grandes (`StarRating` `lg`, 40px por estrela), sem o texto "Sua nota" nem lixeira; tocar de novo na nota marcada a remove (`onReselect` do `StarRating`). Abaixo da sinopse, a média do Flomo (lugar também das notas de outros serviços, quando o catálogo as tiver por episódio). As reações (#615) entram acima da sinopse.
+  - Menu "..." (`EpisodeMenu`, `IconButton` no canto oposto ao voltar, só em episódio visto): "Ver de novo", "Remover minha nota" (só com nota) e "Ver o título".
+  - `SeasonEpisodeList`: título "Temporada N · X de Y vistos" (`text-card-title` em negrito, maior que os nomes; sem login, "Y episódios") e, abaixo, número, nome, duração e círculo com check nos vistos; o atual sobre `bg-surface`; cada linha é link de 44px.
+  - `SeasonNavLinks` abaixo da lista: "‹ Temporada 1" e "Temporada 3 ›" (primeiro episódio da temporada vizinha; especiais ficam de fora).
   - Sem lista de anterior/seguinte: a faixa (celular) e a lista (desktop) já navegam entre os episódios.
   - Fora desta tela (issues próprias): reações e voto no personagem (#614/#615, encaixe em `EpisodeReactionsSlot`), bloco "A seguir" (a validar com usuários), "Hoje · Escolher outra data" antes de marcar e a folha do episódio nos Seguintes (#653)
 
