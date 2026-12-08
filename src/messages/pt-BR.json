@@ -393,6 +393,9 @@
     "canceled": "Cancelado",
     "unknown": "Situação desconhecida"
   },
+  "Cast": {
+    "title": "Elenco"
+  },
   "Watch": {
     "title": "Onde assistir no Brasil",
     "flatrate": "Assinatura",
