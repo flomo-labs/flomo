@@ -104,6 +104,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Visual:** `text-page-title` (24/30px, 700), apoio opcional abaixo em `text-muted-foreground` (`gap-1`), `back` opcional à esquerda (`BackLink`) e `action` opcional à direita.
 - **Comportamento:** a linha quebra (`flex-wrap`): o título (`flex-1 basis-48 min-w-0`, `break-words`) ocupa o que sobra e a ação desce, ainda à direita (`ml-auto`), quando não cabe, como em 320 px. Sem `"use client"`: serve páginas de servidor. Fora do componente (de propósito): o cabeçalho do perfil (com avatar; é um `Card` `padding="lg"` com `header` e, no perfil próprio, `IconButton` com lápis e rótulo "Editar perfil", #553; os números já são `Card`; a partir de `md` o cartão tem duas colunas (nome, nome de usuário, selos e contagens à esquerda, com espaço abaixo do nome de usuário para os links de redes; bio à direita), foto de 128 px a partir de `lg`, 96 px em `md` e 80 px no celular (as classes usam `data-[size=lg]:` para vencer o tamanho padrão do `Avatar`) e o nome na fonte da marca, `font-brand` 800 expandida), os painéis de entrar/redefinir senha (títulos dentro de cartão centrado) e a landing.
 
+### `Prose`, `ProseSection` e `ProseSummary` (#674)
+
+- **Para quê:** textos longos (Termos de uso, Política de privacidade, Sobre), em `src/components/prose.tsx`.
+- **Visual:** `Prose` ocupa a largura inteira da página (como as outras telas) e dá a tipografia de lista e link; cada `ProseSection` é um `Card` (`padding="lg"`) com `h2` (`text-section-title`) e o conteúdo, sem divisores; `ProseSummary` é um `Card` `highlight` com "Em resumo" no topo das páginas legais.
+
 ### `SectionHeader`
 
 - **Para quê:** título de seção + ação opcional. Com `href` (e `linkLabel`) o título vira o link para a lista completa, com chevron (`SectionTitleLink`; Biblioteca no perfil e títulos Séries/Filmes da Biblioteca por situação, #552); a ação à direita (`wrap`: a ação fica à direita do título, na mesma linha, e desce (ainda à direita) só quando não cabe, como o select de tipo no celular quando o título é longo; o bloco da ação tem `min-w-0`, para uma ação que rola (`ScrollHintRow`) não passar da tela). No celular, o `ShelfSection` do Descobrir continua com o título como botão que expande/recolhe (chevron que gira), não link

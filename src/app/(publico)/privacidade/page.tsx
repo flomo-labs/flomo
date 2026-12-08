@@ -1,144 +1,298 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { ContactInfo } from "@/components/contact-info";
 import { BackLink } from "@/components/back-link";
-import { Prose, ProseSection } from "@/components/prose";
+import { Prose, ProseSection, ProseSummary } from "@/components/prose";
 import { LEGAL_UPDATED_AT } from "@/content/legal";
 
 export const metadata: Metadata = {
   title: "Política de privacidade · Flomo",
   description:
-    "Quais dados o Flomo coleta, para quê e quais são os seus direitos.",
+    "Quais dados o Flomo coleta, para quê, com quem passam e quais são os seus direitos.",
 };
 
 export default function PrivacidadePage() {
   return (
-    <>
-      <Prose>
-        <PageHeader
-          back={<BackLink fallbackHref="/" />}
-          title="Política de privacidade"
-          description={`Última atualização: ${LEGAL_UPDATED_AT}`}
-        />
+    <Prose>
+      <PageHeader
+        back={<BackLink fallbackHref="/" />}
+        title="Política de privacidade"
+        description={`Última atualização: ${LEGAL_UPDATED_AT}`}
+      />
 
+      <p>
+        Esta política explica como o Flomo trata os seus dados pessoais, em
+        linha com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). O
+        Flomo ainda está em construção, é de uso não comercial e é aberto apenas
+        a maiores de 18 anos.
+      </p>
+
+      <ProseSummary>
+        <ul>
+          <li>Guardamos só o que o serviço precisa para funcionar.</li>
+          <li>Não vendemos seus dados nem os usamos para publicidade.</li>
+          <li>
+            Não usamos cookies de rastreamento nem ferramentas de estatística de
+            uso.
+          </li>
+          <li>Você escolhe se o seu perfil é público ou privado.</li>
+          <li>
+            Você exclui a sua conta e todos os seus dados sozinho, em
+            Configurações.
+          </li>
+        </ul>
+      </ProseSummary>
+
+      <ProseSection title="Quem é responsável pelos seus dados">
         <p>
-          Esta política explica como o Flomo trata os seus dados pessoais, em
-          linha com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). O
-          Flomo está em fase de testes, é de uso não comercial e é aberto apenas
-          a maiores de 18 anos.
+          O Flomo é o controlador dos dados pessoais tratados no serviço, ou
+          seja, quem decide como e por que eles são usados. O canal para
+          qualquer assunto de privacidade, inclusive o de encarregado pelo
+          tratamento de dados, é <ContactInfo />.
         </p>
+      </ProseSection>
 
-        <ProseSection title="Quais dados coletamos">
-          <ul>
-            <li>
-              <strong>Da sua conta Google</strong>, quando você entra: nome,
-              e-mail e foto. O e-mail serve para identificar a conta e não é
-              exibido a outros usuários.
-            </li>
-            <li>
-              <strong>Do cadastro por e-mail</strong>, se você preferir: o
-              e-mail e a senha. A senha é guardada de forma protegida (hash) e
-              nem nós a conseguimos ler.
-            </li>
-            <li>
-              <strong>Do seu perfil</strong>: nome de usuário (@handle), nome de
-              exibição, país, fuso horário, idioma e se o perfil é público ou
-              privado.
-            </li>
-            <li>
-              <strong>Do que você faz no Flomo</strong>, à medida que as funções
-              forem sendo lançadas: títulos que você acompanha, episódios
-              marcados, notas e comentários.
-            </li>
-          </ul>
-          <p>
-            Não pedimos documentos, localização, contatos nem dados sensíveis.
-          </p>
-        </ProseSection>
+      <ProseSection title="Quais dados coletamos">
+        <ul>
+          <li>
+            <strong>Da sua conta Google</strong>, quando você entra com ela:
+            nome, e-mail e foto. O e-mail serve para identificar a conta e não é
+            exibido a outros usuários.
+          </li>
+          <li>
+            <strong>Do cadastro por e-mail</strong>, se você preferir: o e-mail
+            e a senha. A senha é guardada de forma protegida (hash) e nem nós a
+            conseguimos ler.
+          </li>
+          <li>
+            <strong>Do seu perfil</strong>: nome de usuário (handle), nome de
+            exibição, foto, bio, país, fuso horário, idioma e se o perfil é
+            público ou privado.
+          </li>
+          <li>
+            <strong>Do que você faz no Flomo</strong>: a sua biblioteca (títulos
+            e a situação de cada um), os episódios que marcou como vistos e as
+            datas, notas, comentários, curtidas, quem você segue e quem segue
+            você, pessoas que você bloqueou e as suas buscas recentes.
+          </li>
+          <li>
+            <strong>Do que você importa</strong> de outros serviços (TV Time,
+            Letterboxd, Suite TV e Bingers): veja a seção sobre importação, mais
+            abaixo.
+          </li>
+          <li>
+            <strong>Preferências e acesso antecipado</strong>: a versão do app
+            cujas novidades você já viu e as funções em teste liberadas para a
+            sua conta.
+          </li>
+        </ul>
+        <p>
+          Não pedimos documentos, localização, contatos nem dados sensíveis.
+          Evite escrever dados sensíveis (de saúde, religião, orientação sexual
+          etc.) em bio ou comentários: eles ficam visíveis conforme a
+          visibilidade do seu perfil.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Para que usamos">
-          <p>
-            Para criar e manter a sua conta, mostrar o seu perfil e a sua
-            biblioteca, e fazer o produto funcionar. A base legal é a execução
-            do serviço que você pediu ao criar a conta e, quando for o caso, o
-            seu consentimento. Não vendemos nem compartilhamos seus dados para
-            publicidade.
-          </p>
-        </ProseSection>
+      <ProseSection title="Para que usamos e em que base legal">
+        <ul>
+          <li>
+            <strong>Criar e manter a sua conta</strong>, mostrar o seu perfil e
+            a sua biblioteca, calcular suas estatísticas e permitir seguir,
+            comentar e avaliar: execução do serviço que você pediu ao criar a
+            conta.
+          </li>
+          <li>
+            <strong>Enviar e-mails do serviço</strong>, como confirmação de
+            cadastro e recuperação de senha: execução do serviço.
+          </li>
+          <li>
+            <strong>Manter o serviço seguro e funcionando</strong>, o que inclui
+            limitar abusos, investigar erros e moderar conteúdo denunciado:
+            legítimo interesse, sempre com o mínimo de dados.
+          </li>
+          <li>
+            <strong>Guardar registros de acesso</strong>: cumprimento de
+            obrigação legal (Marco Civil da Internet).
+          </li>
+          <li>
+            <strong>Funções opcionais</strong>, como a importação de histórico:
+            o seu consentimento, que você pode retirar a qualquer momento (veja
+            &ldquo;Seus direitos&rdquo;).
+          </li>
+        </ul>
+        <p>
+          Não vendemos nem compartilhamos seus dados para publicidade, e não
+          tomamos decisões automatizadas que produzam efeitos jurídicos sobre
+          você.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Cookies">
-          <p>
-            Usamos um único cookie, o de sessão, necessário para manter você
-            conectado. Não usamos cookies de rastreamento, publicidade nem
-            estatísticas de uso, por isso não exibimos aviso de cookies.
-          </p>
-        </ProseSection>
+      <ProseSection title="O que os outros usuários veem">
+        <p>
+          Quem tem conta no Flomo vê o seu nome de exibição, o nome de usuário e
+          a foto, e as contagens de seguidores e de seguindo. Num perfil
+          público, a biblioteca, as estatísticas e os comentários também ficam
+          visíveis a outros usuários. Num perfil privado, isso só aparece para
+          quem você aceitou como seguidor. As suas notas são só suas: outras
+          pessoas veem apenas médias que somam todos os usuários, sem
+          identificar ninguém. Você pode bloquear alguém para deixar de ver e de
+          ser visto por essa pessoa. O histórico importado não gera atividade
+          para os seus amigos.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Com quem os dados passam">
-          <p>
-            Para funcionar, usamos serviços que processam dados em nosso nome:
-          </p>
-          <ul>
-            <li>Google, para o login;</li>
-            <li>
-              Supabase, para o banco de dados e a autenticação (região do
-              Brasil);
-            </li>
-            <li>uma plataforma de hospedagem, para servir o site;</li>
-            <li>
-              Resend (envio de e-mails do serviço, como avisos da conta; recebe
-              o seu endereço de e-mail);
-            </li>
-            <li>
-              Apple (iCloud), para receber as mensagens que você enviar ao nosso
-              e-mail de contato;
-            </li>
-            <li>
-              Sentry (servidores na União Europeia), para registrar erros do
-              servidor (mensagem do erro e o endereço da página; sem endereço IP
-              nem cookies).
-            </li>
-          </ul>
-          <p>
-            Os dados de filmes e séries vêm do TMDB, que é consultado pelo nosso
-            servidor e não recebe dados dos usuários. Se passarmos a usar outros
-            serviços que tratem dados pessoais, atualizaremos esta política
-            antes.
-          </p>
-        </ProseSection>
+      <ProseSection title="Importação de histórico">
+        <p>
+          Se você usar a importação, o arquivo exportado do outro serviço é
+          aberto e lido no seu próprio navegador. Ao servidor chegam apenas os
+          itens já organizados (série, episódio visto ou filme, com data, nota e
+          situação, quando o arquivo traz). Não lemos credenciais, dados de
+          dispositivo, amigos, comentários nem outros dados pessoais que o
+          arquivo possa ter, e o arquivo em si nunca é guardado.
+        </p>
+        <p>
+          Guardamos o registro de cada importação (origem, quantidades, situação
+          e o que ela criou ou preencheu, para poder desfazer) e, enquanto você
+          não resolve, os itens que não conseguimos associar a um título (nome,
+          tipo e ano do arquivo e a sua decisão). Tudo isso fica ligado só à sua
+          conta e é apagado com ela.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Por quanto tempo guardamos">
-          <p>
-            Enquanto a sua conta existir. Ao excluir a conta, os seus dados são
-            apagados. Podemos guardar por mais tempo apenas o que a lei exigir,
-            como registros de acesso (6 meses, conforme o Marco Civil da
-            Internet).
-          </p>
-        </ProseSection>
+      <ProseSection title="Cookies e armazenamento no aparelho">
+        <p>
+          O único cookie que usamos é o de sessão, necessário para manter você
+          conectado. Não usamos cookies de rastreamento, publicidade nem
+          estatísticas de uso, por isso não exibimos aviso de cookies.
+        </p>
+        <p>
+          Guardamos no próprio aparelho, sem enviar a ninguém, o tema escolhido
+          (claro, escuro ou automático), outras preferências de aparência, a
+          marca de que você já viu a página de novidades e, para quem não entrou
+          na conta, as buscas recentes da visita atual.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Seus direitos">
-          <p>
-            Você pode pedir a confirmação de que tratamos seus dados, acesso,
-            correção, portabilidade, exclusão e informações sobre o
-            compartilhamento, além de revogar um consentimento. Você exclui a
-            sua conta sozinho em Configurações. A exportação dos dados ainda
-            está sendo construída e, por enquanto, é atendida por contato
-            direto.
-          </p>
-          <p>
-            Para exercer seus direitos ou tirar dúvidas, fale com a gente em{" "}
-            <ContactInfo />. Você também pode reclamar à Autoridade Nacional de
-            Proteção de Dados (ANPD).
-          </p>
-        </ProseSection>
+      <ProseSection title="Com quem os dados passam">
+        <p>
+          Para funcionar, usamos serviços que processam dados em nosso nome:
+        </p>
+        <ul>
+          <li>Google, para o login com a conta Google;</li>
+          <li>
+            Supabase, para o banco de dados e a autenticação (região do Brasil);
+          </li>
+          <li>
+            Vercel, para servir o site (as funções rodam em São Paulo). Como em
+            qualquer hospedagem, ela recebe o endereço IP e os dados técnicos
+            das requisições e guarda registros de acesso;
+          </li>
+          <li>
+            Resend, para o envio dos e-mails do serviço, como confirmação de
+            cadastro e recuperação de senha (recebe o seu endereço de e-mail);
+          </li>
+          <li>
+            Apple (iCloud), para receber as mensagens que você enviar ao nosso
+            e-mail de contato;
+          </li>
+          <li>
+            Sentry (servidores na União Europeia), para registrar erros do
+            servidor (mensagem do erro e o caminho da página, sem endereço IP,
+            sem cookies e sem o que foi digitado na busca).
+          </li>
+        </ul>
+        <p>
+          Os dados de filmes e séries vêm do TMDB. O nosso servidor consulta o
+          TMDB sem enviar dados dos usuários, mas os pôsteres e as imagens são
+          carregados pelo seu navegador diretamente do servidor de imagens do
+          TMDB, que por isso recebe o seu endereço IP e dados técnicos do
+          navegador, como em qualquer site que mostra imagens de terceiros. Se
+          passarmos a usar outros serviços que tratem dados pessoais,
+          atualizaremos esta política antes.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Mudanças nesta política">
-          <p>
-            Se algo mudar de forma relevante, atualizaremos a data no topo desta
-            página.
-          </p>
-        </ProseSection>
-      </Prose>
-    </>
+      <ProseSection title="Transferência para outros países">
+        <p>
+          O banco de dados e as funções do site ficam no Brasil. Alguns dos
+          serviços listados acima, como Google, Sentry (União Europeia) e o
+          servidor de imagens do TMDB, podem tratar dados fora do país. Nesses
+          casos, contamos com as garantias de cada fornecedor para a proteção
+          dos dados, como exige a LGPD.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Segurança">
+        <p>
+          Protegemos os dados com conexão criptografada (HTTPS), senhas
+          guardadas em hash, regras de acesso no banco que fazem cada pessoa ver
+          apenas o que é seu e o que é público, e acesso restrito de quem opera
+          o serviço. Nenhum sistema é totalmente à prova de falhas; se ocorrer
+          um incidente de segurança que possa causar risco ou dano relevante a
+          você, avisaremos você e a ANPD, como a lei exige.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Crianças e adolescentes">
+        <p>
+          O Flomo é só para maiores de 18 anos e não coleta dados de menores de
+          propósito. Se soubermos que uma conta é de menor de idade, ela será
+          encerrada e os dados, apagados. Se você achar que isso aconteceu, fale
+          com a gente.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Por quanto tempo guardamos">
+        <p>
+          Enquanto a sua conta existir. Ao excluir a conta, o perfil, a
+          biblioteca, o progresso, o histórico, as notas, os comentários e o
+          registro das importações são apagados, sem volta. Podemos guardar por
+          mais tempo apenas o que a lei exigir, como registros de acesso (6
+          meses, conforme o Marco Civil da Internet) e registros de moderação.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Seus direitos">
+        <p>Pela LGPD, você pode pedir a qualquer momento:</p>
+        <ul>
+          <li>a confirmação de que tratamos seus dados e o acesso a eles;</li>
+          <li>a correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>
+            a anonimização, o bloqueio ou a eliminação de dados desnecessários
+            ou tratados fora da lei;
+          </li>
+          <li>a portabilidade dos seus dados;</li>
+          <li>a eliminação dos dados tratados com o seu consentimento;</li>
+          <li>informações sobre com quem compartilhamos os seus dados;</li>
+          <li>
+            informações sobre a possibilidade de não consentir e sobre as
+            consequências disso, e a revogação do consentimento;
+          </li>
+          <li>a revisão de decisões tomadas de forma automatizada.</li>
+        </ul>
+        <p>
+          Você corrige o seu perfil e exclui a sua conta sozinho em
+          Configurações. A exportação dos seus dados ainda não tem tela própria
+          e, por enquanto, é atendida por contato direto.
+        </p>
+        <p>
+          Para exercer qualquer direito ou tirar dúvidas, escreva para{" "}
+          <ContactInfo />. Respondemos o mais rápido possível e, no máximo, no
+          prazo que a lei prevê. Se não ficar satisfeito, você pode reclamar à
+          Autoridade Nacional de Proteção de Dados (ANPD).
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Mudanças nesta política">
+        <p>
+          Se algo mudar de forma relevante, atualizaremos a data no topo desta
+          página e avisaremos você no serviço antes de a mudança valer. As
+          regras de uso do serviço estão nos{" "}
+          <Link href="/termos">termos de uso</Link>.
+        </p>
+      </ProseSection>
+    </Prose>
   );
 }
