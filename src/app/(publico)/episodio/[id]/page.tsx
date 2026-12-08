@@ -108,22 +108,19 @@ async function EpisodeContent({
           <div className="absolute top-3 left-3">
             <BackLink fallbackHref={titleHref} />
           </div>
-          {watched ? (
-            <div className="absolute top-3 right-3">
-              <EpisodeMenu
-                episodeId={view.id}
-                titleHref={`/titulo/${view.title.id}`}
-                hasRating={view.user?.halfStars != null}
-                labels={{
-                  menu: t("menu"),
-                  watchAgain: t("watchAgain"),
-                  removeRating: t("removeRating"),
-                  openTitle: t("openTitle"),
-                  failed: t("menuFailed"),
-                }}
-              />
-            </div>
-          ) : null}
+          <div className="absolute top-3 right-3">
+            <EpisodeMenu
+              episodeId={view.id}
+              titleHref={`/titulo/${view.title.id}`}
+              hasRating={view.user?.halfStars != null}
+              labels={{
+                menu: t("menu"),
+                removeRating: t("removeRating"),
+                openTitle: t("openTitle"),
+                failed: t("menuFailed"),
+              }}
+            />
+          </div>
           <header className="flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
             <p className="text-sm text-muted-foreground">
               <Link href={titleHref} className="hover:underline">

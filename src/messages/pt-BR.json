@@ -635,7 +635,6 @@
     "sidebarProgress": "{watched} de {total} vistos",
     "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}",
     "menu": "Mais opções do episódio",
-    "watchAgain": "Ver de novo",
     "removeRating": "Remover minha nota",
     "openTitle": "Ver o título",
     "menuFailed": "Não foi possível concluir. Tente de novo.",

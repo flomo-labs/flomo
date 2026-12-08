@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { recordEpisodeAgain } from "@/app/_library/actions";
 import { removeRating } from "@/app/_ratings/actions";
 import { Icon } from "@/components/icon";
 import {
@@ -16,7 +15,6 @@ import { IconButton } from "@/components/ui/icon-button";
 
 export type EpisodeMenuLabels = {
   menu: string;
-  watchAgain: string;
   removeRating: string;
   openTitle: string;
   failed: string;
@@ -24,9 +22,9 @@ export type EpisodeMenuLabels = {
 
 const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
 
-// Menu "..." da tela do episódio já visto (#561), no canto oposto ao voltar:
-// ver de novo, remover a nota (só com nota) e abrir o título. Marcar, desmarcar
-// e trocar a data ficam no botão "Assistido".
+// Menu "..." da tela do episódio (#561), no canto oposto ao voltar, visto ou
+// não: remover a nota (só com nota) e abrir o título. Marcar, desmarcar, ver de
+// novo e trocar a data ficam no botão de marcar/"Assistido".
 export function EpisodeMenu({
   episodeId,
   titleHref,
@@ -59,12 +57,6 @@ export function EpisodeMenu({
         <Icon name="ellipsisHorizontal" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-48">
-        <DropdownMenuItem
-          className={ITEM}
-          onClick={() => run(() => recordEpisodeAgain({ episodeId }))}
-        >
-          {labels.watchAgain}
-        </DropdownMenuItem>
         {hasRating ? (
           <DropdownMenuItem
             className={ITEM}

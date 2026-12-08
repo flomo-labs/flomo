@@ -336,19 +336,19 @@ export function WatchControl({
               >
                 {labels.changeDate}
               </Button>
-            ) : (
-              <Button
-                type="button"
-                className="rounded-full"
-                disabled={pending}
-                onClick={() => {
-                  setChoosing(false);
-                  watchAgain();
-                }}
-              >
-                {labels.watchAgain}
-              </Button>
-            )}
+            ) : null}
+            <Button
+              type="button"
+              variant={pageLayout ? "outline" : "default"}
+              className="rounded-full"
+              disabled={pending}
+              onClick={() => {
+                setChoosing(false);
+                watchAgain();
+              }}
+            >
+              {labels.watchAgain}
+            </Button>
             <Button
               type="button"
               variant="destructive"
