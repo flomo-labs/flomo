@@ -14,7 +14,9 @@ export function PosterBackdrop({ posters }: { posters: string[] }) {
       aria-hidden
       className="auth-backdrop pointer-events-none fixed inset-x-0 bottom-0 z-0 h-1/2 overflow-hidden opacity-30"
     >
-      <div className="absolute inset-x-0 -bottom-6 grid grid-cols-4 gap-3 px-3 md:grid-cols-8 md:gap-4 md:px-4">
+      {/* Levemente inclinado como o da landing; mais largo que a tela para as
+          pontas da inclinação não deixarem vão. */}
+      <div className="absolute -inset-x-12 -bottom-10 grid origin-bottom rotate-6 grid-cols-4 gap-3 px-3 md:grid-cols-8 md:gap-4 md:px-4">
         {Array.from({ length: COUNT }, (_, i) => (
           <div key={i} className="max-md:nth-[n+9]:hidden">
             <Poster path={posters[i % posters.length]} size="w342" alt="" />
