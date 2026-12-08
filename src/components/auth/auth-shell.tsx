@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 // Moldura das telas de conta (entrar, criar conta, senha, nome de usuário):
 // a marca no topo, o conteúdo num `Card` e um rodapé opcional abaixo (avisos
 // legais). Dá às telas o mesmo ar das demais, em vez de campos soltos no
-// fundo. A coluna é estreita (`max-w-sm`) e fica centralizada na vertical.
+// fundo. A coluna é `max-w-md` (`max-w-xl` em `md+`) e fica centralizada na vertical.
 export function AuthShell({
   children,
   footer,
@@ -15,7 +15,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 p-4 sm:p-6">
+    <main className="mx-auto flex w-full max-w-md flex-1 md:max-w-xl flex-col justify-center gap-5 p-4 sm:p-6">
       <Link
         href="/"
         aria-label="Flomo, página inicial"
@@ -23,7 +23,7 @@ export function AuthShell({
       >
         <Logo className="text-2xl" />
       </Link>
-      <Card padding="lg" className="p-5">
+      <Card padding="lg" className="p-5 md:p-8">
         {children}
       </Card>
       {footer ? (

@@ -168,49 +168,51 @@ export function EmailAuthPanel({
             />
           )}
         </FormField>
-        <FormField
-          id="senha"
-          label="Senha"
-          hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
-        >
-          {(control) => (
-            <Input
-              name="password"
-              type="password"
-              autoComplete={isSignUp ? "new-password" : "current-password"}
-              required
-              minLength={isSignUp ? 8 : undefined}
-              onChange={() => setMismatch(false)}
-              {...control}
-            />
-          )}
-        </FormField>
-        {!isSignUp ? (
-          <Link
-            href="/esqueci-senha"
-            className="-mt-1 self-end py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Esqueci a senha
-          </Link>
-        ) : null}
-        {isSignUp ? (
+        <div className={isSignUp ? "grid gap-3 md:grid-cols-2" : "contents"}>
           <FormField
-            id="confirmar-senha"
-            label="Confirmar senha"
-            invalid={mismatch}
+            id="senha"
+            label="Senha"
+            hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
           >
             {(control) => (
               <Input
-                name="confirmPassword"
+                name="password"
                 type="password"
-                autoComplete="new-password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
                 required
+                minLength={isSignUp ? 8 : undefined}
                 onChange={() => setMismatch(false)}
                 {...control}
               />
             )}
           </FormField>
-        ) : null}
+          {!isSignUp ? (
+            <Link
+              href="/esqueci-senha"
+              className="-mt-1 self-end py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Esqueci a senha
+            </Link>
+          ) : null}
+          {isSignUp ? (
+            <FormField
+              id="confirmar-senha"
+              label="Confirmar senha"
+              invalid={mismatch}
+            >
+              {(control) => (
+                <Input
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  onChange={() => setMismatch(false)}
+                  {...control}
+                />
+              )}
+            </FormField>
+          ) : null}
+        </div>
         <FieldError>{error}</FieldError>
         <Button type="submit" size="lg" disabled={pending}>
           {pending
