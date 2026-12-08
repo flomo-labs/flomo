@@ -15,6 +15,8 @@ import { getLibraryState } from "@/app/_library/state";
 import { WatchSlot } from "@/app/_library/watch-slot";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { BackLink } from "@/components/back-link";
+import { EpisodeMenu } from "@/components/episode/episode-menu";
+import { SeasonNavLinks } from "@/components/episode/season-nav-links";
 import { SeasonEpisodeList } from "@/components/episode/season-episode-list";
 import { SeasonStrip } from "@/components/episode/season-strip";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -106,6 +108,22 @@ async function EpisodeContent({
           <div className="absolute top-3 left-3">
             <BackLink fallbackHref={titleHref} />
           </div>
+          {watched ? (
+            <div className="absolute top-3 right-3">
+              <EpisodeMenu
+                episodeId={view.id}
+                titleHref={`/titulo/${view.title.id}`}
+                hasRating={view.user?.halfStars != null}
+                labels={{
+                  menu: t("menu"),
+                  watchAgain: t("watchAgain"),
+                  removeRating: t("removeRating"),
+                  openTitle: t("openTitle"),
+                  failed: t("menuFailed"),
+                }}
+              />
+            </div>
+          ) : null}
           <header className="flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
             <p className="text-sm text-muted-foreground">
               <Link href={titleHref} className="hover:underline">
@@ -167,14 +185,16 @@ async function EpisodeContent({
             </Suspense>
           </div>
           <Suspense fallback={null}>
-            <RatingSlot titleId={view.title.id} episodeId={view.id} showLabel />
+            <RatingSlot
+              titleId={view.title.id}
+              episodeId={view.id}
+              layout="page"
+            />
           </Suspense>
         </div>
 
         {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
         <EpisodeReactionsSlot episodeId={view.id} watched={watched} />
-
-        {view.average ? <RatingAverage average={view.average} /> : null}
 
         <section className="flex flex-col gap-2" aria-labelledby="sinopse">
           <SectionHeader id="sinopse" title={t("overview")} />
@@ -182,6 +202,10 @@ async function EpisodeContent({
             {view.overview ?? t("noOverview")}
           </p>
         </section>
+
+        {/* Média do Flomo; notas de outros serviços entram aqui quando o
+            catálogo tiver as do episódio (o TMDB só dá a da série). */}
+        {view.average ? <RatingAverage average={view.average} /> : null}
 
         <Suspense fallback={null}>
           <EpisodeComments
@@ -222,7 +246,15 @@ async function loadSeason(titleId: string, seasonNumber: number) {
           ),
         )
       : null;
-  return { list, watchedIds };
+  const seasons = result.ok
+    ? Object.keys(result.value)
+        .map(Number)
+        .filter((n) => n > 0)
+        .sort((x, y) => x - y)
+    : [];
+  const firstEpisodeOf = (n: number) =>
+    result.ok ? (result.value[n]?.[0]?.id ?? null) : null;
+  return { list, watchedIds, seasons, firstEpisodeOf };
 }
 
 async function SeasonProgress({
@@ -272,9 +304,23 @@ async function SeasonSidebar({
   seasonNumber: number;
   currentId: string;
 }) {
-  const { list, watchedIds } = await loadSeason(titleId, seasonNumber);
+  const { list, watchedIds, seasons, firstEpisodeOf } = await loadSeason(
+    titleId,
+    seasonNumber,
+  );
   if (list.length < 2) return null;
   const t = await getTranslations("Episode");
+  const prevNumber = seasons.filter((n) => n < seasonNumber).at(-1);
+  const nextNumber = seasons.find((n) => n > seasonNumber);
+  const seasonLink = (
+    n: number | undefined,
+    key: "prevSeason" | "nextSeason",
+  ) => {
+    const id = n === undefined ? null : firstEpisodeOf(n);
+    return n !== undefined && id
+      ? { href: `/episodio/${id}`, label: t(key, { number: n }) }
+      : null;
+  };
   const label =
     seasonNumber === 0 ? t("special") : t("season", { number: seasonNumber });
   const progress = watchedIds
@@ -284,19 +330,26 @@ async function SeasonSidebar({
       })
     : t("sidebarCount", { total: list.length });
   return (
-    <SeasonEpisodeList
-      heading={`${label} · ${progress}`}
-      ariaLabel={t("seasonList")}
-      watchedLabel={t("watched")}
-      currentId={currentId}
-      items={list.map((e) => ({
-        id: e.id,
-        episodeNumber: e.episodeNumber,
-        name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
-        runtime: e.runtime ? `${e.runtime} min` : null,
-        watched: watchedIds?.has(e.id) ?? false,
-      }))}
-    />
+    <div className="flex flex-col gap-3">
+      <SeasonEpisodeList
+        heading={`${label} · ${progress}`}
+        ariaLabel={t("seasonList")}
+        watchedLabel={t("watched")}
+        currentId={currentId}
+        items={list.map((e) => ({
+          id: e.id,
+          episodeNumber: e.episodeNumber,
+          name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
+          runtime: e.runtime ? `${e.runtime} min` : null,
+          watched: watchedIds?.has(e.id) ?? false,
+        }))}
+      />
+      <SeasonNavLinks
+        ariaLabel={t("seasonLinks")}
+        previous={seasonLink(prevNumber, "prevSeason")}
+        next={seasonLink(nextNumber, "nextSeason")}
+      />
+    </div>
   );
 }
 

@@ -31,7 +31,7 @@ export function SeasonEpisodeList({
 }) {
   return (
     <nav aria-label={ariaLabel} className="flex flex-col gap-2">
-      <h2 className="px-3 text-base font-semibold">{heading}</h2>
+      <h2 className="px-3 text-card-title font-bold">{heading}</h2>
       <ol className="flex flex-col gap-0.5">
         {items.map((item) => {
           const current = item.id === currentId;

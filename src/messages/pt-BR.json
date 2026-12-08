@@ -219,7 +219,8 @@
     "removeFromLibrary": "Remover da biblioteca",
     "removeFromLibraryHint": "O que você marcou como assistido continua guardado.",
     "cancel": "Cancelar",
-    "failed": "Não foi possível salvar. Tente de novo."
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "changeDate": "Trocar a data assistida"
   },
   "LibraryPage": {
     "title": "Biblioteca",
@@ -632,6 +633,14 @@
     "seasonList": "Episódios da temporada",
     "titleWithName": "Episódio {episode} · {name}",
     "sidebarProgress": "{watched} de {total} vistos",
-    "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}"
+    "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}",
+    "menu": "Mais opções do episódio",
+    "watchAgain": "Ver de novo",
+    "removeRating": "Remover minha nota",
+    "openTitle": "Ver o título",
+    "menuFailed": "Não foi possível concluir. Tente de novo.",
+    "prevSeason": "Temporada {number}",
+    "nextSeason": "Temporada {number}",
+    "seasonLinks": "Outras temporadas"
   }
 }

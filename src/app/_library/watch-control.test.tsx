@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WatchControl, type WatchControlLabels } from "./watch-control";
 
@@ -44,7 +45,7 @@ describe("WatchControl no layout de página (#561)", () => {
     expect(button.textContent).toContain("Marcar como assistido");
   });
 
-  it("visto: selo verde com a data e o botão Desmarcar", () => {
+  it("visto: selo verde com a data, sem botão Desmarcar solto", () => {
     render(
       <WatchControl
         {...base}
@@ -53,6 +54,22 @@ describe("WatchControl no layout de página (#561)", () => {
     );
     const badge = screen.getByText("Assistido · 08/12/2026").closest("button");
     expect(badge?.className).toContain("text-success-text");
+    expect(screen.queryAllByRole("button", { name: "Desmarcar" })).toHaveLength(
+      0,
+    );
+  });
+
+  it("clicar no selo abre as opções de trocar a data e desmarcar", async () => {
+    render(
+      <WatchControl
+        {...base}
+        watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
+      />,
+    );
+    await userEvent.click(screen.getByText("Assistido · 08/12/2026"));
+    expect(
+      await screen.findByRole("button", { name: "changeDate" }),
+    ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desmarcar" })).toBeTruthy();
   });
 });

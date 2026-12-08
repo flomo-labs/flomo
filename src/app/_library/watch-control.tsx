@@ -43,6 +43,8 @@ export type WatchControlLabels = {
   back: string;
   done: string;
   editRecord: string;
+  // Tela do episódio: "Trocar a data assistida".
+  changeDate: string;
   history: string;
   deleteRecord: string;
   deleteRecordConfirm: string;
@@ -201,25 +203,14 @@ export function WatchControl({
                 type="button"
                 variant="outline"
                 size="lg"
-                title={labels.history}
                 disabled={pending}
-                onClick={() => setRecordsOpen(true)}
+                onClick={() => setChoosing(true)}
                 className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text px-5 text-base font-semibold text-success-text"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
                 <span className="truncate">
                   {labels.watched} · {watched.dateLabel}
                 </span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="lg"
-                disabled={pending}
-                onClick={() => setChoosing(true)}
-                className="h-14 px-4"
-              >
-                {labels.unmark}
               </Button>
             </div>
           ) : (
@@ -333,17 +324,31 @@ export function WatchControl({
             <DialogDescription>{labels.watchedChoice}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              className="rounded-full"
-              disabled={pending}
-              onClick={() => {
-                setChoosing(false);
-                watchAgain();
-              }}
-            >
-              {labels.watchAgain}
-            </Button>
+            {pageLayout ? (
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => {
+                  setChoosing(false);
+                  setRecordsOpen(true);
+                }}
+              >
+                {labels.changeDate}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => {
+                  setChoosing(false);
+                  watchAgain();
+                }}
+              >
+                {labels.watchAgain}
+              </Button>
+            )}
             <Button
               type="button"
               variant="destructive"

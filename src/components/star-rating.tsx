@@ -21,6 +21,7 @@ const STARS = 5;
 export function StarRating({
   value,
   onChange,
+  onReselect,
   disabled = false,
   labels,
   className,
@@ -29,6 +30,9 @@ export function StarRating({
 }: {
   value: number | null;
   onChange?: (halfStars: number) => void;
+  // Tocar de novo na nota que já está marcada (em vez de trocá-la): tira a
+  // nota, sem precisar de um botão de apagar ao lado.
+  onReselect?: () => void;
   disabled?: boolean;
   labels: StarRatingLabels;
   className?: string;
@@ -97,7 +101,8 @@ export function StarRating({
                   // Em tela de toque o mouseenter simulado não é desfeito;
                   // sem isto a pré-visualização ficaria no lugar da nota.
                   setHover(null);
-                  onChange(half);
+                  if (onReselect && half === selected) onReselect();
+                  else onChange(half);
                 }}
               />
             ))

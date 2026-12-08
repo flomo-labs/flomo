@@ -12,12 +12,15 @@ export async function RatingSlot({
   titleId,
   episodeId,
   showLabel = false,
+  layout = "row",
 }: {
   titleId: string;
   // Ausente = nota do filme.
   episodeId?: string;
   // Escreve "Sua nota" acima das estrelas (ficha do título).
   showLabel?: boolean;
+  // `page`: estrelas grandes da tela do episódio (#561).
+  layout?: "row" | "page";
 }) {
   const view = await getLibraryState(titleId);
   if (view.kind !== "ok") return null;
@@ -35,6 +38,7 @@ export async function RatingSlot({
       target={episodeId ? { episodeId } : { titleId }}
       value={mine?.halfStars ?? null}
       canRate={watched}
+      layout={layout}
       labels={{
         stars: await getStarLabels(
           mine

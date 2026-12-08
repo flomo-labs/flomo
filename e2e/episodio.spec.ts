@@ -27,7 +27,6 @@ test("abre o episódio, marca como visto e comenta", async ({
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Marcar como assistido" }).click();
-  await expect(page.getByRole("button", { name: "Desmarcar" })).toBeVisible();
   await expect(page.getByText(/^Assistido · /)).toBeVisible();
 
   const section = page.getByRole("region", { name: "Comentários" });
