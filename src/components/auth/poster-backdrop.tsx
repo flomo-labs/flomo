@@ -7,16 +7,13 @@ import { Poster } from "@/components/catalog/poster";
 // movimento, com as colunas pares um pouco mais baixas (descasadas, como na
 // landing), escondido de leitores de tela e sem capturar toques. As imagens
 // são preguiçosas: o que está escondido (celular mostra só 8) não baixa.
-// Posição absoluta no corpo (não `fixed`): no Safari do iPhone um elemento
-// `fixed` para na borda da barra de endereço flutuante, deixando um vão liso;
-// o conteúdo do corpo, ao contrário, o navegador estende por baixo dela.
 const COUNT = 16;
 
 export function PosterBackdrop({ posters }: { posters: string[] }) {
   return (
     <div
       aria-hidden
-      className="auth-backdrop pointer-events-none absolute inset-x-0 bottom-0 z-0 h-1/2 overflow-hidden opacity-30"
+      className="auth-backdrop pointer-events-none fixed inset-x-0 bottom-0 z-0 h-1/2 overflow-hidden opacity-30"
     >
       {/* Levemente inclinado como o da landing; mais largo que a tela para as
           pontas da inclinação não deixarem vão. */}
