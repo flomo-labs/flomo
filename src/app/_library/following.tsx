@@ -4,6 +4,7 @@ import { listFollowing } from "@/domain/library/following";
 import type { FollowingItem } from "@/domain/library/ports";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
+import { getReactionsPanelLabels } from "@/app/_reactions/reactions-section";
 import type { FollowingLabels, FollowingRow } from "./following-list";
 
 type Translate = Awaited<ReturnType<typeof getTranslations<"Following">>>;
@@ -91,5 +92,16 @@ export async function followingLabels(): Promise<FollowingLabels> {
     emptyFilter: t("emptyFilter"),
     markFailed: t("markFailed"),
     seeMore: t("seeMore"),
+    sheet: {
+      mark: t("sheet.mark"),
+      marked: t("sheet.marked"),
+      noOverview: t("sheet.noOverview"),
+      openEpisode: t("sheet.openEpisode"),
+      openTitle: t("sheet.openTitle"),
+      close: t("sheet.close"),
+      markFailed: t("markFailed"),
+      loadFailed: t("sheet.loadFailed"),
+      reactions: await getReactionsPanelLabels(),
+    },
   };
 }
