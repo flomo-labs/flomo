@@ -10,27 +10,33 @@ import { Logo } from "@/components/logo";
 export function AuthShell({
   children,
   footer,
+  backdrop,
 }: {
   children: ReactNode;
   footer?: ReactNode;
+  // Fundo decorativo atrás do conteúdo (mosaico de pôsteres, em `Suspense`).
+  backdrop?: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 md:max-w-xl flex-col justify-center gap-5 p-4 sm:p-6">
-      <Link
-        href="/"
-        aria-label="Flomo, página inicial"
-        className="self-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <Logo className="text-2xl" />
-      </Link>
-      <Card padding="lg" className="p-5 md:p-8">
-        {children}
-      </Card>
-      {footer ? (
-        <div className="px-2 text-center text-xs text-muted-foreground">
-          {footer}
-        </div>
-      ) : null}
-    </main>
+    <>
+      {backdrop}
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 md:max-w-xl flex-col justify-center gap-5 p-4 sm:p-6">
+        <Link
+          href="/"
+          aria-label="Flomo, página inicial"
+          className="self-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Logo className="text-2xl" />
+        </Link>
+        <Card padding="lg" className="p-5 md:p-8">
+          {children}
+        </Card>
+        {footer ? (
+          <div className="px-2 text-center text-xs text-muted-foreground">
+            {footer}
+          </div>
+        ) : null}
+      </main>
+    </>
   );
 }

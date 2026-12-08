@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AuthBackdrop } from "../_auth/auth-backdrop";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { PageHeader } from "@/components/page-header";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
@@ -20,7 +21,13 @@ export const metadata: Metadata = {
 // Primeiro acesso: troca o handle provisório pelo definitivo.
 export default function CadastroPage({ searchParams }: PageProps<"/cadastro">) {
   return (
-    <AuthShell>
+    <AuthShell
+      backdrop={
+        <Suspense fallback={null}>
+          <AuthBackdrop />
+        </Suspense>
+      }
+    >
       <div className="flex flex-col gap-4">
         <PageHeader
           title="Escolha seu nome de usuário"

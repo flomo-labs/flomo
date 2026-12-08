@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthBackdrop } from "../_auth/auth-backdrop";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Icon } from "@/components/icon";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -18,7 +19,13 @@ export const metadata: Metadata = { title: "Redefinir senha · Flomo" };
 
 export default function RedefinirSenhaPage() {
   return (
-    <AuthShell>
+    <AuthShell
+      backdrop={
+        <Suspense fallback={null}>
+          <AuthBackdrop />
+        </Suspense>
+      }
+    >
       <Suspense
         fallback={
           <LoadingRegion>

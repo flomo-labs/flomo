@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "cn";
+import { Icon } from "@/components/icon";
 
 // Mensagem de erro de campo ou de formulário. `role="alert"` faz o leitor de
 // tela anunciar quando aparece; sem `children` não desenha nada. Dentro do
@@ -14,10 +15,20 @@ export function FieldError({
     <p
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm text-destructive", className)}
+      className={cn(
+        "flex items-start gap-1.5 text-sm text-destructive",
+        className,
+      )}
       {...props}
     >
-      {children}
+      {/* O ícone reforça o aviso sem depender só da cor (WCAG 1.4.1). */}
+      <Icon
+        name="alertCircle"
+        filled
+        aria-hidden
+        className="mt-0.5 size-4 shrink-0"
+      />
+      <span>{children}</span>
     </p>
   );
 }

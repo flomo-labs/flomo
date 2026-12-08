@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthBackdrop } from "../_auth/auth-backdrop";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { BackLink } from "@/components/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,6 +50,11 @@ async function LoginForm({
 
   return (
     <AuthShell
+      backdrop={
+        <Suspense fallback={null}>
+          <AuthBackdrop />
+        </Suspense>
+      }
       footer={
         <p>
           Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e

@@ -7,7 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import { PageHeader } from "@/components/page-header";
-import { passwordsMatch, type AuthMode } from "./auth-mode";
+import {
+  validateAuthFields,
+  type AuthFieldErrors,
+  type AuthMode,
+} from "./auth-mode";
 import { GoogleButton } from "@/components/google-button";
 import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -42,8 +46,6 @@ const GOOGLE_LABELS: Record<Mode, string> = {
   signUp: "Criar conta com o Google",
 };
 
-const PASSWORD_MISMATCH = "As senhas não são iguais.";
-
 const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
   INVALID_CREDENTIALS: "E-mail ou senha incorretos.",
   INVALID_INPUT:
@@ -74,7 +76,7 @@ export function EmailAuthPanel({
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
-  const [mismatch, setMismatch] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [signInState, signInAction, signInPending] = useActionState(
     signInWithEmail,
     {},
@@ -104,25 +106,37 @@ export function EmailAuthPanel({
     );
   }
 
-  const error = mismatch
-    ? PASSWORD_MISMATCH
-    : state.error
-      ? ERROR_MESSAGES[state.error]
-      : googleError;
+  const error = state.error ? ERROR_MESSAGES[state.error] : googleError;
 
-  // Senhas diferentes: avisa antes de enviar. Cancelar o envio (em vez de
-  // tratar no `action`) evita que o React limpe os campos de senha.
-  function checkPasswords(event: FormEvent<HTMLFormElement>) {
-    if (!isSignUp) return;
+  function clearError(field: keyof AuthFieldErrors) {
+    setFieldErrors((current) =>
+      current[field] ? { ...current, [field]: undefined } : current,
+    );
+  }
+
+  // Confere os campos antes de enviar (o formulário tem `noValidate`, então
+  // não aparece o balão do navegador). Com erro, cancela o envio (em vez de
+  // tratar no `action`, que faria o React limpar os campos de senha), mostra
+  // a mensagem junto de cada campo e leva o foco ao primeiro com problema.
+  function validate(event: FormEvent<HTMLFormElement>) {
     const data = new FormData(event.currentTarget);
-    if (
-      !passwordsMatch(
-        String(data.get("password") ?? ""),
-        String(data.get("confirmPassword") ?? ""),
-      )
-    ) {
+    const errors = validateAuthFields(
+      {
+        email: String(data.get("email") ?? ""),
+        password: String(data.get("password") ?? ""),
+        confirmPassword: String(data.get("confirmPassword") ?? ""),
+      },
+      mode,
+    );
+    setFieldErrors(errors);
+    const first = (["email", "password", "confirmPassword"] as const).find(
+      (field) => errors[field],
+    );
+    if (first) {
       event.preventDefault();
-      setMismatch(true);
+      (
+        event.currentTarget.elements.namedItem(first) as HTMLElement | null
+      )?.focus();
     }
   }
 
@@ -133,7 +147,7 @@ export function EmailAuthPanel({
         <SegmentedControl
           value={mode}
           onChange={(next) => {
-            setMismatch(false);
+            setFieldErrors({});
             setMode(next);
           }}
           options={MODES}
@@ -153,11 +167,12 @@ export function EmailAuthPanel({
       </div>
       <form
         action={isSignUp ? signUpAction : signInAction}
-        onSubmit={checkPasswords}
+        onSubmit={validate}
+        noValidate
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="next" value={next} />
-        <FormField id="email" label="E-mail">
+        <FormField id="email" label="E-mail" error={fieldErrors.email}>
           {(control) => (
             <Input
               name="email"
@@ -167,7 +182,10 @@ export function EmailAuthPanel({
               spellCheck={false}
               required
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                clearError("email");
+              }}
               {...control}
             />
           )}
@@ -176,6 +194,7 @@ export function EmailAuthPanel({
           <FormField
             id="senha"
             label="Senha"
+            error={fieldErrors.password}
             hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
           >
             {(control) => (
@@ -185,7 +204,7 @@ export function EmailAuthPanel({
                 autoComplete={isSignUp ? "new-password" : "current-password"}
                 required
                 minLength={isSignUp ? 8 : undefined}
-                onChange={() => setMismatch(false)}
+                onChange={() => clearError("password")}
                 {...control}
               />
             )}
@@ -202,7 +221,7 @@ export function EmailAuthPanel({
             <FormField
               id="confirmar-senha"
               label="Confirmar senha"
-              invalid={mismatch}
+              error={fieldErrors.confirmPassword}
             >
               {(control) => (
                 <Input
@@ -210,7 +229,7 @@ export function EmailAuthPanel({
                   type="password"
                   autoComplete="new-password"
                   required
-                  onChange={() => setMismatch(false)}
+                  onChange={() => clearError("confirmPassword")}
                   {...control}
                 />
               )}
@@ -239,7 +258,7 @@ export function EmailAuthPanel({
           type="button"
           className="underline underline-offset-4 hover:text-foreground"
           onClick={() => {
-            setMismatch(false);
+            setFieldErrors({});
             setMode(isSignUp ? "signIn" : "signUp");
           }}
         >

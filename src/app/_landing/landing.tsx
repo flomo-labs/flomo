@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { listShelfCached } from "@/app/_catalog/cached-shelf";
+import { loadWallPosters } from "./wall-posters";
 import { FOLLOWING_PATH } from "@/app/_profile/start-screen-path";
 import { LandingMenu } from "@/components/landing/landing-menu";
 import { PosterWall } from "@/components/landing/poster-wall";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { textLinkVariants } from "@/components/text-link";
-
-const WALL_SIZE = 25;
 
 // Os dois botões grandes; mais baixos em telas curtas para caber sem rolar.
 const ctaClass =
@@ -114,33 +111,12 @@ export async function Landing() {
 // alternados e sem repetir. Sem pôsteres suficientes (TMDB fora do ar, por
 // exemplo) a chamada fica sem o mosaico.
 async function Wall() {
-  await connection();
-  const shelves = await Promise.allSettled([
-    listShelfCached({ kind: "trending" }),
-    listShelfCached({ kind: "now_playing" }),
-  ]);
-  const lists = shelves.map((shelf) => {
-    if (shelf.status === "fulfilled") return shelf.value.value;
-    console.error("Falha ao carregar os pôsteres da landing:", shelf.reason);
-    return [];
-  });
-  const posters = interleave(lists)
-    .map((item) => item.posterPath)
-    .filter((path): path is string => path !== null)
-    .filter((path, i, all) => all.indexOf(path) === i)
-    .slice(0, WALL_SIZE);
-  if (posters.length < 8) return null;
+  const posters = await loadWallPosters();
+  if (!posters) return null;
   return (
     <PosterWall
       posters={posters}
       className="relative -mt-15 max-h-[26rem] min-h-0 flex-1 md:absolute md:mt-0 md:inset-0 md:-z-10 md:h-auto md:max-h-none"
     />
   );
-}
-
-function interleave<T>(lists: T[][]): T[] {
-  const longest = Math.max(0, ...lists.map((list) => list.length));
-  return Array.from({ length: longest }, (_, i) =>
-    lists.flatMap((list) => (i < list.length ? [list[i]] : [])),
-  ).flat();
 }
