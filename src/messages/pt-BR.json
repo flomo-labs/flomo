@@ -221,7 +221,8 @@
     "cancel": "Cancelar",
     "failed": "Não foi possível salvar. Tente de novo.",
     "changeDate": "Trocar a data assistida",
-    "historyOption": "Registro de datas assistidas"
+    "historyOption": "Registro de datas assistidas",
+    "historyHint": "Edite a data ou apague um registro."
   },
   "LibraryPage": {
     "title": "Biblioteca",
@@ -615,6 +616,10 @@
   },
   "Episode": {
     "metaDescription": "Sinopse, estado, nota e comentários do episódio.",
+    "chartHeading": "Notas da temporada",
+    "chartAria": "Média das notas dos episódios · {season}",
+    "chartPoint": "Episódio {episode}: média {average}",
+    "chartNoRating": "Episódio {episode}: sem notas",
     "notFound": "Episódio não encontrado",
     "notFoundHint": "Esse episódio não existe ou foi removido do catálogo.",
     "backToTitle": "Ver o título",

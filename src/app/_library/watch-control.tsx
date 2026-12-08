@@ -47,6 +47,8 @@ export type WatchControlLabels = {
   changeDate: string;
   // Tela do episódio: "Registro de datas assistidas" (abre a lista).
   historyOption: string;
+  // Explica a lista de registros ("Edite a data ou apague um registro.").
+  historyHint: string;
   history: string;
   deleteRecord: string;
   deleteRecordConfirm: string;
@@ -322,6 +324,7 @@ export function WatchControl({
           releaseDate={releaseDate}
           pending={pending}
           labels={labels}
+          onBack={pageLayout ? () => setChoosing(true) : undefined}
           onSetDate={setDate}
           onDelete={(eventId) => run(() => removeWatchRecord({ eventId }))}
         />

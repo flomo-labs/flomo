@@ -56,7 +56,7 @@ export function StarRating({
     xs: "size-5",
     md: "size-6",
     lg: "size-10",
-    xl: "size-12",
+    xl: "size-10",
   }[size];
   const stars = Array.from({ length: STARS }, (_, i) => {
     const fill = Math.min(Math.max(shown / 2 - i, 0), 1) * 100;

@@ -13,6 +13,7 @@ import { EpisodeReactionsSlot } from "@/app/_episode/episode-reactions-slot";
 import { loadEpisode } from "@/app/_episode/queries";
 import { getLibraryState } from "@/app/_library/state";
 import { WatchSlot } from "@/app/_library/watch-slot";
+import { getRatingSummary } from "@/app/_ratings/state";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { BackLink } from "@/components/back-link";
 import { EpisodeMenu } from "@/components/episode/episode-menu";
@@ -24,9 +25,11 @@ import { EpisodeSkeleton } from "@/components/loading/episode-skeleton";
 import { LocalDate } from "@/components/local-date";
 import { PageHeader } from "@/components/page-header";
 import { RatingAverage } from "@/components/rating-average";
+import { SeasonRatingChart } from "@/components/episode/season-rating-chart";
 import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
+import { formatAverageStars } from "@/domain/rating/format";
 import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
@@ -301,10 +304,11 @@ async function SeasonSidebar({
   seasonNumber: number;
   currentId: string;
 }) {
-  const { list, watchedIds, seasons, firstEpisodeOf } = await loadSeason(
-    titleId,
-    seasonNumber,
-  );
+  const [{ list, watchedIds, seasons, firstEpisodeOf }, summary] =
+    await Promise.all([
+      loadSeason(titleId, seasonNumber),
+      getRatingSummary(titleId),
+    ]);
   if (list.length < 2) return null;
   const t = await getTranslations("Episode");
   const prevNumber = seasons.filter((n) => n < seasonNumber).at(-1);
@@ -345,6 +349,27 @@ async function SeasonSidebar({
         ariaLabel={t("seasonLinks")}
         previous={seasonLink(prevNumber, "prevSeason")}
         next={seasonLink(nextNumber, "nextSeason")}
+      />
+      <SeasonRatingChart
+        heading={t("chartHeading")}
+        ariaLabel={t("chartAria", { season: label })}
+        currentId={currentId}
+        points={list.map((e) => {
+          const avg = summary?.byEpisode[e.id]?.average;
+          const stars = avg === undefined ? null : avg / 2;
+          return {
+            id: e.id,
+            episodeNumber: e.episodeNumber,
+            stars,
+            label:
+              stars === null
+                ? t("chartNoRating", { episode: e.episodeNumber })
+                : t("chartPoint", {
+                    episode: e.episodeNumber,
+                    average: formatAverageStars(avg!),
+                  }),
+          };
+        })}
       />
     </div>
   );

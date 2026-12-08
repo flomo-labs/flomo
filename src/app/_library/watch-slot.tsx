@@ -137,6 +137,7 @@ export async function WatchSlot({
         editRecord: t("editRecord"),
         changeDate: t("changeDate"),
         historyOption: t("historyOption"),
+        historyHint: t("historyHint"),
         history: t("history"),
         deleteRecord: t("deleteRecord"),
         deleteRecordConfirm: t("deleteRecordConfirm"),
