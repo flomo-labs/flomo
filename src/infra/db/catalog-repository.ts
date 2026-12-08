@@ -443,6 +443,7 @@ export function createCatalogStore(
                   overview: episode.overview,
                   airDate: episode.airDate,
                   runtime: episode.runtime,
+                  stillPath: episode.stillPath,
                 })),
               )
               .onConflictDoUpdate({
@@ -452,6 +453,7 @@ export function createCatalogStore(
                   overview: sql`excluded.overview`,
                   airDate: sql`excluded.air_date`,
                   runtime: sql`excluded.runtime`,
+                  stillPath: sql`excluded.still_path`,
                   updatedAt: sql`now()`,
                 },
               });
@@ -492,6 +494,7 @@ export function createCatalogStore(
           overview: episodes.overview,
           airDate: episodes.airDate,
           runtime: episodes.runtime,
+          stillPath: episodes.stillPath,
         })
         .from(episodes)
         .where(eq(episodes.seasonId, season.id))
@@ -508,6 +511,7 @@ export function createCatalogStore(
           overview: episodes.overview,
           airDate: episodes.airDate,
           runtime: episodes.runtime,
+          stillPath: episodes.stillPath,
         })
         .from(seasons)
         .leftJoin(episodes, eq(episodes.seasonId, seasons.id))

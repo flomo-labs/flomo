@@ -52,6 +52,7 @@ async function createCatalog(tx: Tx) {
           name: `S${season}E${n}`,
           airDate: "2020-01-01",
           runtime: 40,
+          stillPath: n === 2 ? "/still2.jpg" : null,
         })
         .returning({ id: episodes.id });
       ep[`S${season}E${n}`] = e.id;
@@ -101,6 +102,7 @@ describe("leitura de episódio no banco", () => {
         episodeNumber: 2,
         airDate: "2020-01-01",
         runtime: 40,
+        stillPath: "/still2.jpg",
         title: { id: c.seriesId, title: "Série traduzida" },
         previous: { id: c.ep.S1E1 },
         next: { id: c.ep.S2E1 },

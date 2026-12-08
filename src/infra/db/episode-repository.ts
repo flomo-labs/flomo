@@ -30,6 +30,7 @@ export function createEpisodeRepository(tx: Tx | Db): EpisodeRepository {
           overview: episodes.overview,
           airDate: episodes.airDate,
           runtime: episodes.runtime,
+          stillPath: episodes.stillPath,
           titleId: titles.id,
           mediaType: titles.mediaType,
           originalTitle: titles.originalTitle,
@@ -97,6 +98,7 @@ export function createEpisodeRepository(tx: Tx | Db): EpisodeRepository {
         overview: row.overview,
         airDate: row.airDate,
         runtime: row.runtime,
+        stillPath: row.stillPath,
         title: {
           id: row.titleId,
           mediaType: row.mediaType as MediaType,
