@@ -212,3 +212,31 @@ export const importChanges = pgTable(
     ownRowsOnly("import_changes", t.userId),
   ],
 );
+
+// Custo de cada chamada da importação (#656): CPU do processo, tempo e itens.
+// Só números, sem dados do arquivo. Serve para planejar a franquia de CPU da
+// hospedagem; apagado junto com a conta.
+export const importMetrics = pgTable(
+  "import_metrics",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    items: integer("items").notNull(),
+    cpuMs: integer("cpu_ms").notNull(),
+    wallMs: integer("wall_ms").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "import_metrics_action",
+      sql`${t.action} in ('match', 'preview', 'apply')`,
+    ),
+    index("import_metrics_created_idx").on(t.createdAt),
+    ownRowsOnly("import_metrics", t.userId),
+  ],
+);
