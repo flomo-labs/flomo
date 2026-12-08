@@ -41,7 +41,7 @@ export const roadmap: readonly RoadmapItem[] = [
     title: "Reações nos episódios",
     description:
       "Depois de ver um episódio, diga como se sentiu e vote no personagem favorito.",
-    status: "planned",
+    status: "in-progress",
   },
   {
     id: "wrapped",
