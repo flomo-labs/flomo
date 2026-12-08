@@ -80,6 +80,7 @@ async function runWithValue<T>(
   // O estado do usuário é lido na requisição; isto só refaz as páginas de
   // título para quem estiver com elas abertas.
   revalidatePath("/titulo/[id]", "page");
+  revalidatePath("/episodio/[id]", "page");
   // Telas que mostram o progresso: Seguintes e biblioteca.
   revalidatePath("/seguintes");
   revalidatePath("/biblioteca");
@@ -187,6 +188,7 @@ export async function addTitleByRef(
   );
   if (!result.ok) return result;
   revalidatePath("/titulo/[id]", "page");
+  revalidatePath("/episodio/[id]", "page");
   revalidatePath("/seguintes");
   revalidatePath("/biblioteca");
   return result;

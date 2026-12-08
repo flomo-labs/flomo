@@ -29,11 +29,15 @@ export function RatingControl({
   value,
   canRate,
   labels,
+  layout = "row",
 }: {
   target: { titleId: string } | { episodeId: string };
   value: number | null;
   canRate: boolean;
   labels: RatingControlLabels;
+  // `page`: tela do episódio (#561), só as estrelas grandes, sem lixeira;
+  // tocar na nota marcada de novo a remove.
+  layout?: "row" | "page";
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +66,26 @@ export function RatingControl({
     setOpen(false);
     if (draft !== null && draft !== value) rate?.(draft);
   };
+
+  if (layout === "page" && canRate) {
+    return (
+      <div className="flex flex-col gap-1">
+        <StarRating
+          size="xl"
+          value={value}
+          disabled={pending}
+          onChange={rate}
+          onReselect={value !== null ? remove : undefined}
+          labels={labels.stars}
+        />
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     // No celular o botão da nota pode ocupar também a coluna do check (que só

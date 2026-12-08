@@ -21,6 +21,7 @@ const STARS = 5;
 export function StarRating({
   value,
   onChange,
+  onReselect,
   disabled = false,
   labels,
   className,
@@ -29,14 +30,17 @@ export function StarRating({
 }: {
   value: number | null;
   onChange?: (halfStars: number) => void;
+  // Tocar de novo na nota que já está marcada (em vez de trocá-la): tira a
+  // nota, sem precisar de um botão de apagar ao lado.
+  onReselect?: () => void;
   disabled?: boolean;
   labels: StarRatingLabels;
   className?: string;
   // "sm": estrelas pequenas e cinza, para um valor de apoio (a média ao lado
   // de outros metadados) sem competir com a nota do usuário. "lg": alvos de
-  // toque maiores, para a nota num bottom sheet. "xs": estrelas coloridas
+  // toque maiores, para a nota num bottom sheet; "xl": ainda maiores, para a nota da tela do episódio. "xs": estrelas coloridas
   // um pouco menores, para caber dentro de um botão em pílula.
-  size?: "sm" | "xs" | "md" | "lg";
+  size?: "sm" | "xs" | "md" | "lg" | "xl";
   // Cor das estrelas preenchidas, no lugar da cor de destaque (`size` "sm"
   // continua cinza). Usado no cartão da média do título.
   starClassName?: string;
@@ -47,9 +51,13 @@ export function StarRating({
   const shown = hover ?? value ?? 0;
   const selected = value === null ? null : Math.round(value);
 
-  const box = { sm: "size-3.5", xs: "size-5", md: "size-6", lg: "size-10" }[
-    size
-  ];
+  const box = {
+    sm: "size-3.5",
+    xs: "size-5",
+    md: "size-6",
+    lg: "size-10",
+    xl: "size-10",
+  }[size];
   const stars = Array.from({ length: STARS }, (_, i) => {
     const fill = Math.min(Math.max(shown / 2 - i, 0), 1) * 100;
     return (
@@ -97,7 +105,8 @@ export function StarRating({
                   // Em tela de toque o mouseenter simulado não é desfeito;
                   // sem isto a pré-visualização ficaria no lugar da nota.
                   setHover(null);
-                  onChange(half);
+                  if (onReselect && half === selected) onReselect();
+                  else onChange(half);
                 }}
               />
             ))

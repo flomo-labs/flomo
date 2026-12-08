@@ -358,6 +358,13 @@
       "when": 1796679154480,
       "tag": "0050_importacao_alteracoes",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796700942884,
+      "tag": "0051_regular_starjammers",
+      "breakpoints": true
     }
   ]
 }

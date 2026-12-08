@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { todayIn } from "@/domain/library/watch-date";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
 import { cn } from "cn";
+import { Icon } from "@/components/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getLibraryState, getUnwatchedEpisodes } from "./state";
@@ -18,6 +19,7 @@ export async function WatchSlot({
   hasAirDate = false,
   releaseDate,
   loginHref,
+  layout = "row",
 }: {
   kind: "episode" | "movie";
   titleId: string;
@@ -31,6 +33,8 @@ export async function WatchSlot({
   // data anterior.
   releaseDate?: string | null;
   loginHref: string;
+  // `page`: botão grande da tela do episódio (#561).
+  layout?: "row" | "page";
 }) {
   const t = await getTranslations("Library");
   const view = await getLibraryState(titleId);
@@ -40,6 +44,20 @@ export async function WatchSlot({
     // mesmo círculo de marcar do logado, sem texto visível, que leva a entrar.
     // `mt-0!` anula o espaçamento que a lista aplica a filhos que não são
     // `button`.
+    if (kind === "episode" && layout === "page") {
+      return (
+        <Link
+          href={loginHref}
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "h-14 w-full gap-2 px-8 text-base font-bold",
+          )}
+        >
+          <Icon name="check" className="size-5" />
+          {t("signIn")}
+        </Link>
+      );
+    }
     if (kind === "episode") {
       return (
         <Link
@@ -54,7 +72,10 @@ export async function WatchSlot({
       );
     }
     return (
-      <Link href={loginHref} className="text-sm text-accent-text hover:underline">
+      <Link
+        href={loginHref}
+        className="text-sm text-accent-text hover:underline"
+      >
         {t("signIn")}
       </Link>
     );
@@ -80,6 +101,7 @@ export async function WatchSlot({
   }
   return (
     <WatchControl
+      layout={layout}
       previousUnwatched={previousUnwatched}
       kind={kind}
       targetId={kind === "movie" ? titleId : (episodeId ?? "")}
@@ -113,6 +135,9 @@ export async function WatchSlot({
         back: t("back"),
         done: t("done"),
         editRecord: t("editRecord"),
+        changeDate: t("changeDate"),
+        historyOption: t("historyOption"),
+        historyHint: t("historyHint"),
         history: t("history"),
         deleteRecord: t("deleteRecord"),
         deleteRecordConfirm: t("deleteRecordConfirm"),

@@ -34,6 +34,8 @@ export function WatchRecordsDialog({
   labels,
   onSetDate,
   onDelete,
+  startEditing,
+  onBack,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,10 +47,26 @@ export function WatchRecordsDialog({
   labels: WatchControlLabels;
   onSetDate: (eventId: string, when: MarkWatchDateInput) => void;
   onDelete: (eventId: string) => void;
+  // Abre direto na edição da data deste registro (o mais recente) e fecha
+  // o diálogo ao salvar ou voltar, em vez de passar pela lista.
+  startEditing?: string;
+  // Diálogo de onde se chegou (as opções do botão "Assistido"): o "Voltar" da
+  // lista e da troca de data volta para ele; sem isto, "Voltar" só fecha.
+  onBack?: () => void;
 }) {
-  const [view, setView] = useState<View>({ name: "list" });
+  const [view, setView] = useState<View>(
+    startEditing ? { name: "edit", eventId: startEditing } : { name: "list" },
+  );
 
-  const back = () => setView({ name: "list" });
+  // Fecha este diálogo e volta ao anterior (se houver).
+  const leave = () => {
+    onOpenChange(false);
+    onBack?.();
+  };
+  const back = () => {
+    if (startEditing) leave();
+    else setView({ name: "list" });
+  };
   const edit = (eventId: string) => {
     setView({ name: "edit", eventId });
   };
@@ -58,14 +76,15 @@ export function WatchRecordsDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (!next) back();
+        if (!next && !startEditing) setView({ name: "list" });
       }}
     >
       <DialogContent>
         {view.name === "list" ? (
           <>
             <DialogHeader>
-              <DialogTitle>{labels.history}</DialogTitle>
+              <DialogTitle>{labels.historyOption}</DialogTitle>
+              <DialogDescription>{labels.historyHint}</DialogDescription>
             </DialogHeader>
             <ul className="flex flex-col gap-2">
               {records.map((record) => (
@@ -80,11 +99,11 @@ export function WatchRecordsDialog({
                     <Button
                       type="button"
                       variant="outline"
+                      size="icon-sm"
                       aria-label={labels.editRecord}
                       title={labels.editRecord}
                       disabled={pending}
                       onClick={() => edit(record.eventId)}
-                      className="size-control-sm pointer-coarse:size-touch"
                     >
                       <Icon
                         name="create"
@@ -94,13 +113,13 @@ export function WatchRecordsDialog({
                     <Button
                       type="button"
                       variant="outline"
+                      size="icon-sm"
                       aria-label={labels.deleteRecord}
                       title={labels.deleteRecord}
                       disabled={pending}
                       onClick={() =>
                         setView({ name: "delete", eventId: record.eventId })
                       }
-                      className="size-control-sm pointer-coarse:size-touch"
                     >
                       <Icon
                         name="trash"
@@ -111,6 +130,16 @@ export function WatchRecordsDialog({
                 </li>
               ))}
             </ul>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                onClick={leave}
+              >
+                {onBack ? labels.back : labels.done}
+              </Button>
+            </DialogFooter>
           </>
         ) : view.name === "edit" ? (
           <WatchDateChoice
