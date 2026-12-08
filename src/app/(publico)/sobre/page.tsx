@@ -20,39 +20,38 @@ export default function SobrePage() {
           back={<BackLink fallbackHref="/" />}
           title="Sobre o Flomo"
         />
-        <p>
-          O Flomo é um lugar para acompanhar filmes e séries, saber qual é o
-          próximo episódio, avaliar o que você assistiu e trocar ideias com
-          amigos. Séries e filmes ficam juntos, em uma biblioteca só.
+        <p className="text-lg">
+          Qual era mesmo o próximo episódio? O Flomo guarda isso por você.
+          Séries e filmes ficam juntos num só lugar, e você vê de relance o que
+          assistir em seguida.
         </p>
-        <ProseSection title="O que você faz no Flomo">
-          <ul>
-            <li>Ver o próximo episódio de cada série, em Seguintes.</li>
-            <li>
-              Marcar episódios e filmes como vistos, com a data que quiser.
-            </li>
-            <li>Dar notas, comentar e seguir outras pessoas.</li>
-            <li>
-              Descobrir o que está em alta e nos cinemas e buscar qualquer
-              título.
-            </li>
-            <li>
-              Trazer o seu histórico do TV Time, Letterboxd, Suite TV e Bingers,
-              sem perder o que você já tem.
-            </li>
-          </ul>
-        </ProseSection>
-        <ProseSection title="Em que fase estamos">
+        <ProseSection title="Para quem gosta de ver e de conversar sobre o que viu">
           <p>
-            O projeto está em construção, é de uso não comercial e é aberto
-            apenas a maiores de 18 anos. Veja o que vem pela frente em{" "}
-            <Link href={ROADMAP_PATH}>{ROADMAP_TITLE}</Link>. Dúvidas ou
-            sugestões: <ContactInfo />.
+            Marque o que você assistiu, na data que quiser, e acompanhe cada
+            série episódio por episódio. Dê notas, escreva o que achou e siga
+            amigos para ver o que eles andam assistindo. Quando bater a dúvida
+            do que ver, o Descobrir mostra o que está em alta e o que está nos
+            cinemas.
+          </p>
+        </ProseSection>
+        <ProseSection title="Já usa outro app?">
+          <p>
+            Traga o seu histórico do TV Time, Letterboxd, Suite TV ou Bingers. O
+            Flomo só acrescenta e completa o que você já tem, e você pode
+            desfazer a importação se não gostar do resultado.
+          </p>
+        </ProseSection>
+        <ProseSection title="Ainda estamos construindo">
+          <p>
+            O Flomo é um projeto novo, gratuito e feito para maiores de 18 anos.
+            Ele melhora a cada semana, e dá para ver o que vem a seguir em{" "}
+            <Link href={ROADMAP_PATH}>{ROADMAP_TITLE}</Link>. Tem uma ideia,
+            achou um problema ou só quer dizer oi? Escreva para <ContactInfo />.
           </p>
         </ProseSection>
         <ProseSection title="Créditos">
           <p>
-            Os dados e as imagens de filmes e séries vêm do{" "}
+            As informações e as imagens de filmes e séries vêm do{" "}
             <a
               href="https://www.themoviedb.org/"
               target="_blank"
