@@ -129,18 +129,22 @@ export function EmailAuthPanel({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader back={back} title={TITLES[mode]} />
-      <SegmentedControl
-        value={mode}
-        onChange={(next) => {
-          setMismatch(false);
-          setMode(next);
-        }}
-        options={MODES}
-        ariaLabel="Já tenho conta ou sou novo aqui"
-      />
+      <div className="flex justify-center">
+        <SegmentedControl
+          value={mode}
+          onChange={(next) => {
+            setMismatch(false);
+            setMode(next);
+          }}
+          options={MODES}
+          ariaLabel="Já tenho conta ou sou novo aqui"
+        />
+      </div>
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next} />
-        <GoogleButton className="w-full">{GOOGLE_LABELS[mode]}</GoogleButton>
+        <GoogleButton className="w-full max-w-none md:h-12 md:text-base">
+          {GOOGLE_LABELS[mode]}
+        </GoogleButton>
       </form>
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <Separator className="flex-1" />
@@ -214,7 +218,12 @@ export function EmailAuthPanel({
           ) : null}
         </div>
         <FieldError>{error}</FieldError>
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="md:h-12 md:text-base"
+          disabled={pending}
+        >
           {pending
             ? isSignUp
               ? "Criando..."
