@@ -107,6 +107,23 @@
     "unavailableHint": "O catálogo está indisponível no momento. Tente de novo em instantes.",
     "retry": "Tentar de novo"
   },
+  "Reactions": {
+    "title": "Como foi?",
+    "favoriteCharacter": "Quem foi seu personagem favorito?",
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "reaction": {
+      "chocado": "Chocado",
+      "emocionado": "Emocionado",
+      "entretido": "Entretido",
+      "assustado": "Assustado",
+      "entediado": "Entediado",
+      "empolgado": "Empolgado",
+      "confuso": "Confuso",
+      "tenso": "Tenso",
+      "triste": "Triste",
+      "com_raiva": "Com raiva"
+    }
+  },
   "Rating": {
     "group": "Sua nota",
     "option": "{stars} de 5 estrelas",

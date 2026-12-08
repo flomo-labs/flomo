@@ -1,15 +1,27 @@
-// Ponto de encaixe das reações e do voto no personagem favorito (#614/#615).
-// Decisões do Renato: só aparecem DEPOIS de marcar o episódio como visto, são
-// 10 reações e a pessoa pode escolher quantas quiser por episódio. Ainda não há
-// back (migration e fonte do elenco): por enquanto não desenha nada. Quando a
-// #615 chegar, este componente recebe o estado (`watched`) e o `episodeId`,
-// renderiza a seção sob a nota e substitui o `null`.
+import { ReactionsSection } from "../_reactions/reactions-section";
+
+// Reações e voto no personagem favorito (#614/#615) da tela de episódio. Só
+// aparecem DEPOIS de marcar o episódio como visto (decisão do Renato).
 export function EpisodeReactionsSlot({
+  episodeId,
+  titleId,
+  seasonNumber,
+  episodeNumber,
   watched,
 }: {
   episodeId: string;
+  titleId: string;
+  seasonNumber: number;
+  episodeNumber: number;
   watched: boolean;
 }) {
   if (!watched) return null;
-  return null;
+  return (
+    <ReactionsSection
+      target={{ kind: "episode", episodeId }}
+      titleId={titleId}
+      seasonNumber={seasonNumber}
+      episodeNumber={episodeNumber}
+    />
+  );
 }
