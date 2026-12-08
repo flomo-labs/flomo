@@ -620,9 +620,6 @@
     "unavailableHint": "Tente de novo em instantes.",
     "position": "{season, plural, =0 {Especial} other {Temporada #}} · Episódio {episode}",
     "unnamed": "Episódio {episode}",
-    "watchedOn": "Visto em {date}",
-    "watchedNoDate": "Visto",
-    "notWatched": "Ainda não visto",
     "airDate": "Exibido em",
     "overview": "Sinopse",
     "noOverview": "Este episódio ainda não tem sinopse.",
@@ -631,7 +628,10 @@
     "navLabel": "Navegar entre episódios",
     "previous": "Episódio anterior",
     "next": "Próximo episódio",
-    "average": "Média no Flomo",
-    "yourRating": "Sua nota"
+    "seasonProgress": "{watched} de {total} vistos nesta temporada",
+    "watched": "Visto",
+    "special": "Especial",
+    "season": "Temporada {number}",
+    "seasonList": "Episódios da temporada"
   }
 }

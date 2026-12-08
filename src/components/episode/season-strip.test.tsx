@@ -1,25 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { SeasonStrip } from "./season-strip";
 
-// O jsdom não tem ResizeObserver (usado pela faixa que rola).
-beforeAll(() => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-});
 afterEach(cleanup);
 
 const items = [1, 2, 3].map((n) => ({
   id: `ep-${n}`,
-  episodeNumber: n,
   label: `Episódio ${n}: Nome ${n}`,
+  watched: n === 1,
 }));
 
 describe("SeasonStrip (#561)", () => {
@@ -34,11 +23,24 @@ describe("SeasonStrip (#561)", () => {
     expect(links[2].getAttribute("href")).toBe("/episodio/ep-3");
   });
 
-  it("cada link tem nome acessível e alvo de toque de 44px", () => {
+  it("visto, atual e por ver têm aparências diferentes", () => {
+    render(
+      <SeasonStrip items={items} currentId="ep-2" ariaLabel="Episódios" />,
+    );
+    const bars = screen
+      .getAllByRole("link")
+      .map((l) => l.firstElementChild?.className ?? "");
+    expect(bars[0]).toContain("bg-primary");
+    expect(bars[1]).toContain("h-2.5");
+    expect(bars[2]).toContain("bg-surface-raised");
+  });
+
+  it("alvo de toque de 44px com pointer-coarse", () => {
     render(
       <SeasonStrip items={items} currentId="ep-1" ariaLabel="Episódios" />,
     );
-    const link = screen.getByRole("link", { name: "Episódio 3: Nome 3" });
-    expect(link.className).toContain("size-touch");
+    expect(screen.getAllByRole("link")[0].className).toContain(
+      "pointer-coarse:h-touch",
+    );
   });
 });

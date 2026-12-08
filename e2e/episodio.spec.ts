@@ -25,11 +25,10 @@ test("abre o episódio, marca como visto e comenta", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Episódio 1" }),
   ).toBeVisible();
-  await expect(page.getByText("Ainda não visto")).toBeVisible();
 
   await page.getByRole("button", { name: "Marcar como assistido" }).click();
   await expect(page.getByRole("button", { name: "Desmarcar" })).toBeVisible();
-  await expect(page.getByText(/^Visto em /)).toBeVisible();
+  await expect(page.getByText(/^Assistido · /)).toBeVisible();
 
   const section = page.getByRole("region", { name: "Comentários" });
   const box = section.getByRole("textbox", { name: "Seu comentário" });

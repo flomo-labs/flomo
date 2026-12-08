@@ -11,10 +11,11 @@ import { ScopedCommentBlock } from "@/app/_comments/scoped-comment-block";
 import { commentsFor, getMyComments } from "@/app/_comments/state";
 import { EpisodeReactionsSlot } from "@/app/_episode/episode-reactions-slot";
 import { loadEpisode } from "@/app/_episode/queries";
+import { getLibraryState } from "@/app/_library/state";
 import { WatchSlot } from "@/app/_library/watch-slot";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { BackLink } from "@/components/back-link";
-import { EpisodeStatusRow } from "@/components/episode/episode-status-row";
+import { SeasonEpisodeList } from "@/components/episode/season-episode-list";
 import { SeasonStrip } from "@/components/episode/season-strip";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { EpisodeSkeleton } from "@/components/loading/episode-skeleton";
@@ -23,12 +24,10 @@ import { PageHeader } from "@/components/page-header";
 import { RatingAverage } from "@/components/rating-average";
 import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import type { EpisodeNeighbor } from "@/domain/episode/ports";
-import { watchDateLabel } from "@/lib/watch-date-label";
 import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
@@ -88,43 +87,53 @@ async function EpisodeContent({
   const name = view.name ?? t("unnamed", { episode: view.episodeNumber });
   const titleHref = `/titulo/${view.title.id}?temporada=${view.seasonNumber}`;
   const loginHref = `/entrar?next=${encodeURIComponent(`/episodio/${view.id}`)}`;
-  const latest = view.user?.records[0];
+  const watched = view.user?.watched ?? false;
+  const details = [name, view.runtime ? `${view.runtime} min` : null].filter(
+    Boolean,
+  );
 
   return (
     <article className="flex flex-col gap-6">
-      <PageHeader
-        back={<BackLink fallbackHref={titleHref} />}
-        title={name}
-        description={
-          <>
+      {/* Cabeçalho da tela (aprovado nos exemplos visuais): bloco em degradê
+          com o voltar em ícone, a série e a temporada, o número do episódio
+          em destaque e o nome com a duração, tudo centralizado. */}
+      <Card variant="highlight" padding="lg" className="relative">
+        <div className="absolute top-3 left-3">
+          <BackLink fallbackHref={titleHref} />
+        </div>
+        <header className="flex flex-col items-center gap-1 pt-10 text-center">
+          <p className="text-sm text-muted-foreground">
             <Link href={titleHref} className={textLinkVariants()}>
               {view.title.title}
             </Link>
             {" · "}
-            {t("position", {
-              season: view.seasonNumber,
-              episode: view.episodeNumber,
-            })}
-          </>
-        }
-      />
+            {view.seasonNumber === 0
+              ? t("special")
+              : t("season", { number: view.seasonNumber })}
+          </p>
+          <h1 className="text-page-title break-words">
+            {t("unnamed", { episode: view.episodeNumber })}
+          </h1>
+          <p className="text-sm text-muted-foreground break-words">
+            {details.join(" · ")}
+          </p>
+        </header>
+      </Card>
 
-      <Card className="flex flex-col gap-3">
-        <EpisodeStatusRow
-          watched={view.user?.watched ?? false}
-          statusLabel={
-            view.user?.watched ? t("watchedNoDate") : t("notWatched")
-          }
-          dateLabel={
-            latest
-              ? t("watchedOn", {
-                  date: watchDateLabel(latest.watchedAt, latest.precision),
-                })
-              : undefined
-          }
-          action={
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Suspense fallback={null}>
+            <SeasonProgress
+              titleId={view.title.id}
+              seasonNumber={view.seasonNumber}
+              currentId={view.id}
+            />
+          </Suspense>
+
+          <div className="flex flex-col gap-3">
             <Suspense fallback={null}>
               <WatchSlot
+                layout="page"
                 kind="episode"
                 titleId={view.title.id}
                 episodeId={view.id}
@@ -137,81 +146,68 @@ async function EpisodeContent({
                 loginHref={loginHref}
               />
             </Suspense>
-          }
-        />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 empty:hidden">
+            {view.airDate ? (
+              <p className="text-center text-xs text-muted-foreground">
+                {t("airDate")} <LocalDate value={view.airDate} />
+              </p>
+            ) : null}
+          </div>
+
+          {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
+          <EpisodeReactionsSlot episodeId={view.id} watched={watched} />
+
           <Suspense fallback={null}>
-            <RatingSlot titleId={view.title.id} episodeId={view.id} />
+            <RatingSlot titleId={view.title.id} episodeId={view.id} showLabel />
+          </Suspense>
+          {view.average ? <RatingAverage average={view.average} /> : null}
+
+          <section className="flex flex-col gap-2" aria-labelledby="sinopse">
+            <SectionHeader id="sinopse" title={t("overview")} />
+            <p className={cn(!view.overview && "text-muted-foreground")}>
+              {view.overview ?? t("noOverview")}
+            </p>
+          </section>
+
+          {view.previous || view.next ? (
+            <nav aria-label={t("navLabel")}>
+              <ListGroup render={<ul />}>
+                {view.previous ? (
+                  <li>
+                    <NeighborRow
+                      neighbor={view.previous}
+                      label={t("previous")}
+                    />
+                  </li>
+                ) : null}
+                {view.next ? (
+                  <li>
+                    <NeighborRow neighbor={view.next} label={t("next")} />
+                  </li>
+                ) : null}
+              </ListGroup>
+            </nav>
+          ) : null}
+
+          <Suspense fallback={null}>
+            <EpisodeComments
+              titleId={view.title.id}
+              episodeId={view.id}
+              loginHref={loginHref}
+            />
           </Suspense>
         </div>
-        {view.average ? <RatingAverage average={view.average} /> : null}
-        {view.airDate || view.runtime ? (
-          <p className="text-xs text-muted-foreground">
-            {view.airDate ? (
-              <>
-                {t("airDate")} <LocalDate value={view.airDate} />
-              </>
-            ) : null}
-            {view.airDate && view.runtime ? " · " : null}
-            {view.runtime ? `${view.runtime} min` : null}
-          </p>
-        ) : null}
-      </Card>
 
-      {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
-      <EpisodeReactionsSlot
-        episodeId={view.id}
-        watched={view.user?.watched ?? false}
-      />
-
-      <section className="flex flex-col gap-2" aria-labelledby="sinopse">
-        <SectionHeader id="sinopse" title={t("overview")} />
-        <p className={cn(!view.overview && "text-muted-foreground")}>
-          {view.overview ?? t("noOverview")}
-        </p>
-      </section>
-
-      <Suspense fallback={null}>
-        <SeasonStripSection
-          titleId={view.title.id}
-          seasonNumber={view.seasonNumber}
-          currentId={view.id}
-        />
-      </Suspense>
-
-      {view.previous || view.next ? (
-        <nav aria-label={t("navLabel")}>
-          <ListGroup render={<ul />}>
-            {view.previous ? (
-              <li>
-                <NeighborRow neighbor={view.previous} label={t("previous")} />
-              </li>
-            ) : null}
-            {view.next ? (
-              <li>
-                <NeighborRow neighbor={view.next} label={t("next")} />
-              </li>
-            ) : null}
-          </ListGroup>
-        </nav>
-      ) : null}
-
-      <Suspense fallback={null}>
-        <EpisodeComments
-          titleId={view.title.id}
-          episodeId={view.id}
-          loginHref={loginHref}
-        />
-      </Suspense>
-
-      <Button
-        variant="outline"
-        className="self-start"
-        render={<Link href={`/titulo/${view.title.id}`} />}
-        nativeButton={false}
-      >
-        {t("backToTitle")}
-      </Button>
+        {/* Desktop: a temporada ao lado, com o episódio atual em destaque. */}
+        <aside className="hidden lg:block">
+          <Suspense fallback={null}>
+            <SeasonSidebar
+              titleId={view.title.id}
+              seasonNumber={view.seasonNumber}
+              currentId={view.id}
+            />
+          </Suspense>
+        </aside>
+      </div>
     </article>
   );
 }
@@ -240,7 +236,25 @@ async function NeighborRow({
   );
 }
 
-async function SeasonStripSection({
+// Episódios da temporada e quais o usuário já viu (visitante: nenhum).
+async function loadSeason(titleId: string, seasonNumber: number) {
+  const [result, library] = await Promise.all([
+    listTitleEpisodes(titleId),
+    getLibraryState(titleId),
+  ]);
+  const list = result.ok ? (result.value[seasonNumber] ?? []) : [];
+  const watchedIds =
+    library.kind === "ok"
+      ? new Set(
+          library.state.watched.flatMap((w) =>
+            w.episodeId ? [w.episodeId] : [],
+          ),
+        )
+      : null;
+  return { list, watchedIds };
+}
+
+async function SeasonProgress({
   titleId,
   seasonNumber,
   currentId,
@@ -249,21 +263,58 @@ async function SeasonStripSection({
   seasonNumber: number;
   currentId: string;
 }) {
-  const result = await listTitleEpisodes(titleId);
-  const list = result.ok ? (result.value[seasonNumber] ?? []) : [];
+  const { list, watchedIds } = await loadSeason(titleId, seasonNumber);
+  if (list.length < 2) return null;
+  const t = await getTranslations("Episode");
+  const watchedCount = watchedIds
+    ? list.filter((e) => watchedIds.has(e.id)).length
+    : 0;
+  return (
+    <div className="flex flex-col gap-1">
+      <SeasonStrip
+        ariaLabel={t("seasonStrip")}
+        currentId={currentId}
+        items={list.map((e) => ({
+          id: e.id,
+          watched: watchedIds?.has(e.id) ?? false,
+          label: t("stripItem", {
+            episode: e.episodeNumber,
+            name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
+          }),
+        }))}
+      />
+      {watchedIds ? (
+        <p className="text-center text-xs text-muted-foreground">
+          {t("seasonProgress", { watched: watchedCount, total: list.length })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+async function SeasonSidebar({
+  titleId,
+  seasonNumber,
+  currentId,
+}: {
+  titleId: string;
+  seasonNumber: number;
+  currentId: string;
+}) {
+  const { list, watchedIds } = await loadSeason(titleId, seasonNumber);
   if (list.length < 2) return null;
   const t = await getTranslations("Episode");
   return (
-    <SeasonStrip
-      ariaLabel={t("seasonStrip")}
+    <SeasonEpisodeList
+      ariaLabel={t("seasonList")}
+      watchedLabel={t("watched")}
       currentId={currentId}
       items={list.map((e) => ({
         id: e.id,
         episodeNumber: e.episodeNumber,
-        label: t("stripItem", {
-          episode: e.episodeNumber,
-          name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
-        }),
+        name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
+        runtime: e.runtime ? `${e.runtime} min` : null,
+        watched: watchedIds?.has(e.id) ?? false,
       }))}
     />
   );

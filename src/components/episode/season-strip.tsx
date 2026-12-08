@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ScrollHintRow } from "@/components/scroll-hint-row";
 
 export type SeasonStripItem = {
   id: string;
-  episodeNumber: number;
   // Nome acessível do link ("Episódio 3: Nome").
   label: string;
+  watched: boolean;
 };
 
-// Faixa dos episódios da temporada na tela de episódio (#561): um link por
-// episódio, o atual destacado e marcado com `aria-current`. Rola para o lado
-// no celular e leva o atual para a vista (`ScrollHintRow`).
+// Faixa de progresso da temporada na tela de episódio (#561): um segmento por
+// episódio (visto em `bg-primary`, por ver em cinza), o atual maior e em
+// destaque, `aria-current="page"`. Cada segmento é um link para o episódio;
+// o link tem 44px de altura (`pointer-coarse`) em volta do traço fino.
 export function SeasonStrip({
   items,
   currentId,
@@ -22,29 +22,33 @@ export function SeasonStrip({
   ariaLabel: string;
 }) {
   return (
-    <ScrollHintRow as="nav" ariaLabel={ariaLabel}>
-      <ol className="flex gap-2">
+    <nav aria-label={ariaLabel}>
+      <ol className="flex items-center gap-0.5">
         {items.map((item) => {
           const current = item.id === currentId;
           return (
-            <li key={item.id} className="shrink-0">
+            <li key={item.id} className="min-w-0 flex-1">
               <Link
                 href={`/episodio/${item.id}`}
                 aria-label={item.label}
                 aria-current={current ? "page" : undefined}
-                className={cn(
-                  "inline-flex size-touch min-w-touch items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  current
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface-raised text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                )}
+                className="group flex h-4 items-center rounded-full pointer-coarse:h-touch focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                {item.episodeNumber}
+                <span
+                  className={cn(
+                    "block w-full rounded-full transition-colors",
+                    current
+                      ? "h-2.5 bg-accent-text ring-4 ring-accent-text/30"
+                      : item.watched
+                        ? "h-1.5 bg-primary group-hover:bg-primary/80"
+                        : "h-1.5 bg-surface-raised group-hover:bg-muted",
+                  )}
+                />
               </Link>
             </li>
           );
         })}
       </ol>
-    </ScrollHintRow>
+    </nav>
   );
 }

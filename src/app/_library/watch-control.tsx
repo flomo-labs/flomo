@@ -84,6 +84,9 @@ type Props = {
   // data anterior.
   releaseDate?: string | null;
   labels: WatchControlLabels;
+  // `page`: tela do episódio (#561), com o botão grande de marcar e, depois de
+  // visto, o selo verde com a data e "Desmarcar" (os mesmos diálogos).
+  layout?: "row" | "page";
 };
 
 // Marcar com a data de hoje é o padrão (DEFAULT_WATCH_DATE no domínio); a
@@ -98,6 +101,7 @@ export function WatchControl({
   today,
   releaseDate,
   labels,
+  layout = "row",
 }: Props) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -185,9 +189,58 @@ export function WatchControl({
   const isEpisode = kind === "episode";
   const showBody = !isEpisode || watched !== undefined || error !== null;
 
+  const pageLayout = isEpisode && layout === "page";
+
   return (
     <>
-      {isEpisode ? (
+      {pageLayout ? (
+        <div className="flex flex-col gap-2">
+          {watched ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                title={labels.history}
+                disabled={pending}
+                onClick={() => setRecordsOpen(true)}
+                className="min-w-0 flex-1 justify-start gap-2 border-success-text px-4 font-semibold text-success-text"
+              >
+                <Icon name="check" className="size-5 animate-confirm" />
+                <span className="truncate">
+                  {labels.watched} · {watched.dateLabel}
+                </span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="lg"
+                disabled={pending}
+                onClick={() => setChoosing(true)}
+                className="px-4"
+              >
+                {labels.unmark}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              size="lg"
+              disabled={pending}
+              onClick={mark}
+              className="w-full gap-2 font-semibold"
+            >
+              <Icon name="check" className="size-5" />
+              {labels.markWatched}
+            </Button>
+          )}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : isEpisode ? (
         <Button
           type="button"
           variant={watched ? "default" : "outline"}
@@ -203,7 +256,7 @@ export function WatchControl({
           ) : null}
         </Button>
       ) : null}
-      {showBody ? (
+      {showBody && !pageLayout ? (
         <div className="flex flex-col gap-2">
           {watched ? (
             <div className="flex flex-wrap items-center gap-2">
