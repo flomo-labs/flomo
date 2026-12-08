@@ -39,7 +39,8 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     href: "/configuracoes/importar",
     label: "Importar",
-    description: "Trazer seu histórico do TV Time, do Letterboxd ou do Suite TV",
+    description:
+      "Trazer seu histórico do TV Time, do Letterboxd ou do Suite TV",
     feature: "importacao",
   },
 ];

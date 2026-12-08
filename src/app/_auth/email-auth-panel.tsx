@@ -17,6 +17,7 @@ import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { FieldError } from "@/components/ui/field-error";
 import { FormField } from "@/components/ui/form-field";
 import { Separator } from "@/components/ui/separator";
@@ -198,9 +199,8 @@ export function EmailAuthPanel({
             hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
           >
             {(control) => (
-              <Input
+              <PasswordInput
                 name="password"
-                type="password"
                 autoComplete={isSignUp ? "new-password" : "current-password"}
                 required
                 minLength={isSignUp ? 8 : undefined}
@@ -224,9 +224,8 @@ export function EmailAuthPanel({
               error={fieldErrors.confirmPassword}
             >
               {(control) => (
-                <Input
+                <PasswordInput
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   required
                   onChange={() => clearError("confirmPassword")}

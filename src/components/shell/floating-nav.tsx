@@ -14,7 +14,9 @@ import { NavPillItem } from "./nav-pill-item";
 // salto na primeira renderização. Sem item ativo, o indicador some.
 export function FloatingNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  const activeIndex = items.findIndex((item) => isNavItemActive(item, pathname));
+  const activeIndex = items.findIndex((item) =>
+    isNavItemActive(item, pathname),
+  );
   return (
     <nav
       aria-label="Navegação principal"

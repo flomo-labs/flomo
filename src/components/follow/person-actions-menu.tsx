@@ -67,7 +67,10 @@ export function PersonActionsMenu({
           align="end"
           className="w-auto min-w-56 max-w-[calc(100vw-1rem)]"
         >
-          <DropdownMenuItem onClick={toggle} className="pointer-coarse:min-h-touch">
+          <DropdownMenuItem
+            onClick={toggle}
+            className="pointer-coarse:min-h-touch"
+          >
             {aria}
           </DropdownMenuItem>
           {removeLabels ? (

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 // Campo de senha com rótulo (e dica e erro opcionais). Usado nas telas e
 // diálogos de senha; o "autoComplete" diz ao navegador se é a senha atual ou
@@ -12,7 +12,7 @@ export function PasswordField({
   error,
   autoComplete = "new-password",
   ...props
-}: Omit<ComponentProps<typeof Input>, "type" | "id"> & {
+}: Omit<ComponentProps<typeof PasswordInput>, "type" | "id"> & {
   id: string;
   label: string;
   hint?: string;
@@ -21,12 +21,7 @@ export function PasswordField({
   return (
     <FormField id={id} label={label} hint={hint} error={error}>
       {(control) => (
-        <Input
-          type="password"
-          autoComplete={autoComplete}
-          {...props}
-          {...control}
-        />
+        <PasswordInput autoComplete={autoComplete} {...props} {...control} />
       )}
     </FormField>
   );

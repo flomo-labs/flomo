@@ -48,9 +48,7 @@ function DialogCloseButton({ className }: { className?: string }) {
   return (
     <DialogPrimitive.Close
       data-slot="dialog-close"
-      render={
-        <Button variant="outline" className={className} size="icon-sm" />
-      }
+      render={<Button variant="outline" className={className} size="icon-sm" />}
     >
       <Icon name="close" />
       <span className="sr-only">Close</span>

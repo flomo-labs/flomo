@@ -98,7 +98,9 @@ describe("PersonActionsMenu", () => {
   it("não oferece Remover seguidor sem as etiquetas", async () => {
     await openMenu(false);
     await screen.findByRole("menuitem", { name: "Deixar de seguir Ana" });
-    expect(screen.queryByRole("menuitem", { name: "Remover seguidor" })).toBeNull();
+    expect(
+      screen.queryByRole("menuitem", { name: "Remover seguidor" }),
+    ).toBeNull();
   });
 
   it("pede confirmação e não remove ao cancelar", async () => {
@@ -122,7 +124,9 @@ describe("PersonActionsMenu", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remover seguidor" }),
     );
-    await userEvent.click(await screen.findByRole("button", { name: "Remover" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Remover" }),
+    );
     await waitFor(() =>
       expect(toastSuccess).toHaveBeenCalledWith("Ana não segue mais você."),
     );
@@ -139,7 +143,9 @@ describe("PersonActionsMenu", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remover seguidor" }),
     );
-    await userEvent.click(await screen.findByRole("button", { name: "Remover" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Remover" }),
+    );
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith("Pessoa inválida."),
     );

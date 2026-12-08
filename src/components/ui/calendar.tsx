@@ -80,7 +80,8 @@ function Calendar({
   showOutsideDays = false,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
-  const day = "size-control p-0 text-center text-sm pointer-coarse:size-control-lg";
+  const day =
+    "size-control p-0 text-center text-sm pointer-coarse:size-control-lg";
   return (
     <DayPicker
       locale={ptBR}
