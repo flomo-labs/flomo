@@ -155,17 +155,6 @@ export function EmailAuthPanel({
           ariaLabel="Já tenho conta ou sou novo aqui"
         />
       </div>
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="next" value={next} />
-        <GoogleButton className="w-full max-w-none md:h-12 md:text-base">
-          {GOOGLE_LABELS[mode]}
-        </GoogleButton>
-      </form>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <Separator className="flex-1" />
-        ou
-        <Separator className="flex-1" />
-      </div>
       <form
         action={isSignUp ? signUpAction : signInAction}
         onSubmit={validate}
@@ -251,19 +240,32 @@ export function EmailAuthPanel({
               : "Entrar"}
         </Button>
       </form>
-      <p className="text-sm text-muted-foreground">
-        {isSignUp ? "Já tem conta? " : "Primeira vez no Flomo? "}
-        <button
-          type="button"
-          className="underline underline-offset-4 hover:text-foreground"
-          onClick={() => {
-            setFieldErrors({});
-            setMode(isSignUp ? "signIn" : "signUp");
-          }}
-        >
-          {isSignUp ? "Entrar" : "Criar conta"}
-        </button>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <Separator className="flex-1" />
+        ou
+        <Separator className="flex-1" />
+      </div>
+      <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next} />
+        <GoogleButton className="w-full max-w-none md:h-12 md:text-base">
+          {GOOGLE_LABELS[mode]}
+        </GoogleButton>
+      </form>
+      <p className="text-center text-sm text-muted-foreground">
+        {isSignUp ? "Já tem conta?" : "Primeira vez no Flomo?"}
       </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="-mt-2 md:h-12 md:text-base"
+        onClick={() => {
+          setFieldErrors({});
+          setMode(isSignUp ? "signIn" : "signUp");
+        }}
+      >
+        {isSignUp ? "Entrar" : "Criar conta"}
+      </Button>
     </div>
   );
 }
