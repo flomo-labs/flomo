@@ -18,13 +18,13 @@ export function EpisodeSkeleton() {
           className="flex flex-col items-center gap-2 pt-14 lg:h-64 lg:items-start lg:justify-end lg:pt-6"
         >
           <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/3" />
         </Card>
         <Skeleton className="h-2.5 w-full rounded-full lg:hidden" />
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <Skeleton className="h-14 w-full rounded-full lg:w-72" />
-          <Skeleton className="h-10 w-52" />
+          <Skeleton className="h-control-lg w-52" />
         </div>
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-24" />
