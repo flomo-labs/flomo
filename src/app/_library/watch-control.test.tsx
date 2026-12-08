@@ -54,6 +54,7 @@ describe("WatchControl no layout de página (#561)", () => {
     );
     const badge = screen.getByText("Assistido · 08/12/2026").closest("button");
     expect(badge?.className).toContain("text-success-text");
+    expect(badge?.className).toContain("bg-success/12");
     expect(screen.queryAllByRole("button", { name: "Desmarcar" })).toHaveLength(
       0,
     );
