@@ -383,10 +383,6 @@ body:has([data-landing]) > footer {
 
 /* As telas de conta também não têm o rodapé do app: o fundo de pôsteres
    deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
-body:has([data-auth]) {
-  position: relative;
-}
-
 body:has([data-auth]) > footer {
   display: none;
 }
