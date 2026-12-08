@@ -93,12 +93,37 @@ async function call<T>(
   }
 }
 
+// Itens da mesma série ficam no mesmo lote (ordem estável): o servidor
+// consulta e prepara cada série uma vez por lote, e não uma vez por lote em
+// que ela aparece. Reduz consultas ao catálogo e ao banco nas três fases (#656).
+export function groupBySeries<T extends ImportItem>(items: readonly T[]): T[] {
+  const first = new Map<number, number>();
+  const keyOf = (item: T): number | null =>
+    item.kind === "episode"
+      ? item.seriesTvdb
+      : item.kind === "series"
+        ? item.tvdb
+        : null;
+  items.forEach((item, i) => {
+    const k = keyOf(item);
+    if (k !== null && !first.has(k)) first.set(k, i);
+  });
+  const rank = (item: T, i: number) => {
+    const k = keyOf(item);
+    return k === null ? i : (first.get(k) ?? i);
+  };
+  return items
+    .map((item, i) => ({ item, i, r: rank(item, i) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.item);
+}
+
 export async function matchAll(
   items: readonly ImportItem[],
   api: ImportApi,
   hooks: Hooks,
 ): Promise<ImportEntry[]> {
-  const batches = chunk(items);
+  const batches = chunk(groupBySeries(items));
   const entries: ImportEntry[] = [];
   let done = 0;
   hooks.onProgress({

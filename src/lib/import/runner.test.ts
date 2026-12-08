@@ -3,6 +3,7 @@ import type { ImportItem } from "@/contracts/import";
 import {
   applyAll,
   chunk,
+  groupBySeries,
   matchAll,
   previewAll,
   type ImportApi,
@@ -113,5 +114,43 @@ describe("runner", () => {
         noop,
       ),
     ).rejects.toMatchObject({ code: "FEATURE_DISABLED" });
+  });
+});
+
+describe("groupBySeries", () => {
+  const ep = (series: number, n: number): ImportItem => ({
+    kind: "episode",
+    seriesTvdb: series,
+    seriesTitle: null,
+    episodeTvdb: null,
+    season: 1,
+    number: n,
+    watchedAt: null,
+    precision: "unknown",
+    halfStars: null,
+  });
+
+  it("junta os episódios de cada série, sem perder itens", () => {
+    const input = [ep(1, 1), ep(2, 1), ep(1, 2), movie(0), ep(2, 2)];
+    const out = groupBySeries(input);
+    expect(out).toHaveLength(input.length);
+    const order = out.map((i) => (i.kind === "episode" ? i.seriesTvdb : 0));
+    expect(order).toEqual([1, 1, 2, 2, 0]);
+  });
+
+  it("reduz as séries repetidas entre lotes", () => {
+    // 3 séries intercaladas, 40 episódios cada, lotes de 10.
+    const input: ImportItem[] = [];
+    for (let n = 1; n <= 40; n++)
+      for (const s of [1, 2, 3]) input.push(ep(s, n));
+    const distinctPerBatch = (list: ImportItem[]) =>
+      chunk(list, 10).reduce(
+        (sum, b) =>
+          sum +
+          new Set(b.map((i) => (i.kind === "episode" ? i.seriesTvdb : 0))).size,
+        0,
+      );
+    expect(distinctPerBatch(input)).toBe(36);
+    expect(distinctPerBatch(groupBySeries(input))).toBeLessThanOrEqual(15);
   });
 });

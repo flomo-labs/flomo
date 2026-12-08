@@ -82,6 +82,7 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     addBatchCounts: vi.fn(async (_u, _b, c) => void calls.counts.push(c)),
     finishBatch: vi.fn(async () => {}),
     listBatches: vi.fn(async () => []),
+    countBatchesSince: vi.fn(async () => 0),
     findEpisodeIds: vi.fn(async () => new Map([["1:1", "ep-1"]])),
     findWatchedEpisodeIds: vi.fn(async () => new Set<string>()),
     findWatchedMovieTitleIds: vi.fn(async () => new Set<string>()),
@@ -242,6 +243,16 @@ describe("prepareTargets", () => {
 });
 
 describe("commitImport", () => {
+  it("recusa uma nova importação acima do teto diário", async () => {
+    const { repo } = fakeImports({
+      countBatchesSince: vi.fn(async () => 5),
+    });
+    const r = await commitImport(deps(repo), USER, params());
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("DAILY_LIMIT");
+    expect(repo.createBatch).not.toHaveBeenCalled();
+  });
+
   it("cria o lote, grava e soma os contadores", async () => {
     const { repo, calls } = fakeImports();
     const r = await commitImport(deps(repo), USER, params());

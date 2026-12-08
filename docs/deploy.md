@@ -184,15 +184,15 @@ Para uma migration nova, confira no **SQL Editor**: `select id, created_at from 
 
 Abra **Environment Variables** na mesma tela e cadastre, uma a uma (nome, valor e em **Environments** escolha onde vale):
 
-| Variável                               | Production                                | Preview                                  |
-| -------------------------------------- | ----------------------------------------- | ---------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | URL de produção (passo B.4)               | **não definir**                          |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL do `flomo-prod`               | Project URL do `flomo-dev`               |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable do `flomo-prod`               | publishable do `flomo-dev`               |
-| `SUPABASE_SECRET_KEY`                  | secret do `flomo-prod`                    | secret do `flomo-dev`                    |
+| Variável                               | Production                                                           | Preview                                                             |
+| -------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | URL de produção (passo B.4)                                          | **não definir**                                                     |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL do `flomo-prod`                                          | Project URL do `flomo-dev`                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable do `flomo-prod`                                          | publishable do `flomo-dev`                                          |
+| `SUPABASE_SECRET_KEY`                  | secret do `flomo-prod`                                               | secret do `flomo-dev`                                               |
 | `DATABASE_URL`                         | Transaction pooler do `flomo-prod` (6543), usuário `flomo_app.<ref>` | Transaction pooler do `flomo-dev` (6543), usuário `flomo_app.<ref>` |
-| `TMDB_API_KEY`                         | chave do TMDB                             | a mesma chave                            |
-| `SENTRY_DSN` (opcional)                | DSN do projeto no Sentry (B.2.1)          | **não definir** (ou um projeto de teste) |
+| `TMDB_API_KEY`                         | chave do TMDB                                                        | a mesma chave                                                       |
+| `SENTRY_DSN` (opcional)                | DSN do projeto no Sentry (B.2.1)                                     | **não definir** (ou um projeto de teste)                            |
 
 #### B.2.1 Sentry (erros do servidor)
 
@@ -372,8 +372,7 @@ No cliente `Flomo prod`, acrescente `https://www.flomo.com.br` em **Origens Java
 10. Template **Change email address** (mesmo menu): assunto `Confirme seu e-mail no Flomo` e corpo igual a [`docs/emails/change-email.html`](emails/change-email.html). É o e-mail que confirma quem adiciona e-mail e senha a uma conta do Google, em Configurações.
 11. Limite de envios: em **Authentication > Rate Limits**, deixe o de e-mails no padrão e confira que ele protege o pedido de redefinição. Ao mudar os arquivos de `docs/emails/`, cole o novo HTML no painel do `flomo-prod`.
 
-Os demais templates do Supabase (convite, magic link etc.) seguem em inglês até serem necessários.
-12. Teste de fumaça em produção (aba anônima): cadastre um e-mail de teste em `/entrar`, abra o e-mail recebido, confirme no mesmo navegador (o link usa PKCE), escolha o nome de usuário, vincule e desvincule o Google em `/configuracoes` e exclua a conta de teste.
+Os demais templates do Supabase (convite, magic link etc.) seguem em inglês até serem necessários. 12. Teste de fumaça em produção (aba anônima): cadastre um e-mail de teste em `/entrar`, abra o e-mail recebido, confirme no mesmo navegador (o link usa PKCE), escolha o nome de usuário, vincule e desvincule o Google em `/configuracoes` e exclua a conta de teste.
 
 ### H.2 Contato: iCloud+ (Domínio de e-mail personalizado)
 
@@ -393,16 +392,16 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 
 ## Armadilhas conhecidas
 
-| Sintoma                                                                                                  | Causa e solução                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `password authentication failed for user "postgres"` (ou `"flomo_app"`) nos logs, `/cadastro` com "A server error occurred" | Usuário sem o `.<ref>` (conexão direta) ou senha errada. Use a URL do **Transaction pooler**, com usuário `flomo_app.<ref>` e a senha definida em A.3, e refaça o Redeploy. |
-| `$env:DATABASE_URL_MIGRATIONS` vazio e migrations "aplicadas" que só mostram `already exists, skipping`  | No plano B (A.4.3), a variável não foi definida e o `drizzle-kit` usou o `.env.local` (flomo-dev). Defina a variável e confira antes de rodar.                                      |
-| Workflow **Migrations (produção)** falha com "Defina o segredo..." ou "não é a URL do Session pooler"    | Falta o segredo ou a variável no ambiente `supabase-prod`, ou a URL é de outro projeto (A.4.1). Confira se `FLOMO_PROD_DB_REF` está em **Environment variables**, e não em secrets. |
-| Workflow parado em **Waiting**                                                                           | A trava de aprovação do `supabase-prod` está ligada: aprove (A.4.2) ou desligue em A.4.1.                                                                                           |
-| Login em preview termina em `localhost:3000/?code=...` (`ERR_CONNECTION_REFUSED`)                        | O padrão de preview no `flomo-dev` não casa com a URL de volta: confira o `**` no fim e o slug do time (D.2).                                                                       |
-| Login volta para `/entrar?erro=google`                                                                   | Redirect URL ausente no Supabase (D.1 e D.2), ou `NEXT_PUBLIC_SITE_URL` errada.                                                                                                     |
-| Mudei `NEXT_PUBLIC_SITE_URL` e nada mudou                                                                | Variáveis `NEXT_PUBLIC_*` só valem após um novo build: faça **Redeploy**.                                                                                                           |
-| Login funciona em produção e falha em previews                                                           | Falta o padrão de previews no `flomo-dev` (D.2), falta o `**` no fim dele, ou o slug do time está errado.                                                                           |
+| Sintoma                                                                                                                     | Causa e solução                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `password authentication failed for user "postgres"` (ou `"flomo_app"`) nos logs, `/cadastro` com "A server error occurred" | Usuário sem o `.<ref>` (conexão direta) ou senha errada. Use a URL do **Transaction pooler**, com usuário `flomo_app.<ref>` e a senha definida em A.3, e refaça o Redeploy.         |
+| `$env:DATABASE_URL_MIGRATIONS` vazio e migrations "aplicadas" que só mostram `already exists, skipping`                     | No plano B (A.4.3), a variável não foi definida e o `drizzle-kit` usou o `.env.local` (flomo-dev). Defina a variável e confira antes de rodar.                                      |
+| Workflow **Migrations (produção)** falha com "Defina o segredo..." ou "não é a URL do Session pooler"                       | Falta o segredo ou a variável no ambiente `supabase-prod`, ou a URL é de outro projeto (A.4.1). Confira se `FLOMO_PROD_DB_REF` está em **Environment variables**, e não em secrets. |
+| Workflow parado em **Waiting**                                                                                              | A trava de aprovação do `supabase-prod` está ligada: aprove (A.4.2) ou desligue em A.4.1.                                                                                           |
+| Login em preview termina em `localhost:3000/?code=...` (`ERR_CONNECTION_REFUSED`)                                           | O padrão de preview no `flomo-dev` não casa com a URL de volta: confira o `**` no fim e o slug do time (D.2).                                                                       |
+| Login volta para `/entrar?erro=google`                                                                                      | Redirect URL ausente no Supabase (D.1 e D.2), ou `NEXT_PUBLIC_SITE_URL` errada.                                                                                                     |
+| Mudei `NEXT_PUBLIC_SITE_URL` e nada mudou                                                                                   | Variáveis `NEXT_PUBLIC_*` só valem após um novo build: faça **Redeploy**.                                                                                                           |
+| Login funciona em produção e falha em previews                                                                              | Falta o padrão de previews no `flomo-dev` (D.2), falta o `**` no fim dele, ou o slug do time está errado.                                                                           |
 
 ## Depois do deploy
 
@@ -410,3 +409,16 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 - Tratar os alertas do Dependabot da `main` antes de divulgar a URL.
 - Trocar `contactEmail` em `src/content/legal.ts` quando houver e-mail do projeto no domínio (G.6).
 - Mudar para outro host ou serviço: ver `docs/troca-de-ferramentas.md`.
+
+## CPU de função da importação (#656)
+
+A Vercel Hobby dá 4 h de CPU ativa por mês; o consumo é conferido à mão em vercel.com/flomo/~/usage (alertas só existem no Pro), toda semana e depois de importações grandes. Passou de 3 h dentro do ciclo de 30 dias: trocar para o Pro.
+
+Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 1` (casar, prévia e gravar, mais o fechamento), fora pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. O que reduz o custo:
+
+- O navegador agrupa os itens da mesma série no mesmo lote (`groupBySeries`), então cada série é consultada e preparada uma vez por lote, e não em todo lote em que aparece. Em teste com 3 séries intercaladas, as séries por lote caem de 36 para 12.
+- Teto por pessoa: 5 importações novas em 24 horas (`IMPORT_DAILY_BATCH_LIMIT`), com mensagem clara ao atingir.
+
+Medição em produção (CPU por importação real) ainda não foi feita: precisa de uma importação grande acompanhada em Usage antes e depois. Registrar o resultado aqui.
+
+Medição automática: cada chamada de importação (`match`, `preview`, `apply`) grava uma linha em `import_metrics` (ação, itens, CPU em ms, tempo em ms; sem dado do arquivo, apagada com a conta). CPU por item = `sum(cpu_ms) / sum(items)` por ação. Chamadas simultâneas na mesma instância somam CPU, então vale a média de muitas chamadas. Quem administra lê pela conexão de administração do banco (o app só insere).

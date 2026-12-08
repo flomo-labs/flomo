@@ -39,7 +39,11 @@ export type ImportErrorCode =
   | "PENDING_RESOLVED"
   | "NO_CANDIDATE"
   | "NOT_FOUND"
+  | "DAILY_LIMIT"
   | TitleErrorCode;
+
+// Importações novas por pessoa em 24 horas.
+export const IMPORT_DAILY_BATCH_LIMIT = 5;
 
 export type ImportDeps = LibraryDeps & { imports: ImportRepository };
 
@@ -441,6 +445,18 @@ export async function commitImport(
 
   let batchId = params.batchId;
   if (batchId === null) {
+    // Teto por pessoa e por dia (#656): cada importação grande gasta CPU de
+    // função; o limite protege a franquia mensal da hospedagem.
+    const since = new Date(deps.now().getTime() - 24 * 60 * 60 * 1000);
+    if (
+      (await deps.imports.countBatchesSince(user.id, since)) >=
+      IMPORT_DAILY_BATCH_LIMIT
+    ) {
+      return fail(
+        "DAILY_LIMIT",
+        `Você já começou ${IMPORT_DAILY_BATCH_LIMIT} importações nas últimas 24 horas. Tente de novo amanhã.`,
+      );
+    }
     batchId = await deps.imports.createBatch(
       user.id,
       params.source,
