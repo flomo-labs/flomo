@@ -47,7 +47,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Entrar, criar conta e esqueci a senha: erros de campo aparecem junto do campo, com ícone e foco no primeiro com problema, no lugar do balão do navegador ("Preencha este campo."); a mensagem de erro de todos os formulários ganha o ícone de alerta. As telas de conta ganham um fundo parado de pôsteres na metade de baixo (#676).
 - Campos de senha ganham o botão de olho para mostrar ou ocultar o que foi digitado (entrar, criar conta, redefinir senha e diálogos de senha da conta) (#676).
-- Botão do Google com tema claro e escuro, largura total na tela de entrar e abas centralizadas (#676).
+- Botão do Google com tema claro e escuro, largura total na tela de entrar; a troca entre entrar e criar conta fica só no botão do fim do cartão, sem as abas do topo (#676).
 - Telas de entrar, criar conta, esqueci a senha, redefinir senha e escolha do nome de usuário ganham a marca no topo e o conteúdo num cartão; os avisos de termos e privacidade saem do cartão, o botão principal fica maior e o link "Esqueci a senha" fica à direita, maior (#676).
 - Landing: a frase de chamada usa a fonte do logo (Archivo Expanded ExtraBold), "Entrar" e "···" do topo têm o mesmo estilo (botão de contorno arredondado), os botões "Criar conta" e "Já tenho conta · Entrar" voltam à altura maior no desktop e os links de termos e privacidade do rodapé ficam em cor neutra (#672).
 - O botão Voltar passa a ser só o círculo com a seta, na linha do título, também em Em breve, Sobre, Termos de uso, Política de privacidade, página do título, Entrar e Esqueci a senha (#573).

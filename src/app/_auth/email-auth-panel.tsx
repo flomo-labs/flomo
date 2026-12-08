@@ -14,7 +14,6 @@ import {
 } from "./auth-mode";
 import { GoogleButton } from "@/components/google-button";
 import { Icon } from "@/components/icon";
-import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -30,12 +29,6 @@ import {
 } from "./actions";
 
 type Mode = AuthMode;
-
-// As abas descrevem a situação de quem chega, não a ação do botão.
-const MODES = [
-  { value: "signIn", label: "Já tenho conta" },
-  { value: "signUp", label: "Sou novo aqui" },
-] as const;
 
 const TITLES: Record<Mode, string> = {
   signIn: "Entrar na sua conta",
@@ -58,9 +51,9 @@ const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 };
 
-// Entrar e criar conta numa tela só: título, Google e e-mail e senha mudam
-// conforme a aba (a inicial vem de `?modo=criar`). Google no topo e e-mail e
-// senha abaixo.
+// Entrar e criar conta numa tela só: título, campos e Google mudam conforme o
+// modo (o inicial vem de `?modo=criar`; a troca é o botão no fim do cartão).
+// E-mail e senha primeiro, Google depois do "ou".
 // Cadastro feito troca tudo pelo aviso de confirmação (o e-mail só vale depois
 // de abrir o link).
 export function EmailAuthPanel({
@@ -144,17 +137,6 @@ export function EmailAuthPanel({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader back={back} title={TITLES[mode]} />
-      <div className="flex justify-center">
-        <SegmentedControl
-          value={mode}
-          onChange={(next) => {
-            setFieldErrors({});
-            setMode(next);
-          }}
-          options={MODES}
-          ariaLabel="Já tenho conta ou sou novo aqui"
-        />
-      </div>
       <form
         action={isSignUp ? signUpAction : signInAction}
         onSubmit={validate}
