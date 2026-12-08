@@ -1,0 +1,223 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import {
+  markEpisodeWatched,
+  markMovieWatched,
+  unmarkEpisodeWatched,
+  unmarkMovieWatched,
+} from "@/domain/library/mark-watched";
+import {
+  addReaction,
+  getMyReactions,
+  getReactionCounts,
+  voteCharacter,
+} from "@/domain/reaction/item-reactions";
+import type { Tx } from "./client";
+import {
+  asUser,
+  closeTestDb,
+  createUser,
+  expectNoAccess,
+  inRollback,
+} from "./integration-test-utils";
+import { createLibraryRepository } from "./library-repository";
+import { createReactionRepository } from "./reaction-repository";
+import {
+  characterVotes,
+  episodes,
+  itemReactions,
+  seasons,
+  titles,
+} from "./schema";
+
+// Reações e voto no personagem contra o banco de teste, pelo mesmo caminho da
+// borda: repositórios dentro do `withUser`, sob RLS.
+afterAll(closeTestDb);
+
+const NOW = new Date("2026-12-08T15:00:00Z");
+const VOTE = { personId: "100", personName: "Ana Lima", character: "Clara" };
+
+async function createCatalog(tx: Tx) {
+  const [series] = await tx
+    .insert(titles)
+    .values({ mediaType: "tv", originalTitle: "Série" })
+    .returning({ id: titles.id });
+  const [movie] = await tx
+    .insert(titles)
+    .values({ mediaType: "movie", originalTitle: "Filme" })
+    .returning({ id: titles.id });
+  const [s] = await tx
+    .insert(seasons)
+    .values({ titleId: series.id, seasonNumber: 1 })
+    .returning({ id: seasons.id });
+  const [e] = await tx
+    .insert(episodes)
+    .values({ seasonId: s.id, episodeNumber: 1, airDate: "2020-01-01" })
+    .returning({ id: episodes.id });
+  return { seriesId: series.id, movieId: movie.id, episodeId: e.id };
+}
+
+function run<T>(
+  tx: Tx,
+  userId: string,
+  fn: (
+    deps: {
+      library: ReturnType<typeof createLibraryRepository>;
+      reactions: ReturnType<typeof createReactionRepository>;
+      now: () => Date;
+    },
+    user: { id: string },
+  ) => Promise<T>,
+) {
+  return asUser(tx, userId, (utx) =>
+    fn(
+      {
+        library: createLibraryRepository(utx),
+        reactions: createReactionRepository(utx),
+        now: () => NOW,
+      },
+      { id: userId },
+    ),
+  );
+}
+
+describe("reações no banco", () => {
+  it("episódio: exige visto, aceita várias reações e um voto que se troca", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const target = { episodeId: c.episodeId };
+
+      expect(
+        await run(tx, user, (d, u) =>
+          addReaction(d, u, { ...target, reaction: "tenso" }),
+        ),
+      ).toMatchObject({ error: { code: "NOT_WATCHED" } });
+
+      await run(tx, user, (d, u) => markEpisodeWatched(d, u, target));
+      for (const reaction of ["tenso", "chocado", "tenso"]) {
+        const r = await run(tx, user, (d, u) =>
+          addReaction(d, u, { ...target, reaction }),
+        );
+        expect(r.ok).toBe(true);
+      }
+      await run(tx, user, (d, u) =>
+        voteCharacter(d, u, { ...target, ...VOTE }),
+      );
+      await run(tx, user, (d, u) =>
+        voteCharacter(d, u, {
+          ...target,
+          personId: "200",
+          personName: "Beto Reis",
+          character: null,
+        }),
+      );
+
+      const mine = await run(tx, user, (d, u) => getMyReactions(d, u, target));
+      expect(mine).toMatchObject({
+        ok: true,
+        value: {
+          reactions: expect.arrayContaining(["tenso", "chocado"]),
+          vote: { personId: "200", character: null },
+        },
+      });
+      if (mine.ok) expect(mine.value.reactions).toHaveLength(2);
+    }));
+
+  it("filme: o título do alvo vem certo e o voto é um por usuário", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const target = { titleId: c.movieId };
+      await run(tx, user, (d, u) => markMovieWatched(d, u, target));
+      await run(tx, user, (d, u) =>
+        voteCharacter(d, u, { ...target, ...VOTE }),
+      );
+      await run(tx, user, (d, u) =>
+        voteCharacter(d, u, { ...target, ...VOTE }),
+      );
+      const votes = await tx.select().from(characterVotes);
+      expect(votes).toHaveLength(1);
+      expect(votes[0]).toMatchObject({ titleId: c.movieId, episodeId: null });
+    }));
+
+  it("title_id da reação de episódio é o título do episódio", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      await run(tx, user, (d, u) =>
+        markEpisodeWatched(d, u, { episodeId: c.episodeId }),
+      );
+      await run(tx, user, (d, u) =>
+        addReaction(d, u, { episodeId: c.episodeId, reaction: "triste" }),
+      );
+      const [row] = await tx.select().from(itemReactions);
+      expect(row.titleId).toBe(c.seriesId);
+    }));
+
+  it("contagens somam todos os usuários e só são legíveis por quem entrou", () =>
+    inRollback(async (tx) => {
+      const [a, b] = [await createUser(tx), await createUser(tx)];
+      const c = await createCatalog(tx);
+      const target = { episodeId: c.episodeId };
+      for (const user of [a, b]) {
+        await run(tx, user, (d, u) => markEpisodeWatched(d, u, target));
+        await run(tx, user, (d, u) =>
+          addReaction(d, u, { ...target, reaction: "tenso" }),
+        );
+        await run(tx, user, (d, u) =>
+          voteCharacter(d, u, { ...target, ...VOTE }),
+        );
+      }
+      const counts = await run(tx, a, (d) => getReactionCounts(d, target));
+      expect(counts).toEqual({
+        ok: true,
+        value: {
+          reactions: [{ reaction: "tenso", count: 2 }],
+          votes: [{ ...VOTE, count: 2 }],
+        },
+      });
+      // Cada um só lê as próprias linhas; sem login, nem as funções.
+      const own = await asUser(tx, a, (utx) =>
+        utx.select().from(itemReactions),
+      );
+      expect(own).toHaveLength(1);
+      await tx.execute(sql`set local role anon`);
+      await expectNoAccess(async () => {
+        const rows = await tx.execute(
+          sql`select * from app.item_reaction_counts(${c.seriesId}::uuid, ${c.episodeId}::uuid)`,
+        );
+        return [...rows];
+      });
+    }));
+
+  it("desmarcar o episódio apaga as reações e o voto", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const target = { episodeId: c.episodeId };
+      await run(tx, user, (d, u) => markEpisodeWatched(d, u, target));
+      await run(tx, user, (d, u) =>
+        addReaction(d, u, { ...target, reaction: "tenso" }),
+      );
+      await run(tx, user, (d, u) =>
+        voteCharacter(d, u, { ...target, ...VOTE }),
+      );
+      await run(tx, user, (d, u) => unmarkEpisodeWatched(d, u, target));
+      expect(await tx.select().from(itemReactions)).toHaveLength(0);
+      expect(await tx.select().from(characterVotes)).toHaveLength(0);
+    }));
+
+  it("desmarcar o filme apaga as reações só quando não sobra registro", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const target = { titleId: c.movieId };
+      await run(tx, user, (d, u) => markMovieWatched(d, u, target));
+      await run(tx, user, (d, u) =>
+        addReaction(d, u, { ...target, reaction: "emocionado" }),
+      );
+      await run(tx, user, (d, u) => unmarkMovieWatched(d, u, target));
+      expect(await tx.select().from(itemReactions)).toHaveLength(0);
+    }));
+});
