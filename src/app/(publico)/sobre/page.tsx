@@ -62,25 +62,27 @@ export default function SobrePage() {
             . Outros serviços que fazem o Flomo funcionar estão na{" "}
             <Link href="/privacidade">política de privacidade</Link>.
           </p>
-          <p className="rounded-field bg-surface-raised p-4 text-sm text-muted-foreground">
-            This website uses TMDB and the TMDB APIs but is not endorsed,
-            certified, or otherwise approved by TMDB.
-          </p>
-          <a
-            href="https://www.themoviedb.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TMDB"
-            className="w-fit"
-          >
-            <Image
-              src="/tmdb/primary-short-blue.svg"
-              alt="Logo do TMDB"
-              width={95}
-              height={41}
-              unoptimized
-            />
-          </a>
+          <div className="flex flex-col gap-4 rounded-field bg-surface-raised p-4 sm:flex-row sm:items-center">
+            <a
+              href="https://www.themoviedb.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TMDB"
+              className="shrink-0"
+            >
+              <Image
+                src="/tmdb/primary-short-blue.svg"
+                alt="Logo do TMDB"
+                width={95}
+                height={41}
+                unoptimized
+              />
+            </a>
+            <p className="text-sm text-muted-foreground">
+              This website uses TMDB and the TMDB APIs but is not endorsed,
+              certified, or otherwise approved by TMDB.
+            </p>
+          </div>
         </ProseSection>
       </Prose>
     </>
