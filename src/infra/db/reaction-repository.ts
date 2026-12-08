@@ -121,7 +121,7 @@ export function createReactionRepository(tx: Tx): ReactionRepository {
         tx.execute<{
           person_id: string;
           person_name: string;
-          character: string | null;
+          person_character: string | null;
           votes_count: number;
         }>(
           sql`select * from app.item_character_vote_counts(${target.titleId}::uuid, ${target.episodeId}::uuid)`,
@@ -142,7 +142,7 @@ export function createReactionRepository(tx: Tx): ReactionRepository {
         votes: [...votes].map((v) => ({
           personId: v.person_id,
           personName: v.person_name,
-          character: v.character,
+          character: v.person_character,
           count: v.votes_count,
         })),
       };

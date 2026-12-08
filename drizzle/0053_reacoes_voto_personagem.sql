@@ -152,7 +152,7 @@ create or replace function app.item_character_vote_counts(
 returns table (
   person_id text,
   person_name text,
-  character text,
+  person_character text,
   votes_count integer
 )
 language sql
