@@ -34,6 +34,7 @@ export function WatchRecordsDialog({
   labels,
   onSetDate,
   onDelete,
+  startEditing,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,10 +46,18 @@ export function WatchRecordsDialog({
   labels: WatchControlLabels;
   onSetDate: (eventId: string, when: MarkWatchDateInput) => void;
   onDelete: (eventId: string) => void;
+  // Abre direto na edição da data deste registro (o mais recente) e fecha
+  // o diálogo ao salvar ou voltar, em vez de passar pela lista.
+  startEditing?: string;
 }) {
-  const [view, setView] = useState<View>({ name: "list" });
+  const [view, setView] = useState<View>(
+    startEditing ? { name: "edit", eventId: startEditing } : { name: "list" },
+  );
 
-  const back = () => setView({ name: "list" });
+  const back = () => {
+    if (startEditing) onOpenChange(false);
+    else setView({ name: "list" });
+  };
   const edit = (eventId: string) => {
     setView({ name: "edit", eventId });
   };
@@ -58,7 +67,7 @@ export function WatchRecordsDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (!next) back();
+        if (!next && !startEditing) setView({ name: "list" });
       }}
     >
       <DialogContent>

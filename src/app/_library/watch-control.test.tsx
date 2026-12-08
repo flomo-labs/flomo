@@ -70,6 +70,7 @@ describe("WatchControl no layout de página (#561)", () => {
     expect(
       await screen.findByRole("button", { name: "changeDate" }),
     ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "historyOption" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "watchAgain" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desmarcar" })).toBeTruthy();
   });

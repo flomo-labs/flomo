@@ -220,7 +220,8 @@
     "removeFromLibraryHint": "O que você marcou como assistido continua guardado.",
     "cancel": "Cancelar",
     "failed": "Não foi possível salvar. Tente de novo.",
-    "changeDate": "Trocar a data assistida"
+    "changeDate": "Trocar a data assistida",
+    "historyOption": "Registro de datas assistidas"
   },
   "LibraryPage": {
     "title": "Biblioteca",

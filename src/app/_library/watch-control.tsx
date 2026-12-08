@@ -45,6 +45,8 @@ export type WatchControlLabels = {
   editRecord: string;
   // Tela do episódio: "Trocar a data assistida".
   changeDate: string;
+  // Tela do episódio: "Registro de datas assistidas" (abre a lista).
+  historyOption: string;
   history: string;
   deleteRecord: string;
   deleteRecordConfirm: string;
@@ -113,6 +115,9 @@ export function WatchControl({
   const [choosing, setChoosing] = useState(false);
   // Diálogo com todos os registros (editar a data, apagar).
   const [recordsOpen, setRecordsOpen] = useState(false);
+  // Como o diálogo de registros abre: a lista, ou direto na troca da data do
+  // registro mais recente (tela do episódio).
+  const [recordsMode, setRecordsMode] = useState<"list" | "edit">("list");
   // Desmarcar o filme apaga dados: pede confirmação num diálogo.
   const [confirmingUnmark, setConfirmingUnmark] = useState(false);
 
@@ -306,6 +311,10 @@ export function WatchControl({
       ) : null}
       {watched ? (
         <WatchRecordsDialog
+          key={recordsMode}
+          startEditing={
+            recordsMode === "edit" ? watched.records[0]?.eventId : undefined
+          }
           open={recordsOpen}
           onOpenChange={setRecordsOpen}
           records={watched.records}
@@ -331,10 +340,26 @@ export function WatchControl({
                 disabled={pending}
                 onClick={() => {
                   setChoosing(false);
+                  setRecordsMode("edit");
                   setRecordsOpen(true);
                 }}
               >
                 {labels.changeDate}
+              </Button>
+            ) : null}
+            {pageLayout ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => {
+                  setChoosing(false);
+                  setRecordsMode("list");
+                  setRecordsOpen(true);
+                }}
+              >
+                {labels.historyOption}
               </Button>
             ) : null}
             <Button
