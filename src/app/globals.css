@@ -383,14 +383,6 @@ body:has([data-landing]) > footer {
 
 /* As telas de conta também não têm o rodapé do app: o fundo de pôsteres
    deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
-body:has([data-auth]) {
-  position: relative;
-  /* Como na landing (`h-dvh`): `dvh` com `viewport-fit=cover` cobre a tela
-     inteira no iPhone, inclusive o que fica atrás da barra de endereço
-     flutuante; `lvh` (PR 687) só criava rolagem (#684). */
-  min-height: 100dvh;
-}
-
 body:has([data-auth]) > footer {
   display: none;
 }
