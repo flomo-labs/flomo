@@ -73,7 +73,7 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
           )}
         </FormField>
         <FieldError>{state.error ? ERRORS[state.error] : null}</FieldError>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Enviando..." : "Enviar link"}
         </Button>
       </form>

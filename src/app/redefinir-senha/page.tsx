@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { Icon } from "@/components/icon";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Redefinir senha · Flomo" };
 
 export default function RedefinirSenhaPage() {
   return (
-    <main className="mx-auto flex flex-1 w-full max-w-sm flex-col justify-center gap-6 p-6">
+    <AuthShell>
       <Suspense
         fallback={
           <LoadingRegion>
@@ -27,7 +28,7 @@ export default function RedefinirSenhaPage() {
       >
         <ResetPasswordContent />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }
 

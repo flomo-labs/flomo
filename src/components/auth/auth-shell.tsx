@@ -1,0 +1,36 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
+import { Logo } from "@/components/logo";
+
+// Moldura das telas de conta (entrar, criar conta, senha, nome de usuário):
+// a marca no topo, o conteúdo num `Card` e um rodapé opcional abaixo (avisos
+// legais). Dá às telas o mesmo ar das demais, em vez de campos soltos no
+// fundo. A coluna é estreita (`max-w-sm`) e fica centralizada na vertical.
+export function AuthShell({
+  children,
+  footer,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 p-4 sm:p-6">
+      <Link
+        href="/"
+        aria-label="Flomo, página inicial"
+        className="self-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <Logo className="text-2xl" />
+      </Link>
+      <Card padding="lg" className="p-5">
+        {children}
+      </Card>
+      {footer ? (
+        <div className="px-2 text-center text-xs text-muted-foreground">
+          {footer}
+        </div>
+      ) : null}
+    </main>
+  );
+}

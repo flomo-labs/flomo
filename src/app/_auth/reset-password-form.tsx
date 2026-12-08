@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
           onChange={() => setMismatch(false)}
         />
         <FieldError>{mismatch ? null : error}</FieldError>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Salvando..." : "Salvar senha"}
         </Button>
       </form>

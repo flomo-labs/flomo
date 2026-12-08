@@ -188,7 +188,7 @@ export function EmailAuthPanel({
         {!isSignUp ? (
           <Link
             href="/esqueci-senha"
-            className="-mt-1 self-start text-xs text-muted-foreground underline underline-offset-4"
+            className="-mt-1 self-end py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Esqueci a senha
           </Link>
@@ -212,7 +212,7 @@ export function EmailAuthPanel({
           </FormField>
         ) : null}
         <FieldError>{error}</FieldError>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending
             ? isSignUp
               ? "Criando..."
