@@ -84,6 +84,13 @@ export const roadmap: readonly RoadmapItem[] = [
     status: "planned",
   },
   {
+    id: "compartilhar-assistido",
+    title: "Compartilhar o que você assistiu",
+    description:
+      "Depois de marcar um episódio ou filme como assistido, compartilhe com os amigos nas redes sociais, só se você quiser.",
+    status: "exploring",
+  },
+  {
     id: "gamificacao",
     title: "Conquistas",
     description:
