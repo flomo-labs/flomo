@@ -7,12 +7,16 @@ import {
   type ReactNode,
 } from "react";
 import { PageHeader } from "@/components/page-header";
-import { passwordsMatch, type AuthMode } from "./auth-mode";
+import {
+  validateAuthFields,
+  type AuthFieldErrors,
+  type AuthMode,
+} from "./auth-mode";
 import { GoogleButton } from "@/components/google-button";
 import { Icon } from "@/components/icon";
-import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { FieldError } from "@/components/ui/field-error";
 import { FormField } from "@/components/ui/form-field";
 import { Separator } from "@/components/ui/separator";
@@ -26,12 +30,6 @@ import {
 
 type Mode = AuthMode;
 
-// As abas descrevem a situação de quem chega, não a ação do botão.
-const MODES = [
-  { value: "signIn", label: "Já tenho conta" },
-  { value: "signUp", label: "Sou novo aqui" },
-] as const;
-
 const TITLES: Record<Mode, string> = {
   signIn: "Entrar na sua conta",
   signUp: "Criar sua conta",
@@ -41,8 +39,6 @@ const GOOGLE_LABELS: Record<Mode, string> = {
   signIn: "Entrar com o Google",
   signUp: "Criar conta com o Google",
 };
-
-const PASSWORD_MISMATCH = "As senhas não são iguais.";
 
 const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
   INVALID_CREDENTIALS: "E-mail ou senha incorretos.",
@@ -55,9 +51,9 @@ const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 };
 
-// Entrar e criar conta numa tela só: título, Google e e-mail e senha mudam
-// conforme a aba (a inicial vem de `?modo=criar`). Google no topo e e-mail e
-// senha abaixo.
+// Entrar e criar conta numa tela só: título, campos e Google mudam conforme o
+// modo (o inicial vem de `?modo=criar`; a troca é o botão no fim do cartão).
+// E-mail e senha primeiro, Google depois do "ou".
 // Cadastro feito troca tudo pelo aviso de confirmação (o e-mail só vale depois
 // de abrir o link).
 export function EmailAuthPanel({
@@ -74,7 +70,7 @@ export function EmailAuthPanel({
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
-  const [mismatch, setMismatch] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [signInState, signInAction, signInPending] = useActionState(
     signInWithEmail,
     {},
@@ -104,56 +100,51 @@ export function EmailAuthPanel({
     );
   }
 
-  const error = mismatch
-    ? PASSWORD_MISMATCH
-    : state.error
-      ? ERROR_MESSAGES[state.error]
-      : googleError;
+  const error = state.error ? ERROR_MESSAGES[state.error] : googleError;
 
-  // Senhas diferentes: avisa antes de enviar. Cancelar o envio (em vez de
-  // tratar no `action`) evita que o React limpe os campos de senha.
-  function checkPasswords(event: FormEvent<HTMLFormElement>) {
-    if (!isSignUp) return;
+  function clearError(field: keyof AuthFieldErrors) {
+    setFieldErrors((current) =>
+      current[field] ? { ...current, [field]: undefined } : current,
+    );
+  }
+
+  // Confere os campos antes de enviar (o formulário tem `noValidate`, então
+  // não aparece o balão do navegador). Com erro, cancela o envio (em vez de
+  // tratar no `action`, que faria o React limpar os campos de senha), mostra
+  // a mensagem junto de cada campo e leva o foco ao primeiro com problema.
+  function validate(event: FormEvent<HTMLFormElement>) {
     const data = new FormData(event.currentTarget);
-    if (
-      !passwordsMatch(
-        String(data.get("password") ?? ""),
-        String(data.get("confirmPassword") ?? ""),
-      )
-    ) {
+    const errors = validateAuthFields(
+      {
+        email: String(data.get("email") ?? ""),
+        password: String(data.get("password") ?? ""),
+        confirmPassword: String(data.get("confirmPassword") ?? ""),
+      },
+      mode,
+    );
+    setFieldErrors(errors);
+    const first = (["email", "password", "confirmPassword"] as const).find(
+      (field) => errors[field],
+    );
+    if (first) {
       event.preventDefault();
-      setMismatch(true);
+      (
+        event.currentTarget.elements.namedItem(first) as HTMLElement | null
+      )?.focus();
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader back={back} title={TITLES[mode]} />
-      <SegmentedControl
-        value={mode}
-        onChange={(next) => {
-          setMismatch(false);
-          setMode(next);
-        }}
-        options={MODES}
-        ariaLabel="Já tenho conta ou sou novo aqui"
-      />
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="next" value={next} />
-        <GoogleButton className="w-full">{GOOGLE_LABELS[mode]}</GoogleButton>
-      </form>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <Separator className="flex-1" />
-        ou
-        <Separator className="flex-1" />
-      </div>
       <form
         action={isSignUp ? signUpAction : signInAction}
-        onSubmit={checkPasswords}
+        onSubmit={validate}
+        noValidate
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="next" value={next} />
-        <FormField id="email" label="E-mail">
+        <FormField id="email" label="E-mail" error={fieldErrors.email}>
           {(control) => (
             <Input
               name="email"
@@ -163,56 +154,65 @@ export function EmailAuthPanel({
               spellCheck={false}
               required
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                clearError("email");
+              }}
               {...control}
             />
           )}
         </FormField>
-        <FormField
-          id="senha"
-          label="Senha"
-          hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
-        >
-          {(control) => (
-            <Input
-              name="password"
-              type="password"
-              autoComplete={isSignUp ? "new-password" : "current-password"}
-              required
-              minLength={isSignUp ? 8 : undefined}
-              onChange={() => setMismatch(false)}
-              {...control}
-            />
-          )}
-        </FormField>
-        {!isSignUp ? (
-          <Link
-            href="/esqueci-senha"
-            className="-mt-1 self-start text-xs text-muted-foreground underline underline-offset-4"
-          >
-            Esqueci a senha
-          </Link>
-        ) : null}
-        {isSignUp ? (
+        <div className={isSignUp ? "grid gap-3 md:grid-cols-2" : "contents"}>
           <FormField
-            id="confirmar-senha"
-            label="Confirmar senha"
-            invalid={mismatch}
+            id="senha"
+            label="Senha"
+            error={fieldErrors.password}
+            hint={isSignUp ? "Mínimo de 8 caracteres." : undefined}
           >
             {(control) => (
-              <Input
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
+              <PasswordInput
+                name="password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
                 required
-                onChange={() => setMismatch(false)}
+                minLength={isSignUp ? 8 : undefined}
+                onChange={() => clearError("password")}
                 {...control}
               />
             )}
           </FormField>
-        ) : null}
+          {!isSignUp ? (
+            <Link
+              href="/esqueci-senha"
+              className="-mt-1 self-end py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Esqueci a senha
+            </Link>
+          ) : null}
+          {isSignUp ? (
+            <FormField
+              id="confirmar-senha"
+              label="Confirmar senha"
+              error={fieldErrors.confirmPassword}
+            >
+              {(control) => (
+                <PasswordInput
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  required
+                  onChange={() => clearError("confirmPassword")}
+                  {...control}
+                />
+              )}
+            </FormField>
+          ) : null}
+        </div>
         <FieldError>{error}</FieldError>
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="md:h-12 md:text-base"
+          disabled={pending}
+        >
           {pending
             ? isSignUp
               ? "Criando..."
@@ -222,19 +222,32 @@ export function EmailAuthPanel({
               : "Entrar"}
         </Button>
       </form>
-      <p className="text-sm text-muted-foreground">
-        {isSignUp ? "Já tem conta? " : "Primeira vez no Flomo? "}
-        <button
-          type="button"
-          className="underline underline-offset-4 hover:text-foreground"
-          onClick={() => {
-            setMismatch(false);
-            setMode(isSignUp ? "signIn" : "signUp");
-          }}
-        >
-          {isSignUp ? "Entrar" : "Criar conta"}
-        </button>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <Separator className="flex-1" />
+        ou
+        <Separator className="flex-1" />
+      </div>
+      <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next} />
+        <GoogleButton className="w-full max-w-none md:h-12 md:text-base">
+          {GOOGLE_LABELS[mode]}
+        </GoogleButton>
+      </form>
+      <p className="text-center text-sm text-muted-foreground">
+        {isSignUp ? "Já tem conta?" : "Primeira vez no Flomo?"}
       </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="-mt-2 md:h-12 md:text-base"
+        onClick={() => {
+          setFieldErrors({});
+          setMode(isSignUp ? "signIn" : "signUp");
+        }}
+      >
+        {isSignUp ? "Entrar" : "Criar conta"}
+      </Button>
     </div>
   );
 }

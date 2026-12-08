@@ -44,7 +44,11 @@ export function SiteHeader() {
           <NavLinks />
         </Suspense>
         <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
-          <Suspense fallback={<div className="hidden h-control w-48 lg:w-52 md:block" />}>
+          <Suspense
+            fallback={
+              <div className="hidden h-control w-48 lg:w-52 md:block" />
+            }
+          >
             <HeaderSearch />
           </Suspense>
           <Suspense

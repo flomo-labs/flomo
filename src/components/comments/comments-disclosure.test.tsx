@@ -10,7 +10,10 @@ describe("CommentsDisclosure", () => {
   it("só monta o bloco depois de aberto e fecha de novo", async () => {
     const user = userEvent.setup();
     render(
-      <CommentsDisclosure label="Comentários" ariaLabel="Comentários: Episódio 3">
+      <CommentsDisclosure
+        label="Comentários"
+        ariaLabel="Comentários: Episódio 3"
+      >
         <p>Bloco</p>
       </CommentsDisclosure>,
     );

@@ -381,6 +381,12 @@ body:has([data-landing]) > footer {
   display: none;
 }
 
+/* As telas de conta também não têm o rodapé do app: o fundo de pôsteres
+   deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
+body:has([data-auth]) > footer {
+  display: none;
+}
+
 /* Menu "···" da landing: cinza entre o popover e o muted, quase opaco (o
    desfoque do que está atrás vem do componente). Sombra do nível 2. */
 .landing-menu {
@@ -402,6 +408,19 @@ body:has([data-landing]) > footer {
     black 35%,
     black 68%,
     transparent
+  );
+}
+
+/* Fundo das telas de conta (PosterBackdrop): os pôsteres surgem de baixo e
+   somem em degradê de vários passos rumo ao topo, sem linha visível. */
+.auth-backdrop {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.15) 18%,
+    rgb(0 0 0 / 0.45) 45%,
+    rgb(0 0 0 / 0.8) 75%,
+    black
   );
 }
 

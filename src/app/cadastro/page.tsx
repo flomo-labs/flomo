@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AuthBackdrop } from "../_auth/auth-backdrop";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { PageHeader } from "@/components/page-header";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { isProvisionalHandle } from "@/contracts/profile";
@@ -18,23 +21,34 @@ export const metadata: Metadata = {
 // Primeiro acesso: troca o handle provisório pelo definitivo.
 export default function CadastroPage({ searchParams }: PageProps<"/cadastro">) {
   return (
-    <main className="mx-auto flex flex-1 w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-page-title">Escolha seu nome de usuário</h1>
-        <p className="text-sm text-muted-foreground">
-          É como as pessoas vão encontrar você no Flomo. Dá para trocar depois.
-        </p>
+    <AuthShell
+      backdrop={
+        <Suspense fallback={null}>
+          <AuthBackdrop />
+        </Suspense>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          title="Escolha seu nome de usuário"
+          description={
+            <span className="text-sm">
+              É como as pessoas vão encontrar você no Flomo. Dá para trocar
+              depois.
+            </span>
+          }
+        />
+        <Suspense
+          fallback={
+            <LoadingRegion>
+              <FormSkeleton />
+            </LoadingRegion>
+          }
+        >
+          <ChooseHandle searchParams={searchParams} />
+        </Suspense>
       </div>
-      <Suspense
-        fallback={
-          <LoadingRegion>
-            <FormSkeleton />
-          </LoadingRegion>
-        }
-      >
-        <ChooseHandle searchParams={searchParams} />
-      </Suspense>
-    </main>
+    </AuthShell>
   );
 }
 

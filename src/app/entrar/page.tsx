@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthBackdrop } from "../_auth/auth-backdrop";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { BackLink } from "@/components/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -20,17 +22,17 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   return (
-    <main className="mx-auto flex flex-1 w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <Suspense
-        fallback={
+    <Suspense
+      fallback={
+        <AuthShell>
           <LoadingRegion>
             <Skeleton className="h-control-sm w-2/3" />
           </LoadingRegion>
-        }
-      >
-        <LoginForm searchParams={searchParams} />
-      </Suspense>
-    </main>
+        </AuthShell>
+      }
+    >
+      <LoginForm searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -47,7 +49,27 @@ async function LoginForm({
     typeof params.erro === "string" ? ERROR_MESSAGES[params.erro] : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <AuthShell
+      backdrop={
+        <Suspense fallback={null}>
+          <AuthBackdrop />
+        </Suspense>
+      }
+      footer={
+        <p>
+          Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e
+          concorda com os{" "}
+          <Link href="/termos" className={textLinkVariants({ tone: "neutral" })}>
+            Termos de uso
+          </Link>{" "}
+          e com a{" "}
+          <Link href="/privacidade" className={textLinkVariants({ tone: "neutral" })}>
+            Política de privacidade
+          </Link>
+          .
+        </p>
+      }
+    >
       {/* `key`: ao voltar à landing e escolher o outro botão, a tela de entrar
           reaproveita o estado da visita anterior; a chave força a aba certa. */}
       <EmailAuthPanel
@@ -57,18 +79,6 @@ async function LoginForm({
         initialMode={authModeFromParam(params.modo)}
         back={<BackLink />}
       />
-      <p className="text-xs text-muted-foreground">
-        Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e
-        concorda com os{" "}
-        <Link href="/termos" className={textLinkVariants()}>
-          Termos de uso
-        </Link>{" "}
-        e com a{" "}
-        <Link href="/privacidade" className={textLinkVariants()}>
-          Política de privacidade
-        </Link>
-        .
-      </p>
-    </div>
+    </AuthShell>
   );
 }

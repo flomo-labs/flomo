@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
+import { validateAuthFields } from "./auth-mode";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ const ERRORS = {
 // sempre a mesma, exista conta com o e-mail ou não.
 export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | undefined>();
   const [state, action, pending] = useActionState<
     PasswordResetRequestState,
     FormData
@@ -56,8 +58,24 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
         Digite o e-mail da sua conta e enviamos um link para criar uma senha
         nova.
       </p>
-      <form action={action} className="flex flex-col gap-3">
-        <FormField id="email" label="E-mail">
+      <form
+        action={action}
+        noValidate
+        onSubmit={(event) => {
+          // Sem o balão do navegador: a mensagem fica junto do campo.
+          const { email: error } = validateAuthFields(
+            { email, password: "x" },
+            "signIn",
+          );
+          setEmailError(error);
+          if (error) {
+            event.preventDefault();
+            event.currentTarget.querySelector("input")?.focus();
+          }
+        }}
+        className="flex flex-col gap-3"
+      >
+        <FormField id="email" label="E-mail" error={emailError}>
           {(control) => (
             <Input
               name="email"
@@ -67,13 +85,16 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
               spellCheck={false}
               required
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(undefined);
+              }}
               {...control}
             />
           )}
         </FormField>
         <FieldError>{state.error ? ERRORS[state.error] : null}</FieldError>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Enviando..." : "Enviar link"}
         </Button>
       </form>
