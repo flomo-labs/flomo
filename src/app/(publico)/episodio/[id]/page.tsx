@@ -17,6 +17,7 @@ import { getRatingSummary } from "@/app/_ratings/state";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { BackLink } from "@/components/back-link";
 import { EpisodeMenu } from "@/components/episode/episode-menu";
+import { EpisodeStillBackdrop } from "@/components/episode/episode-still-backdrop";
 import { SeasonNavLinks } from "@/components/episode/season-nav-links";
 import { SeasonEpisodeList } from "@/components/episode/season-episode-list";
 import { SeasonStrip } from "@/components/episode/season-strip";
@@ -30,6 +31,7 @@ import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
 import { formatAverageStars } from "@/domain/rating/format";
+import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
 import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
@@ -94,20 +96,24 @@ async function EpisodeContent({
       ? t("special")
       : t("season", { number: view.seasonNumber });
   // Data de exibição e duração, abaixo do número e do nome.
+  // Com o frame, o cartão usa a cor da superfície (a mesma do véu) para o
+  // contorno arredondado não mostrar a borda do degradê.
+  const hasStill = tmdbImageUrl(view.stillPath, "w780") !== null;
   const hasMeta = Boolean(view.airDate || view.runtime);
 
   return (
     <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
       <div className="flex min-w-0 flex-col gap-6">
         {/* Cabeçalho da tela (aprovado nos exemplos visuais): bloco em degradê
-            com o voltar em ícone, a série e a temporada, o número do episódio
+            com o frame do episódio ao fundo (degradê quando não há) e o voltar em ícone, a série e a temporada, o número do episódio
             em destaque e o nome com a duração. Centralizado no celular; no
             desktop, à esquerda e embaixo, só na largura da coluna principal. */}
         <Card
-          variant="highlight"
+          variant={hasStill ? "default" : "highlight"}
           padding="lg"
-          className="relative lg:flex lg:h-64 lg:items-end"
+          className="relative overflow-hidden lg:flex lg:h-64 lg:items-end"
         >
+          <EpisodeStillBackdrop path={view.stillPath} />
           <div className="absolute top-3 left-3">
             <BackLink fallbackHref={titleHref} />
           </div>
@@ -124,7 +130,7 @@ async function EpisodeContent({
               }}
             />
           </div>
-          <header className="flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
+          <header className="relative flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
             <p className="text-sm text-muted-foreground">
               <Link href={titleHref} className="hover:underline">
                 {view.title.title}
