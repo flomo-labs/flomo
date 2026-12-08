@@ -107,7 +107,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `Prose`, `ProseSection` e `ProseSummary` (#674)
 
 - **Para quê:** textos longos (Termos de uso, Política de privacidade, Sobre), em `src/components/prose.tsx`.
-- **Visual:** `Prose` limita a largura de leitura (`max-w-reading`) e dá a tipografia de lista e link; cada `ProseSection` é um `Card` (`padding="lg"`) com `h2` (`text-section-title`) e o conteúdo, sem divisores; `ProseSummary` é um `Card` `highlight` com "Em resumo" no topo das páginas legais.
+- **Visual:** `Prose` ocupa a largura inteira da página (como as outras telas) e dá a tipografia de lista e link; cada `ProseSection` é um `Card` (`padding="lg"`) com `h2` (`text-section-title`) e o conteúdo, sem divisores; `ProseSummary` é um `Card` `highlight` com "Em resumo" no topo das páginas legais.
 
 ### `SectionHeader`
 

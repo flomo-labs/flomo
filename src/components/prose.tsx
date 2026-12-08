@@ -1,14 +1,14 @@
 import { Card } from "@/components/ui/card";
 import { cn } from "cn";
 
-// Tipografia dos textos longos (páginas legais e Sobre). Largura de leitura
-// (`max-w-reading`), seções em cartões (`ProseSection`) e, quando há, o
+// Tipografia dos textos longos (páginas legais e Sobre), na largura da página,
+// com seções em cartões (`ProseSection`) e, quando há, o
 // resumo no topo (`ProseSummary`).
 export function Prose({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex max-w-reading flex-col gap-4 leading-relaxed",
+        "flex flex-col gap-4 leading-relaxed",
         "[&_a]:underline [&_a]:underline-offset-4",
         "[&_h2]:text-section-title",
         "[&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5",
