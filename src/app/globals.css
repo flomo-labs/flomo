@@ -385,10 +385,10 @@ body:has([data-landing]) > footer {
    deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
 body:has([data-auth]) {
   position: relative;
-  /* Altura grande (com a barra do navegador recolhida): no iPhone a página
-     "termina" na altura da barra de endereço aberta e deixava um vão liso
-     atrás dela; com `lvh` o mosaico já fica por baixo da barra (#684). */
-  min-height: 100lvh;
+  /* Como na landing (`h-dvh`): `dvh` com `viewport-fit=cover` cobre a tela
+     inteira no iPhone, inclusive o que fica atrás da barra de endereço
+     flutuante; `lvh` (PR 687) só criava rolagem (#684). */
+  min-height: 100dvh;
 }
 
 body:has([data-auth]) > footer {
