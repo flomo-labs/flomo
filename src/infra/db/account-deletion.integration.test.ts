@@ -11,6 +11,7 @@ import {
 import {
   appVersionSeen,
   blocks,
+  characterVotes,
   commentLikes,
   comments,
   discoverPreferences,
@@ -21,6 +22,7 @@ import {
   earlyAccessRequests,
   episodes,
   follows,
+  itemReactions,
   ratings,
   recentSearches,
   seasons,
@@ -114,6 +116,20 @@ async function seedEverything(tx: Tx, userId: string) {
     await utx
       .insert(ratings)
       .values({ userId, titleId: movie.id, halfStars: 7 });
+    await utx.insert(itemReactions).values({
+      userId,
+      titleId: series.id,
+      episodeId: episode.id,
+      reaction: "tenso",
+    });
+    await utx.insert(characterVotes).values({
+      userId,
+      titleId: series.id,
+      episodeId: episode.id,
+      personId: "100",
+      personName: "Ana Lima",
+      character: "Clara",
+    });
     const [comment] = await utx
       .insert(comments)
       .values({ userId, titleId: movie.id, body: "Comentário de teste" })
