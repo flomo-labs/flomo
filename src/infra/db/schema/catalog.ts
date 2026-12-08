@@ -206,6 +206,8 @@ export const episodes = pgTable(
     overview: text("overview"),
     airDate: date("air_date"),
     runtime: integer("runtime"),
+    // Caminho da imagem (frame) do episódio no CDN do TMDB (#666).
+    stillPath: text("still_path"),
     ...timestamps,
   },
   (t) => [

@@ -365,6 +365,13 @@
       "when": 1796700942884,
       "tag": "0051_regular_starjammers",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796763626285,
+      "tag": "0052_certain_polaris",
+      "breakpoints": true
     }
   ]
 }
