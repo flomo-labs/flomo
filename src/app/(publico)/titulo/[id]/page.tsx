@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LocalDate } from "@/components/local-date";
 import type { Metadata } from "next";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
@@ -421,8 +422,13 @@ async function Episodes({
               <span className="text-muted-foreground">
                 {episode.episodeNumber}.
               </span>{" "}
-              {episode.name ??
-                t("unnamedEpisode", { number: episode.episodeNumber })}
+              <Link
+                href={`/episodio/${episode.id}`}
+                className="hover:text-accent-text hover:underline"
+              >
+                {episode.name ??
+                  t("unnamedEpisode", { number: episode.episodeNumber })}
+              </Link>
             </p>
             {episode.overview ? (
               <p className="line-clamp-3 text-sm text-muted-foreground break-words">

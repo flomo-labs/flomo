@@ -23,6 +23,8 @@ export type FollowingRow = {
   // Próximo episódio de uma série ("T2:E3" e o nome); nulos em filme.
   position: string | null;
   episodeName: string | null;
+  // Tela do próximo episódio (#561); nulo em filme.
+  episodeHref: string | null;
   mark: QuickMarkTarget;
   markLabel: string;
   // Anúncio ao leitor de tela depois de marcar ("Série T2:E3 marcado como
@@ -198,12 +200,19 @@ export function FollowingList({
                     </Link>
                     {row.position ? (
                       <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                        <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
-                          {row.position}
-                        </span>
-                        {row.episodeName ? (
-                          <span className="truncate">{row.episodeName}</span>
-                        ) : null}
+                        {/* Por cima do link esticado do cartão (`z-10`):
+                            leva à tela do episódio, não à do título. */}
+                        <Link
+                          href={row.episodeHref ?? row.href}
+                          className="relative z-10 flex min-w-0 items-center gap-2 hover:text-accent-text"
+                        >
+                          <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
+                            {row.position}
+                          </span>
+                          {row.episodeName ? (
+                            <span className="truncate">{row.episodeName}</span>
+                          ) : null}
+                        </Link>
                       </div>
                     ) : null}
                   </PosterRow>

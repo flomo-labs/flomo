@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { fail, type Result } from "@/domain/result";
-import { deleteRating, setRating, type RateErrorCode } from "@/domain/rating/rate";
+import {
+  deleteRating,
+  setRating,
+  type RateErrorCode,
+} from "@/domain/rating/rate";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createRatingRepository } from "@/infra/db/rating-repository";
@@ -47,6 +51,7 @@ async function run(
   );
   if (!result.ok) return result;
   revalidatePath("/titulo/[id]", "page");
+  revalidatePath("/episodio/[id]", "page");
   return { ok: true, value: {} };
 }
 
