@@ -12,7 +12,10 @@ export function EpisodeStillBackdrop({ path }: { path: string | null }) {
   const src = tmdbImageUrl(path, "w780");
   if (!src) return null;
   return (
-    <div aria-hidden className="absolute inset-0">
+    <div
+      aria-hidden
+      className="absolute inset-0 overflow-hidden rounded-[inherit]"
+    >
       <Image
         src={src}
         alt=""

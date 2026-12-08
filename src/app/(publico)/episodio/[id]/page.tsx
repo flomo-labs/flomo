@@ -31,6 +31,7 @@ import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
 import { formatAverageStars } from "@/domain/rating/format";
+import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
 import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
@@ -95,6 +96,9 @@ async function EpisodeContent({
       ? t("special")
       : t("season", { number: view.seasonNumber });
   // Data de exibição e duração, abaixo do número e do nome.
+  // Com o frame, o cartão usa a cor da superfície (a mesma do véu) para o
+  // contorno arredondado não mostrar a borda do degradê.
+  const hasStill = tmdbImageUrl(view.stillPath, "w780") !== null;
   const hasMeta = Boolean(view.airDate || view.runtime);
 
   return (
@@ -105,7 +109,7 @@ async function EpisodeContent({
             em destaque e o nome com a duração. Centralizado no celular; no
             desktop, à esquerda e embaixo, só na largura da coluna principal. */}
         <Card
-          variant="highlight"
+          variant={hasStill ? "default" : "highlight"}
           padding="lg"
           className="relative overflow-hidden lg:flex lg:h-64 lg:items-end"
         >
