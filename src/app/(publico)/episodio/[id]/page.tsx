@@ -84,11 +84,12 @@ async function EpisodeContent({
   const titleHref = `/titulo/${view.title.id}?temporada=${view.seasonNumber}`;
   const loginHref = `/entrar?next=${encodeURIComponent(`/episodio/${view.id}`)}`;
   const watched = view.user?.watched ?? false;
-  // O nome só repete a linha quando o catálogo o tem ("Episódio N" já é o título).
-  const details = [
-    view.name,
-    view.runtime ? `${view.runtime} min` : null,
-  ].filter(Boolean);
+  const seasonLabel =
+    view.seasonNumber === 0
+      ? t("special")
+      : t("season", { number: view.seasonNumber });
+  // Data de exibição e duração, abaixo do número e do nome.
+  const hasMeta = Boolean(view.airDate || view.runtime);
 
   return (
     <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
@@ -107,20 +108,29 @@ async function EpisodeContent({
           </div>
           <header className="flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
             <p className="text-sm text-muted-foreground">
-              <Link href={titleHref} className={textLinkVariants()}>
+              <Link href={titleHref} className="hover:underline">
                 {view.title.title}
               </Link>
               {" · "}
-              {view.seasonNumber === 0
-                ? t("special")
-                : t("season", { number: view.seasonNumber })}
+              {seasonLabel}
             </p>
             <h1 className="text-page-title break-words">
-              {t("unnamed", { episode: view.episodeNumber })}
+              {view.name
+                ? t("titleWithName", {
+                    episode: view.episodeNumber,
+                    name: view.name,
+                  })
+                : t("unnamed", { episode: view.episodeNumber })}
             </h1>
-            {details.length > 0 ? (
+            {hasMeta ? (
               <p className="text-sm text-muted-foreground break-words">
-                {details.join(" · ")}
+                {view.airDate ? (
+                  <>
+                    {t("airDate")} <LocalDate value={view.airDate} />
+                  </>
+                ) : null}
+                {view.airDate && view.runtime ? " · " : null}
+                {view.runtime ? `${view.runtime} min` : null}
               </p>
             ) : null}
           </header>
@@ -155,11 +165,6 @@ async function EpisodeContent({
                 loginHref={loginHref}
               />
             </Suspense>
-            {view.airDate ? (
-              <p className="text-center text-xs text-muted-foreground lg:text-left">
-                {t("airDate")} <LocalDate value={view.airDate} />
-              </p>
-            ) : null}
           </div>
           <Suspense fallback={null}>
             <RatingSlot titleId={view.title.id} episodeId={view.id} showLabel />
@@ -270,8 +275,17 @@ async function SeasonSidebar({
   const { list, watchedIds } = await loadSeason(titleId, seasonNumber);
   if (list.length < 2) return null;
   const t = await getTranslations("Episode");
+  const label =
+    seasonNumber === 0 ? t("special") : t("season", { number: seasonNumber });
+  const progress = watchedIds
+    ? t("sidebarProgress", {
+        watched: list.filter((e) => watchedIds.has(e.id)).length,
+        total: list.length,
+      })
+    : t("sidebarCount", { total: list.length });
   return (
     <SeasonEpisodeList
+      heading={`${label} · ${progress}`}
       ariaLabel={t("seasonList")}
       watchedLabel={t("watched")}
       currentId={currentId}

@@ -629,6 +629,9 @@
     "watched": "Visto",
     "special": "Especial",
     "season": "Temporada {number}",
-    "seasonList": "Episódios da temporada"
+    "seasonList": "Episódios da temporada",
+    "titleWithName": "Episódio {episode} · {name}",
+    "sidebarProgress": "{watched} de {total} vistos",
+    "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}"
   }
 }

@@ -14,6 +14,7 @@ describe("SeasonEpisodeList (#561)", () => {
   it("destaca o atual e avisa os vistos aos leitores de tela", () => {
     render(
       <SeasonEpisodeList
+        heading="Temporada 1 · 1 de 2 vistos"
         items={items}
         currentId="b"
         ariaLabel="Episódios"
@@ -24,5 +25,8 @@ describe("SeasonEpisodeList (#561)", () => {
     expect(links[1].getAttribute("aria-current")).toBe("page");
     expect(links[1].className).toContain("bg-surface");
     expect(screen.getAllByText("Visto")).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { name: "Temporada 1 · 1 de 2 vistos" }),
+    ).toBeTruthy();
   });
 });

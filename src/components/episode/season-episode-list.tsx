@@ -15,11 +15,14 @@ export type SeasonEpisodeListItem = {
 // (#561): número, nome, duração e um círculo com check nos vistos; o atual
 // vem sobre `bg-surface`. Cada linha é um link, com 44px de toque.
 export function SeasonEpisodeList({
+  heading,
   items,
   currentId,
   ariaLabel,
   watchedLabel,
 }: {
+  // "Temporada 2 · 5 de 10 vistos", acima da lista.
+  heading: string;
   items: SeasonEpisodeListItem[];
   currentId: string;
   ariaLabel: string;
@@ -27,7 +30,8 @@ export function SeasonEpisodeList({
   watchedLabel: string;
 }) {
   return (
-    <nav aria-label={ariaLabel}>
+    <nav aria-label={ariaLabel} className="flex flex-col gap-2">
+      <h2 className="px-3 text-base font-semibold">{heading}</h2>
       <ol className="flex flex-col gap-0.5">
         {items.map((item) => {
           const current = item.id === currentId;
