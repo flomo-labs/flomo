@@ -24,7 +24,9 @@ Há dois ambientes de dados, separados de propósito:
 | **Preview** (um por PR/branch) | Vercel Preview    | `flomo-dev`                                |
 | **Produção** (branch `main`)   | Vercel Production | `flomo-prod`, com a **Data API desligada** |
 
-Os previews usam o `flomo-dev` para que testar um PR nunca toque nos dados reais. As funções da Vercel rodam em `gru1` (São Paulo, definido em `vercel.json`), a mesma região do Supabase, para que cada consulta ao banco não atravesse o continente.
+Os previews usam o `flomo-dev` para que testar um PR nunca toque nos dados reais.
+
+**Previews sob demanda (#655).** A Vercel Hobby limita a 100 deploys por dia, 100 por hora e 60 a cada 5 minutos, e cada push em branch com PR gerava um preview. Por isso o `vercel.json` desliga o deploy automático das branches `feat/*`, `fix/*`, `docs/*` e `chore/*` (`git.deploymentEnabled`); `main` continua publicando em produção. O CI do GitHub segue rodando em todo PR. Para ver um preview, publique a mesma alteração numa branch com outro prefixo (por exemplo `git push origin feat/minha-branch:preview/minha-branch`), que a Vercel publica a cada push, ou use `vercel deploy` pela CLI. Apague a branch `preview/*` ao terminar. Com mais de uma pessoa no projeto, avisar quem usa os previews antes de mexer nessa regra. As funções da Vercel rodam em `gru1` (São Paulo, definido em `vercel.json`), a mesma região do Supabase, para que cada consulta ao banco não atravesse o continente.
 
 ### Ordem dos passos
 
