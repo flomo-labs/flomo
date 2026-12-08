@@ -25,6 +25,8 @@ export type EpisodeDetail = {
   airDate: string | null;
   // Minutos; nulo quando o catálogo não informa.
   runtime: number | null;
+  // Caminho da imagem do episódio no CDN do TMDB (tamanho w780 na tela).
+  stillPath: string | null;
   title: {
     id: string;
     mediaType: MediaType;

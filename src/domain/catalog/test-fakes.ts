@@ -47,6 +47,7 @@ export function providerTitle(
             overview: null,
             airDate: "2011-04-17",
             runtime: 62,
+            stillPath: "/still1.jpg",
           },
         ],
       },

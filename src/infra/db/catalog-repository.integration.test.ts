@@ -74,6 +74,7 @@ describe("catalog store", () => {
           overview: null,
           airDate: "2011-04-17",
           runtime: 62,
+          stillPath: "/still1.jpg",
         },
       ]);
       expect(await store.readEpisodes(id, 2)).toBeNull();
@@ -106,13 +107,18 @@ describe("catalog store", () => {
           {
             ...first.seasons[0],
             episodes: [
-              { ...first.seasons[0].episodes[0], name: "Novo nome" },
+              {
+                ...first.seasons[0].episodes[0],
+                name: "Novo nome",
+                stillPath: "/still-novo.jpg",
+              },
               {
                 episodeNumber: 2,
                 name: "Episódio 2",
                 overview: null,
                 airDate: null,
                 runtime: null,
+                stillPath: null,
               },
             ],
           },
@@ -125,6 +131,7 @@ describe("catalog store", () => {
       expect(read?.value.title.status).toBe("canceled");
       expect(read?.value.title.genres).toEqual(["Ficção"]);
       const after = (await store.readEpisodes(id, 1))!;
+      expect(after.map((e) => e.stillPath)).toEqual(["/still-novo.jpg", null]);
       expect(after.map((e) => [e.id, e.name])).toEqual([
         [episodeBefore.id, "Novo nome"],
         [expect.any(String), "Episódio 2"],

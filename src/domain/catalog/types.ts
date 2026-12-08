@@ -50,6 +50,7 @@ export type ProviderEpisode = {
   overview: string | null;
   airDate: string | null;
   runtime: number | null;
+  stillPath: string | null;
 };
 
 export type ProviderSeason = {
@@ -118,6 +119,8 @@ export type CatalogEpisode = {
   overview: string | null;
   airDate: string | null;
   runtime: number | null;
+  // Caminho da imagem do episódio no CDN do TMDB; nulo quando não há.
+  stillPath: string | null;
 };
 
 // Onde assistir num país (JustWatch, via TMDB). `link` é a página do título

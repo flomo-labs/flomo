@@ -91,6 +91,7 @@ function season(n: number) {
         overview: "",
         air_date: "2011-04-17",
         runtime: 62,
+        still_path: "/still1.jpg",
         crew: [],
       },
     ],
@@ -593,6 +594,7 @@ describe("createTmdbProvider", () => {
           overview: null,
           airDate: "2011-04-17",
           runtime: 62,
+          stillPath: "/still1.jpg",
         },
       ],
     });

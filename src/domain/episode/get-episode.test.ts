@@ -13,6 +13,7 @@ const detail: EpisodeDetail = {
   overview: null,
   airDate: "2020-01-02",
   runtime: 40,
+  stillPath: "/still.jpg",
   title: { id: "t1", mediaType: "tv", title: "Série", posterPath: null },
   previous: { id: "p", seasonNumber: 1, episodeNumber: 1, name: "Um" },
   next: null,

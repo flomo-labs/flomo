@@ -144,6 +144,7 @@ const episodeSchema = z.object({
   overview: optionalText,
   air_date: optionalDate,
   runtime: optionalMinutes,
+  still_path: optionalText,
 });
 
 const seasonSchema = z.object({
@@ -385,6 +386,7 @@ function mapSeason(data: unknown): ProviderSeason | null {
       overview: e.overview,
       airDate: e.air_date,
       runtime: e.runtime,
+      stillPath: e.still_path,
     });
   }
   return {
