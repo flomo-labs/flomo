@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { ContactInfo } from "@/components/contact-info";
 import { BackLink } from "@/components/back-link";
-import { Prose, ProseSection } from "@/components/prose";
+import { Prose, ProseSection, ProseSummary } from "@/components/prose";
 import { LEGAL_UPDATED_AT } from "@/content/legal";
 
 export const metadata: Metadata = {
@@ -13,88 +13,122 @@ export const metadata: Metadata = {
 
 export default function TermosPage() {
   return (
-    <>
-      <Prose>
-        <PageHeader
-          back={<BackLink fallbackHref="/" />}
-          title="Termos de uso"
-          description={`Última atualização: ${LEGAL_UPDATED_AT}`}
-        />
+    <Prose>
+      <PageHeader
+        back={<BackLink fallbackHref="/" />}
+        title="Termos de uso"
+        description={`Última atualização: ${LEGAL_UPDATED_AT}`}
+      />
 
+      <p>
+        Ao criar uma conta ou usar o Flomo, você concorda com estes termos. Se
+        não concordar, não use o serviço.
+      </p>
+
+      <ProseSummary>
+        <ul>
+          <li>O Flomo é para maiores de 18 anos.</li>
+          <li>
+            O que você escreve é seu, mas precisa respeitar as regras de
+            conteúdo.
+          </li>
+          <li>O serviço está em construção e pode mudar ou sair do ar.</li>
+          <li>
+            Você pode excluir a sua conta quando quiser, em Configurações.
+          </li>
+        </ul>
+      </ProseSummary>
+
+      <ProseSection title="Quem pode usar">
         <p>
-          Ao criar uma conta ou usar o Flomo, você concorda com estes termos. Se
-          não concordar, não use o serviço.
+          O Flomo só pode ser usado por pessoas com 18 anos ou mais. Ao entrar,
+          você declara ter essa idade. Podemos encerrar contas que não cumpram
+          essa regra.
         </p>
+      </ProseSection>
 
-        <ProseSection title="Quem pode usar">
-          <p>
-            O Flomo está em fase de testes e só pode ser usado por pessoas com
-            18 anos ou mais. Ao entrar, você declara ter essa idade. Podemos
-            encerrar contas que não cumpram essa regra.
-          </p>
-        </ProseSection>
+      <ProseSection title="Sua conta">
+        <p>
+          Você entra com a sua conta Google ou com e-mail e senha. Você é
+          responsável pelo que acontece na sua conta, deve manter a senha em
+          segredo e nos avisar se achar que ela foi usada por outra pessoa. Cada
+          pessoa deve ter uma conta, com informações verdadeiras o bastante para
+          não se passar por outra pessoa.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Sua conta">
-          <p>
-            O acesso é feito com a sua conta Google. Você é responsável pelo que
-            acontece na sua conta e deve nos avisar se achar que ela foi usada
-            por outra pessoa.
-          </p>
-        </ProseSection>
+      <ProseSection title="O que você publica">
+        <p>
+          Notas, comentários, bio e outros conteúdos continuam sendo seus. Ao
+          publicá-los, você nos autoriza a exibi-los no Flomo, conforme a
+          visibilidade que escolher. Publique apenas o que você tem direito de
+          publicar.
+        </p>
+        <p>É proibido publicar conteúdo que:</p>
+        <ul>
+          <li>seja ilegal, ofensivo, discriminatório ou de assédio;</li>
+          <li>exponha dados pessoais de terceiros;</li>
+          <li>seja spam ou tente enganar outras pessoas;</li>
+          <li>
+            faça uso de um nome de usuário ou foto para se passar por outra
+            pessoa.
+          </li>
+        </ul>
+        <p>
+          Você pode denunciar comentários e perfis pelo botão Denunciar. Podemos
+          ocultar ou remover conteúdo que descumpra estes termos e suspender ou
+          encerrar contas, avisando você sempre que possível. Não use o serviço
+          para sobrecarregá-lo, burlar seus limites ou coletar dados em massa.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="O que você publica">
-          <p>
-            Notas, comentários e outros conteúdos continuam sendo seus. Ao
-            publicá-los, você nos autoriza a exibi-los no Flomo, conforme a
-            visibilidade que escolher. Publique apenas o que você tem direito de
-            publicar.
-          </p>
-          <p>É proibido publicar conteúdo que:</p>
-          <ul>
-            <li>seja ilegal, ofensivo, discriminatório ou de assédio;</li>
-            <li>exponha dados pessoais de terceiros;</li>
-            <li>seja spam ou tente enganar outras pessoas.</li>
-          </ul>
-          <p>
-            Podemos ocultar ou remover conteúdo que descumpra estes termos e
-            suspender ou encerrar contas, avisando você sempre que possível.
-          </p>
-        </ProseSection>
+      <ProseSection title="Importação de histórico">
+        <p>
+          Você só deve importar dados da sua própria conta em outros serviços e
+          é responsável por respeitar os termos deles. O Flomo não é afiliado a
+          TV Time, Letterboxd, Suite TV nem Bingers. A importação só acrescenta
+          ou completa o que você já tem, e você pode desfazer cada importação;
+          mesmo assim, confira o resultado, pois a associação com os títulos do
+          catálogo pode não ser perfeita.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Dados de filmes e séries">
-          <p>
-            As informações e imagens de filmes e séries pertencem a seus
-            respectivos titulares e vêm do TMDB (veja{" "}
-            <Link href="/sobre">Sobre</Link>
-            ). Você não deve copiá-las em massa nem redistribuí-las.
-          </p>
-        </ProseSection>
+      <ProseSection title="Dados de filmes e séries">
+        <p>
+          As informações e imagens de filmes e séries pertencem a seus
+          respectivos titulares e vêm do TMDB (veja{" "}
+          <Link href="/sobre">Sobre</Link>
+          ). Você não deve copiá-las em massa nem redistribuí-las. As médias e
+          notas do TMDB, quando aparecem, não são do Flomo.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Fase de testes">
-          <p>
-            O serviço é oferecido como está, sem garantia de disponibilidade, e
-            pode mudar, ficar fora do ar ou ser encerrado. Dados da fase de
-            testes podem ser apagados. Não nos responsabilizamos por perdas que
-            a lei não nos obrigue a assumir.
-          </p>
-        </ProseSection>
+      <ProseSection title="Serviço em construção">
+        <p>
+          O Flomo é de uso não comercial e novas funções chegam aos poucos,
+          algumas antes em acesso antecipado para parte das contas. O serviço é
+          oferecido como está, sem garantia de disponibilidade, e pode mudar,
+          ficar fora do ar ou ser encerrado. Dados podem ser perdidos em falhas
+          ou mudanças; por enquanto, não há garantia de cópia de segurança. Não
+          nos responsabilizamos por perdas que a lei não nos obrigue a assumir.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Privacidade">
-          <p>
-            O tratamento dos seus dados está descrito na{" "}
-            <Link href="/privacidade">política de privacidade</Link>.
-          </p>
-        </ProseSection>
+      <ProseSection title="Privacidade">
+        <p>
+          O tratamento dos seus dados está descrito na{" "}
+          <Link href="/privacidade">política de privacidade</Link>.
+        </p>
+      </ProseSection>
 
-        <ProseSection title="Mudanças e contato">
-          <p>
-            Podemos atualizar estes termos; a data no topo mostra a versão em
-            vigor, e passaremos a exigir novo aceite quando a mudança for
-            relevante. Estes termos seguem a lei brasileira. Dúvidas:{" "}
-            <ContactInfo />.
-          </p>
-        </ProseSection>
-      </Prose>
-    </>
+      <ProseSection title="Mudanças e contato">
+        <p>
+          Podemos atualizar estes termos; a data no topo mostra a versão em
+          vigor, e passaremos a exigir novo aceite quando a mudança for
+          relevante. Estes termos seguem a lei brasileira. Dúvidas:{" "}
+          <ContactInfo />.
+        </p>
+      </ProseSection>
+    </Prose>
   );
 }

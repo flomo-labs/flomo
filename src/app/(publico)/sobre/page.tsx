@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
+import { ContactInfo } from "@/components/contact-info";
 import { Prose, ProseSection } from "@/components/prose";
 import { ROADMAP_PATH, ROADMAP_TITLE } from "@/content/roadmap-link";
 
@@ -19,18 +20,36 @@ export default function SobrePage() {
           back={<BackLink fallbackHref="/" />}
           title="Sobre o Flomo"
         />
-        <div className="flex flex-col gap-3">
+        <p>
+          O Flomo é um lugar para acompanhar filmes e séries, saber qual é o
+          próximo episódio, avaliar o que você assistiu e trocar ideias com
+          amigos. Séries e filmes ficam juntos, em uma biblioteca só.
+        </p>
+        <ProseSection title="O que você faz no Flomo">
+          <ul>
+            <li>Ver o próximo episódio de cada série, em Seguintes.</li>
+            <li>
+              Marcar episódios e filmes como vistos, com a data que quiser.
+            </li>
+            <li>Dar notas, comentar e seguir outras pessoas.</li>
+            <li>
+              Descobrir o que está em alta e nos cinemas e buscar qualquer
+              título.
+            </li>
+            <li>
+              Trazer o seu histórico do TV Time, Letterboxd, Suite TV e Bingers,
+              sem perder o que você já tem.
+            </li>
+          </ul>
+        </ProseSection>
+        <ProseSection title="Em que fase estamos">
           <p>
-            O Flomo é um lugar para acompanhar filmes e séries, saber qual é o
-            próximo episódio, avaliar o que você assistiu e trocar ideias com
-            amigos.
+            O projeto está em construção, é de uso não comercial e é aberto
+            apenas a maiores de 18 anos. Veja o que vem pela frente em{" "}
+            <Link href={ROADMAP_PATH}>{ROADMAP_TITLE}</Link>. Dúvidas ou
+            sugestões: <ContactInfo />.
           </p>
-          <p>
-            Hoje o projeto está em fase de testes, é de uso não comercial e é
-            aberto apenas a maiores de 18 anos. Veja o que vem pela frente em{" "}
-            <Link href={ROADMAP_PATH}>{ROADMAP_TITLE}</Link>.
-          </p>
-        </div>
+        </ProseSection>
         <ProseSection title="Créditos">
           <p>
             Os dados e as imagens de filmes e séries vêm do{" "}
@@ -41,9 +60,10 @@ export default function SobrePage() {
             >
               TMDB
             </a>
-            .
+            . Outros serviços que fazem o Flomo funcionar estão na{" "}
+            <Link href="/privacidade">política de privacidade</Link>.
           </p>
-          <p className="rounded-field border border-border p-4 text-sm text-muted-foreground">
+          <p className="rounded-field bg-surface-raised p-4 text-sm text-muted-foreground">
             This website uses TMDB and the TMDB APIs but is not endorsed,
             certified, or otherwise approved by TMDB.
           </p>
