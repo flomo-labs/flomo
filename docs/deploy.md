@@ -410,3 +410,14 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 - Tratar os alertas do Dependabot da `main` antes de divulgar a URL.
 - Trocar `contactEmail` em `src/content/legal.ts` quando houver e-mail do projeto no domínio (G.6).
 - Mudar para outro host ou serviço: ver `docs/troca-de-ferramentas.md`.
+
+## CPU de função da importação (#656)
+
+A Vercel Hobby dá 4 h de CPU ativa por mês; o consumo é conferido à mão em vercel.com/flomo/~/usage (alertas só existem no Pro), toda semana e depois de importações grandes. Passou de 3 h dentro do ciclo de 30 dias: trocar para o Pro.
+
+Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 1` (casar, prévia e gravar, mais o fechamento), fora pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. O que reduz o custo:
+
+- O navegador agrupa os itens da mesma série no mesmo lote (`groupBySeries`), então cada série é consultada e preparada uma vez por lote, e não em todo lote em que aparece. Em teste com 3 séries intercaladas, as séries por lote caem de 36 para 12.
+- Teto por pessoa: 5 importações novas em 24 horas (`IMPORT_DAILY_BATCH_LIMIT`), com mensagem clara ao atingir.
+
+Medição em produção (CPU por importação real) ainda não foi feita: precisa de uma importação grande acompanhada em Usage antes e depois. Registrar o resultado aqui.
