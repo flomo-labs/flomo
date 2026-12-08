@@ -20,8 +20,16 @@ export const textLinkVariants = cva(
         standalone:
           "-mx-1 px-1 py-0.5 transition-colors hover:bg-muted hover:text-foreground",
       },
+      // `neutral`: cor secundária em vez do destaque (ex.: termos no rodapé da
+      // landing); o sublinhado continua e o texto vai ao primário no hover.
+      // O `!` vence a cor de `inline` (o `cn` do projeto não resolve conflitos).
+      tone: {
+        accent: "",
+        neutral:
+          "text-muted-foreground! decoration-muted-foreground/50 hover:text-foreground!",
+      },
     },
-    defaultVariants: { variant: "inline" },
+    defaultVariants: { variant: "inline", tone: "accent" },
   },
 );
 

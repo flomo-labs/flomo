@@ -44,6 +44,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Landing: a frase de chamada usa a fonte do logo (Archivo Expanded ExtraBold), "Entrar" e "···" do topo têm o mesmo estilo (botão de contorno arredondado), os botões "Criar conta" e "Já tenho conta · Entrar" voltam à altura maior no desktop e os links de termos e privacidade do rodapé ficam em cor neutra (#672).
 - O botão Voltar passa a ser só o círculo com a seta, na linha do título, também em Em breve, Sobre, Termos de uso, Política de privacidade, página do título, Entrar e Esqueci a senha (#573).
 - Menu da foto de perfil: o item "Biblioteca" saiu, porque a aba Biblioteca já está sempre na navegação (#625).
 - Temporada aberta: o título fixo ganha borda e sombra para se destacar do conteúdo que rola, e a faixa atrás do cabeçalho flutuante fica mais firme, escondendo o texto que aparecia entre as pílulas (#621).

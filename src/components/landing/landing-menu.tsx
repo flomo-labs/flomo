@@ -1,6 +1,7 @@
 "use client";
 
 import { SiteInfoMenuItems } from "@/components/site-info-menu-items";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +21,13 @@ export function LandingMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={label}
-        className="grid size-control place-items-center rounded-full bg-foreground/10 text-base leading-none font-bold tracking-widest text-foreground outline-none hover:bg-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full text-base leading-none font-bold tracking-widest"
+          />
+        }
       >
         ···
       </DropdownMenuTrigger>

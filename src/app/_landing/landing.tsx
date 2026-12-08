@@ -14,7 +14,7 @@ const WALL_SIZE = 25;
 
 // Os dois botões grandes; mais baixos em telas curtas para caber sem rolar.
 const ctaClass =
-  "h-13 w-full rounded-full px-7 text-base max-md:[@media(max-height:40rem)]:h-11 md:w-auto";
+  "h-13! w-full rounded-full px-7 text-base max-md:[@media(max-height:40rem)]:h-11! md:w-auto";
 
 // Raiz do site para quem não entrou, em tela cheia (sem o cabeçalho e o rodapé
 // do app): os pôsteres mais populares da semana, a chamada, os dois caminhos
@@ -47,7 +47,7 @@ export async function Landing() {
         <Wall />
       </Suspense>
       <main className="relative z-10 flex flex-col gap-4 px-5 pt-4 md:flex-1 md:justify-center md:gap-6 md:px-12 md:pt-0">
-        <h1 className="text-4xl leading-[1.05] max-md:[@media(max-height:40rem)]:text-3xl font-extrabold tracking-tight md:max-w-[38rem] md:text-[3.625rem]">
+        <h1 className="text-4xl leading-[1.05] max-md:[@media(max-height:40rem)]:text-3xl font-brand font-extrabold font-stretch-expanded md:max-w-[44rem] md:text-[3.625rem]">
           {t("headline")}
         </h1>
         <p className="max-w-md text-[1.0625rem] max-md:[@media(max-height:40rem)]:hidden leading-relaxed text-muted-foreground md:text-[1.1875rem] md:leading-normal">
@@ -89,12 +89,18 @@ export async function Landing() {
       <p className="relative z-10 mt-auto px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-muted-foreground md:max-w-[45%] md:px-12 md:pt-0 md:pb-8">
         {t.rich("consent", {
           terms: (chunks) => (
-            <Link href="/termos" className={textLinkVariants()}>
+            <Link
+              href="/termos"
+              className={textLinkVariants({ tone: "neutral" })}
+            >
               {chunks}
             </Link>
           ),
           privacy: (chunks) => (
-            <Link href="/privacidade" className={textLinkVariants()}>
+            <Link
+              href="/privacidade"
+              className={textLinkVariants({ tone: "neutral" })}
+            >
               {chunks}
             </Link>
           ),
