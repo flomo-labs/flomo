@@ -6,7 +6,8 @@
       "feat/*": false,
       "fix/*": false,
       "docs/*": false,
-      "chore/*": false
+      "chore/*": false,
+      "epic/*": false
     }
   }
 }
