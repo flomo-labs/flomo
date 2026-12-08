@@ -69,7 +69,7 @@ export function RatingControl({
 
   if (layout === "page" && canRate) {
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col items-center gap-1 lg:items-start">
         <StarRating
           size="xl"
           value={value}
