@@ -122,6 +122,8 @@ export interface ImportRepository {
   ): Promise<void>;
   finishBatch(userId: string, batchId: string): Promise<void>;
   listBatches(userId: string, limit: number): Promise<ImportBatchRow[]>;
+  // Quantas importações a pessoa começou desde `since` (teto diário, #656).
+  countBatchesSince(userId: string, since: Date): Promise<number>;
 
   // Episódios do catálogo do título por temporada e número. Chave
   // `${temporada}:${número}`.

@@ -219,7 +219,10 @@
     "removeFromLibrary": "Remover da biblioteca",
     "removeFromLibraryHint": "O que você marcou como assistido continua guardado.",
     "cancel": "Cancelar",
-    "failed": "Não foi possível salvar. Tente de novo."
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "changeDate": "Trocar a data assistida",
+    "historyOption": "Registro de datas assistidas",
+    "historyHint": "Edite a data ou apague um registro."
   },
   "LibraryPage": {
     "title": "Biblioteca",
@@ -610,5 +613,39 @@
     "glassDescription": "Desfoca o que passa por trás da barra do celular. Fica só neste aparelho e pode pesar em celulares mais fracos; desligado por padrão. Não muda nada no computador.",
     "glassOff": "Desligado",
     "glassOn": "Ligado"
+  },
+  "Episode": {
+    "metaDescription": "Sinopse, estado, nota e comentários do episódio.",
+    "chartHeading": "Notas da temporada",
+    "chartAria": "Média das notas dos episódios · {season}",
+    "chartPoint": "Episódio {episode}: média {average}",
+    "chartNoRating": "Episódio {episode}: sem notas",
+    "notFound": "Episódio não encontrado",
+    "notFoundHint": "Esse episódio não existe ou foi removido do catálogo.",
+    "backToTitle": "Ver o título",
+    "unavailable": "Não foi possível abrir este episódio agora",
+    "unavailableHint": "Tente de novo em instantes.",
+    "position": "{season, plural, =0 {Especial} other {Temporada #}} · Episódio {episode}",
+    "unnamed": "Episódio {episode}",
+    "airDate": "Exibido em",
+    "overview": "Sinopse",
+    "noOverview": "Este episódio ainda não tem sinopse.",
+    "seasonStrip": "Episódios da temporada",
+    "stripItem": "Episódio {episode}: {name}",
+    "seasonProgress": "{watched} de {total} vistos nesta temporada",
+    "watched": "Visto",
+    "special": "Especial",
+    "season": "Temporada {number}",
+    "seasonList": "Episódios da temporada",
+    "titleWithName": "Episódio {episode} · {name}",
+    "sidebarProgress": "{watched} de {total} vistos",
+    "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}",
+    "menu": "Mais opções do episódio",
+    "removeRating": "Remover minha nota",
+    "openTitle": "Ver o título",
+    "menuFailed": "Não foi possível concluir. Tente de novo.",
+    "prevSeason": "Temporada {number}",
+    "nextSeason": "Temporada {number}",
+    "seasonLinks": "Outras temporadas"
   }
 }

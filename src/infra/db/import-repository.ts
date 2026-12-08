@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import type { CatalogRef } from "@/domain/catalog/types";
 import { episodeRef, movieRef, type WatchedItem } from "@/domain/import/plan";
 import type {
@@ -120,6 +120,19 @@ export function createImportRepository(tx: Tx): ImportRepository {
         .orderBy(desc(importBatches.createdAt))
         .limit(limit);
       return rows.map(toBatch);
+    },
+
+    async countBatchesSince(userId, since) {
+      const [row] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(importBatches)
+        .where(
+          and(
+            eq(importBatches.userId, userId),
+            gte(importBatches.createdAt, since),
+          ),
+        );
+      return row?.n ?? 0;
     },
 
     async findEpisodeIds(titleId, wanted) {

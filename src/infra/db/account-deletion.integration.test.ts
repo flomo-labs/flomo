@@ -30,6 +30,7 @@ import {
   userTitles,
   importBatches,
   importChanges,
+  importMetrics,
   importUnmatched,
   watchEvents,
 } from "./schema";
@@ -143,6 +144,9 @@ async function seedEverything(tx: Tx, userId: string) {
       titleId: movie.id,
       newValue: "7",
     });
+    await utx
+      .insert(importMetrics)
+      .values({ userId, action: "match", items: 100, cpuMs: 50, wallMs: 400 });
   });
 
   // Acesso antecipado: papel, programa e resgate de código só são gravados

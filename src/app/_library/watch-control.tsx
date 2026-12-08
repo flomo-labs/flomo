@@ -43,6 +43,12 @@ export type WatchControlLabels = {
   back: string;
   done: string;
   editRecord: string;
+  // Tela do episódio: "Trocar a data assistida".
+  changeDate: string;
+  // Tela do episódio: "Registro de datas assistidas" (abre a lista).
+  historyOption: string;
+  // Explica a lista de registros ("Edite a data ou apague um registro.").
+  historyHint: string;
   history: string;
   deleteRecord: string;
   deleteRecordConfirm: string;
@@ -84,6 +90,9 @@ type Props = {
   // data anterior.
   releaseDate?: string | null;
   labels: WatchControlLabels;
+  // `page`: tela do episódio (#561), com o botão grande de marcar e, depois de
+  // visto, o selo verde com a data e "Desmarcar" (os mesmos diálogos).
+  layout?: "row" | "page";
 };
 
 // Marcar com a data de hoje é o padrão (DEFAULT_WATCH_DATE no domínio); a
@@ -98,6 +107,7 @@ export function WatchControl({
   today,
   releaseDate,
   labels,
+  layout = "row",
 }: Props) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +117,9 @@ export function WatchControl({
   const [choosing, setChoosing] = useState(false);
   // Diálogo com todos os registros (editar a data, apagar).
   const [recordsOpen, setRecordsOpen] = useState(false);
+  // Como o diálogo de registros abre: a lista, ou direto na troca da data do
+  // registro mais recente (tela do episódio).
+  const [recordsMode, setRecordsMode] = useState<"list" | "edit">("list");
   // Desmarcar o filme apaga dados: pede confirmação num diálogo.
   const [confirmingUnmark, setConfirmingUnmark] = useState(false);
 
@@ -185,9 +198,47 @@ export function WatchControl({
   const isEpisode = kind === "episode";
   const showBody = !isEpisode || watched !== undefined || error !== null;
 
+  const pageLayout = isEpisode && layout === "page";
+
   return (
     <>
-      {isEpisode ? (
+      {pageLayout ? (
+        <div className="flex flex-col gap-2">
+          {watched ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={pending}
+                onClick={() => setChoosing(true)}
+                className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
+              >
+                <Icon name="check" className="size-5 animate-confirm" />
+                <span className="truncate">
+                  {labels.watched} · {watched.dateLabel}
+                </span>
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              size="lg"
+              disabled={pending}
+              onClick={mark}
+              className="h-14 w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
+            >
+              <Icon name="check" className="size-6" />
+              {labels.markWatched}
+            </Button>
+          )}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : isEpisode ? (
         <Button
           type="button"
           variant={watched ? "default" : "outline"}
@@ -203,7 +254,7 @@ export function WatchControl({
           ) : null}
         </Button>
       ) : null}
-      {showBody ? (
+      {showBody && !pageLayout ? (
         <div className="flex flex-col gap-2">
           {watched ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -262,6 +313,10 @@ export function WatchControl({
       ) : null}
       {watched ? (
         <WatchRecordsDialog
+          key={recordsMode}
+          startEditing={
+            recordsMode === "edit" ? watched.records[0]?.eventId : undefined
+          }
           open={recordsOpen}
           onOpenChange={setRecordsOpen}
           records={watched.records}
@@ -269,6 +324,7 @@ export function WatchControl({
           releaseDate={releaseDate}
           pending={pending}
           labels={labels}
+          onBack={pageLayout ? () => setChoosing(true) : undefined}
           onSetDate={setDate}
           onDelete={(eventId) => run(() => removeWatchRecord({ eventId }))}
         />
@@ -280,8 +336,38 @@ export function WatchControl({
             <DialogDescription>{labels.watchedChoice}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">
+            {pageLayout ? (
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => {
+                  setChoosing(false);
+                  setRecordsMode("edit");
+                  setRecordsOpen(true);
+                }}
+              >
+                {labels.changeDate}
+              </Button>
+            ) : null}
+            {pageLayout ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => {
+                  setChoosing(false);
+                  setRecordsMode("list");
+                  setRecordsOpen(true);
+                }}
+              >
+                {labels.historyOption}
+              </Button>
+            ) : null}
             <Button
               type="button"
+              variant={pageLayout ? "outline" : "default"}
               className="rounded-full"
               disabled={pending}
               onClick={() => {

@@ -34,7 +34,7 @@ export async function RatingAverage({
       }
     >
       <StarRating
-        size={compact ? "sm" : "md"}
+        size={compact ? "sm" : "xs"}
         value={average.average}
         labels={await getStarLabels(
           t("averageAria", { average: stars, count: average.count }),
