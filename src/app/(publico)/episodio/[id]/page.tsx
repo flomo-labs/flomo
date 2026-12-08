@@ -25,9 +25,6 @@ import { RatingAverage } from "@/components/rating-average";
 import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
-import { ListGroup } from "@/components/ui/list-group";
-import { ListRow } from "@/components/ui/list-row";
-import type { EpisodeNeighbor } from "@/domain/episode/ports";
 import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
@@ -84,44 +81,54 @@ async function EpisodeContent({
   }
 
   const { view } = result;
-  const name = view.name ?? t("unnamed", { episode: view.episodeNumber });
   const titleHref = `/titulo/${view.title.id}?temporada=${view.seasonNumber}`;
   const loginHref = `/entrar?next=${encodeURIComponent(`/episodio/${view.id}`)}`;
   const watched = view.user?.watched ?? false;
-  const details = [name, view.runtime ? `${view.runtime} min` : null].filter(
-    Boolean,
-  );
+  // O nome só repete a linha quando o catálogo o tem ("Episódio N" já é o título).
+  const details = [
+    view.name,
+    view.runtime ? `${view.runtime} min` : null,
+  ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-6">
-      {/* Cabeçalho da tela (aprovado nos exemplos visuais): bloco em degradê
-          com o voltar em ícone, a série e a temporada, o número do episódio
-          em destaque e o nome com a duração, tudo centralizado. */}
-      <Card variant="highlight" padding="lg" className="relative">
-        <div className="absolute top-3 left-3">
-          <BackLink fallbackHref={titleHref} />
-        </div>
-        <header className="flex flex-col items-center gap-1 pt-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            <Link href={titleHref} className={textLinkVariants()}>
-              {view.title.title}
-            </Link>
-            {" · "}
-            {view.seasonNumber === 0
-              ? t("special")
-              : t("season", { number: view.seasonNumber })}
-          </p>
-          <h1 className="text-page-title break-words">
-            {t("unnamed", { episode: view.episodeNumber })}
-          </h1>
-          <p className="text-sm text-muted-foreground break-words">
-            {details.join(" · ")}
-          </p>
-        </header>
-      </Card>
+    <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+      <div className="flex min-w-0 flex-col gap-6">
+        {/* Cabeçalho da tela (aprovado nos exemplos visuais): bloco em degradê
+            com o voltar em ícone, a série e a temporada, o número do episódio
+            em destaque e o nome com a duração. Centralizado no celular; no
+            desktop, à esquerda e embaixo, só na largura da coluna principal. */}
+        <Card
+          variant="highlight"
+          padding="lg"
+          className="relative lg:flex lg:h-64 lg:items-end"
+        >
+          <div className="absolute top-3 left-3">
+            <BackLink fallbackHref={titleHref} />
+          </div>
+          <header className="flex flex-col items-center gap-1 pt-10 text-center lg:items-start lg:pt-0 lg:text-left">
+            <p className="text-sm text-muted-foreground">
+              <Link href={titleHref} className={textLinkVariants()}>
+                {view.title.title}
+              </Link>
+              {" · "}
+              {view.seasonNumber === 0
+                ? t("special")
+                : t("season", { number: view.seasonNumber })}
+            </p>
+            <h1 className="text-page-title break-words">
+              {t("unnamed", { episode: view.episodeNumber })}
+            </h1>
+            {details.length > 0 ? (
+              <p className="text-sm text-muted-foreground break-words">
+                {details.join(" · ")}
+              </p>
+            ) : null}
+          </header>
+        </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-6">
+        {/* A faixa só no celular: no desktop a lista da temporada ao lado já
+            mostra o que foi visto (a faixa seria redundante). */}
+        <div className="lg:hidden">
           <Suspense fallback={null}>
             <SeasonProgress
               titleId={view.title.id}
@@ -129,8 +136,10 @@ async function EpisodeContent({
               currentId={view.id}
             />
           </Suspense>
+        </div>
 
-          <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="flex flex-col gap-2 lg:min-w-72">
             <Suspense fallback={null}>
               <WatchSlot
                 layout="page"
@@ -147,92 +156,49 @@ async function EpisodeContent({
               />
             </Suspense>
             {view.airDate ? (
-              <p className="text-center text-xs text-muted-foreground">
+              <p className="text-center text-xs text-muted-foreground lg:text-left">
                 {t("airDate")} <LocalDate value={view.airDate} />
               </p>
             ) : null}
           </div>
-
-          {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
-          <EpisodeReactionsSlot episodeId={view.id} watched={watched} />
-
           <Suspense fallback={null}>
             <RatingSlot titleId={view.title.id} episodeId={view.id} showLabel />
           </Suspense>
-          {view.average ? <RatingAverage average={view.average} /> : null}
-
-          <section className="flex flex-col gap-2" aria-labelledby="sinopse">
-            <SectionHeader id="sinopse" title={t("overview")} />
-            <p className={cn(!view.overview && "text-muted-foreground")}>
-              {view.overview ?? t("noOverview")}
-            </p>
-          </section>
-
-          {view.previous || view.next ? (
-            <nav aria-label={t("navLabel")}>
-              <ListGroup render={<ul />}>
-                {view.previous ? (
-                  <li>
-                    <NeighborRow
-                      neighbor={view.previous}
-                      label={t("previous")}
-                    />
-                  </li>
-                ) : null}
-                {view.next ? (
-                  <li>
-                    <NeighborRow neighbor={view.next} label={t("next")} />
-                  </li>
-                ) : null}
-              </ListGroup>
-            </nav>
-          ) : null}
-
-          <Suspense fallback={null}>
-            <EpisodeComments
-              titleId={view.title.id}
-              episodeId={view.id}
-              loginHref={loginHref}
-            />
-          </Suspense>
         </div>
 
-        {/* Desktop: a temporada ao lado, com o episódio atual em destaque. */}
-        <aside className="hidden lg:block">
-          <Suspense fallback={null}>
-            <SeasonSidebar
-              titleId={view.title.id}
-              seasonNumber={view.seasonNumber}
-              currentId={view.id}
-            />
-          </Suspense>
-        </aside>
-      </div>
-    </article>
-  );
-}
+        {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
+        <EpisodeReactionsSlot episodeId={view.id} watched={watched} />
 
-async function NeighborRow({
-  neighbor,
-  label,
-}: {
-  neighbor: EpisodeNeighbor;
-  label: string;
-}) {
-  const t = await getTranslations("Episode");
-  const name =
-    neighbor.name ?? t("unnamed", { episode: neighbor.episodeNumber });
-  return (
-    <ListRow
-      render={<Link href={`/episodio/${neighbor.id}`} />}
-      interactive
-      chevron
-      title={name}
-      description={`${label} · ${t("position", {
-        season: neighbor.seasonNumber,
-        episode: neighbor.episodeNumber,
-      })}`}
-    />
+        {view.average ? <RatingAverage average={view.average} /> : null}
+
+        <section className="flex flex-col gap-2" aria-labelledby="sinopse">
+          <SectionHeader id="sinopse" title={t("overview")} />
+          <p className={cn(!view.overview && "text-muted-foreground")}>
+            {view.overview ?? t("noOverview")}
+          </p>
+        </section>
+
+        <Suspense fallback={null}>
+          <EpisodeComments
+            titleId={view.title.id}
+            episodeId={view.id}
+            loginHref={loginHref}
+          />
+        </Suspense>
+      </div>
+
+      {/* Desktop: a temporada ao lado, alinhada ao topo da página, com o
+          episódio atual em destaque. */}
+      <aside className="hidden lg:block">
+        <Suspense fallback={null}>
+          <SeasonSidebar
+            titleId={view.title.id}
+            seasonNumber={view.seasonNumber}
+            currentId={view.id}
+          />
+        </Suspense>
+      </aside>
+    </article>
   );
 }
 

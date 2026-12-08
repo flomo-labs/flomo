@@ -204,7 +204,7 @@ export function WatchControl({
                 title={labels.history}
                 disabled={pending}
                 onClick={() => setRecordsOpen(true)}
-                className="min-w-0 flex-1 justify-start gap-2 border-success-text px-4 font-semibold text-success-text"
+                className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text px-5 text-base font-semibold text-success-text"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
                 <span className="truncate">
@@ -217,7 +217,7 @@ export function WatchControl({
                 size="lg"
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="px-4"
+                className="h-14 px-4"
               >
                 {labels.unmark}
               </Button>
@@ -228,9 +228,9 @@ export function WatchControl({
               size="lg"
               disabled={pending}
               onClick={mark}
-              className="w-full gap-2 font-semibold"
+              className="h-14 w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
             >
-              <Icon name="check" className="size-5" />
+              <Icon name="check" className="size-6" />
               {labels.markWatched}
             </Button>
           )}

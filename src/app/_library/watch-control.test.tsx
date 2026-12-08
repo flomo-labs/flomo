@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { WatchControl, type WatchControlLabels } from "./watch-control";
+
+vi.mock("./actions", () => ({
+  changeWatchDate: vi.fn(),
+  markEpisode: vi.fn(),
+  markMovie: vi.fn(),
+  recordEpisodeAgain: vi.fn(),
+  recordMovieAgain: vi.fn(),
+  removeWatchRecord: vi.fn(),
+  unmarkEpisode: vi.fn(),
+  unmarkMovie: vi.fn(),
+}));
+
+afterEach(cleanup);
+
+const labels = new Proxy({} as WatchControlLabels, {
+  get: (_t, key: string) =>
+    ({
+      markWatched: "Marcar como assistido",
+      watched: "Assistido",
+      unmark: "Desmarcar",
+    })[key] ?? key,
+});
+
+const base = {
+  kind: "episode" as const,
+  targetId: "ep-1",
+  today: "2026-12-08",
+  labels,
+  layout: "page" as const,
+};
+
+describe("WatchControl no layout de página (#561)", () => {
+  it("não visto: botão grande de marcar com texto", () => {
+    render(<WatchControl {...base} />);
+    const button = screen.getByRole("button", {
+      name: "Marcar como assistido",
+    });
+    expect(button.className).toContain("h-14");
+    expect(button.className).toContain("w-full");
+    expect(button.textContent).toContain("Marcar como assistido");
+  });
+
+  it("visto: selo verde com a data e o botão Desmarcar", () => {
+    render(
+      <WatchControl
+        {...base}
+        watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
+      />,
+    );
+    const badge = screen.getByText("Assistido · 08/12/2026").closest("button");
+    expect(badge?.className).toContain("text-success-text");
+    expect(screen.getByRole("button", { name: "Desmarcar" })).toBeTruthy();
+  });
+});

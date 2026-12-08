@@ -50,7 +50,7 @@ export async function WatchSlot({
           href={loginHref}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "w-full gap-2 font-semibold",
+            "h-14 w-full gap-2 px-8 text-base font-bold",
           )}
         >
           <Icon name="check" className="size-5" />
