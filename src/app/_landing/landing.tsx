@@ -50,7 +50,7 @@ export async function Landing() {
         <h1 className="text-4xl leading-[1.05] max-md:[@media(max-height:40rem)]:text-3xl font-brand font-extrabold font-stretch-expanded md:max-w-[45rem] md:text-[3.625rem]">
           {t("headline")}
         </h1>
-        <p className="max-w-md text-[1.0625rem] max-md:[@media(max-height:40rem)]:hidden leading-relaxed text-muted-foreground md:text-[1.1875rem] md:leading-normal">
+        <p className="max-w-xl text-[1.0625rem] max-md:[@media(max-height:40rem)]:hidden leading-relaxed text-muted-foreground md:text-[1.1875rem] md:leading-normal">
           {t("body")}
         </p>
         <div className="mt-1 flex flex-col gap-3 md:mt-3 md:flex-row md:items-center md:gap-4">
