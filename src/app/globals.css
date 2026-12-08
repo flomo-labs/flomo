@@ -381,6 +381,12 @@ body:has([data-landing]) > footer {
   display: none;
 }
 
+/* As telas de conta também não têm o rodapé do app: o fundo de pôsteres
+   deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
+body:has([data-auth]) > footer {
+  display: none;
+}
+
 /* Menu "···" da landing: cinza entre o popover e o muted, quase opaco (o
    desfoque do que está atrás vem do componente). Sombra do nível 2. */
 .landing-menu {

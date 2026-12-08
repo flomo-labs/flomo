@@ -20,7 +20,10 @@ export function AuthShell({
   return (
     <>
       {backdrop}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 md:max-w-xl flex-col justify-center gap-5 p-4 sm:p-6">
+      <main
+        data-auth
+        className="relative z-10 mx-auto flex w-full max-w-md flex-1 md:max-w-xl flex-col justify-center gap-5 p-4 sm:p-6"
+      >
         <Link
           href="/"
           aria-label="Flomo, página inicial"
