@@ -21,7 +21,7 @@ export function EpisodeStillBackdrop({ path }: { path: string | null }) {
         unoptimized
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface/50" />
+      <div className="absolute inset-0 bg-gradient-to-t from-surface/90 via-surface/30 to-transparent" />
     </div>
   );
 }
