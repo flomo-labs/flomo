@@ -35,6 +35,7 @@ import { createCatalogDeps } from "@/infra/catalog";
 import { withUser } from "@/infra/db/client";
 import { createImportRepository } from "@/infra/db/import-repository";
 import { createLibraryRepository } from "@/infra/db/library-repository";
+import { measureImportAction } from "@/infra/observability/import-metrics";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
 import { searchCatalog } from "../_catalog/gateway";
@@ -80,7 +81,11 @@ export async function matchImportBatch(
   }
   try {
     const { provider } = createCatalogDeps(() => {});
-    return ok(await matchImportItems({ provider }, parsed.data));
+    return ok(
+      await measureImportAction(user.claims, "match", parsed.data.length, () =>
+        matchImportItems({ provider }, parsed.data),
+      ),
+    );
   } catch (error) {
     console.error("Falha ao casar a importação com o catálogo:", error);
     return fail(
@@ -145,7 +150,7 @@ function revalidateLibrary() {
   revalidatePath("/biblioteca");
 }
 
-export async function previewImportBatch(
+async function previewImportBatchRun(
   input: unknown,
 ): Promise<
   Result<ImportCounts & { conflicts: ImportConflicts }, ImportWriteError>
@@ -178,7 +183,7 @@ export async function previewImportBatch(
   return ok(counts);
 }
 
-export async function applyImportBatch(
+async function applyImportBatchRun(
   input: unknown,
 ): Promise<Result<ImportApplyResult, ImportWriteError>> {
   const g = await guard();
@@ -216,6 +221,35 @@ export async function applyImportBatch(
   );
   if (result.ok) revalidateLibrary();
   return result;
+}
+
+function entryCount(input: unknown): number {
+  const entries = (input as { entries?: unknown } | null)?.entries;
+  return Array.isArray(entries) ? entries.length : 0;
+}
+
+export async function previewImportBatch(
+  input: unknown,
+): ReturnType<typeof previewImportBatchRun> {
+  const user = await getCurrentUser();
+  return measureImportAction(
+    user?.claims ?? null,
+    "preview",
+    entryCount(input),
+    () => previewImportBatchRun(input),
+  );
+}
+
+export async function applyImportBatch(
+  input: unknown,
+): ReturnType<typeof applyImportBatchRun> {
+  const user = await getCurrentUser();
+  return measureImportAction(
+    user?.claims ?? null,
+    "apply",
+    entryCount(input),
+    () => applyImportBatchRun(input),
+  );
 }
 
 export async function finishImportBatch(
