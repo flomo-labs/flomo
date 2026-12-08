@@ -19,6 +19,7 @@ import {
   listSeasonEpisodes as listSeasonEpisodesUseCase,
   listTitleEpisodes as listTitleEpisodesUseCase,
 } from "@/domain/catalog/titles";
+import { getCast as getCastUseCase } from "@/domain/catalog/cast";
 import { getWatchProviders as getWatchProvidersUseCase } from "@/domain/catalog/watch-providers";
 import { createCatalogDeps } from "@/infra/catalog";
 
@@ -85,6 +86,14 @@ export async function listTitleEpisodes(titleId: string) {
 
 export function getWatchProviders(titleId: string) {
   return getWatchProvidersUseCase(deps(), { titleId });
+}
+
+export function getCast(input: {
+  titleId: string;
+  seasonNumber?: number;
+  episodeNumber?: number;
+}) {
+  return getCastUseCase(deps(), input);
 }
 
 export function listShelf(input: ShelfInput) {

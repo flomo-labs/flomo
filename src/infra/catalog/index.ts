@@ -55,6 +55,8 @@ export function createCatalogDeps(
       createTmdbProvider(getTmdbClient()).fetchShelf(...args),
     fetchWatchProviders: (...args) =>
       createTmdbProvider(getTmdbClient()).fetchWatchProviders(...args),
+    fetchCast: (...args) =>
+      createTmdbProvider(getTmdbClient()).fetchCast(...args),
   };
   return {
     provider,

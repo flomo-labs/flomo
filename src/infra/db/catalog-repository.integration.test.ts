@@ -4,6 +4,7 @@ import {
   providerTitle,
   searchPage,
   shelfItems,
+  castMembers,
   watchProviders,
 } from "@/domain/catalog/test-fakes";
 import { createCatalogStore } from "./catalog-repository";
@@ -240,6 +241,18 @@ describe("catalog store", () => {
       await store.writeWatchProviders(key, watchProviders(), EXPIRES);
       expect(await store.readWatchProviders(key)).toEqual({
         value: watchProviders(),
+        expiresAt: EXPIRES,
+      });
+    }));
+
+  it("grava e lê o elenco", () =>
+    inRollback(async (tx) => {
+      const store = createCatalogStore(tx, PROVIDER);
+      const key = "cast:tv/1399/s1e1";
+      expect(await store.readCast(key)).toBeNull();
+      await store.writeCast(key, castMembers(), EXPIRES);
+      expect(await store.readCast(key)).toEqual({
+        value: castMembers(),
         expiresAt: EXPIRES,
       });
     }));

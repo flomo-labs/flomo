@@ -64,6 +64,21 @@ export const titleIdSchema = z.object({
   titleId: z.uuid("Título inválido."),
 });
 
+// Elenco de um título; com `seasonNumber` e `episodeNumber` juntos, o do
+// episódio (elenco fixo da série mais os convidados daquele episódio).
+export const titleCastInputSchema = z
+  .object({
+    titleId: z.uuid("Título inválido."),
+    seasonNumber: z.coerce.number().int().min(0).max(9999).optional(),
+    episodeNumber: z.coerce.number().int().min(0).max(9999).optional(),
+  })
+  .refine(
+    (v) => (v.seasonNumber === undefined) === (v.episodeNumber === undefined),
+    {
+      message: "Informe a temporada e o episódio juntos.",
+    },
+  );
+
 export const seasonEpisodesInputSchema = z.object({
   titleId: z.uuid("Título inválido."),
   seasonNumber: z.coerce.number().int().min(0).max(9999),

@@ -140,6 +140,21 @@ export type WatchProviders = {
   buy: WatchProvider[];
 };
 
+// Pessoa do elenco (TMDB). `personId` é o id da pessoa no provedor e, com
+// `character`, identifica o voto de personagem favorito (#614). `guest` marca
+// quem aparece só como convidado do episódio.
+export type CastMember = {
+  personId: string;
+  name: string;
+  character: string | null;
+  profilePath: string | null;
+  guest: boolean;
+};
+
+// Quantos nomes do elenco fixo e dos convidados o catálogo guarda.
+export const CAST_LIMIT = 15;
+export const GUEST_CAST_LIMIT = 10;
+
 // Prateleira da tela Descobrir: lista de referências (como os resultados de busca), sem
 // uuid; cada prateleira mostra no máximo isto. 12 fecha as linhas da grade de
 // pôsteres com 3, 4 e 6 colunas (ver `POSTER_GRID_CLASS`): se mudar as colunas,
