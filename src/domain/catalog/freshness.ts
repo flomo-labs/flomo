@@ -23,6 +23,9 @@ export const DISCOVER_PRUNE_AFTER_MS = 7 * DAY_MS;
 // Onde assistir muda com frequência (catálogos de streaming).
 export const WATCH_PROVIDERS_TTL_MS = DAY_MS;
 
+// Elenco muda pouco (convidados são acrescentados logo após a estreia).
+export const CAST_TTL_MS = 7 * DAY_MS;
+
 // Prateleiras do Descobrir (em alta, em cartaz): mudam devagar e são muito lidas.
 export const SHELF_TTL_MS = 6 * 60 * 60 * 1000;
 

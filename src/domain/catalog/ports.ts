@@ -8,6 +8,7 @@ import type {
   SearchItem,
   SearchPage,
   ShelfQuery,
+  CastMember,
   WatchProviders,
 } from "./types";
 
@@ -69,6 +70,12 @@ export interface CatalogProvider {
     ref: CatalogRef,
     country: string,
   ): Promise<WatchProviders | null>;
+  // Elenco do título; com `episode` (série), soma os convidados do episódio.
+  // `null` quando o título ou o episódio não existe no provedor.
+  fetchCast(
+    ref: CatalogRef,
+    episode?: { seasonNumber: number; episodeNumber: number },
+  ): Promise<CastMember[] | null>;
 }
 
 export type Cached<T> = { value: T; expiresAt: Date };
@@ -90,6 +97,9 @@ export interface CatalogStore {
     providers: WatchProviders,
     expiresAt: Date,
   ): Promise<void>;
+
+  readCast(key: string): Promise<Cached<CastMember[]> | null>;
+  writeCast(key: string, cast: CastMember[], expiresAt: Date): Promise<void>;
 
   findTitleByRef(ref: CatalogRef): Promise<{ id: string } | null>;
   // Das referências dadas, as que já estão no catálogo local, com o uuid do

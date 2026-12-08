@@ -7,6 +7,7 @@ import {
   mapMovie,
   mapSearch,
   mapShelf,
+  mapCast,
   mapWatchProviders,
 } from "./provider";
 
@@ -732,6 +733,58 @@ describe("fetchWatchProviders", () => {
         { mediaType: "movie", externalId: "2" },
         "BR",
       ),
+    ).toBeNull();
+  });
+});
+
+describe("mapCast", () => {
+  it("elenco fixo primeiro, convidados sem repetir e itens ruins ignorados", () => {
+    const cast = mapCast({
+      cast: [
+        { id: 1, name: "Ana", character: "Clara", profile_path: "/a.jpg" },
+        { id: "quebrado" },
+        { id: 2, name: "Beto", character: "", profile_path: null },
+      ],
+      guest_stars: [
+        { id: 2, name: "Beto", character: "Davi" },
+        { id: 3, name: "Cris", character: "Elisa" },
+      ],
+    });
+    expect(cast.map((m) => [m.personId, m.guest])).toEqual([
+      ["1", false],
+      ["2", false],
+      ["3", true],
+    ]);
+    expect(cast[1]).toMatchObject({ character: null, profilePath: null });
+  });
+
+  it("resposta fora do formato derruba com CatalogUnavailableError", () => {
+    expect(() => mapCast("x")).toThrow(CatalogUnavailableError);
+  });
+});
+
+describe("fetchCast", () => {
+  it("série: créditos da série; com episódio, soma os convidados; 404 vira null", async () => {
+    const get = vi.fn(async (path: string) => {
+      if (path === "tv/1/credits")
+        return { cast: [{ id: 1, name: "Ana", character: "Clara" }] };
+      if (path === "tv/1/season/2/episode/5/credits")
+        return { guest_stars: [{ id: 9, name: "Gil", character: "X" }] };
+      return null;
+    });
+    const provider = createTmdbProvider({ get });
+    const ref = { mediaType: "tv" as const, externalId: "1" };
+    expect(await provider.fetchCast(ref)).toHaveLength(1);
+    const withGuest = await provider.fetchCast(ref, {
+      seasonNumber: 2,
+      episodeNumber: 5,
+    });
+    expect(withGuest?.map((m) => m.guest)).toEqual([false, true]);
+    expect(
+      await provider.fetchCast(ref, { seasonNumber: 9, episodeNumber: 9 }),
+    ).toBeNull();
+    expect(
+      await provider.fetchCast({ mediaType: "movie", externalId: "2" }),
     ).toBeNull();
   });
 });

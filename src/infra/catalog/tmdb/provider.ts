@@ -9,17 +9,20 @@ import {
   CatalogUnavailableError,
   type CatalogProvider,
 } from "@/domain/catalog/ports";
-import type {
-  CatalogRef,
-  MediaType,
-  ProviderEpisode,
-  ProviderSeason,
-  ProviderTitle,
-  SearchItem,
-  SearchPage,
-  TitleStatus,
-  WatchProvider,
-  WatchProviders,
+import {
+  CAST_LIMIT,
+  GUEST_CAST_LIMIT,
+  type CatalogRef,
+  type MediaType,
+  type ProviderEpisode,
+  type ProviderSeason,
+  type ProviderTitle,
+  type SearchItem,
+  type SearchPage,
+  type TitleStatus,
+  type WatchProvider,
+  type WatchProviders,
+  type CastMember,
 } from "@/domain/catalog/types";
 import type { TmdbClient } from "./client";
 
@@ -506,6 +509,51 @@ export function mapWatchProviders(
   };
 }
 
+const castPersonSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1),
+  character: optionalText,
+  profile_path: optionalText,
+});
+
+const creditsSchema = z.object({
+  cast: z.array(z.unknown()).default([]),
+  guest_stars: z.array(z.unknown()).default([]),
+});
+
+// Lista validada item a item (um nome malformado some, sem derrubar o resto);
+// o TMDB já devolve na ordem de destaque.
+function mapCastList(
+  raw: readonly unknown[],
+  guest: boolean,
+  limit: number,
+): CastMember[] {
+  return raw
+    .flatMap((item) => {
+      const parsed = castPersonSchema.safeParse(item);
+      return parsed.success ? [parsed.data] : [];
+    })
+    .slice(0, limit)
+    .map((p) => ({
+      personId: String(p.id),
+      name: p.name,
+      character: p.character,
+      profilePath: p.profile_path,
+      guest,
+    }));
+}
+
+// Elenco fixo primeiro, depois os convidados do episódio que não estão nele.
+export function mapCast(data: unknown): CastMember[] {
+  const { cast, guest_stars } = parse(creditsSchema, data, "credits");
+  const regulars = mapCastList(cast, false, CAST_LIMIT);
+  const seen = new Set(regulars.map((m) => m.personId));
+  const guests = mapCastList(guest_stars, true, GUEST_CAST_LIMIT).filter(
+    (m) => !seen.has(m.personId),
+  );
+  return [...regulars, ...guests];
+}
+
 // Descobrir com filtros: gêneros do Flomo -> "receita" do TMDB por tipo. Os
 // ids de gênero são diferentes em filme e em série (série junta Ação e
 // Aventura, e Fantasia e Ficção científica) e a série não tem Terror,
@@ -930,6 +978,22 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         `${ref.mediaType}/${ref.externalId}/watch/providers`,
       );
       return data === null ? null : mapWatchProviders(data, country);
+    },
+
+    async fetchCast(ref, episode) {
+      const show = await client.get(
+        `${ref.mediaType}/${ref.externalId}/credits`,
+      );
+      if (show === null) return null;
+      if (!episode || ref.mediaType !== "tv") return mapCast(show);
+      const guests = await client.get(
+        `tv/${ref.externalId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}/credits`,
+      );
+      if (guests === null) return null;
+      // O elenco fixo vem da série; do episódio entram só os convidados.
+      const { cast } = parse(creditsSchema, show, "credits");
+      const { guest_stars } = parse(creditsSchema, guests, "credits");
+      return mapCast({ cast, guest_stars });
     },
   };
 }

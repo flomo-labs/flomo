@@ -8,6 +8,7 @@ import type {
   SearchItem,
   SearchPage,
   TitleStatus,
+  CastMember,
   WatchProviders,
 } from "@/domain/catalog/types";
 import type { Db, Tx } from "./client";
@@ -164,6 +165,14 @@ export function createCatalogStore(
 
     async writeWatchProviders(key, providers, expiresAt) {
       await upsertPayload(db, key, providers, expiresAt);
+    },
+
+    async readCast(key) {
+      return readPayload<CastMember[]>(key);
+    },
+
+    async writeCast(key, cast, expiresAt) {
+      await upsertPayload(db, key, cast, expiresAt);
     },
 
     async findTitlesByRefs(refs) {
