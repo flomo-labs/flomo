@@ -18,11 +18,7 @@ export function AuthShell({
   backdrop?: ReactNode;
 }) {
   return (
-    // O invólucro leva a altura da tela (`min-h-dvh`, como a landing) e é a
-    // referência do fundo (`absolute`): nada no `body` muda, então o resto do
-    // site não é afetado. Com `viewport-fit=cover`, `dvh` cobre a tela inteira
-    // no iPhone, inclusive sob a barra de endereço flutuante (#684).
-    <div className="relative flex min-h-dvh flex-1 flex-col">
+    <>
       {backdrop}
       <main
         data-auth
@@ -44,6 +40,6 @@ export function AuthShell({
           </div>
         ) : null}
       </main>
-    </div>
+    </>
   );
 }

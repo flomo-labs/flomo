@@ -383,6 +383,14 @@ body:has([data-landing]) > footer {
 
 /* As telas de conta também não têm o rodapé do app: o fundo de pôsteres
    deixaria os links ilegíveis, e os termos aparecem no aviso do cartão. */
+body:has([data-auth]) {
+  position: relative;
+  /* Altura grande (com a barra do navegador recolhida): no iPhone a página
+     "termina" na altura da barra de endereço aberta e deixava um vão liso
+     atrás dela; com `lvh` o mosaico já fica por baixo da barra (#684). */
+  min-height: 100lvh;
+}
+
 body:has([data-auth]) > footer {
   display: none;
 }
