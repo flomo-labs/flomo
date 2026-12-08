@@ -71,7 +71,6 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Corrigido
 
 - Telas de conta no iPhone: o mosaico de pôsteres do fundo agora passa por baixo da barra de endereço flutuante do Safari, sem o vão liso (#684).
-
 - Importação: na busca por outro título das pendências, a busca que falha não trava mais o botão, o título já escolhido não some numa nova busca, o campo recebe o foco ao abrir e a busca usa o cache do catálogo (#648).
 - Importação: episódio que o catálogo não tem (por exemplo especiais T0 do Bingers) conta como ignorado; episódio de série que o TMDB não conhece fica na fila sem a série como opção, e você a escolhe na busca (#642).
 - Importação: os episódios pendentes da mesma série do arquivo aparecem numa linha só; escolher o título uma vez confirma todos, e ignorar também vale para todos (#581).
