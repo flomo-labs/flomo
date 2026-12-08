@@ -114,6 +114,23 @@ export default function TermosPage() {
         </p>
       </ProseSection>
 
+      <ProseSection title="Propriedade intelectual do Flomo">
+        <p>
+          O nome, a marca, o design e o código do Flomo pertencem ao Flomo. Você
+          pode usar o serviço, mas não pode copiar a marca nem se passar pelo
+          Flomo.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Como encerrar a sua conta">
+        <p>
+          Você pode excluir a sua conta quando quiser, em Configurações. A
+          exclusão apaga os seus dados sem volta, como descrito na{" "}
+          <Link href="/privacidade">política de privacidade</Link>. Podemos
+          suspender ou encerrar contas que descumpram estes termos ou a lei.
+        </p>
+      </ProseSection>
+
       <ProseSection title="Privacidade">
         <p>
           O tratamento dos seus dados está descrito na{" "}
@@ -124,9 +141,10 @@ export default function TermosPage() {
       <ProseSection title="Mudanças e contato">
         <p>
           Podemos atualizar estes termos; a data no topo mostra a versão em
-          vigor, e passaremos a exigir novo aceite quando a mudança for
-          relevante. Estes termos seguem a lei brasileira. Dúvidas:{" "}
-          <ContactInfo />.
+          vigor. Quando a mudança for relevante, avisaremos você no serviço
+          antes de ela valer e, se necessário, pediremos um novo aceite. Usar o
+          serviço depois disso significa concordar com a nova versão. Estes
+          termos seguem a lei brasileira. Dúvidas: <ContactInfo />.
         </p>
       </ProseSection>
     </Prose>

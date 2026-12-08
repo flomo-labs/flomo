@@ -44,6 +44,15 @@ export default function PrivacidadePage() {
         </ul>
       </ProseSummary>
 
+      <ProseSection title="Quem é responsável pelos seus dados">
+        <p>
+          O Flomo é o controlador dos dados pessoais tratados no serviço, ou
+          seja, quem decide como e por que eles são usados. O canal para
+          qualquer assunto de privacidade, inclusive o de encarregado pelo
+          tratamento de dados, é <ContactInfo />.
+        </p>
+      </ProseSection>
+
       <ProseSection title="Quais dados coletamos">
         <ul>
           <li>
@@ -86,14 +95,37 @@ export default function PrivacidadePage() {
         </p>
       </ProseSection>
 
-      <ProseSection title="Para que usamos">
+      <ProseSection title="Para que usamos e em que base legal">
+        <ul>
+          <li>
+            <strong>Criar e manter a sua conta</strong>, mostrar o seu perfil e
+            a sua biblioteca, calcular suas estatísticas e permitir seguir,
+            comentar e avaliar: execução do serviço que você pediu ao criar a
+            conta.
+          </li>
+          <li>
+            <strong>Enviar e-mails do serviço</strong>, como confirmação de
+            cadastro e recuperação de senha: execução do serviço.
+          </li>
+          <li>
+            <strong>Manter o serviço seguro e funcionando</strong>, o que inclui
+            limitar abusos, investigar erros e moderar conteúdo denunciado:
+            legítimo interesse, sempre com o mínimo de dados.
+          </li>
+          <li>
+            <strong>Guardar registros de acesso</strong>: cumprimento de
+            obrigação legal (Marco Civil da Internet).
+          </li>
+          <li>
+            <strong>Funções opcionais</strong>, como a importação de histórico:
+            o seu consentimento, que você pode retirar a qualquer momento (veja
+            &ldquo;Seus direitos&rdquo;).
+          </li>
+        </ul>
         <p>
-          Para criar e manter a sua conta, mostrar o seu perfil e a sua
-          biblioteca, calcular suas estatísticas, permitir seguir e comentar, e
-          fazer o produto funcionar com segurança (por exemplo, limitar abusos e
-          investigar erros). A base legal é a execução do serviço que você pediu
-          ao criar a conta e, quando for o caso, o seu consentimento. Não
-          vendemos nem compartilhamos seus dados para publicidade.
+          Não vendemos nem compartilhamos seus dados para publicidade, e não
+          tomamos decisões automatizadas que produzam efeitos jurídicos sobre
+          você.
         </p>
       </ProseSection>
 
@@ -182,6 +214,36 @@ export default function PrivacidadePage() {
         </p>
       </ProseSection>
 
+      <ProseSection title="Transferência para outros países">
+        <p>
+          O banco de dados e as funções do site ficam no Brasil. Alguns dos
+          serviços listados acima, como Google, Sentry (União Europeia) e o
+          servidor de imagens do TMDB, podem tratar dados fora do país. Nesses
+          casos, contamos com as garantias de cada fornecedor para a proteção
+          dos dados, como exige a LGPD.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Segurança">
+        <p>
+          Protegemos os dados com conexão criptografada (HTTPS), senhas
+          guardadas em hash, regras de acesso no banco que fazem cada pessoa ver
+          apenas o que é seu e o que é público, e acesso restrito de quem opera
+          o serviço. Nenhum sistema é totalmente à prova de falhas; se ocorrer
+          um incidente de segurança que possa causar risco ou dano relevante a
+          você, avisaremos você e a ANPD, como a lei exige.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Crianças e adolescentes">
+        <p>
+          O Flomo é só para maiores de 18 anos e não coleta dados de menores de
+          propósito. Se soubermos que uma conta é de menor de idade, ela será
+          encerrada e os dados, apagados. Se você achar que isso aconteceu, fale
+          com a gente.
+        </p>
+      </ProseSection>
+
       <ProseSection title="Por quanto tempo guardamos">
         <p>
           Enquanto a sua conta existir. Ao excluir a conta, o perfil, a
@@ -193,25 +255,41 @@ export default function PrivacidadePage() {
       </ProseSection>
 
       <ProseSection title="Seus direitos">
+        <p>Pela LGPD, você pode pedir a qualquer momento:</p>
+        <ul>
+          <li>a confirmação de que tratamos seus dados e o acesso a eles;</li>
+          <li>a correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>
+            a anonimização, o bloqueio ou a eliminação de dados desnecessários
+            ou tratados fora da lei;
+          </li>
+          <li>a portabilidade dos seus dados;</li>
+          <li>a eliminação dos dados tratados com o seu consentimento;</li>
+          <li>informações sobre com quem compartilhamos os seus dados;</li>
+          <li>
+            informações sobre a possibilidade de não consentir e sobre as
+            consequências disso, e a revogação do consentimento;
+          </li>
+          <li>a revisão de decisões tomadas de forma automatizada.</li>
+        </ul>
         <p>
-          Você pode pedir a confirmação de que tratamos seus dados, acesso,
-          correção, portabilidade, exclusão e informações sobre o
-          compartilhamento, além de revogar um consentimento. Você corrige o
-          perfil e exclui a sua conta sozinho em Configurações. A exportação dos
-          seus dados ainda não tem tela própria e, por enquanto, é atendida por
-          contato direto.
+          Você corrige o seu perfil e exclui a sua conta sozinho em
+          Configurações. A exportação dos seus dados ainda não tem tela própria
+          e, por enquanto, é atendida por contato direto.
         </p>
         <p>
-          Para exercer seus direitos ou tirar dúvidas, fale com a gente em{" "}
-          <ContactInfo />. Você também pode reclamar à Autoridade Nacional de
-          Proteção de Dados (ANPD).
+          Para exercer qualquer direito ou tirar dúvidas, escreva para{" "}
+          <ContactInfo />. Respondemos o mais rápido possível e, no máximo, no
+          prazo que a lei prevê. Se não ficar satisfeito, você pode reclamar à
+          Autoridade Nacional de Proteção de Dados (ANPD).
         </p>
       </ProseSection>
 
       <ProseSection title="Mudanças nesta política">
         <p>
           Se algo mudar de forma relevante, atualizaremos a data no topo desta
-          página. As regras de uso do serviço estão nos{" "}
+          página e avisaremos você no serviço antes de a mudança valer. As
+          regras de uso do serviço estão nos{" "}
           <Link href="/termos">termos de uso</Link>.
         </p>
       </ProseSection>
