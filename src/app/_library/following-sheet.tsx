@@ -24,7 +24,9 @@ import {
   RatingControl,
   type RatingControlLabels,
 } from "@/app/_ratings/rating-control";
-import { WatchControl, type WatchControlLabels } from "./watch-control";
+import { FollowingSheetSubview } from "./following-sheet-subviews";
+import { SheetWatchControl, type SheetSubview } from "./following-sheet-watch";
+import type { WatchControlLabels } from "./watch-control";
 import type { FollowingRow } from "./following-list";
 import {
   loadFollowingSheetDetails,
@@ -80,6 +82,8 @@ function SheetBody({
   const [details, setDetails] = useState<FollowingSheetDetails | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [panel, setPanel] = useState<ReactionPanelData | null>(null);
+  // Subtela aberta no lugar do corpo (trocar a data, registros, confirmar).
+  const [sub, setSub] = useState<SheetSubview | null>(null);
 
   const target =
     row.mark.kind === "episode"
@@ -93,7 +97,10 @@ function SheetBody({
       .then((result) => {
         setDetails((current) => result ?? current);
         // Desmarcado: o servidor apagou as reações; a próxima marcação relê.
-        if (result && !result.watched) setPanel(null);
+        if (result && !result.watched) {
+          setPanel(null);
+          setSub(null);
+        }
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -123,6 +130,25 @@ function SheetBody({
     // Só quando o item passa de não visto para visto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWatched]);
+
+  if (sub && details && watched) {
+    return (
+      <FollowingSheetSubview
+        view={sub}
+        targetId={
+          row.mark.kind === "episode" ? row.mark.episodeId : row.mark.titleId
+        }
+        watched={watched}
+        today={details.today}
+        releaseDate={details.releaseDate}
+        labels={
+          row.mark.kind === "episode" ? labels.watchEpisode : labels.watchMovie
+        }
+        onLeave={() => setSub(null)}
+        onChanged={() => void refresh()}
+      />
+    );
+  }
 
   return (
     <>
@@ -165,22 +191,20 @@ function SheetBody({
             {/* Os mesmos controles da tela do episódio: o botão de marcar (que
                 depois de visto abre desmarcar, ver de novo e as datas) e a
                 nota. */}
-            <WatchControl
-              layout="page"
+            <SheetWatchControl
               kind={row.mark.kind}
               targetId={
                 row.mark.kind === "episode"
                   ? row.mark.episodeId
                   : row.mark.titleId
               }
-              watched={watched ?? undefined}
-              today={details.today}
-              releaseDate={details.releaseDate}
+              watched={watched}
               labels={
                 row.mark.kind === "episode"
                   ? labels.watchEpisode
                   : labels.watchMovie
               }
+              onOpen={setSub}
               onChanged={() => void refresh()}
             />
             {isWatched ? (
