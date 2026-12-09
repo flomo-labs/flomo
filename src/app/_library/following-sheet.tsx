@@ -142,7 +142,7 @@ function SheetBody({
           ) : null}
         </DialogHeader>
       </div>
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex min-w-0 flex-col gap-4 p-4">
         {!loaded ? (
           <div className="flex flex-col gap-2" aria-hidden>
             <Skeleton className="h-4 w-full" />

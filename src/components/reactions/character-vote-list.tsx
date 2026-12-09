@@ -33,7 +33,7 @@ export function CharacterVoteList({
     <div
       role="group"
       aria-label={groupLabel}
-      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
+      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1"
     >
       {candidates.map((c) => {
         const on = c.personId === selectedId;
@@ -47,7 +47,7 @@ export function CharacterVoteList({
             disabled={disabled}
             onClick={() => onSelect(c)}
             className={cn(
-              "flex w-20 shrink-0 flex-col items-center gap-1 rounded-card p-1.5 text-center text-xs text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+              "flex w-18 shrink-0 flex-col items-center gap-1 rounded-card p-1.5 text-center text-xs text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
               on && "bg-primary/10 text-foreground ring-1 ring-primary",
             )}
           >

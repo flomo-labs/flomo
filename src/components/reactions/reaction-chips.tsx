@@ -39,7 +39,7 @@ export function ReactionChips({
             disabled={disabled}
             onClick={() => onToggle(reaction)}
             className={cn(
-              "flex min-h-control flex-col items-center justify-center gap-0.5 rounded-card bg-surface-raised px-1 py-2 text-caption text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+              "flex min-h-control min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-surface-raised px-1 py-2 text-caption text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
               on && "bg-primary/10 text-foreground ring-1 ring-primary",
             )}
           >
