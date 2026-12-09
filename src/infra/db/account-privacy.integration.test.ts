@@ -132,3 +132,36 @@ describe("privacidade da atividade", () => {
       expect(rows[0]).toEqual({ state: "off" });
     }));
 });
+
+describe("repositório da privacidade da atividade", () => {
+  it("salva e lê a própria linha, trocando os valores", () =>
+    inRollback(async (tx) => {
+      const a = await createUser(tx);
+      const { createActivityPrivacyRepository } =
+        await import("./activity-privacy-repository");
+      const sem = await asUser(tx, a, (u) =>
+        createActivityPrivacyRepository(u).find(a),
+      );
+      expect(sem).toBeNull();
+      const privacy = {
+        birthDate: "1990-05-01",
+        watched: null,
+        ratings: false,
+        likes: null,
+        comments: true,
+      };
+      await asUser(tx, a, (u) =>
+        createActivityPrivacyRepository(u).save(a, privacy),
+      );
+      await asUser(tx, a, (u) =>
+        createActivityPrivacyRepository(u).save(a, {
+          ...privacy,
+          ratings: null,
+        }),
+      );
+      const lido = await asUser(tx, a, (u) =>
+        createActivityPrivacyRepository(u).find(a),
+      );
+      expect(lido).toEqual({ ...privacy, ratings: null });
+    }));
+});

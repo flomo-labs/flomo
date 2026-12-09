@@ -525,6 +525,27 @@
     "removeFollowerCancel": "Cancelar",
     "followerRemoved": "{name} não segue mais você."
   },
+  "atividadePrivacidade": {
+    "sectionTitle": "Atividade para quem segue você",
+    "sectionDescription": "Escolha o que as pessoas que seguem você podem ver da sua atividade no Flomo. Só vale para o que você marcar ao vivo; o que veio de importação ou de registro retroativo nunca aparece. Vale também para o que já foi registrado: desligar esconde tudo daquele tipo.",
+    "birthDate": "Data de nascimento",
+    "birthDateHint": "Só você vê. Quem tem 18 anos ou mais começa com tudo ligado; sem a data, ou abaixo de 18 anos, começa tudo desligado.",
+    "birthDateCalendar": "Abrir calendário",
+    "reminder": "Informe sua data de nascimento para poder compartilhar sua atividade: enquanto ela não existir, nada é compartilhado.",
+    "watched": "O que assisti",
+    "watchedHint": "Episódios e filmes que você marca como vistos na hora.",
+    "ratings": "Notas",
+    "ratingsHint": "A nota aparece junto do que você assistiu.",
+    "likes": "Curtidas",
+    "likesHint": "Os comentários que você curte.",
+    "comments": "Comentários",
+    "commentsHint": "Os comentários que você publica.",
+    "submit": "Salvar",
+    "saving": "Salvando...",
+    "saved": "Privacidade da atividade salva.",
+    "errorFuture": "A data de nascimento não pode ser no futuro.",
+    "errorInvalid": "Confira a data de nascimento."
+  },
   "bloqueios": {
     "block": "Bloquear",
     "unblock": "Desbloquear",

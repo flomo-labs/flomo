@@ -32,3 +32,16 @@ export const activityPrivacySchema = z.object({
 export type ActivityPrivacy = z.infer<typeof activityPrivacySchema>;
 
 export type EffectiveSharing = Record<ActivityShareKey, boolean>;
+
+// O que a tela envia ao salvar: a data (vazia = sem data) e o que a pessoa
+// quer compartilhar de fato (verdadeiro ou falso nos quatro).
+export const saveActivityPrivacyInputSchema = z.object({
+  birthDate: z.union([isoDate, z.literal("")]).transform((v) => v || null),
+  watched: z.boolean(),
+  ratings: z.boolean(),
+  likes: z.boolean(),
+  comments: z.boolean(),
+});
+export type SaveActivityPrivacyInput = z.input<
+  typeof saveActivityPrivacyInputSchema
+>;
