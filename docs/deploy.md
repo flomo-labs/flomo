@@ -397,9 +397,9 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 
 ### I.1 Monitor de disponibilidade
 
-1. Escolha um monitor gratuito com alerta por e-mail (por exemplo UptimeRobot, plano gratuito, ou o monitor de uptime do Sentry já usado em B.2.1). Crie a conta com um e-mail que você lê todo dia.
-2. Crie um monitor do tipo **HTTP(S)** para `https://www.flomo.com.br/` (a home é pública e não exige login), intervalo de 5 minutos, com alerta por e-mail quando cair. Não há endpoint de saúde dedicado; a home serve para o caso.
-3. Opcional: um segundo monitor para `https://flomo.com.br/` (a raiz deve responder 308 e levar ao `www`).
+1. Foi escolhido o **monitor de uptime do Sentry** (organização `flomo-uu`, o mesmo de B.2.1): o plano gratuito inclui 1 monitor, sem possibilidade de extras. O monitor `Flomo produção (www.flomo.com.br)` faz GET em `https://www.flomo.com.br/` a cada 5 minutos, com timeout de 10 s, e marca queda após 2 falhas seguidas. Se o plano mudar ou o Sentry sair, o UptimeRobot (plano gratuito, 50 monitores, checagem a cada 5 minutos; confira os termos de uso comercial) é a alternativa.
+2. Confira em **Sentry > Alerts** que há uma regra de alerta por e-mail para problemas de uptime, e que o e-mail é lido todo dia. A home é pública e não exige login; não há endpoint de saúde dedicado.
+3. A raiz `https://flomo.com.br/` (308 para o `www`) não tem monitor próprio, porque o plano gratuito permite só um.
 4. **Teste o alerta**: pause o monitor ou aponte-o para uma URL que dê 404 e confira que o e-mail chega. Volte à URL correta.
 5. O monitor só enxerga o site, e não o banco do `flomo-prod`. Erros do servidor continuam no Sentry (B.2.1).
 
