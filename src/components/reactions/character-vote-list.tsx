@@ -33,7 +33,7 @@ export function CharacterVoteList({
     <div
       role="group"
       aria-label={groupLabel}
-      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
+      className="-mx-1 -mt-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-1"
     >
       {candidates.map((c) => {
         const on = c.personId === selectedId;

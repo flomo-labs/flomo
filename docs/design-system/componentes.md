@@ -356,7 +356,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** reações e voto no personagem favorito de um episódio ou filme já visto (tela de episódio; a folha dos Seguintes, #653, reaproveita o `ReactionsPanel`)
 - **Detalhes:**
   - `ReactionChips` (`src/components/reactions/`): as 10 reações em grade (3 colunas no celular, 5 a partir de `sm`), botões de alternar (`aria-pressed`, várias ao mesmo tempo, sem limite): `rounded-card bg-surface-raised`, emoji `text-2xl` (`aria-hidden`) com o rótulo `text-xs` embaixo e a contagem de todos quando maior que 0; escolhida = `bg-primary/10` com `ring-1 ring-primary`. Emojis em `reaction-emojis.ts` (decisão do Renato, #559); o texto sempre aparece junto.
-  - `CharacterVoteList`: elenco em linha rolável (`overflow-x-auto`), um botão de escolha única por pessoa (`w-20`): `Avatar` 48px (foto do TMDB ou inicial), personagem em `font-medium` e ator `muted`, votos de todos; escolhido com o mesmo realce das reações; tocar no escolhido de novo tira o voto.
+  - `CharacterVoteList`: elenco em linha rolável (`overflow-x-auto`, com folga em cima e nos lados para o realce do escolhido não ser cortado), um botão de escolha única por pessoa (`w-20`): `Avatar` 48px (foto do TMDB ou inicial), personagem em `font-medium` e ator `muted`, votos de todos; escolhido com o mesmo realce das reações; tocar no escolhido de novo tira o voto.
   - `ReactionsPanel` (`src/app/_reactions/`): estado e gravação (otimista, desfaz e mostra o erro `text-destructive` se falhar); `ReactionsSection` é o servidor que lê o estado e o elenco (#105) e embrulha tudo num `Card` `padding="md"`.
 
 ### `RatingAverage`, `TmdbRating` (#254)
