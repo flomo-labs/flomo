@@ -348,8 +348,8 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `FollowingSheet` (#653)
 
-- **Para quê:** folha aberta ao tocar no cartão de um episódio ou filme na lista Seguintes (`src/app/_library/following-sheet.tsx`)
-- **Detalhes:** `Dialog` (bottom sheet no celular) com o nome da série e `T:E · nome`, a sinopse (lida só ao abrir, `Skeleton` enquanto carrega) e o botão "Marcar como assistido" (`rounded-full`); depois de marcar mostra "Marcado como assistido" e o `ReactionsPanel` (#615). Links "Abrir o episódio" e "Abrir o título" (`TextLink`) e "Fechar". O botão de marcar do cartão (`QuickMark`) não muda: marca direto, sem abrir a folha. O título do cartão deixou de ser link e virou o botão esticado (`after:absolute after:inset-0`) que abre a folha; o estado da folha fica na lista, porque o cartão some depois de marcado.
+- **Para quê:** folha aberta, só no desktop (`md` para cima), ao tocar no cartão de um episódio ou filme na lista Seguintes (`src/app/_library/following-sheet.tsx`). No celular o mesmo toque leva à tela do episódio (`/episodio/...`; filme: página do título), que já é a tela cheia com o frame; só CSS decide (`md:hidden` no link e `max-md:hidden` no botão, ambos esticados com `after:absolute after:inset-0`)
+- **Detalhes:** `Dialog` sem padding; cabeçalho como o da tela de episódio: frame do episódio ao fundo (`EpisodeStillBackdrop`, lido ao abrir; sem frame ou filme, sem imagem), `T:E` grande (`text-page-title`), série e nome do episódio, com o "x" na linha do título. Corpo (`p-4`): sinopse (`Skeleton` enquanto carrega), botão "Marcar como assistido" (`rounded-full`) e, depois de marcar, "Marcado como assistido" e o `ReactionsPanel` (#615); links "Abrir o episódio" e "Abrir o título" (`TextLink`) e "Fechar". O botão de marcar do cartão (`QuickMark`) não muda: marca direto, sem abrir a folha. O estado da folha fica na lista, porque o cartão some depois de marcado.
 
 ### `ReactionChips`, `CharacterVoteList`, `ReactionsPanel` (#615)
 

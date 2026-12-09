@@ -8,7 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Seguintes: tocar no cartão de um episódio ou filme abre uma folha com o nome, a sinopse e o botão de marcar como assistido; ao marcar por ela aparecem as reações e o voto no personagem favorito. O botão do cartão continua marcando direto (#653).
+- Seguintes: tocar no cartão de um episódio leva à tela do episódio no celular (o filme leva à página do título) e, no desktop, abre uma folha com o frame do episódio, o nome, a sinopse e o botão de marcar como assistido; ao marcar por ela aparecem as reações e o voto no personagem favorito. O botão do cartão continua marcando direto (#653).
 - Reações e personagem favorito na tela de episódio: depois de marcar o episódio como assistido, escolha quantas das 10 reações quiser (chocado, emocionado, entretido, assustado, entediado, empolgado, confuso, tenso, triste, com raiva) e vote no personagem favorito entre o elenco da série e os convidados do episódio; você vê quantas pessoas escolheram cada uma. Desmarcar como assistido apaga as suas reações e o seu voto (#615).
 - Elenco na página do título: foto, nome e personagem de quem atua, numa fileira entre a sinopse e "Onde assistir" (#108).
 - Termos de uso, Política de privacidade e Sobre revisados: seções em cartões, resumo no topo, e texto atualizado com o que o Flomo faz hoje (importação de histórico, cadastro por e-mail, comentários, seguidores e bloqueios, imagens vindas do TMDB, Vercel e armazenamento no aparelho); data de vigência atualizada (#674).

@@ -198,13 +198,22 @@ export function FollowingList({
                       </div>
                     }
                   >
-                    {/* O cartão inteiro (menos os controles com `z-10`) abre a
-                        folha do item (#653); a página do título fica nos links
-                        da folha. */}
+                    {/* O cartão inteiro (menos os controles com `z-10`) é o
+                        alvo do toque. No celular leva à tela do episódio (ou
+                        à do título, no filme), que já é uma tela cheia com o
+                        frame; no desktop abre a folha do item (#653), que
+                        mantém a lista à vista. A página do título fica nos
+                        links da folha. Só CSS decide qual dos dois vale. */}
+                    <Link
+                      href={row.episodeHref ?? row.href}
+                      className="truncate font-semibold hover:text-accent-text after:absolute after:inset-0 after:rounded-card md:hidden"
+                    >
+                      {row.title}
+                    </Link>
                     <button
                       type="button"
                       onClick={() => setSheetRow(row)}
-                      className="truncate text-left font-semibold outline-none hover:text-accent-text focus-visible:ring-3 focus-visible:ring-ring/50 after:absolute after:inset-0 after:rounded-card"
+                      className="truncate text-left font-semibold outline-none hover:text-accent-text focus-visible:ring-3 focus-visible:ring-ring/50 after:absolute after:inset-0 after:rounded-card max-md:hidden"
                     >
                       {row.title}
                     </button>

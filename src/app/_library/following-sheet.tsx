@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EpisodeStillBackdrop } from "@/components/episode/episode-still-backdrop";
 import { Skeleton } from "@/components/ui/skeleton";
 import { textLinkVariants } from "@/components/text-link";
 import { markEpisode, markMovie } from "./actions";
@@ -56,7 +57,7 @@ export function FollowingSheet({
 }) {
   return (
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-md">
         {/* Remonta por item: nada do item anterior sobra ao abrir outro. */}
         {row ? <SheetBody key={row.titleId} row={row} labels={labels} /> : null}
       </DialogContent>
@@ -122,15 +123,26 @@ function SheetBody({
 
   return (
     <>
-      <DialogHeader className="max-sm:text-center">
-        <DialogTitle>{row.title}</DialogTitle>
-        <DialogDescription>
-          {row.position ?? null}
-          {row.position && row.episodeName ? " · " : null}
-          {row.episodeName}
-        </DialogDescription>
-      </DialogHeader>
-      <div className="flex flex-col gap-4">
+      {/* Cabeçalho como o da tela de episódio: o frame ao fundo, com o véu na
+          cor da superfície, e o texto por cima (o "x" do `DialogHeader` fica
+          na linha do título). Filme e episódio sem frame ficam sem imagem. */}
+      <div className="relative flex min-h-40 flex-col justify-end overflow-hidden p-4 pt-12">
+        <EpisodeStillBackdrop path={details?.stillPath ?? null} />
+        <DialogHeader className="relative">
+          <DialogTitle className="text-page-title">
+            {row.position ?? row.title}
+          </DialogTitle>
+          {row.position ? (
+            <DialogDescription>{row.title}</DialogDescription>
+          ) : null}
+          {row.episodeName ? (
+            <DialogDescription className="text-base">
+              {row.episodeName}
+            </DialogDescription>
+          ) : null}
+        </DialogHeader>
+      </div>
+      <div className="flex flex-col gap-4 p-4">
         {!loaded ? (
           <div className="flex flex-col gap-2" aria-hidden>
             <Skeleton className="h-4 w-full" />
@@ -188,7 +200,7 @@ function SheetBody({
           </Link>
         </p>
       </div>
-      <DialogFooter>
+      <DialogFooter className="p-4 pt-0">
         <DialogClose
           render={
             <Button type="button" variant="outline" className="rounded-full" />
