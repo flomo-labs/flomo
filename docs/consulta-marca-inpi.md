@@ -58,7 +58,15 @@ Processos de `flomo`:
 | 913022144 | FLOMO Lambrusco e Guaraná | Indeferido | Life Gourmet Com. Impor. Export Ltda - ME | 33 |
 | 921362587 | Donna Flô Moda Feminina | Indeferido | pessoa física | 35 |
 
-Leitura preliminar: o único registro em vigor é de outro ramo (classe 16, 1991). Nada para software, SaaS ou entretenimento, e o app de notas flomo não aparece com registro no Brasil. Isso não garante que a marca será registrada: o INPI faz nova busca e exame técnico no pedido. Falta checar variantes adicionais (ex.: `flomu`), lojas de apps, WIPO e a busca por titular.
+Leitura preliminar: o único registro em vigor é de outro ramo (classe 16, 1991). Nada para software, SaaS ou entretenimento, e o app de notas flomo não aparece com registro no Brasil. Isso não garante que a marca será registrada: o INPI faz nova busca e exame técnico no pedido. ### Lojas de apps e WIPO (2026-12-09)
+
+- **Google Play (Brasil):** o app "flomo Card Notes" (desenvolvedor flomo, 10 mil+ downloads, compras no app) aparece na busca. Nada de Flomo para séries e filmes.
+- **App Store:** a busca web da loja não pôde ser consultada nesta verificação. O app de notas flomo existe na loja (desenvolvedor Shanghai Xiandi Network Technology Co., Ltd.).
+- **WIPO Global Brand Database** (busca "flomo", 85 resultados, só os primeiros foram lidos): FLOMO registrada na Nova Zelândia (classe 22, 2024) e marcas antigas e expiradas da Flomo Plastics (classes 16, 28; Brasil e Peru). Nenhum titular lido nas classes de software. A lista completa não foi percorrida.
+
+Risco a acompanhar: o app de notas flomo atua na mesma categoria de software em escala internacional. Mesmo sem registro visto no Brasil, ele pode depositar aqui a qualquer momento e é o principal concorrente de nome.
+
+Falta checar variantes adicionais (ex.: `flomu`), a lista completa da WIPO e a busca por titular.
 
 ## Decidir se registra e quando
 
