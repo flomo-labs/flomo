@@ -12,6 +12,7 @@ import {
   getReactionCounts,
   voteCharacter,
 } from "@/domain/reaction/item-reactions";
+import type { ReactionDeps } from "@/domain/reaction/ports";
 import type { Tx } from "./client";
 import {
   asUser,
@@ -36,6 +37,10 @@ afterAll(closeTestDb);
 
 const NOW = new Date("2026-12-08T15:00:00Z");
 const VOTE = { personId: "100", personName: "Ana Lima", character: "Clara" };
+const CAST = [
+  VOTE,
+  { personId: "200", personName: "Beto Reis", character: null },
+];
 
 async function createCatalog(tx: Tx) {
   const [series] = await tx
@@ -64,6 +69,7 @@ function run<T>(
     deps: {
       library: ReturnType<typeof createLibraryRepository>;
       reactions: ReturnType<typeof createReactionRepository>;
+      findCast: ReactionDeps["findCast"];
       now: () => Date;
     },
     user: { id: string },
@@ -74,6 +80,7 @@ function run<T>(
       {
         library: createLibraryRepository(utx),
         reactions: createReactionRepository(utx),
+        findCast: async () => CAST,
         now: () => NOW,
       },
       { id: userId },

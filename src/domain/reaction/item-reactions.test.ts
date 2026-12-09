@@ -157,6 +157,42 @@ describe("voteCharacter", () => {
     expect(votes).toHaveLength(0);
   });
 
+  it("só aceita quem está no elenco e usa o nome do servidor", async () => {
+    const { deps, watchEpisode, votes } = setup();
+    await watchEpisode();
+    expect(
+      await voteCharacter(deps, USER, {
+        episodeId: EP1.id,
+        personId: "999",
+        personName: "Qualquer texto",
+        character: null,
+      }),
+    ).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+    await voteCharacter(deps, USER, {
+      episodeId: EP1.id,
+      personId: "100",
+      personName: "Texto forjado",
+      character: "Outro",
+    });
+    expect(votes[0].vote).toEqual(VOTE);
+  });
+
+  it("recusa o voto se o elenco não pôde ser lido", async () => {
+    const s = createFakeReactions({
+      titles: { [SERIES]: "tv" },
+      episodes: [EP1],
+      cast: null,
+    });
+    await markEpisodeWatched(
+      { library: s.library.deps.library, now: () => NOW },
+      USER,
+      { episodeId: EP1.id },
+    );
+    expect(
+      await voteCharacter(s.deps, USER, { episodeId: EP1.id, ...VOTE }),
+    ).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+  });
+
   it("valida o voto", async () => {
     const { deps, watchEpisode } = setup();
     await watchEpisode();

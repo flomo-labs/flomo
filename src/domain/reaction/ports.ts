@@ -53,6 +53,13 @@ export interface ReactionRepository {
 // "Só reage quem marcou como visto" usa o estado da biblioteca, como a nota.
 export type ReactionDeps = {
   reactions: ReactionRepository;
+  // Elenco do item (elenco fixo da série e convidados do episódio, #105), para
+  // o voto só aceitar quem está nele. Nulo se o catálogo não responder.
+  findCast(scope: {
+    titleId: string;
+    seasonNumber?: number;
+    episodeNumber?: number;
+  }): Promise<CharacterVote[] | null>;
   library: Pick<
     LibraryRepository,
     | "findEpisode"
