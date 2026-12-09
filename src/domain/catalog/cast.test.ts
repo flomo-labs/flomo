@@ -41,7 +41,7 @@ describe("getCast", () => {
     const result = await getCast(deps, { titleId });
     expect(result).toEqual({ ok: true, value: castMembers() });
     expect(provider.fetchCast).toHaveBeenCalledWith(REF, undefined);
-    expect(memory.cast.get("cast:tv/1399")?.expiresAt).toEqual(
+    expect(memory.cast.get("cast2:tv/1399")?.expiresAt).toEqual(
       new Date(NOW.getTime() + 7 * DAY_MS),
     );
   });
@@ -54,7 +54,7 @@ describe("getCast", () => {
       seasonNumber: 2,
       episodeNumber: 5,
     });
-    expect(memory.cast.has("cast:tv/1399/s2e5")).toBe(true);
+    expect(memory.cast.has("cast2:tv/1399/s2e5")).toBe(true);
   });
 
   it("cache válido: não chama o provedor", async () => {
@@ -68,14 +68,14 @@ describe("getCast", () => {
   it("cache vencido: devolve o gravado e atualiza depois", async () => {
     const { deps, provider, memory, runBackground } = fakeDeps();
     const titleId = await savedTitle(deps);
-    memory.cast.set("cast:tv/1399", {
+    memory.cast.set("cast2:tv/1399", {
       value: [],
       expiresAt: new Date(NOW.getTime() - 1),
     });
     expect(await getCast(deps, { titleId })).toEqual({ ok: true, value: [] });
     expect(provider.fetchCast).not.toHaveBeenCalled();
     await runBackground();
-    expect(memory.cast.get("cast:tv/1399")?.value).toHaveLength(2);
+    expect(memory.cast.get("cast2:tv/1399")?.value).toHaveLength(2);
   });
 
   it("provedor sem o título: TITLE_NOT_FOUND", async () => {

@@ -8,6 +8,7 @@ import {
   mapSearch,
   mapShelf,
   mapCast,
+  mergeSeriesCast,
   mapWatchProviders,
 } from "./provider";
 
@@ -763,28 +764,84 @@ describe("mapCast", () => {
   });
 });
 
+describe("mergeSeriesCast", () => {
+  it("elenco recente na frente; os de temporadas antigas depois, por episódios", () => {
+    const latest = [{ id: 1, name: "Ana", character: "Clara" }];
+    const aggregate = {
+      cast: [
+        {
+          id: 1,
+          name: "Ana",
+          total_episode_count: 50,
+          roles: [{ character: "Clara", episode_count: 50 }],
+        },
+        {
+          id: 2,
+          name: "Beto",
+          total_episode_count: 5,
+          roles: [
+            { character: "Davi", episode_count: 1 },
+            { character: "Davi jovem", episode_count: 4 },
+          ],
+        },
+        {
+          id: 3,
+          name: "Cris",
+          total_episode_count: 20,
+          roles: [{ character: "", episode_count: 20 }],
+        },
+        { id: "quebrado" },
+      ],
+    };
+    const merged = mapCast({ cast: mergeSeriesCast(latest, aggregate) });
+    expect(merged.map((m) => [m.personId, m.character])).toEqual([
+      ["1", "Clara"],
+      ["3", null],
+      ["2", "Davi jovem"],
+    ]);
+  });
+
+  it("agregado inválido deixa só o elenco recente", () => {
+    expect(mergeSeriesCast([{ id: 1, name: "Ana" }], "x")).toHaveLength(1);
+  });
+});
+
 describe("fetchCast", () => {
   it("série: créditos da série; com episódio, soma os convidados; sem créditos do episódio fica o elenco da série; 404 da série vira null", async () => {
     const get = vi.fn(async (path: string) => {
       if (path === "tv/1/credits")
         return { cast: [{ id: 1, name: "Ana", character: "Clara" }] };
+      if (path === "tv/1/aggregate_credits")
+        return {
+          cast: [
+            {
+              id: 7,
+              name: "Antigo",
+              total_episode_count: 9,
+              roles: [{ character: "Velho", episode_count: 9 }],
+            },
+          ],
+        };
       if (path === "tv/1/season/2/episode/5/credits")
         return { guest_stars: [{ id: 9, name: "Gil", character: "X" }] };
       return null;
     });
     const provider = createTmdbProvider({ get });
     const ref = { mediaType: "tv" as const, externalId: "1" };
-    expect(await provider.fetchCast(ref)).toHaveLength(1);
+    expect((await provider.fetchCast(ref))?.map((m) => m.personId)).toEqual([
+      "1",
+      "7",
+    ]);
     const withGuest = await provider.fetchCast(ref, {
       seasonNumber: 2,
       episodeNumber: 5,
     });
-    expect(withGuest?.map((m) => m.guest)).toEqual([false, true]);
+    expect(withGuest?.map((m) => m.guest)).toEqual([false, false, true]);
     const noEpisodeCredits = await provider.fetchCast(ref, {
       seasonNumber: 9,
       episodeNumber: 9,
     });
-    expect(noEpisodeCredits?.map((m) => m.guest)).toEqual([false]);
+    expect(noEpisodeCredits?.map((m) => m.guest)).toEqual([false, false]);
     expect(
       await provider.fetchCast({ mediaType: "movie", externalId: "2" }),
     ).toBeNull();

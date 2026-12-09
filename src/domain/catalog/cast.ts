@@ -15,7 +15,7 @@ function cacheKey(
   ref: CatalogRef,
   episode?: { seasonNumber: number; episodeNumber: number },
 ) {
-  const base = `cast:${ref.mediaType}/${ref.externalId}`;
+  const base = `cast2:${ref.mediaType}/${ref.externalId}`;
   return episode
     ? `${base}/s${episode.seasonNumber}e${episode.episodeNumber}`
     : base;
