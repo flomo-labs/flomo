@@ -14,6 +14,7 @@ import { formatDayValue } from "@/lib/watch-date-shortcuts";
 import {
   changeWatchDate,
   removeWatchRecord,
+  unmarkEpisode,
   unmarkMovie,
   type LibraryActionResult,
 } from "./actions";
@@ -26,6 +27,7 @@ import { WatchRecordsContent } from "./watch-records-dialog";
 // "Voltar", em vez de abrir diálogos por cima dela.
 export function FollowingSheetSubview({
   view,
+  kind,
   targetId,
   watched,
   today,
@@ -35,7 +37,8 @@ export function FollowingSheetSubview({
   onChanged,
 }: {
   view: SheetSubview;
-  // Id do filme (a confirmação de desmarcar só existe no filme).
+  kind: "episode" | "movie";
+  // Id do episódio ou do filme.
   targetId: string;
   watched: { records: { eventId: string; dateLabel: string }[] };
   today: string;
@@ -110,7 +113,13 @@ export function FollowingSheetSubview({
               className="rounded-full"
               disabled={pending}
               onClick={() =>
-                run(() => unmarkMovie({ titleId: targetId }), onLeave)
+                run(
+                  () =>
+                    kind === "episode"
+                      ? unmarkEpisode({ episodeId: targetId })
+                      : unmarkMovie({ titleId: targetId }),
+                  onLeave,
+                )
               }
             >
               {labels.unmark}

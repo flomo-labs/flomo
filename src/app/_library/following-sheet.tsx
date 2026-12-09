@@ -135,6 +135,7 @@ function SheetBody({
     return (
       <FollowingSheetSubview
         view={sub}
+        kind={row.mark.kind}
         targetId={
           row.mark.kind === "episode" ? row.mark.episodeId : row.mark.titleId
         }

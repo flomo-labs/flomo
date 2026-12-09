@@ -15,8 +15,6 @@ import {
   markMovie,
   recordEpisodeAgain,
   recordMovieAgain,
-  unmarkEpisode,
-  unmarkMovie,
   type LibraryActionResult,
 } from "./actions";
 import type { WatchControlLabels } from "./watch-control";
@@ -26,10 +24,10 @@ import type { WatchControlLabels } from "./watch-control";
 export type SheetSubview = "date" | "records" | "unmark";
 
 // Controle de assistido da folha dos Seguintes. Não visto: o botão grande
-// marca. Visto: o mesmo botão (verde, com a data) desmarca ao tocar, e um menu
-// "⋯" ao lado leva às outras ações (trocar a data, registros, ver de novo),
-// que a folha abre como subtelas. No filme, desmarcar apaga dados e passa
-// antes por uma subtela de confirmação.
+// marca. Visto: o mesmo botão (verde, com a data) abre a confirmação de
+// desmarcar (subtela; a regra de negócio pede confirmação, e sem registros as
+// reações vão junto), e um menu "⋯" ao lado leva às outras ações (trocar a
+// data, registros, ver de novo), que a folha abre como subtelas.
 export function SheetWatchControl({
   kind,
   targetId,
@@ -68,12 +66,6 @@ export function SheetWatchControl({
         ? markEpisode({ episodeId: targetId })
         : markMovie({ titleId: targetId }),
     );
-  const unmark = () =>
-    run(() =>
-      isEpisode
-        ? unmarkEpisode({ episodeId: targetId })
-        : unmarkMovie({ titleId: targetId }),
-    );
   const watchAgain = () =>
     run(() =>
       isEpisode
@@ -92,7 +84,7 @@ export function SheetWatchControl({
             aria-label={`${labels.watched} · ${watched.dateLabel}. ${labels.unmark}`}
             title={labels.unmark}
             disabled={pending}
-            onClick={isEpisode ? unmark : () => onOpen("unmark")}
+            onClick={() => onOpen("unmark")}
             className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
           >
             <Icon name="check" className="size-5 animate-confirm" />
