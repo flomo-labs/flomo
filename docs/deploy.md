@@ -37,6 +37,7 @@ Os previews usam o `flomo-dev` para que testar um PR nunca toque nos dados reais
 5. **E.** Publicar o app OAuth do Google
 6. **G.** Domínio próprio (`flomo.com.br`), depois que o app já funciona em `*.vercel.app`
 7. **H.** E-mail no domínio (envio pela Resend e contato no iCloud+), depois da G
+8. **I.** Manutenção do domínio (monitor, lembretes, decisão sobre DNSSEC), depois que G e H estão estáveis
 
 A ordem importa: a B precisa dos valores da A; a C precisa da URL da B e do ref da A; a D precisa dos valores da C.
 
@@ -310,7 +311,7 @@ Enquanto o app estiver em modo **Testando**, só as contas da lista de testadore
 
 ## G. Domínio próprio (`flomo.com.br`)
 
-**Objetivo:** servir a produção em `https://www.flomo.com.br`, mantendo `*.vercel.app` ativo. Os previews continuam em `*.vercel.app` e usam o `flomo-dev`. O domínio foi registrado no Registro.br em 2026-10-23, com o DNS do próprio Registro.br (não os servidores da Vercel, que não oferecem DNSSEC). Quem é o titular e quem acessa a conta não fica neste repositório (ele é público).
+**Objetivo:** servir a produção em `https://www.flomo.com.br`, mantendo `*.vercel.app` ativo. Os previews continuam em `*.vercel.app` e usam o `flomo-dev`. O domínio foi registrado no Registro.br em 2026-10-23, com o DNS do próprio Registro.br (não os servidores da Vercel; sobre DNSSEC, ver I.4). Quem é o titular e quem acessa a conta não fica neste repositório (ele é público).
 
 A ordem importa: o Site URL do Supabase só muda depois que o domínio responde em HTTPS e que a Redirect URL nova já existe.
 
@@ -349,7 +350,7 @@ No cliente `Flomo prod`, acrescente `https://www.flomo.com.br` em **Origens Java
 
 - Teste de ponta a ponta no `www` (D.3): "Entrar com Google" volta ao `www`, e o cookie `sb-…-auth-token` fica `HttpOnly` e `Secure`. Quem estava logado em `*.vercel.app` entra de novo.
 - E-mail (envio e contato): parte H. Depois dele, trocar `contactEmail` e os textos de `/privacidade` e `/termos`.
-- DNSSEC, monitor de disponibilidade e lembretes de renovação do domínio: ver as issues de acompanhamento do domínio.
+- DNSSEC, monitor de disponibilidade e lembretes de renovação do domínio: parte I.
 - Renovação: o domínio é cancelado se a manutenção não for paga, e fica livre para registro por qualquer pessoa. Mantenha lembretes e prefira pagar vários anos.
 
 ---
@@ -387,6 +388,50 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 - DMARC começa em `p=none`; endurecer (`quarantine`, depois `reject`) só depois de acompanhar os relatórios.
 - A Resend e o iCloud passam a ser operadores de dados: a política de privacidade deve citá-los (issue de textos legais).
 - Troque `contactEmail` em `src/content/legal.ts` quando esta parte estiver pronta.
+
+---
+
+## I. Manutenção do domínio (monitor, lembretes e DNSSEC)
+
+**Objetivo:** saber quando o site sai do ar, não perder o domínio por esquecimento e registrar a decisão sobre DNSSEC. Tudo é feito à mão, em painéis de terceiros.
+
+### I.1 Monitor de disponibilidade
+
+1. Foi escolhido o **monitor de uptime do Sentry** (organização `flomo-uu`, o mesmo de B.2.1): o plano gratuito inclui 1 monitor, sem possibilidade de extras. O monitor `Flomo produção (www.flomo.com.br)` faz GET em `https://www.flomo.com.br/` a cada 5 minutos, com timeout de 10 s, e marca queda após 2 falhas seguidas. Se o plano mudar ou o Sentry sair, o UptimeRobot (plano gratuito, 50 monitores, checagem a cada 5 minutos; confira os termos de uso comercial) é a alternativa.
+2. Confira em **Sentry > Alerts** que há uma regra de alerta por e-mail para problemas de uptime, e que o e-mail de notificação da conta do Sentry é `alertas@flomo.com.br` (caixa do iCloud+, parte H.2), lido todo dia. A home é pública e não exige login; não há endpoint de saúde dedicado.
+3. A raiz `https://flomo.com.br/` (308 para o `www`) não tem monitor próprio, porque o plano gratuito permite só um.
+4. **Teste o alerta**: pause o monitor ou aponte-o para uma URL que dê 404 e confira que o e-mail chega. Volte à URL correta.
+5. O monitor só enxerga o site, e não o banco do `flomo-prod`. Erros do servidor continuam no Sentry (B.2.1).
+
+### I.2 Vencimento e certificado
+
+O Registro.br mostra a data de vencimento em **Meus domínios > flomo.com.br**. Registre-a abaixo e crie os lembretes no calendário (de preferência com alerta por e-mail também):
+
+| Item                                    | Valor      |
+| --------------------------------------- | ---------- |
+| Vencimento do domínio                   | 2027-10-23 |
+| Lembrete 1: 60 dias antes do vencimento | 2027-08-24 |
+| Lembrete 2: 15 dias antes do vencimento | 2027-10-08 |
+
+- A cobrança de renovação vai para o e-mail de contato da conta do Registro.br: confirme que ele é lido e que o cartão ou o boleto está em dia. Prefira renovar por vários anos de uma vez.
+- Certificado HTTPS: a Vercel emite e renova sozinha enquanto o DNS apontar para ela (A e CNAME de G.1). Só precisa de ação se o DNS for alterado: depois de qualquer mudança em G.1, confira em **Vercel > Settings > Domains** que `www.flomo.com.br` está **Valid Configuration** e abra o site pelo navegador.
+- Os registros de e-mail (H) também vivem nessa zona: ao mexer no DNS, não apague os TXT, MX e CNAME da Resend e do iCloud.
+
+### I.3 Titularidade e acesso
+
+Este repositório é público, então **não** registre aqui nome, CPF, e-mail pessoal nem telefone. O que vale registrar:
+
+- O titular do domínio é a pessoa dona do projeto (Renato), no Registro.br; os dados ficam só na conta do Registro.br.
+- Quem tem acesso técnico à conta: apenas o titular. Se alguém mais precisar, use o recurso de contato técnico do próprio Registro.br, e não compartilhe a senha.
+- A conta do Registro.br deve ter senha forte no gerenciador de senhas e a verificação em duas etapas, se o painel oferecer. Anote no gerenciador a recuperação de acesso (e-mail da conta).
+
+### I.4 DNSSEC
+
+**Situação (2026-12-09):** no painel do Registro.br, com a zona hospedada por eles (modo avançado, "DNSSHIM"), **não existe opção para assinar a zona**. O único campo de DNSSEC (**+ DNSSEC**, em **Alterar servidores DNS**) serve para informar registros DS de um DNS hospedado em **outro** provedor, que seria quem assina a zona. Portanto o DNSSEC não pode ser ativado hoje sem mudar a hospedagem do DNS.
+
+**Decisão: não ativar por enquanto.** O ganho é pequeno para o risco: mudar os servidores DNS exige recriar toda a zona (A e CNAME da Vercel, TXT de verificação do Google, MX e TXT do iCloud, DKIM e DMARC da Resend) e um erro derruba site, login e e-mail. Os servidores DNS da Vercel também não oferecem DNSSEC.
+
+**Se for reavaliar no futuro:** escolha um provedor de DNS que assine a zona (por exemplo Cloudflare), recrie todos os registros da parte G e H antes de trocar os servidores, e só então publique o DS no Registro.br, com o monitor (I.1) ligado. Plano de volta: remover o DS e devolver os servidores ao Registro.br. Um DS errado derruba a resolução do domínio inteiro.
 
 ---
 
