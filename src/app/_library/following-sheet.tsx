@@ -208,14 +208,16 @@ function SheetBody({
               onChanged={() => void refresh()}
             />
             {isWatched ? (
-              <RatingControl
-                layout="page"
-                target={target}
-                value={details.rating}
-                canRate
-                labels={labels.rating}
-                onChanged={() => void refresh()}
-              />
+              <div className="flex justify-center">
+                <RatingControl
+                  layout="page"
+                  target={target}
+                  value={details.rating}
+                  canRate
+                  labels={labels.rating}
+                  onChanged={() => void refresh()}
+                />
+              </div>
             ) : null}
             {isWatched && panel ? (
               <ReactionsPanel

@@ -807,7 +807,7 @@ describe("mergeSeriesCast", () => {
 });
 
 describe("fetchCast", () => {
-  it("série: créditos da série; com episódio, soma os convidados; sem créditos do episódio fica o elenco da série; 404 da série vira null", async () => {
+  it("série: créditos da série; com episódio, soma os convidados; episódio usa o elenco da temporada, com queda para o da série; 404 da série vira null", async () => {
     const get = vi.fn(async (path: string) => {
       if (path === "tv/1/credits")
         return { cast: [{ id: 1, name: "Ana", character: "Clara" }] };
@@ -822,6 +822,8 @@ describe("fetchCast", () => {
             },
           ],
         };
+      if (path === "tv/1/season/2/credits")
+        return { cast: [{ id: 5, name: "Da Temporada", character: "T2" }] };
       if (path === "tv/1/season/2/episode/5/credits")
         return { guest_stars: [{ id: 9, name: "Gil", character: "X" }] };
       return null;
@@ -836,12 +838,15 @@ describe("fetchCast", () => {
       seasonNumber: 2,
       episodeNumber: 5,
     });
-    expect(withGuest?.map((m) => m.guest)).toEqual([false, false, true]);
+    // Episódio: só o elenco da temporada 2 + convidados (sem os de outras).
+    expect(withGuest?.map((m) => m.personId)).toEqual(["5", "9"]);
+    expect(withGuest?.map((m) => m.guest)).toEqual([false, true]);
     const noEpisodeCredits = await provider.fetchCast(ref, {
       seasonNumber: 9,
       episodeNumber: 9,
     });
-    expect(noEpisodeCredits?.map((m) => m.guest)).toEqual([false, false]);
+    // Sem créditos da temporada nem do episódio: o elenco recente da série.
+    expect(noEpisodeCredits?.map((m) => m.personId)).toEqual(["1"]);
     expect(
       await provider.fetchCast({ mediaType: "movie", externalId: "2" }),
     ).toBeNull();
