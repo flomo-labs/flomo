@@ -543,6 +543,57 @@ function mapCastList(
     }));
 }
 
+// Elenco de todas as temporadas (`aggregate_credits`): cada pessoa traz a lista
+// de papéis e o total de episódios. O `credits` da série só tem a temporada
+// mais recente; aqui o elenco recente vem na frente e, depois, quem só
+// apareceu antes, de quem mais atuou para quem menos. O personagem é o papel
+// com mais episódios.
+const aggregateCastSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1),
+  profile_path: optionalText,
+  total_episode_count: z.number().default(0),
+  roles: z
+    .array(
+      z.object({
+        character: optionalText,
+        episode_count: z.number().default(0),
+      }),
+    )
+    .default([]),
+});
+
+export function mergeSeriesCast(
+  latest: readonly unknown[],
+  aggregate: unknown,
+): unknown[] {
+  const parsed = z
+    .object({ cast: z.array(z.unknown()).default([]) })
+    .safeParse(aggregate);
+  if (!parsed.success) return [...latest];
+  const seen = new Set(
+    latest.flatMap((item) => {
+      const p = castPersonSchema.safeParse(item);
+      return p.success ? [p.data.id] : [];
+    }),
+  );
+  const older = parsed.data.cast
+    .flatMap((item) => {
+      const p = aggregateCastSchema.safeParse(item);
+      return p.success && !seen.has(p.data.id) ? [p.data] : [];
+    })
+    .sort((a, b) => b.total_episode_count - a.total_episode_count)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      profile_path: p.profile_path,
+      character:
+        [...p.roles].sort((a, b) => b.episode_count - a.episode_count)[0]
+          ?.character ?? null,
+    }));
+  return [...latest, ...older];
+}
+
 // Elenco fixo primeiro, depois os convidados do episódio que não estão nele.
 export function mapCast(data: unknown): CastMember[] {
   const { cast, guest_stars } = parse(creditsSchema, data, "credits");
@@ -985,17 +1036,27 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         `${ref.mediaType}/${ref.externalId}/credits`,
       );
       if (show === null) return null;
-      if (!episode || ref.mediaType !== "tv") return mapCast(show);
+      if (ref.mediaType !== "tv") return mapCast(show);
+      // Série: soma o elenco de todas as temporadas ao da mais recente. Se o
+      // agregado falhar, fica só o da temporada recente.
+      const aggregate = await client
+        .get(`tv/${ref.externalId}/aggregate_credits`)
+        .catch(() => null);
+      const credits = parse(creditsSchema, show, "credits");
+      const regulars = {
+        cast: mergeSeriesCast(credits.cast, aggregate),
+        guest_stars: [],
+      };
+      if (!episode) return mapCast(regulars);
       const guests = await client.get(
         `tv/${ref.externalId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}/credits`,
       );
       // Episódio sem créditos no TMDB (comum em episódio novo): fica o elenco
       // fixo da série, sem convidados.
-      if (guests === null) return mapCast(show);
+      if (guests === null) return mapCast(regulars);
       // O elenco fixo vem da série; do episódio entram só os convidados.
-      const { cast } = parse(creditsSchema, show, "credits");
       const { guest_stars } = parse(creditsSchema, guests, "credits");
-      return mapCast({ cast, guest_stars });
+      return mapCast({ cast: regulars.cast, guest_stars });
     },
   };
 }

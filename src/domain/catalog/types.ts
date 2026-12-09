@@ -152,7 +152,7 @@ export type CastMember = {
 };
 
 // Quantos nomes do elenco fixo e dos convidados o catálogo guarda.
-export const CAST_LIMIT = 15;
+export const CAST_LIMIT = 30;
 export const GUEST_CAST_LIMIT = 10;
 
 // Prateleira da tela Descobrir: lista de referências (como os resultados de busca), sem
