@@ -336,6 +336,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** lista vazia
 - **Detalhes:** (decisão de 2026-12-07, #557: passa a **preenchido**, sem borda tracejada, na #613; hoje ainda) cartão tracejado (`rounded-card border-dashed`) centralizado: ilustração opcional (`icon`, ex.: `illustrations/empty-tv`, TV fora do ar com chuvisco que pisca (`.tv-static-cell` em `globals.css`, para com `prefers-reduced-motion`); é a ilustração padrão dos estados vazios, `size-28`), título em negrito (`title`), descrição `muted` (`description`) e botão do próximo passo
 
+### `TitleCast` (#108)
+
+- **Para quê:** elenco na página do título, entre a sinopse e "Onde assistir"
+- **Detalhes:** `SectionHeader` "Elenco" e fileira rolável (`overflow-x-auto`) de cartões `w-24`: `Poster` 2:3 (`w185`; sem foto, o bloco neutro), nome `text-sm font-medium` e personagem `text-caption muted`. Servidor, lê `getCast` (#105); sem elenco ou com o catálogo fora do ar a seção some.
+
 ### `StarRating`
 
 - **Para quê:** nota em meias estrelas
