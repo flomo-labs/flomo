@@ -70,6 +70,60 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.14.0",
+    items: [
+      {
+        id: "importar-historico",
+        kind: "new",
+        title: "Traga seu histórico de outros serviços",
+        description:
+          "Em Configurações > Importar, traga séries e filmes do TV Time, Suite TV, Bingers e Letterboxd. Você confere o que casou, escolhe o que ficou na dúvida e pode desfazer cada importação. Disponível em acesso antecipado.",
+      },
+      {
+        id: "tela-episodio",
+        kind: "new",
+        title: "Tela de episódio",
+        description:
+          "Cada episódio ganhou a sua tela, com imagem, sinopse, marcar como assistido, nota em estrelas, comentários e a lista da temporada.",
+      },
+      {
+        id: "reacoes-personagem",
+        kind: "new",
+        title: "Reações e personagem favorito",
+        description:
+          "Depois de marcar um episódio como assistido, escolha como ele fez você se sentir e vote no seu personagem favorito. Você vê o que as outras pessoas escolheram.",
+      },
+      {
+        id: "elenco",
+        kind: "new",
+        title: "Elenco no título",
+        description:
+          "A página do título mostra quem atua, com foto e personagem. Nas séries, o elenco da temporada mais recente vem primeiro.",
+      },
+      {
+        id: "seguintes-folha",
+        kind: "new",
+        title: "Episódio nos Seguintes",
+        description:
+          "No computador, tocar no cartão de um episódio abre uma folha com a imagem, a sinopse e o botão de marcar como assistido. No celular, leva à tela do episódio.",
+      },
+      {
+        id: "tema-claro",
+        kind: "new",
+        title: "Tema claro",
+        description:
+          "Escolha Claro, Escuro ou Automático em Configurações > Aparência. O padrão segue o tema do seu aparelho.",
+      },
+      {
+        id: "novo-visual",
+        kind: "new",
+        title: "Visual renovado",
+        description:
+          "Navegação flutuante, busca pela lupa no celular, nova fonte da marca, perfil e telas de entrar e criar conta redesenhados, estados vazios e listas mais limpos.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.

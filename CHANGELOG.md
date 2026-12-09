@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.14.0] - 2026-12-09
+
 ### Adicionado
 
 - Seguintes: tocar no cartão de um episódio leva à tela do episódio no celular (o filme leva à página do título) e, no desktop, abre uma folha com o frame do episódio, o nome, a sinopse e o botão de marcar como assistido; ao marcar por ela aparecem as reações e o voto no personagem favorito. O botão do cartão continua marcando direto (#653).
@@ -273,7 +275,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.13.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.14.0...HEAD
+[0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/flomo-labs/flomo/compare/v0.12.4...0.13.0
 [0.12.4]: https://github.com/flomo-labs/flomo/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/flomo-labs/flomo/compare/v0.12.2...v0.12.3

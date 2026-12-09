@@ -48,6 +48,7 @@ describe("whatsNewFor e latestWhatsNew", () => {
 
 describe("whatsNewToOpen", () => {
   const first = whatsNew[0].version;
+  const newest = whatsNew[whatsNew.length - 1].version;
 
   it("abre quando a versão vista é menor e há entrada nova", () => {
     expect(
@@ -74,7 +75,7 @@ describe("whatsNewToOpen", () => {
 
   it("não repete a entrada já vista quando a versão atual não tem entrada nova", () => {
     expect(
-      whatsNewToOpen({ currentVersion: "99.9.9", lastSeenVersion: first }),
+      whatsNewToOpen({ currentVersion: "99.9.9", lastSeenVersion: newest }),
     ).toBeUndefined();
   });
 });
