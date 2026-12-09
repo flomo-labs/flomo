@@ -37,7 +37,7 @@ Os previews usam o `flomo-dev` para que testar um PR nunca toque nos dados reais
 5. **E.** Publicar o app OAuth do Google
 6. **G.** Domínio próprio (`flomo.com.br`), depois que o app já funciona em `*.vercel.app`
 7. **H.** E-mail no domínio (envio pela Resend e contato no iCloud+), depois da G
-8. **I.** Manutenção do domínio (monitor, lembretes, DNSSEC), depois que G e H estão estáveis
+8. **I.** Manutenção do domínio (monitor, lembretes, decisão sobre DNSSEC), depois que G e H estão estáveis
 
 A ordem importa: a B precisa dos valores da A; a C precisa da URL da B e do ref da A; a D precisa dos valores da C.
 
@@ -311,7 +311,7 @@ Enquanto o app estiver em modo **Testando**, só as contas da lista de testadore
 
 ## G. Domínio próprio (`flomo.com.br`)
 
-**Objetivo:** servir a produção em `https://www.flomo.com.br`, mantendo `*.vercel.app` ativo. Os previews continuam em `*.vercel.app` e usam o `flomo-dev`. O domínio foi registrado no Registro.br em 2026-10-23, com o DNS do próprio Registro.br (não os servidores da Vercel, que não oferecem DNSSEC). Quem é o titular e quem acessa a conta não fica neste repositório (ele é público).
+**Objetivo:** servir a produção em `https://www.flomo.com.br`, mantendo `*.vercel.app` ativo. Os previews continuam em `*.vercel.app` e usam o `flomo-dev`. O domínio foi registrado no Registro.br em 2026-10-23, com o DNS do próprio Registro.br (não os servidores da Vercel; sobre DNSSEC, ver I.4). Quem é o titular e quem acessa a conta não fica neste repositório (ele é público).
 
 A ordem importa: o Site URL do Supabase só muda depois que o domínio responde em HTTPS e que a Redirect URL nova já existe.
 
@@ -393,7 +393,7 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 
 ## I. Manutenção do domínio (monitor, lembretes e DNSSEC)
 
-**Objetivo:** saber quando o site sai do ar, não perder o domínio por esquecimento e, só no fim, avaliar o DNSSEC. Tudo é feito à mão, em painéis de terceiros. A ordem importa: monitor e lembretes primeiro (sem risco), DNSSEC por último.
+**Objetivo:** saber quando o site sai do ar, não perder o domínio por esquecimento e registrar a decisão sobre DNSSEC. Tudo é feito à mão, em painéis de terceiros.
 
 ### I.1 Monitor de disponibilidade
 
@@ -425,17 +425,13 @@ Este repositório é público, então **não** registre aqui nome, CPF, e-mail p
 - Quem tem acesso técnico à conta: apenas o titular. Se alguém mais precisar, use o recurso de contato técnico do próprio Registro.br, e não compartilhe a senha.
 - A conta do Registro.br deve ter senha forte no gerenciador de senhas e a verificação em duas etapas, se o painel oferecer. Anote no gerenciador a recuperação de acesso (e-mail da conta).
 
-### I.4 DNSSEC (por último)
+### I.4 DNSSEC
 
-O DNS do `flomo.com.br` está no Registro.br, que oferece DNSSEC (os servidores da Vercel não oferecem, por isso não se usa a zona da Vercel). Ele protege contra respostas de DNS falsificadas, mas **um DS errado derruba a resolução do domínio inteiro** (site, login e e-mail). Por isso:
+**Situação (2026-12-09):** no painel do Registro.br, com a zona hospedada por eles (modo avançado, "DNSSHIM"), **não existe opção para assinar a zona**. O único campo de DNSSEC (**+ DNSSEC**, em **Alterar servidores DNS**) serve para informar registros DS de um DNS hospedado em **outro** provedor, que seria quem assina a zona. Portanto o DNSSEC não pode ser ativado hoje sem mudar a hospedagem do DNS.
 
-1. Só ative depois de G, H e os itens I.1 e I.2 estarem estáveis há alguns dias.
-2. No Registro.br: **Meus domínios > flomo.com.br > DNS > DNSSEC**. Como a zona é hospedada no próprio Registro.br, o painel gera e publica as chaves sozinho; siga o que ele indicar e não copie DS de outro lugar.
-3. Antes de ativar, confira o monitor (I.1) ligado e abra uma janela de tempo para observar.
-4. Depois de ativar, em até algumas horas teste: o site em `www`, "Entrar com Google", envio de e-mail pela Resend e, se possível, a validação em dnsviz.net ou no verificador de DNSSEC do Registro.br.
-5. **Plano de volta:** se algo quebrar, desative o DNSSEC no mesmo painel (e remova o DS, se houver) e espere o TTL. Nunca deixe DNSSEC ligado se for mudar a zona para os servidores da Vercel ou de outro provedor sem antes desativar.
+**Decisão: não ativar por enquanto.** O ganho é pequeno para o risco: mudar os servidores DNS exige recriar toda a zona (A e CNAME da Vercel, TXT de verificação do Google, MX e TXT do iCloud, DKIM e DMARC da Resend) e um erro derruba site, login e e-mail. Os servidores DNS da Vercel também não oferecem DNSSEC.
 
-Registre aqui a data em que o DNSSEC foi ativado, ou "decidido não ativar" com o motivo: _pendente_.
+**Se for reavaliar no futuro:** escolha um provedor de DNS que assine a zona (por exemplo Cloudflare), recrie todos os registros da parte G e H antes de trocar os servidores, e só então publique o DS no Registro.br, com o monitor (I.1) ligado. Plano de volta: remover o DS e devolver os servidores ao Registro.br. Um DS errado derruba a resolução do domínio inteiro.
 
 ---
 
