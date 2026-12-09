@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/dialog";
 import { EpisodeStillBackdrop } from "@/components/episode/episode-still-backdrop";
 import { Skeleton } from "@/components/ui/skeleton";
-import { textLinkVariants } from "@/components/text-link";
 import { markEpisode, markMovie } from "./actions";
 import type { FollowingRow } from "./following-list";
 import {
@@ -190,17 +189,10 @@ function SheetBody({
           </p>
         ) : null}
       </div>
-      <DialogFooter className="items-center p-4 pt-0 sm:justify-between">
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {row.episodeHref ? (
-            <Link href={row.episodeHref} className={textLinkVariants()}>
-              {labels.openEpisode}
-            </Link>
-          ) : null}
-          <Link href={row.href} className={textLinkVariants()}>
-            {labels.openTitle}
-          </Link>
-        </p>
+      {/* Rodapé só com botões em pílula: contorno, e um único rosa (a ação
+          principal: o episódio, ou o título no filme). As margens negativas do
+          `DialogFooter` são zeradas porque o conteúdo não tem padding. */}
+      <DialogFooter className="mx-0! mb-0! flex-wrap items-center gap-2 p-3! sm:justify-end">
         <DialogClose
           render={
             <Button type="button" variant="outline" className="rounded-full" />
@@ -208,6 +200,23 @@ function SheetBody({
         >
           {labels.close}
         </DialogClose>
+        <Button
+          variant={row.episodeHref ? "outline" : "default"}
+          className="rounded-full"
+          nativeButton={false}
+          render={<Link href={row.href} />}
+        >
+          {labels.openTitle}
+        </Button>
+        {row.episodeHref ? (
+          <Button
+            className="rounded-full"
+            nativeButton={false}
+            render={<Link href={row.episodeHref} />}
+          >
+            {labels.openEpisode}
+          </Button>
+        ) : null}
       </DialogFooter>
     </>
   );
