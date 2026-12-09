@@ -121,9 +121,9 @@ export function ReactionsPanel({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <section
-        className="flex flex-col gap-2"
+        className="flex min-w-0 flex-col gap-2"
         aria-label={labels.reactionsTitle}
       >
         <h2 className="text-sm font-medium">{labels.reactionsTitle}</h2>
@@ -138,7 +138,7 @@ export function ReactionsPanel({
       </section>
       {candidates.length > 0 ? (
         <section
-          className="flex flex-col gap-2"
+          className="flex min-w-0 flex-col gap-2"
           aria-label={labels.characterTitle}
         >
           <h2 className="text-sm font-medium">{labels.characterTitle}</h2>

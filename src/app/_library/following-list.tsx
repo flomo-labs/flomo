@@ -159,14 +159,12 @@ export function FollowingList({
               <li
                 key={row.titleId}
                 className={cn(
-                  "relative min-w-0 rounded-card transition-colors hover:bg-muted/50",
+                  "group/card relative min-w-0 rounded-card",
                   index > mobileEnd && "max-md:hidden",
-                  // Sem fundo de hover: o "Ver mais" fica dentro do item, e
-                  // passar o mouse nele acenderia o cartão esmaecido.
                   mobilePreview &&
-                    "max-md:pointer-events-none max-md:hover:bg-transparent",
+                    "max-md:pointer-events-none",
                   desktopPreview &&
-                    "md:pointer-events-none md:hover:bg-transparent",
+                    "md:pointer-events-none",
                 )}
               >
                 <div
@@ -181,6 +179,7 @@ export function FollowingList({
                     posterPath={row.posterPath}
                     posterAlt={row.posterAlt}
                     size="sm"
+                    posterHref={row.href}
                     centered
                     trailing={
                       <div className="relative z-10">
@@ -198,31 +197,43 @@ export function FollowingList({
                       </div>
                     }
                   >
-                    {/* O cartão inteiro (menos os controles com `z-10`) abre a
-                        folha do item (#653); a página do título fica nos links
-                        da folha. */}
+                    {/* O cartão inteiro (menos os controles com `z-10`) é o
+                        alvo do toque, sem destaque no hover. No celular leva
+                        à tela do episódio (ou à do título, no filme), que já
+                        é uma tela cheia com o frame; no desktop abre a folha
+                        do item (#653). O nome e o pôster levam à página do
+                        título e são o único destaque no hover (um acende o
+                        outro). Só CSS decide celular ou desktop. */}
+                    <Link
+                      href={row.episodeHref ?? row.href}
+                      aria-label={[row.title, row.position]
+                        .filter(Boolean)
+                        .join(" ")}
+                      className="absolute inset-0 rounded-card md:hidden"
+                    />
                     <button
                       type="button"
+                      aria-label={[row.title, row.position]
+                        .filter(Boolean)
+                        .join(" ")}
                       onClick={() => setSheetRow(row)}
-                      className="truncate text-left font-semibold outline-none hover:text-accent-text focus-visible:ring-3 focus-visible:ring-ring/50 after:absolute after:inset-0 after:rounded-card"
+                      className="absolute inset-0 cursor-pointer rounded-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:hidden"
+                    />
+                    <Link
+                      href={row.href}
+                      data-title-link
+                      className="relative z-10 w-fit max-w-full truncate font-semibold group-has-[[data-title-link]:hover]/card:text-accent-text"
                     >
                       {row.title}
-                    </button>
+                    </Link>
                     {row.position ? (
                       <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                        {/* Por cima do link esticado do cartão (`z-10`):
-                            leva à tela do episódio, não à do título. */}
-                        <Link
-                          href={row.episodeHref ?? row.href}
-                          className="relative z-10 flex min-w-0 items-center gap-2 hover:text-accent-text"
-                        >
-                          <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
-                            {row.position}
-                          </span>
-                          {row.episodeName ? (
-                            <span className="truncate">{row.episodeName}</span>
-                          ) : null}
-                        </Link>
+                        <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
+                          {row.position}
+                        </span>
+                        {row.episodeName ? (
+                          <span className="truncate">{row.episodeName}</span>
+                        ) : null}
                       </div>
                     ) : null}
                   </PosterRow>
