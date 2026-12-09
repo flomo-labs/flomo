@@ -43,6 +43,10 @@ const CAST = [
 ];
 
 async function createCatalog(tx: Tx) {
+  // O ambiente pode ter reações e votos reais: os testes contam linhas a
+  // partir de zero, dentro da transação (desfeita no fim).
+  await tx.execute(sql`delete from public.item_reactions`);
+  await tx.execute(sql`delete from public.character_votes`);
   const [series] = await tx
     .insert(titles)
     .values({ mediaType: "tv", originalTitle: "Série" })

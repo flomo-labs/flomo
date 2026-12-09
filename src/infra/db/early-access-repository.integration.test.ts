@@ -106,6 +106,11 @@ describe("acesso antecipado nos casos de uso, com o banco real", () => {
 
   it("admin lista vários membros e pedidos com nome, handle e foto, inclusive de perfil privado", () =>
     inRollback(async (tx) => {
+      // O ambiente pode ter membros e pedidos reais: parte-se de zero na
+      // transação (desfeita no fim).
+      await tx.execute(sql`delete from public.early_access_redemptions`);
+      await tx.execute(sql`delete from public.early_access_requests`);
+      await tx.execute(sql`delete from public.early_access_members`);
       const adm = await admin(tx);
       const a = await createUser(tx);
       const b = await createUser(tx);
