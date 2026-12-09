@@ -93,6 +93,9 @@ type Props = {
   // `page`: tela do episódio (#561), com o botão grande de marcar e, depois de
   // visto, o selo verde com a data e "Desmarcar" (os mesmos diálogos).
   layout?: "row" | "page";
+  // Chamado depois de cada ação que deu certo. A folha dos Seguintes usa para
+  // reler o estado, já que o que ela mostra não vem da página.
+  onChanged?: () => void;
 };
 
 // Marcar com a data de hoje é o padrão (DEFAULT_WATCH_DATE no domínio); a
@@ -108,6 +111,7 @@ export function WatchControl({
   releaseDate,
   labels,
   layout = "row",
+  onChanged,
 }: Props) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +136,10 @@ export function WatchControl({
       try {
         const result = await action();
         if (!result.ok) setError(result.error.message || labels.failed);
-        else onSuccess?.();
+        else {
+          onSuccess?.();
+          onChanged?.();
+        }
       } catch {
         setError(labels.failed);
       }
