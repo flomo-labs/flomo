@@ -201,8 +201,16 @@ async function EpisodeContent({
           </Suspense>
         </div>
 
-        {/* Reações e voto no personagem (#614/#615): encaixe futuro. */}
-        <EpisodeReactionsSlot episodeId={view.id} watched={watched} />
+        {/* Reações e voto no personagem favorito (#615): só depois de visto. */}
+        <Suspense fallback={null}>
+          <EpisodeReactionsSlot
+            episodeId={view.id}
+            titleId={view.title.id}
+            seasonNumber={view.seasonNumber}
+            episodeNumber={view.episodeNumber}
+            watched={watched}
+          />
+        </Suspense>
 
         <section className="flex flex-col gap-2" aria-labelledby="sinopse">
           <SectionHeader id="sinopse" title={t("overview")} />

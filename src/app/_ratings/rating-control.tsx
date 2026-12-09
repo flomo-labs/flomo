@@ -30,6 +30,7 @@ export function RatingControl({
   canRate,
   labels,
   layout = "row",
+  onChanged,
 }: {
   target: { titleId: string } | { episodeId: string };
   value: number | null;
@@ -38,6 +39,9 @@ export function RatingControl({
   // `page`: tela do episódio (#561), só as estrelas grandes, sem lixeira;
   // tocar na nota marcada de novo a remove.
   layout?: "row" | "page";
+  // Chamado depois de gravar ou remover a nota (a folha dos Seguintes relê o
+  // estado).
+  onChanged?: () => void;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +56,7 @@ export function RatingControl({
       try {
         const result = await action();
         if (!result.ok) setError(result.error.message || labels.failed);
+        else onChanged?.();
       } catch {
         setError(labels.failed);
       }

@@ -6,6 +6,7 @@ import type {
   ProviderTitle,
   SearchItem,
   SearchPage,
+  CastMember,
   WatchProviders,
 } from "./types";
 
@@ -101,6 +102,25 @@ export function watchProviders(
   };
 }
 
+export function castMembers(): CastMember[] {
+  return [
+    {
+      personId: "100",
+      name: "Ana Lima",
+      character: "Clara",
+      profilePath: "/ana.jpg",
+      guest: false,
+    },
+    {
+      personId: "200",
+      name: "Beto Reis",
+      character: "Davi",
+      profilePath: null,
+      guest: true,
+    },
+  ];
+}
+
 // Store em memória que imita o repositório do Postgres.
 export function memoryStore() {
   const searches = new Map<string, { value: SearchPage; expiresAt: Date }>();
@@ -109,6 +129,7 @@ export function memoryStore() {
     string,
     { value: WatchProviders; expiresAt: Date }
   >();
+  const cast = new Map<string, { value: CastMember[]; expiresAt: Date }>();
   const titles = new Map<
     string,
     { title: ProviderTitle; ref: CatalogRef; expiresAt: Date }
@@ -144,6 +165,12 @@ export function memoryStore() {
     },
     async writeWatchProviders(key, value, expiresAt) {
       providers.set(key, { value, expiresAt });
+    },
+    async readCast(key) {
+      return cast.get(key) ?? null;
+    },
+    async writeCast(key, value, expiresAt) {
+      cast.set(key, { value, expiresAt });
     },
     async findTitlesByRefs(refs) {
       return refs.flatMap((ref) => {
@@ -226,7 +253,7 @@ export function memoryStore() {
       );
     },
   };
-  return { store, searches, titles, providers, shelves };
+  return { store, searches, titles, providers, shelves, cast };
 }
 
 export function fakeDeps(
@@ -243,6 +270,7 @@ export function fakeDeps(
     fetchTitle: vi.fn(async () => providerTitle()),
     fetchShelf: vi.fn(async () => shelfItems()),
     fetchWatchProviders: vi.fn(async () => watchProviders()),
+    fetchCast: vi.fn(async () => castMembers()),
     ...overrides.provider,
   };
   const memory = memoryStore();

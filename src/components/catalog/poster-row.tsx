@@ -15,6 +15,7 @@ const POSTER_WIDTH = {
 // interativos.
 export function PosterRow({
   href,
+  posterHref,
   posterPath,
   posterAlt,
   size = "md",
@@ -23,6 +24,9 @@ export function PosterRow({
   children,
 }: {
   href?: string;
+  // Link só no pôster (sem `href` da linha): leva à página do título e fica
+  // por cima de um alvo esticado do cartão (`z-10`).
+  posterHref?: string;
   posterPath: string | null;
   posterAlt: string;
   size?: keyof typeof POSTER_WIDTH;
@@ -37,12 +41,22 @@ export function PosterRow({
   );
   const content = (
     <>
-      <Poster
-        path={posterPath}
-        size="w185"
-        alt={posterAlt}
-        className={cn("shrink-0", POSTER_WIDTH[size])}
-      />
+      {posterHref ? (
+        <Link
+          href={posterHref}
+          data-title-link
+          className={cn("relative z-10 shrink-0", POSTER_WIDTH[size])}
+        >
+          <Poster path={posterPath} size="w185" alt={posterAlt} />
+        </Link>
+      ) : (
+        <Poster
+          path={posterPath}
+          size="w185"
+          alt={posterAlt}
+          className={cn("shrink-0", POSTER_WIDTH[size])}
+        />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
       {trailing}
     </>

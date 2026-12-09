@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { formatStars } from "@/domain/rating/format";
 import { getLibraryState } from "../_library/state";
-import { getStarLabels } from "@/components/star-labels";
+import { getRatingControlLabels } from "./rating-labels";
 import { RatingControl } from "./rating-control";
 import { getUserRatings } from "./state";
 
@@ -39,17 +38,7 @@ export async function RatingSlot({
       value={mine?.halfStars ?? null}
       canRate={watched}
       layout={layout}
-      labels={{
-        stars: await getStarLabels(
-          mine
-            ? t("option", { stars: formatStars(mine.halfStars) })
-            : undefined,
-        ),
-        remove: t("remove"),
-        done: t("done"),
-        cancel: t("cancel"),
-        failed: t("failed"),
-      }}
+      labels={await getRatingControlLabels(mine?.halfStars ?? null)}
     />
   );
   if (!showLabel) return control;

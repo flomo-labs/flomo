@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getLibraryState, getUnwatchedEpisodes } from "./state";
 import { WatchControl } from "./watch-control";
+import { getWatchControlLabels } from "./watch-labels";
 
 // Botão de marcar de um episódio ou do filme, na página do título. Lê o
 // estado do usuário na requisição; sem login, convida a entrar.
@@ -119,45 +120,11 @@ export async function WatchSlot({
       }
       today={todayIn(CATALOG_COUNTRY, new Date())}
       releaseDate={releaseDate}
-      labels={{
-        markWatched: t("markWatched"),
-        markOnlyThis: t("markOnlyThis"),
-        markWithPrevious: t("markWithPrevious", {
-          count: previousUnwatched,
-        }),
-        previousTitle: t("previousTitle"),
-        previousDescription: t("previousDescription", {
-          count: previousUnwatched,
-        }),
-        cancel: t("cancel"),
-        watchAgain: t("watchAgain"),
-        watchedChoice: t("watchedChoice"),
-        back: t("back"),
-        done: t("done"),
-        editRecord: t("editRecord"),
-        changeDate: t("changeDate"),
-        historyOption: t("historyOption"),
-        historyHint: t("historyHint"),
-        history: t("history"),
-        deleteRecord: t("deleteRecord"),
-        deleteRecordConfirm: t("deleteRecordConfirm"),
-        watched: t("watched"),
-        unmark: t("unmark"),
-        unmarkConfirm: t("unmarkConfirm"),
-        today: t("today"),
-        noDate: t("noDate"),
-        pickDate: t("pickDate"),
-        yesterday: t("yesterday"),
-        weekAgo: t("weekAgo"),
-        thisYear: t("thisYear"),
-        beforeRelease: t("beforeRelease"),
-        dateSaved: t("dateSaved", { date: "{date}" }),
-        dateRemoved: t("dateRemoved"),
-        airDate: hasAirDate
-          ? t(kind === "movie" ? "onReleaseDate" : "onAirDate")
-          : undefined,
-        failed: t("failed"),
-      }}
+      labels={await getWatchControlLabels({
+        kind,
+        hasAirDate,
+        previousUnwatched,
+      })}
     />
   );
 }

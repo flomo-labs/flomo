@@ -7,6 +7,8 @@ import {
   mapMovie,
   mapSearch,
   mapShelf,
+  mapCast,
+  mergeSeriesCast,
   mapWatchProviders,
 } from "./provider";
 
@@ -732,6 +734,121 @@ describe("fetchWatchProviders", () => {
         { mediaType: "movie", externalId: "2" },
         "BR",
       ),
+    ).toBeNull();
+  });
+});
+
+describe("mapCast", () => {
+  it("elenco fixo primeiro, convidados sem repetir e itens ruins ignorados", () => {
+    const cast = mapCast({
+      cast: [
+        { id: 1, name: "Ana", character: "Clara", profile_path: "/a.jpg" },
+        { id: "quebrado" },
+        { id: 2, name: "Beto", character: "", profile_path: null },
+      ],
+      guest_stars: [
+        { id: 2, name: "Beto", character: "Davi" },
+        { id: 3, name: "Cris", character: "Elisa" },
+      ],
+    });
+    expect(cast.map((m) => [m.personId, m.guest])).toEqual([
+      ["1", false],
+      ["2", false],
+      ["3", true],
+    ]);
+    expect(cast[1]).toMatchObject({ character: null, profilePath: null });
+  });
+
+  it("resposta fora do formato derruba com CatalogUnavailableError", () => {
+    expect(() => mapCast("x")).toThrow(CatalogUnavailableError);
+  });
+});
+
+describe("mergeSeriesCast", () => {
+  it("elenco recente na frente; os de temporadas antigas depois, por episódios", () => {
+    const latest = [{ id: 1, name: "Ana", character: "Clara" }];
+    const aggregate = {
+      cast: [
+        {
+          id: 1,
+          name: "Ana",
+          total_episode_count: 50,
+          roles: [{ character: "Clara", episode_count: 50 }],
+        },
+        {
+          id: 2,
+          name: "Beto",
+          total_episode_count: 5,
+          roles: [
+            { character: "Davi", episode_count: 1 },
+            { character: "Davi jovem", episode_count: 4 },
+          ],
+        },
+        {
+          id: 3,
+          name: "Cris",
+          total_episode_count: 20,
+          roles: [{ character: "", episode_count: 20 }],
+        },
+        { id: "quebrado" },
+      ],
+    };
+    const merged = mapCast({ cast: mergeSeriesCast(latest, aggregate) });
+    expect(merged.map((m) => [m.personId, m.character])).toEqual([
+      ["1", "Clara"],
+      ["3", null],
+      ["2", "Davi jovem"],
+    ]);
+  });
+
+  it("agregado inválido deixa só o elenco recente", () => {
+    expect(mergeSeriesCast([{ id: 1, name: "Ana" }], "x")).toHaveLength(1);
+  });
+});
+
+describe("fetchCast", () => {
+  it("série: créditos da série; com episódio, soma os convidados; episódio usa o elenco da temporada, com queda para o da série; 404 da série vira null", async () => {
+    const get = vi.fn(async (path: string) => {
+      if (path === "tv/1/credits")
+        return { cast: [{ id: 1, name: "Ana", character: "Clara" }] };
+      if (path === "tv/1/aggregate_credits")
+        return {
+          cast: [
+            {
+              id: 7,
+              name: "Antigo",
+              total_episode_count: 9,
+              roles: [{ character: "Velho", episode_count: 9 }],
+            },
+          ],
+        };
+      if (path === "tv/1/season/2/credits")
+        return { cast: [{ id: 5, name: "Da Temporada", character: "T2" }] };
+      if (path === "tv/1/season/2/episode/5/credits")
+        return { guest_stars: [{ id: 9, name: "Gil", character: "X" }] };
+      return null;
+    });
+    const provider = createTmdbProvider({ get });
+    const ref = { mediaType: "tv" as const, externalId: "1" };
+    expect((await provider.fetchCast(ref))?.map((m) => m.personId)).toEqual([
+      "1",
+      "7",
+    ]);
+    const withGuest = await provider.fetchCast(ref, {
+      seasonNumber: 2,
+      episodeNumber: 5,
+    });
+    // Episódio: só o elenco da temporada 2 + convidados (sem os de outras).
+    expect(withGuest?.map((m) => m.personId)).toEqual(["5", "9"]);
+    expect(withGuest?.map((m) => m.guest)).toEqual([false, true]);
+    const noEpisodeCredits = await provider.fetchCast(ref, {
+      seasonNumber: 9,
+      episodeNumber: 9,
+    });
+    // Sem créditos da temporada nem do episódio: o elenco recente da série.
+    expect(noEpisodeCredits?.map((m) => m.personId)).toEqual(["1"]);
+    expect(
+      await provider.fetchCast({ mediaType: "movie", externalId: "2" }),
     ).toBeNull();
   });
 });
