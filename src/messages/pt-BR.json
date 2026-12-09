@@ -308,6 +308,15 @@
     "markedMovie": "{title} marcado como assistido.",
     "emptyFilter": "Nada por aqui neste tipo",
     "seeMore": "Ver mais",
+    "sheet": {
+      "mark": "Marcar como assistido",
+      "marked": "Marcado como assistido",
+      "noOverview": "Sem sinopse.",
+      "openEpisode": "Abrir o episódio",
+      "openTitle": "Abrir o título",
+      "close": "Fechar",
+      "loadFailed": "Não foi possível carregar os detalhes."
+    },
     "emptyTitle": "Sua fila está vazia",
     "empty": "Adicione séries e filmes à biblioteca para ver o que vem a seguir.",
     "search": "Descobrir",

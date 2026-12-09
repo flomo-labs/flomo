@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
 import { QuickMark, type QuickMarkTarget } from "./quick-mark";
 
 export const FOLLOWING_KINDS = ["both", "tv", "movie"] as const;
@@ -38,6 +39,8 @@ export type FollowingLabels = {
   emptyFilter: string;
   markFailed: string;
   seeMore: string;
+  // Folha aberta ao tocar no cartão (#653).
+  sheet: FollowingSheetLabels;
 };
 
 // Itens por "página": 5 no celular (uma coluna) e 10 no desktop (duas colunas
@@ -82,6 +85,9 @@ export function FollowingList({
   // botão: a linha marcada troca pelo próximo item ou some.
   const [announcement, setAnnouncement] = useState("");
   const [held, setHeld] = useState<Held[]>([]);
+  // Item cuja folha está aberta: uma cópia, porque depois de marcar a linha sai
+  // da lista e a folha continua aberta.
+  const [sheetRow, setSheetRow] = useState<FollowingRow | null>(null);
 
   const release = (titleId: string) =>
     setHeld((current) => current.filter((h) => h.row.titleId !== titleId));
@@ -192,12 +198,16 @@ export function FollowingList({
                       </div>
                     }
                   >
-                    <Link
-                      href={row.href}
-                      className="truncate font-semibold hover:text-accent-text after:absolute after:inset-0 after:rounded-card"
+                    {/* O cartão inteiro (menos os controles com `z-10`) abre a
+                        folha do item (#653); a página do título fica nos links
+                        da folha. */}
+                    <button
+                      type="button"
+                      onClick={() => setSheetRow(row)}
+                      className="truncate text-left font-semibold outline-none hover:text-accent-text focus-visible:ring-3 focus-visible:ring-ring/50 after:absolute after:inset-0 after:rounded-card"
                     >
                       {row.title}
-                    </Link>
+                    </button>
                     {row.position ? (
                       <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                         {/* Por cima do link esticado do cartão (`z-10`):
@@ -234,6 +244,11 @@ export function FollowingList({
           })}
         </ul>
       )}
+      <FollowingSheet
+        row={sheetRow}
+        labels={labels.sheet}
+        onClose={() => setSheetRow(null)}
+      />
     </div>
   );
 }

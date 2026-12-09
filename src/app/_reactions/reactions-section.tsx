@@ -1,14 +1,22 @@
 import { getTranslations } from "next-intl/server";
-import { getCast } from "@/app/_catalog/gateway";
-import type { VoteCandidate } from "@/components/reactions/character-vote-list";
 import { Card } from "@/components/ui/card";
 import { REACTIONS, type Reaction } from "@/contracts/reaction";
-import { ReactionsPanel } from "./reactions-panel";
-import { getReactionState } from "./queries";
+import { loadReactionPanelData, type ReactionPanelSource } from "./panel-data";
+import { ReactionsPanel, type ReactionsPanelLabels } from "./reactions-panel";
 
-type ReactionTarget =
-  | { kind: "episode"; episodeId: string }
-  | { kind: "movie"; titleId: string };
+// Rótulos do painel, traduzidos no servidor (também usados pela folha dos
+// Seguintes).
+export async function getReactionsPanelLabels(): Promise<ReactionsPanelLabels> {
+  const t = await getTranslations("Reactions");
+  return {
+    reactionsTitle: t("title"),
+    reactions: Object.fromEntries(
+      REACTIONS.map((r) => [r, t(`reaction.${r}`)]),
+    ) as Record<Reaction, string>,
+    characterTitle: t("favoriteCharacter"),
+    failed: t("failed"),
+  };
+}
 
 // Reações e voto no personagem favorito, para quem entrou e já viu o item
 // (a regra também é conferida no servidor). Os personagens são o elenco fixo
@@ -20,35 +28,17 @@ export async function ReactionsSection({
   seasonNumber,
   episodeNumber,
 }: {
-  target: ReactionTarget;
+  target: ReactionPanelSource;
   titleId: string;
   // Só do episódio, para achar os convidados dele.
   seasonNumber?: number;
   episodeNumber?: number;
 }) {
-  const key =
-    target.kind === "episode"
-      ? `episodio:${target.episodeId}`
-      : `filme:${target.titleId}`;
-  const [state, castResult, t] = await Promise.all([
-    getReactionState(key),
-    getCast({ titleId, seasonNumber, episodeNumber }).catch(() => null),
-    getTranslations("Reactions"),
+  const [data, labels] = await Promise.all([
+    loadReactionPanelData(target, { titleId, seasonNumber, episodeNumber }),
+    getReactionsPanelLabels(),
   ]);
-  if (!state) return null;
-
-  const candidates: VoteCandidate[] = castResult?.ok
-    ? castResult.value.map((m) => ({
-        personId: m.personId,
-        name: m.name,
-        character: m.character,
-        profilePath: m.profilePath,
-      }))
-    : [];
-
-  const labels = Object.fromEntries(
-    REACTIONS.map((r) => [r, t(`reaction.${r}`)]),
-  ) as Record<Reaction, string>;
+  if (!data) return null;
 
   return (
     <Card padding="md" className="flex flex-col gap-4">
@@ -58,21 +48,12 @@ export async function ReactionsSection({
             ? { episodeId: target.episodeId }
             : { titleId: target.titleId }
         }
-        candidates={candidates}
-        initialReactions={state.mine.reactions}
-        initialVoteId={state.mine.vote?.personId ?? null}
-        initialReactionCounts={Object.fromEntries(
-          state.counts.reactions.map((r) => [r.reaction, r.count]),
-        )}
-        initialVoteCounts={Object.fromEntries(
-          state.counts.votes.map((v) => [v.personId, v.count]),
-        )}
-        labels={{
-          reactionsTitle: t("title"),
-          reactions: labels,
-          characterTitle: t("favoriteCharacter"),
-          failed: t("failed"),
-        }}
+        candidates={data.candidates}
+        initialReactions={data.reactions}
+        initialVoteId={data.voteId}
+        initialReactionCounts={data.reactionCounts}
+        initialVoteCounts={data.voteCounts}
+        labels={labels}
       />
     </Card>
   );

@@ -274,7 +274,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - `SeasonRatingChart` (desktop, abaixo dos links de temporada): gráfico de linha em SVG com a média de cada episódio da temporada (eixo de 0 a 5 estrelas); cada ponto é link para o episódio, o atual é maior; episódio sem nota quebra a linha; some com menos de dois episódios avaliados.
   - Registro de datas assistidas: diálogo no padrão dos outros (título, descrição, rodapé); aberto pelo botão Assistido, o rodapé traz "Voltar" para o diálogo anterior. Editar e apagar são `Button` `icon-sm` (círculos).
   - Sem lista de anterior/seguinte: a faixa (celular) e a lista (desktop) já navegam entre os episódios.
-  - Fora desta tela (issues próprias): reações e voto no personagem (#614/#615, encaixe em `EpisodeReactionsSlot`), bloco "A seguir" (a validar com usuários), "Hoje · Escolher outra data" antes de marcar e a folha do episódio nos Seguintes (#653)
+  - Fora desta tela (issues próprias): reações e voto no personagem (#614/#615, encaixe em `EpisodeReactionsSlot`), bloco "A seguir" (a validar com usuários), "Hoje · Escolher outra data" antes de marcar (a folha do episódio nos Seguintes, #653, está em `FollowingSheet`)
 
 ### `DiscoverFilterBar` (`catalog/`, #235)
 
@@ -345,6 +345,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** nota em meias estrelas
 - **Detalhes:** tamanhos `xs/sm/md/lg`; `sm` cinza (média), `lg` para sheet; radio group acessível
+
+### `FollowingSheet` (#653)
+
+- **Para quê:** folha aberta ao tocar no cartão de um episódio ou filme na lista Seguintes (`src/app/_library/following-sheet.tsx`)
+- **Detalhes:** `Dialog` (bottom sheet no celular) com o nome da série e `T:E · nome`, a sinopse (lida só ao abrir, `Skeleton` enquanto carrega) e o botão "Marcar como assistido" (`rounded-full`); depois de marcar mostra "Marcado como assistido" e o `ReactionsPanel` (#615). Links "Abrir o episódio" e "Abrir o título" (`TextLink`) e "Fechar". O botão de marcar do cartão (`QuickMark`) não muda: marca direto, sem abrir a folha. O título do cartão deixou de ser link e virou o botão esticado (`after:absolute after:inset-0`) que abre a folha; o estado da folha fica na lista, porque o cartão some depois de marcado.
 
 ### `ReactionChips`, `CharacterVoteList`, `ReactionsPanel` (#615)
 
