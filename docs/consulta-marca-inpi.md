@@ -68,7 +68,11 @@ Risco a acompanhar: o app de notas flomo atua na mesma categoria de software em 
 
 Falta checar variantes adicionais (ex.: `flomu`), a lista completa da WIPO e a busca por titular.
 
-## Decidir se registra e quando
+## Decisão (Renato, 2026-12-09)
+
+Seguir com o nome Flomo. Trocar o nome depois não é um problema para o projeto, então não há pressa em depositar a marca agora; o depósito pode ser reavaliado antes de investir em divulgação paga, de lançar os apps mobile ou se o app de notas flomo passar a atuar no Brasil.
+
+## Como decidir o depósito (referência)
 
 - **Sem conflito nas classes 9/42/41:** vale depositar antes de divulgar o produto (primeiro a depositar tem prioridade). O depósito é feito no sistema e-INPI, com cadastro e emissão de GRU.
 - **Conflito com marca em vigor nas mesmas classes:** avaliar convivência, outra grafia ou outro nome antes de investir em divulgação. Aqui vale consultar um agente de propriedade industrial.
