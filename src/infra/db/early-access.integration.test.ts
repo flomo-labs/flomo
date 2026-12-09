@@ -67,6 +67,17 @@ async function semFuncionalidadesDeFabrica(
   await tx.execute(sql`delete from early_access_audit`);
 }
 
+// Quem já está no programa (ex.: a conta real de quem usa o ambiente) e os
+// pedidos e usos de código existentes: os testes que contam membros ou
+// resgates partem de zero, dentro da transação (desfeita no fim).
+async function semMembros(
+  tx: Parameters<Parameters<typeof inRollback>[0]>[0],
+) {
+  await tx.execute(sql`delete from early_access_redemptions`);
+  await tx.execute(sql`delete from early_access_requests`);
+  await tx.execute(sql`delete from early_access_members`);
+}
+
 describe("acesso antecipado: papéis e decisão", () => {
   it("só quem tem papel admin é administrador; a pessoa comum lê só o próprio papel", () =>
     inRollback(async (tx) => {
@@ -408,6 +419,7 @@ async function resgatar(
 describe("acesso antecipado: resgate de código", () => {
   it("resgata, entra no programa, conta o uso e dá a mesma resposta para código ruim", () =>
     inRollback(async (tx) => {
+      await semMembros(tx);
       await limite(tx);
       const adm = await admin(tx);
       const um = await createUser(tx);
@@ -524,6 +536,7 @@ describe("acesso antecipado: ajustes da 0044", () => {
 describe("acesso antecipado: liberação por e-mail e ajustes", () => {
   it("só admin libera por e-mail; e-mail inexistente não faz nada nem avisa", () =>
     inRollback(async (tx) => {
+      await semMembros(tx);
       const adm = await admin(tx);
       const alvo = await createUser(tx);
       const comum = await createUser(tx);
