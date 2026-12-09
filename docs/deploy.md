@@ -407,11 +407,11 @@ Os demais templates do Supabase (convite, magic link etc.) seguem em inglês at�
 
 O Registro.br mostra a data de vencimento em **Meus domínios > flomo.com.br**. Registre-a abaixo e crie os lembretes no calendário (de preferência com alerta por e-mail também):
 
-| Item                                    | Valor                           |
-| --------------------------------------- | ------------------------------- |
-| Vencimento do domínio                   | _preencher a data (AAAA-MM-DD)_ |
-| Lembrete 1: 60 dias antes do vencimento | _preencher_                     |
-| Lembrete 2: 15 dias antes do vencimento | _preencher_                     |
+| Item                                    | Valor      |
+| --------------------------------------- | ---------- |
+| Vencimento do domínio                   | 2027-10-23 |
+| Lembrete 1: 60 dias antes do vencimento | 2027-08-24 |
+| Lembrete 2: 15 dias antes do vencimento | 2027-10-08 |
 
 - A cobrança de renovação vai para o e-mail de contato da conta do Registro.br: confirme que ele é lido e que o cartão ou o boleto está em dia. Prefira renovar por vários anos de uma vez.
 - Certificado HTTPS: a Vercel emite e renova sozinha enquanto o DNS apontar para ela (A e CNAME de G.1). Só precisa de ação se o DNS for alterado: depois de qualquer mudança em G.1, confira em **Vercel > Settings > Domains** que `www.flomo.com.br` está **Valid Configuration** e abra o site pelo navegador.
