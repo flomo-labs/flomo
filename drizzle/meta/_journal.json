@@ -379,6 +379,13 @@
       "when": 1796769591726,
       "tag": "0053_reacoes_voto_personagem",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796847616249,
+      "tag": "0054_atividade_privacidade",
+      "breakpoints": true
     }
   ]
 }

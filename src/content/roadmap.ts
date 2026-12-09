@@ -44,6 +44,13 @@ export const roadmap: readonly RoadmapItem[] = [
     status: "in-progress",
   },
   {
+    id: "atividade-amigos",
+    title: "Atividade dos amigos",
+    description:
+      "Veja o que as pessoas que você segue estão assistindo, com controle do que você compartilha.",
+    status: "planned",
+  },
+  {
     id: "wrapped",
     title: "Resumo do ano",
     description: "Um retrospecto do que você assistiu e avaliou em cada ano.",
