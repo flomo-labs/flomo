@@ -43,13 +43,13 @@ export async function loadFollowingSheetDetails(
   if (!parsed.success || !user) return null;
   const today = todayIn(CATALOG_COUNTRY, new Date());
   // Estado do usuário no título: `watched` e `rating` do episódio ou filme.
+  // Sem conseguir ler o estado (erro passageiro) devolve `null`: a folha mantém
+  // o que já mostrava em vez de fingir que o item não foi visto.
   const userState = async (titleId: string, episodeId: string | null) => {
     const library = await getLibraryState(titleId);
-    const item =
-      library.kind === "ok"
-        ? library.state.watched.find((w) => w.episodeId === episodeId)
-        : undefined;
     const ratings = await getUserRatings(titleId);
+    if (library.kind !== "ok" || !ratings) return null;
+    const item = library.state.watched.find((w) => w.episodeId === episodeId);
     return {
       watched: item
         ? {
@@ -68,22 +68,26 @@ export async function loadFollowingSheetDetails(
   if ("episodeId" in parsed.data) {
     const result = await loadEpisode(user, parsed.data.episodeId);
     if (result.status !== "ok") return null;
+    const state = await userState(result.view.title.id, parsed.data.episodeId);
+    if (!state) return null;
     return {
       name: result.view.name,
       overview: result.view.overview,
       stillPath: result.view.stillPath,
-      ...(await userState(result.view.title.id, parsed.data.episodeId)),
+      ...state,
       today,
       releaseDate: result.view.airDate,
     };
   }
   const title = await getTitle(parsed.data.titleId);
   if (!title.ok) return null;
+  const state = await userState(parsed.data.titleId, null);
+  if (!state) return null;
   return {
     name: title.value.title,
     overview: title.value.overview,
     stillPath: null,
-    ...(await userState(parsed.data.titleId, null)),
+    ...state,
     today,
     releaseDate: title.value.releaseDate,
   };
