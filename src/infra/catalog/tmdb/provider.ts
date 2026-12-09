@@ -1037,26 +1037,35 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
       );
       if (show === null) return null;
       if (ref.mediaType !== "tv") return mapCast(show);
-      // Série: soma o elenco de todas as temporadas ao da mais recente. Se o
-      // agregado falhar, fica só o da temporada recente.
-      const aggregate = await client
-        .get(`tv/${ref.externalId}/aggregate_credits`)
-        .catch(() => null);
       const credits = parse(creditsSchema, show, "credits");
-      const regulars = {
-        cast: mergeSeriesCast(credits.cast, aggregate),
-        guest_stars: [],
-      };
-      if (!episode) return mapCast(regulars);
+      if (!episode) {
+        // Página da série: o elenco de todas as temporadas, o da mais recente
+        // na frente. Se o agregado falhar, fica só o da temporada recente.
+        const aggregate = await client
+          .get(`tv/${ref.externalId}/aggregate_credits`)
+          .catch(() => null);
+        return mapCast({
+          cast: mergeSeriesCast(credits.cast, aggregate),
+          guest_stars: [],
+        });
+      }
+      // Episódio: só o elenco da temporada dele (e os convidados do episódio).
+      // Sem créditos da temporada, cai no elenco recente da série.
+      const season = await client.get(
+        `tv/${ref.externalId}/season/${episode.seasonNumber}/credits`,
+      );
+      const regulars = season
+        ? parse(creditsSchema, season, "credits").cast
+        : credits.cast;
       const guests = await client.get(
         `tv/${ref.externalId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}/credits`,
       );
       // Episódio sem créditos no TMDB (comum em episódio novo): fica o elenco
-      // fixo da série, sem convidados.
-      if (guests === null) return mapCast(regulars);
-      // O elenco fixo vem da série; do episódio entram só os convidados.
-      const { guest_stars } = parse(creditsSchema, guests, "credits");
-      return mapCast({ cast: regulars.cast, guest_stars });
+      // da temporada, sem convidados.
+      const { guest_stars } = guests
+        ? parse(creditsSchema, guests, "credits")
+        : { guest_stars: [] };
+      return mapCast({ cast: regulars, guest_stars });
     },
   };
 }
