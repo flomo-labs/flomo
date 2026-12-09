@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadReactionPanel } from "@/app/_reactions/panel-actions";
 import type { ReactionPanelData } from "@/app/_reactions/panel-data";
 import {
@@ -92,9 +92,14 @@ function SheetBody({
 
   // Lê o estado do item: na abertura e depois de cada mudança feita aqui
   // (marcar, desmarcar, data, nota), já que a folha não é parte da página.
+  // Respostas fora de ordem (marcar e logo avaliar) não valem: só a última
+  // leitura iniciada atualiza a tela.
+  const latestRefresh = useRef(0);
   function refresh() {
+    const id = ++latestRefresh.current;
     return loadFollowingSheetDetails(target)
       .then((result) => {
+        if (id !== latestRefresh.current) return;
         setDetails((current) => result ?? current);
         // Desmarcado: o servidor apagou as reações; a próxima marcação relê.
         if (result && !result.watched) {
@@ -131,6 +136,15 @@ function SheetBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWatched]);
 
+  // "No dia em que foi ao ar/do lançamento" só aparece com a data no catálogo.
+  const watchLabels = {
+    ...(row.mark.kind === "episode" ? labels.watchEpisode : labels.watchMovie),
+    airDate: details?.releaseDate
+      ? (row.mark.kind === "episode" ? labels.watchEpisode : labels.watchMovie)
+          .airDate
+      : undefined,
+  };
+
   if (sub && details && watched) {
     return (
       <FollowingSheetSubview
@@ -142,9 +156,7 @@ function SheetBody({
         watched={watched}
         today={details.today}
         releaseDate={details.releaseDate}
-        labels={
-          row.mark.kind === "episode" ? labels.watchEpisode : labels.watchMovie
-        }
+        labels={watchLabels}
         onLeave={() => setSub(null)}
         onChanged={() => void refresh()}
       />
@@ -200,11 +212,7 @@ function SheetBody({
                   : row.mark.titleId
               }
               watched={watched}
-              labels={
-                row.mark.kind === "episode"
-                  ? labels.watchEpisode
-                  : labels.watchMovie
-              }
+              labels={watchLabels}
               onOpen={setSub}
               onChanged={() => void refresh()}
             />
