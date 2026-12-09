@@ -1,9 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import {
-  getMyRatings,
-  getTitleRatingSummary,
-} from "@/domain/rating/rate";
+import { getMyRatings, getTitleRatingSummary } from "@/domain/rating/rate";
 import type { UserRating } from "@/domain/rating/ports";
 import type { TitleRatingSummary } from "@/domain/rating/summary";
 import { getDb, withUser } from "@/infra/db/client";
@@ -18,9 +15,13 @@ export const getUserRatings = cache(
     if (!user) return null;
     try {
       const result = await withUser(user.claims, (tx) =>
-        getMyRatings({ ratings: createRatingRepository(tx) }, { id: user.id }, {
-          titleId,
-        }),
+        getMyRatings(
+          { ratings: createRatingRepository(tx) },
+          { id: user.id },
+          {
+            titleId,
+          },
+        ),
       );
       return result.ok ? result.value : null;
     } catch (error) {

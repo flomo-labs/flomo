@@ -2,8 +2,13 @@
 
 import { z } from "zod";
 import { getCurrentUser } from "../_auth/session";
+import { CATALOG_COUNTRY } from "@/domain/catalog/types";
+import { todayIn } from "@/domain/library/watch-date";
+import { watchDateLabel } from "@/lib/watch-date-label";
 import { getTitle } from "../_catalog/gateway";
+import { getUserRatings } from "../_ratings/state";
 import { loadEpisode } from "../_episode/queries";
+import { getLibraryState } from "./state";
 
 const inputSchema = z.union([
   z.object({ episodeId: z.uuid() }),
@@ -15,6 +20,16 @@ export type FollowingSheetDetails = {
   overview: string | null;
   // Frame do episódio (caminho do TMDB); nulo em filme ou sem imagem.
   stillPath: string | null;
+  // Estado do usuário no item, o mesmo da tela do episódio: o registro de
+  // quando viu (nulo = não visto), a nota e o que o `WatchControl` precisa.
+  watched: {
+    eventId: string;
+    dateLabel: string;
+    records: { eventId: string; dateLabel: string }[];
+  } | null;
+  rating: number | null;
+  today: string;
+  releaseDate: string | null;
 };
 
 // Nome e sinopse do episódio ou filme, lidos só quando a folha abre (a lista
@@ -26,22 +41,50 @@ export async function loadFollowingSheetDetails(
   const parsed = inputSchema.safeParse(input);
   const user = await getCurrentUser();
   if (!parsed.success || !user) return null;
+  const today = todayIn(CATALOG_COUNTRY, new Date());
+  // Estado do usuário no título: `watched` e `rating` do episódio ou filme.
+  const userState = async (titleId: string, episodeId: string | null) => {
+    const library = await getLibraryState(titleId);
+    const item =
+      library.kind === "ok"
+        ? library.state.watched.find((w) => w.episodeId === episodeId)
+        : undefined;
+    const ratings = await getUserRatings(titleId);
+    return {
+      watched: item
+        ? {
+            eventId: item.eventId,
+            dateLabel: watchDateLabel(item.watchedAt, item.precision),
+            records: item.records.map((r) => ({
+              eventId: r.eventId,
+              dateLabel: watchDateLabel(r.watchedAt, r.precision),
+            })),
+          }
+        : null,
+      rating:
+        ratings?.find((r) => r.episodeId === episodeId)?.halfStars ?? null,
+    };
+  };
   if ("episodeId" in parsed.data) {
     const result = await loadEpisode(user, parsed.data.episodeId);
-    return result.status === "ok"
-      ? {
-          name: result.view.name,
-          overview: result.view.overview,
-          stillPath: result.view.stillPath,
-        }
-      : null;
+    if (result.status !== "ok") return null;
+    return {
+      name: result.view.name,
+      overview: result.view.overview,
+      stillPath: result.view.stillPath,
+      ...(await userState(result.view.title.id, parsed.data.episodeId)),
+      today,
+      releaseDate: result.view.airDate,
+    };
   }
   const title = await getTitle(parsed.data.titleId);
-  return title.ok
-    ? {
-        name: title.value.title,
-        overview: title.value.overview,
-        stillPath: null,
-      }
-    : null;
+  if (!title.ok) return null;
+  return {
+    name: title.value.title,
+    overview: title.value.overview,
+    stillPath: null,
+    ...(await userState(parsed.data.titleId, null)),
+    today,
+    releaseDate: title.value.releaseDate,
+  };
 }

@@ -161,10 +161,8 @@ export function FollowingList({
                 className={cn(
                   "group/card relative min-w-0 rounded-card",
                   index > mobileEnd && "max-md:hidden",
-                  mobilePreview &&
-                    "max-md:pointer-events-none",
-                  desktopPreview &&
-                    "md:pointer-events-none",
+                  mobilePreview && "max-md:pointer-events-none",
+                  desktopPreview && "md:pointer-events-none",
                 )}
               >
                 <div

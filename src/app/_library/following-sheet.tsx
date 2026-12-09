@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { loadReactionPanel } from "@/app/_reactions/panel-actions";
 import type { ReactionPanelData } from "@/app/_reactions/panel-data";
 import {
@@ -20,7 +20,11 @@ import {
 } from "@/components/ui/dialog";
 import { EpisodeStillBackdrop } from "@/components/episode/episode-still-backdrop";
 import { Skeleton } from "@/components/ui/skeleton";
-import { markEpisode, markMovie } from "./actions";
+import {
+  RatingControl,
+  type RatingControlLabels,
+} from "@/app/_ratings/rating-control";
+import { WatchControl, type WatchControlLabels } from "./watch-control";
 import type { FollowingRow } from "./following-list";
 import {
   loadFollowingSheetDetails,
@@ -28,13 +32,15 @@ import {
 } from "./following-sheet-actions";
 
 export type FollowingSheetLabels = {
-  mark: string;
-  marked: string;
+  // Textos do botão de marcar (com datas e desmarcar) e da nota, os mesmos da
+  // tela do episódio; filme e episódio têm frases diferentes.
+  watchEpisode: WatchControlLabels;
+  watchMovie: WatchControlLabels;
+  rating: RatingControlLabels;
   noOverview: string;
   openEpisode: string;
   openTitle: string;
   close: string;
-  markFailed: string;
   loadFailed: string;
   reactions: ReactionsPanelLabels;
 };
@@ -56,7 +62,7 @@ export function FollowingSheet({
 }) {
   return (
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-md">
+      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-lg">
         {/* Remonta por item: nada do item anterior sobra ao abrir outro. */}
         {row ? <SheetBody key={row.titleId} row={row} labels={labels} /> : null}
       </DialogContent>
@@ -73,52 +79,50 @@ function SheetBody({
 }) {
   const [details, setDetails] = useState<FollowingSheetDetails | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [marked, setMarked] = useState(false);
   const [panel, setPanel] = useState<ReactionPanelData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
 
   const target =
     row.mark.kind === "episode"
       ? { episodeId: row.mark.episodeId }
       : { titleId: row.mark.titleId };
 
-  useEffect(() => {
-    let cancelled = false;
-    loadFollowingSheetDetails(target)
+  // Lê o estado do item: na abertura e depois de cada mudança feita aqui
+  // (marcar, desmarcar, data, nota), já que a folha não é parte da página.
+  function refresh() {
+    return loadFollowingSheetDetails(target)
       .then((result) => {
-        if (!cancelled) setDetails(result);
+        setDetails((current) => result ?? current);
+        // Desmarcado: o servidor apagou as reações; a próxima marcação relê.
+        if (result && !result.watched) setPanel(null);
       })
       .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoaded(true);
-      });
-    return () => {
-      cancelled = true;
-    };
+      .finally(() => setLoaded(true));
+  }
+
+  useEffect(() => {
+    void refresh();
     // `target` vem de `row`, que não muda enquanto a folha está aberta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function mark() {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const result =
-          row.mark.kind === "episode"
-            ? await markEpisode({ episodeId: row.mark.episodeId })
-            : await markMovie({ titleId: row.mark.titleId });
-        if (!result.ok) {
-          setError(result.error.message || labels.markFailed);
-          return;
-        }
-        setMarked(true);
-        setPanel(await loadReactionPanel(target).catch(() => null));
-      } catch {
-        setError(labels.markFailed);
-      }
-    });
-  }
+  // Reações e voto só existem com o item visto: aparecem ao marcar e somem ao
+  // desmarcar (o servidor apaga as reações junto).
+  const watched = details?.watched ?? null;
+  const isWatched = watched !== null;
+  useEffect(() => {
+    if (!isWatched) return;
+    let cancelled = false;
+    loadReactionPanel(target)
+      .then((data) => {
+        if (!cancelled) setPanel(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Só quando o item passa de não visto para visto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWatched]);
 
   return (
     <>
@@ -156,12 +160,40 @@ function SheetBody({
               : labels.loadFailed}
           </p>
         )}
-        {marked ? (
+        {details ? (
           <>
-            <p role="status" className="text-sm font-medium text-accent-text">
-              {labels.marked}
-            </p>
-            {panel ? (
+            {/* Os mesmos controles da tela do episódio: o botão de marcar (que
+                depois de visto abre desmarcar, ver de novo e as datas) e a
+                nota. */}
+            <WatchControl
+              layout="page"
+              kind={row.mark.kind}
+              targetId={
+                row.mark.kind === "episode"
+                  ? row.mark.episodeId
+                  : row.mark.titleId
+              }
+              watched={watched ?? undefined}
+              today={details.today}
+              releaseDate={details.releaseDate}
+              labels={
+                row.mark.kind === "episode"
+                  ? labels.watchEpisode
+                  : labels.watchMovie
+              }
+              onChanged={() => void refresh()}
+            />
+            {isWatched ? (
+              <RatingControl
+                layout="page"
+                target={target}
+                value={details.rating}
+                canRate
+                labels={labels.rating}
+                onChanged={() => void refresh()}
+              />
+            ) : null}
+            {isWatched && panel ? (
               <ReactionsPanel
                 target={target}
                 candidates={panel.candidates}
@@ -173,20 +205,6 @@ function SheetBody({
               />
             ) : null}
           </>
-        ) : (
-          <Button
-            type="button"
-            className="rounded-full"
-            disabled={pending}
-            onClick={mark}
-          >
-            {labels.mark}
-          </Button>
-        )}
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
         ) : null}
       </div>
       {/* Rodapé só com botões em pílula: contorno, e um único rosa (a ação
