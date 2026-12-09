@@ -28,7 +28,7 @@ Hoje a biblioteca e o histórico de uma pessoa não aparecem para ninguém. Esta
 - Ligado por padrão para contas de maiores de idade, com **aviso ativo** no lançamento (banner e e-mail) e um lugar claro em Configurações para desligar.
 - Interruptores separados: compartilhar o que assisti, notas, curtidas, comentários. Aplicados na leitura, então desligar vale também para o que já foi registrado.
 - Menores de 18: padrão desligado (ver Idade).
-- Comentários e curtidas já são visíveis a quem pode ler o perfil; não há exposição nova nesses dois.
+- Comentários já são visíveis a quem pode ler o perfil; não há exposição nova. **Curtidas são exposição nova:** a regra atual (#396) mostra só a contagem, sem lista de quem curtiu. Mostrar "fulano curtiu" a quem o segue muda essa regra, que será atualizada em `docs/regras-de-negocio.md`, e a curtida tem interruptor próprio.
 - Isto é uma análise técnica, não parecer jurídico: validar com quem entenda de direito digital antes de abrir ao público.
 
 ### Idade (ECA Digital)
@@ -49,7 +49,7 @@ Leitura calculada (pull), sem outbox nem `pg_cron`:
 
 ## Proposta de primeira entrega (a confirmar)
 
-**Ações no drawer:** assistiu (episódio ou filme, agrupando maratonas da mesma série em até 6 h), nota dada, comentário em título público. Curtida fica para depois (ruído alto, pouco valor).
+**Ações no drawer:** assistiu (episódio ou filme, agrupando maratonas da mesma série em até 6 h), nota dada, comentário em título público e curtida em comentário (agrupada: "curtiu 4 comentários"; mostra o comentário e o autor só se a pessoa puder lê-lo).
 
 **Prateleiras:** "Assistidos pelos seus amigos", "Em alta entre seus amigos" (30 dias), "Bem avaliados por quem você segue".
 
