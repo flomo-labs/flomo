@@ -393,6 +393,13 @@
       "when": 1796852002369,
       "tag": "0055_atividade_amigos_funcao",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796856811364,
+      "tag": "0056_atividade_amigos_prateleiras",
+      "breakpoints": true
     }
   ]
 }
