@@ -32,3 +32,16 @@ export const activityPrivacySchema = z.object({
 export type ActivityPrivacy = z.infer<typeof activityPrivacySchema>;
 
 export type EffectiveSharing = Record<ActivityShareKey, boolean>;
+
+// Ações da tela: a data de nascimento (vazia = apagar) e um interruptor por
+// vez, salvo na hora em que a pessoa o muda.
+export const saveBirthDateInputSchema = z.object({
+  birthDate: z.union([isoDate, z.literal("")]).transform((v) => v || null),
+});
+export type SaveBirthDateInput = z.input<typeof saveBirthDateInputSchema>;
+
+export const setActivityShareInputSchema = z.object({
+  key: z.enum(ACTIVITY_SHARE_KEYS),
+  value: z.boolean(),
+});
+export type SetActivityShareInput = z.input<typeof setActivityShareInputSchema>;
