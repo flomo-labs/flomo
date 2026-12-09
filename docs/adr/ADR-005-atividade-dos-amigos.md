@@ -49,7 +49,7 @@ Leitura calculada (pull), sem outbox nem `pg_cron`:
 
 ## Proposta de primeira entrega (a confirmar)
 
-**Ações no drawer:** assistiu (episódio ou filme, agrupando maratonas da mesma série em até 6 h), nota dada, comentário em título público e curtida em comentário (agrupada: "curtiu 4 comentários"; mostra o comentário e o autor só se a pessoa puder lê-lo).
+**Ações no drawer:** assistiu (episódio ou filme, agrupando maratonas da mesma série em até 6 h, com a nota junto quando o evento é de um item; nota sozinha, sem registro ao vivo, não é evento, porque a tabela de notas não distingue importação), comentário em título público e curtida em comentário (agrupada: "curtiu 4 comentários"; mostra o comentário e o autor só se a pessoa puder lê-lo).
 
 **Prateleiras:** "Assistidos pelos seus amigos", "Em alta entre seus amigos" (30 dias), "Bem avaliados por quem você segue".
 
