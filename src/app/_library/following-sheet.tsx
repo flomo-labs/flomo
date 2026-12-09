@@ -189,6 +189,8 @@ function SheetBody({
             {error}
           </p>
         ) : null}
+      </div>
+      <DialogFooter className="items-center p-4 pt-0 sm:justify-between">
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {row.episodeHref ? (
             <Link href={row.episodeHref} className={textLinkVariants()}>
@@ -199,8 +201,6 @@ function SheetBody({
             {labels.openTitle}
           </Link>
         </p>
-      </div>
-      <DialogFooter className="p-4 pt-0">
         <DialogClose
           render={
             <Button type="button" variant="outline" className="rounded-full" />
