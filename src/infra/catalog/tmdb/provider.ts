@@ -989,7 +989,9 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
       const guests = await client.get(
         `tv/${ref.externalId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}/credits`,
       );
-      if (guests === null) return null;
+      // Episódio sem créditos no TMDB (comum em episódio novo): fica o elenco
+      // fixo da série, sem convidados.
+      if (guests === null) return mapCast(show);
       // O elenco fixo vem da série; do episódio entram só os convidados.
       const { cast } = parse(creditsSchema, show, "credits");
       const { guest_stars } = parse(creditsSchema, guests, "credits");

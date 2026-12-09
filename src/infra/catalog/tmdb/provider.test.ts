@@ -764,7 +764,7 @@ describe("mapCast", () => {
 });
 
 describe("fetchCast", () => {
-  it("série: créditos da série; com episódio, soma os convidados; 404 vira null", async () => {
+  it("série: créditos da série; com episódio, soma os convidados; sem créditos do episódio fica o elenco da série; 404 da série vira null", async () => {
     const get = vi.fn(async (path: string) => {
       if (path === "tv/1/credits")
         return { cast: [{ id: 1, name: "Ana", character: "Clara" }] };
@@ -780,9 +780,11 @@ describe("fetchCast", () => {
       episodeNumber: 5,
     });
     expect(withGuest?.map((m) => m.guest)).toEqual([false, true]);
-    expect(
-      await provider.fetchCast(ref, { seasonNumber: 9, episodeNumber: 9 }),
-    ).toBeNull();
+    const noEpisodeCredits = await provider.fetchCast(ref, {
+      seasonNumber: 9,
+      episodeNumber: 9,
+    });
+    expect(noEpisodeCredits?.map((m) => m.guest)).toEqual([false]);
     expect(
       await provider.fetchCast({ mediaType: "movie", externalId: "2" }),
     ).toBeNull();

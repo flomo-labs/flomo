@@ -66,7 +66,7 @@ async function resolveTarget(
 
 // Quantas reações quiser por item; exige o item visto.
 export async function addReaction(
-  deps: ReactionDeps,
+  deps: Omit<ReactionDeps, "findCast">,
   user: AuthenticatedUser,
   input: unknown,
 ): Promise<Result<Record<string, never>, ReactionErrorCode>> {
@@ -80,7 +80,7 @@ export async function addReaction(
 
 // Tirar vale sempre (também com o item desmarcado) e não falha se não existe.
 export async function removeReaction(
-  deps: ReactionDeps,
+  deps: Omit<ReactionDeps, "findCast">,
   user: AuthenticatedUser,
   input: unknown,
 ): Promise<Result<Record<string, never>, ReactionErrorCode>> {
@@ -106,17 +106,37 @@ export async function voteCharacter(
   if (!parsed.success) return fail("INVALID_INPUT", "Dados inválidos.");
   const target = await resolveTarget(deps, user.id, parsed.data, true);
   if (!target.ok) return target;
-  const { personId, personName, character } = parsed.data;
-  await deps.reactions.upsertVote(user.id, target.value, {
-    personId,
-    personName,
-    character,
+  // O voto só vale para quem está no elenco do item, e nome e personagem vêm
+  // da cópia do servidor: o cliente não escolhe o texto que os outros veem.
+  const episode =
+    target.value.episodeId !== null
+      ? await deps.library.findEpisode(target.value.episodeId)
+      : null;
+  const cast = await deps.findCast({
+    titleId: target.value.titleId,
+    ...(episode
+      ? {
+          seasonNumber: episode.seasonNumber,
+          episodeNumber: episode.episodeNumber,
+        }
+      : {}),
   });
+  if (!cast) {
+    return fail(
+      "INVALID_INPUT",
+      "Não foi possível conferir o elenco agora. Tente de novo.",
+    );
+  }
+  const member = cast.find((m) => m.personId === parsed.data.personId);
+  if (!member) {
+    return fail("INVALID_INPUT", "Essa pessoa não está no elenco do item.");
+  }
+  await deps.reactions.upsertVote(user.id, target.value, member);
   return ok({});
 }
 
 export async function removeVote(
-  deps: ReactionDeps,
+  deps: Omit<ReactionDeps, "findCast">,
   user: AuthenticatedUser,
   input: unknown,
 ): Promise<Result<Record<string, never>, ReactionErrorCode>> {
@@ -130,7 +150,7 @@ export async function removeVote(
 
 // O que o usuário marcou no item, para a tela mostrar o estado.
 export async function getMyReactions(
-  deps: ReactionDeps,
+  deps: Omit<ReactionDeps, "findCast">,
   user: AuthenticatedUser,
   input: unknown,
 ): Promise<Result<MyReactions, ReactionErrorCode>> {
@@ -144,7 +164,7 @@ export async function getMyReactions(
 // Contagens de todos os usuários no item, para quem entrou. Não identifica
 // ninguém.
 export async function getReactionCounts(
-  deps: ReactionDeps,
+  deps: Omit<ReactionDeps, "findCast">,
   input: unknown,
 ): Promise<Result<ReactionCounts, ReactionErrorCode>> {
   const parsed = reactionTargetSchema.safeParse(input);

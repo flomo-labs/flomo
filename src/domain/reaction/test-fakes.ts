@@ -10,12 +10,19 @@ import type {
   ReactionTarget,
 } from "./ports";
 
+export const DEFAULT_CAST: CharacterVote[] = [
+  { personId: "100", personName: "Ana Lima", character: "Clara" },
+  { personId: "200", personName: "Beto Reis", character: null },
+];
+
 // Reações em memória para os testes de domínio (sem banco), sobre a biblioteca
 // em memória. Imita o que o banco garante: uma linha por reação e um voto por
 // usuário e item.
 export function createFakeReactions(catalog: {
   titles?: Record<string, MediaType>;
   episodes?: FakeEpisode[];
+  // Elenco devolvido para qualquer item (nulo: catálogo fora do ar).
+  cast?: CharacterVote[] | null;
 }) {
   const library = createFakeLibrary(catalog);
   type Row = { userId: string; key: string; reaction: Reaction };
@@ -91,6 +98,11 @@ export function createFakeReactions(catalog: {
     },
   };
 
-  const deps: ReactionDeps = { reactions: repo, library: library.deps.library };
+  const cast = catalog.cast === undefined ? DEFAULT_CAST : catalog.cast;
+  const deps: ReactionDeps = {
+    reactions: repo,
+    library: library.deps.library,
+    findCast: async () => cast,
+  };
   return { deps, library, reactions, votes };
 }

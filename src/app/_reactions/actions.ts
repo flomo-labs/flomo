@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getCast } from "@/app/_catalog/gateway";
 import { fail, type Result } from "@/domain/result";
 import {
   addReaction,
@@ -9,6 +10,7 @@ import {
   voteCharacter,
   type ReactionErrorCode,
 } from "@/domain/reaction/item-reactions";
+import type { ReactionDeps } from "@/domain/reaction/ports";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createReactionRepository } from "@/infra/db/reaction-repository";
@@ -28,6 +30,7 @@ type UseCase = (
   deps: {
     reactions: ReturnType<typeof createReactionRepository>;
     library: ReturnType<typeof createLibraryRepository>;
+    findCast: ReactionDeps["findCast"];
   },
   user: { id: string },
   input: unknown,
@@ -46,6 +49,16 @@ async function run(
       {
         reactions: createReactionRepository(tx),
         library: createLibraryRepository(tx),
+        findCast: async (scope) => {
+          const cast = await getCast(scope).catch(() => null);
+          return cast?.ok
+            ? cast.value.map((m) => ({
+                personId: m.personId,
+                personName: m.name,
+                character: m.character,
+              }))
+            : null;
+        },
       },
       { id: user.id },
       input,
