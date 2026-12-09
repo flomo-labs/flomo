@@ -62,7 +62,7 @@ export function FollowingSheet({
 }) {
   return (
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-md">
+      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-lg">
         {/* Remonta por item: nada do item anterior sobra ao abrir outro. */}
         {row ? <SheetBody key={row.titleId} row={row} labels={labels} /> : null}
       </DialogContent>
