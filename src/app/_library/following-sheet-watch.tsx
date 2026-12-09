@@ -100,7 +100,7 @@ export function SheetWatchControl({
                   variant="outline"
                   aria-label={labels.history}
                   title={labels.history}
-                  className="size-14 shrink-0 rounded-full"
+                  className="size-14! shrink-0 rounded-full p-0"
                 />
               }
             >
