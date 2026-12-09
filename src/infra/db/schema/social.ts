@@ -154,6 +154,8 @@ export const comments = pgTable(
       t.createdAt.desc().nullsFirst(),
       t.id.desc().nullsFirst(),
     ),
+    // Atividade dos amigos (#720): comentários recentes de uma pessoa.
+    index("comments_user_created_idx").on(t.userId, t.createdAt.desc()),
     // "Meus comentários deste título", mais recente primeiro.
     index("comments_user_title_created_idx").on(
       t.userId,
@@ -203,6 +205,8 @@ export const commentLikes = pgTable(
     primaryKey({ columns: [t.commentId, t.userId] }),
     // Apagar o perfil apaga as curtidas dele em cascata.
     index("comment_likes_user_idx").on(t.userId),
+    // Atividade dos amigos (#720): curtidas recentes de uma pessoa.
+    index("comment_likes_user_created_idx").on(t.userId, t.createdAt.desc()),
     pgPolicy("comment_likes_select_own", {
       for: "select",
       to: authenticatedRole,
