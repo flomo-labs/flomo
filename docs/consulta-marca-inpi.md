@@ -36,6 +36,30 @@ Para a consulta, olhe as quatro. Para um eventual depósito, o mínimo provável
 6. Opcional: consulta na base global da WIPO (Global Brand Database) para ver titulares internacionais.
 7. Registre o resultado na issue #157 (tabela com o que achou, mesmo se "nada encontrado") e a decisão.
 
+## Resultado da consulta no INPI (2026-12-09)
+
+Busca pública anônima (pePI, "Marca", tipo radical, sem filtro de classe), base atualizada até 2026-12-08, feita pelo Renato com apoio do Claude.
+
+| Termo | Resultado |
+| --- | --- |
+| `flomo` | 11 processos, nenhum nas classes 9, 42, 41 ou 38 |
+| `flommo` | nenhum resultado |
+| `phlomo` | nenhum resultado |
+
+Processos de `flomo`:
+
+| Processo | Marca | Situação | Titular | Classe |
+| --- | --- | --- | --- | --- |
+| 816174032 | FLOMO | Registro em vigor | Flomo Plastics Industrial Co., Ltd. | 16 |
+| 815521901, 816304858 | FLOMO | Arquivado | empresas brasileiras (1990, 1991) | 16 |
+| 816174040, 816174059, 816742456 | FLOMO / FLOMO WORLD | Extinto | Flomo Plastics Industrial Co., Ltd. | 28, 25, 40 |
+| 823555062, 906553164 | FLOMODIPINA, CIFLOMON | Arquivado | indústrias farmacêuticas | 5 |
+| 825804868 | FLOMOATHER SUPER SOL SUPERMERCADO | Arquivado | comércio de alimentos | 35 |
+| 913022144 | FLOMO Lambrusco e Guaraná | Indeferido | Life Gourmet Com. Impor. Export Ltda - ME | 33 |
+| 921362587 | Donna Flô Moda Feminina | Indeferido | pessoa física | 35 |
+
+Leitura preliminar: o único registro em vigor é de outro ramo (classe 16, 1991). Nada para software, SaaS ou entretenimento, e o app de notas flomo não aparece com registro no Brasil. Isso não garante que a marca será registrada: o INPI faz nova busca e exame técnico no pedido. Falta checar variantes adicionais (ex.: `flomu`), lojas de apps, WIPO e a busca por titular.
+
 ## Decidir se registra e quando
 
 - **Sem conflito nas classes 9/42/41:** vale depositar antes de divulgar o produto (primeiro a depositar tem prioridade). O depósito é feito no sistema e-INPI, com cadastro e emissão de GRU.
