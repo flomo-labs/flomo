@@ -123,11 +123,11 @@ function SheetBody({
   return (
     <>
       {/* Cabeçalho como o da tela de episódio: o frame ao fundo, com o véu na
-          cor da superfície, e o texto por cima (o "x" do `DialogHeader` fica
-          na linha do título). Filme e episódio sem frame ficam sem imagem. */}
+          cor da superfície, e o texto por cima (o "x" fica sempre no canto superior direito da folha: o
+          `DialogHeader` não o desenha aqui). Filme e episódio sem frame ficam sem imagem. */}
       <div className="relative flex min-h-40 flex-col justify-end overflow-hidden p-4 pt-12">
         <EpisodeStillBackdrop path={details?.stillPath ?? null} />
-        <DialogHeader className="relative">
+        <DialogHeader className="relative" showCloseButton={false}>
           <DialogTitle className="text-page-title">
             {row.position ?? row.title}
           </DialogTitle>
@@ -190,33 +190,42 @@ function SheetBody({
         ) : null}
       </div>
       {/* Rodapé só com botões em pílula: contorno, e um único rosa (a ação
-          principal: o episódio, ou o título no filme). As margens negativas do
-          `DialogFooter` são zeradas porque o conteúdo não tem padding. */}
-      <DialogFooter className="mx-0! mb-0! flex-wrap items-center gap-2 p-3! sm:justify-end">
-        <DialogClose
-          render={
-            <Button type="button" variant="outline" className="rounded-full" />
-          }
-        >
-          {labels.close}
-        </DialogClose>
-        <Button
-          variant={row.episodeHref ? "outline" : "default"}
-          className="rounded-full"
-          nativeButton={false}
-          render={<Link href={row.href} />}
-        >
-          {labels.openTitle}
-        </Button>
+          principal: o episódio, ou o título no filme). Padrão de mercado
+          (HIG da Apple, Material): a ação à parte (ir ao título) fica na
+          borda esquerda e o par Fechar + ação principal na direita, com a
+          principal no canto. As margens negativas do `DialogFooter` são
+          zeradas porque o conteúdo não tem padding. */}
+      <DialogFooter className="mx-0! mb-0! flex-row flex-wrap items-center justify-between gap-2 p-3!">
         {row.episodeHref ? (
+          <Button
+            variant="outline"
+            className="rounded-full"
+            nativeButton={false}
+            render={<Link href={row.href} />}
+          >
+            {labels.openTitle}
+          </Button>
+        ) : null}
+        <div className="ml-auto flex items-center gap-2">
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+              />
+            }
+          >
+            {labels.close}
+          </DialogClose>
           <Button
             className="rounded-full"
             nativeButton={false}
-            render={<Link href={row.episodeHref} />}
+            render={<Link href={row.episodeHref ?? row.href} />}
           >
-            {labels.openEpisode}
+            {row.episodeHref ? labels.openEpisode : labels.openTitle}
           </Button>
-        ) : null}
+        </div>
       </DialogFooter>
     </>
   );
