@@ -3,31 +3,30 @@
 import { revalidatePath } from "next/cache";
 import { type UseCaseError } from "@/domain/result";
 import {
-  saveActivityPrivacy,
-  type SaveActivityPrivacyErrorCode,
+  saveBirthDate,
+  setActivityShare,
+  type SaveBirthDateErrorCode,
 } from "@/domain/privacy/activity-privacy";
+import type { ActivityShareKey } from "@/contracts/activity-privacy";
 import { withUser } from "@/infra/db/client";
 import { createActivityPrivacyRepository } from "@/infra/db/activity-privacy-repository";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
 import { today } from "./today";
 
-export type ActivityPrivacyFormState = {
-  error?: UseCaseError<SaveActivityPrivacyErrorCode | "UNAUTHENTICATED">;
+const FEATURE = "atividade-amigos";
+
+export type BirthDateFormState = {
+  error?: UseCaseError<SaveBirthDateErrorCode | "UNAUTHENTICATED">;
   saved?: boolean;
 };
 
-function text(formData: FormData, name: string) {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
-
-// Camada fina (ADR-004): resolve o usuário, chama o caso de uso e traduz o
-// resultado. Só quem tem a funcionalidade liberada grava.
-export async function saveActivityPrivacyAction(
-  _prev: ActivityPrivacyFormState,
+// Camada fina (ADR-004): resolve o usuário, confere a funcionalidade e chama o
+// caso de uso. Só quem tem a funcionalidade liberada grava.
+export async function saveBirthDateAction(
+  _prev: BirthDateFormState,
   formData: FormData,
-): Promise<ActivityPrivacyFormState> {
+): Promise<BirthDateFormState> {
   const user = await getCurrentUser();
   if (!user) {
     return {
@@ -37,26 +36,42 @@ export async function saveActivityPrivacyAction(
       },
     };
   }
-  if (!(await featureEnabled("atividade-amigos"))) {
-    return {
-      error: { code: "INVALID_INPUT", message: "Confira os dados." },
-    };
+  if (!(await featureEnabled(FEATURE))) {
+    return { error: { code: "INVALID_INPUT", message: "Confira a data." } };
   }
+  const value = formData.get("birthDate");
   const result = await withUser(user.claims, (tx) =>
-    saveActivityPrivacy(
+    saveBirthDate(
       { privacy: createActivityPrivacyRepository(tx) },
       { id: user.id },
-      {
-        birthDate: text(formData, "birthDate"),
-        watched: formData.get("watched") === "on",
-        ratings: formData.get("ratings") === "on",
-        likes: formData.get("likes") === "on",
-        comments: formData.get("comments") === "on",
-      },
+      { birthDate: typeof value === "string" ? value : "" },
       today(),
     ),
   );
   if (!result.ok) return { error: result.error };
   revalidatePath("/configuracoes/privacidade");
+  revalidatePath("/configuracoes/conta");
   return { saved: true };
+}
+
+export type ActivityShareResult = { ok: boolean };
+
+// Salva um interruptor na hora em que a pessoa o muda.
+export async function setActivityShareAction(
+  key: ActivityShareKey,
+  value: boolean,
+): Promise<ActivityShareResult> {
+  const user = await getCurrentUser();
+  if (!user || !(await featureEnabled(FEATURE))) return { ok: false };
+  const result = await withUser(user.claims, (tx) =>
+    setActivityShare(
+      { privacy: createActivityPrivacyRepository(tx) },
+      { id: user.id },
+      { key, value },
+      today(),
+    ),
+  );
+  if (!result.ok) return { ok: false };
+  revalidatePath("/configuracoes/privacidade");
+  return { ok: true };
 }

@@ -1,6 +1,6 @@
 import {
-  ACTIVITY_SHARE_KEYS,
-  saveActivityPrivacyInputSchema,
+  saveBirthDateInputSchema,
+  setActivityShareInputSchema,
   type ActivityPrivacy,
   type EffectiveSharing,
 } from "@/contracts/activity-privacy";
@@ -15,49 +15,63 @@ export type ActivityPrivacyView = {
   sharing: EffectiveSharing;
 };
 
+const EMPTY: ActivityPrivacy = {
+  birthDate: null,
+  watched: null,
+  ratings: null,
+  likes: null,
+  comments: null,
+};
+
+function view(row: ActivityPrivacy, today: string): ActivityPrivacyView {
+  return { birthDate: row.birthDate, sharing: effectiveSharing(row, today) };
+}
+
 // `today` é AAAA-MM-DD (dia do servidor).
 export async function getActivityPrivacy(
   deps: ActivityPrivacyDeps,
   user: AuthenticatedUser,
   today: string,
 ): Promise<ActivityPrivacyView> {
-  const row = await deps.privacy.find(user.id);
-  return {
-    birthDate: row?.birthDate ?? null,
-    sharing: effectiveSharing(row, today),
-  };
+  return view((await deps.privacy.find(user.id)) ?? EMPTY, today);
 }
 
-export type SaveActivityPrivacyErrorCode =
-  | "INVALID_INPUT"
-  | "BIRTH_DATE_IN_FUTURE";
+export type SaveBirthDateErrorCode = "INVALID_INPUT" | "BIRTH_DATE_IN_FUTURE";
 
-// Grava a data e os interruptores. O que a pessoa escolheu só vira valor
-// gravado quando difere do padrão pela idade; igual ao padrão fica nulo, para
-// o padrão continuar valendo (ex.: ao completar 18 anos).
-export async function saveActivityPrivacy(
+// Grava (ou apaga) a data de nascimento. Os interruptores já escolhidos
+// ficam como estão; os que seguem o padrão passam a seguir a nova idade.
+export async function saveBirthDate(
   deps: ActivityPrivacyDeps,
   user: AuthenticatedUser,
   input: unknown,
   today: string,
-): Promise<Result<ActivityPrivacyView, SaveActivityPrivacyErrorCode>> {
-  const parsed = saveActivityPrivacyInputSchema.safeParse(input);
-  if (!parsed.success) return fail("INVALID_INPUT", "Confira os dados.");
-  const { birthDate, ...chosen } = parsed.data;
+): Promise<Result<ActivityPrivacyView, SaveBirthDateErrorCode>> {
+  const parsed = saveBirthDateInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Confira a data.");
+  const { birthDate } = parsed.data;
   if (birthDate !== null && birthDate > today) {
     return fail("BIRTH_DATE_IN_FUTURE", "A data de nascimento é futura.");
   }
-  const adult = isAdult(birthDate, today);
-  const privacy: ActivityPrivacy = {
-    birthDate,
-    watched: null,
-    ratings: null,
-    likes: null,
-    comments: null,
-  };
-  for (const key of ACTIVITY_SHARE_KEYS) {
-    privacy[key] = chosen[key] === adult ? null : chosen[key];
-  }
-  await deps.privacy.save(user.id, privacy);
-  return ok({ birthDate, sharing: effectiveSharing(privacy, today) });
+  const row = { ...((await deps.privacy.find(user.id)) ?? EMPTY), birthDate };
+  await deps.privacy.save(user.id, row);
+  return ok(view(row, today));
+}
+
+// Liga ou desliga um tipo de atividade. O valor só é gravado quando difere do
+// padrão pela idade; igual ao padrão fica nulo, para o padrão acompanhar a
+// idade (ex.: ao completar 18 anos).
+export async function setActivityShare(
+  deps: ActivityPrivacyDeps,
+  user: AuthenticatedUser,
+  input: unknown,
+  today: string,
+): Promise<Result<ActivityPrivacyView, "INVALID_INPUT">> {
+  const parsed = setActivityShareInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Pedido inválido.");
+  const { key, value } = parsed.data;
+  const current = (await deps.privacy.find(user.id)) ?? EMPTY;
+  const adult = isAdult(current.birthDate, today);
+  const row = { ...current, [key]: value === adult ? null : value };
+  await deps.privacy.save(user.id, row);
+  return ok(view(row, today));
 }

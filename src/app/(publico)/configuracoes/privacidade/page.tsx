@@ -8,9 +8,8 @@ import { requireUser } from "@/app/_auth/session";
 import { loadBlockedPeople } from "@/app/_block/queries";
 import { BlockedList } from "@/components/block/blocked-list";
 import { featureEnabled } from "@/app/_early-access/feature";
-import { ActivityPrivacyForm } from "@/app/_privacy/activity-privacy-form";
+import { ActivityShareSwitches } from "@/app/_privacy/activity-share-switches";
 import { loadActivityPrivacy } from "@/app/_privacy/queries";
-import { today } from "@/app/_privacy/today";
 
 export const metadata: Metadata = {
   title: "Privacidade · Configurações · Flomo",
@@ -41,25 +40,20 @@ async function ActivityPrivacy() {
       title={t("sectionTitle")}
       description={t("sectionDescription")}
     >
-      <ActivityPrivacyForm
-        defaults={view}
-        today={today()}
+      <ActivityShareSwitches
+        defaults={view.sharing}
+        hasBirthDate={view.birthDate !== null}
+        accountHref="/configuracoes/conta"
         labels={{
-          birthDate: t("birthDate"),
-          birthDateHint: t("birthDateHint"),
-          birthDateCalendar: t("birthDateCalendar"),
-          reminder: t("reminder"),
           options: {
             watched: { label: t("watched"), hint: t("watchedHint") },
             ratings: { label: t("ratings"), hint: t("ratingsHint") },
             likes: { label: t("likes"), hint: t("likesHint") },
             comments: { label: t("comments"), hint: t("commentsHint") },
           },
-          submit: t("submit"),
-          saving: t("saving"),
-          saved: t("saved"),
-          errorFuture: t("errorFuture"),
-          errorInvalid: t("errorInvalid"),
+          reminder: t("reminder"),
+          reminderLink: t("reminderLink"),
+          failed: t("failed"),
         }}
       />
     </SettingsSection>
