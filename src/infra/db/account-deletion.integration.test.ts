@@ -9,6 +9,7 @@ import {
   inRollback,
 } from "./integration-test-utils";
 import {
+  accountPrivacy,
   appVersionSeen,
   blocks,
   characterVotes,
@@ -116,6 +117,9 @@ async function seedEverything(tx: Tx, userId: string) {
     await utx
       .insert(ratings)
       .values({ userId, titleId: movie.id, halfStars: 7 });
+    await utx
+      .insert(accountPrivacy)
+      .values({ userId, birthDate: "1990-01-01", shareLikes: false });
     await utx.insert(itemReactions).values({
       userId,
       titleId: series.id,
