@@ -31,6 +31,13 @@ export const accountPrivacy = pgTable(
     shareRatings: boolean("share_ratings"),
     shareLikes: boolean("share_likes"),
     shareComments: boolean("share_comments"),
+    // Biblioteca no perfil (#759, épica #758). Nulo = padrão: aberta a quem
+    // pode ver o perfil só para quem tem 18 anos ou mais; fechada para menores
+    // e para quem não informou a data. As notas na biblioteca começam
+    // desligadas. O que outras pessoas veem é o resultado de
+    // `app.library_access` (migration 0063), nunca estas colunas.
+    libraryOpen: boolean("library_open"),
+    libraryShowRatings: boolean("library_show_ratings"),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
