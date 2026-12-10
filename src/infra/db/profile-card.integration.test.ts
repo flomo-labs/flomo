@@ -33,7 +33,7 @@ function cardOf(tx: Tx, handle: string) {
 async function createProfile(tx: Tx, isPrivate: boolean) {
   const id = await createUser(tx, {
     full_name: "Pessoa de Teste",
-    avatar_url: "https://exemplo.invalid/foto.png",
+    avatar_url: "https://lh3.googleusercontent.com/a/foto",
   });
   const handle = `t${id.replaceAll("-", "").slice(0, 12)}`;
   await tx
@@ -54,7 +54,7 @@ describe("app.profile_card", () => {
           id: owner.id,
           handle: owner.handle,
           display_name: "Pessoa de Teste",
-          avatar_url: "https://exemplo.invalid/foto.png",
+          avatar_url: "https://lh3.googleusercontent.com/a/foto",
           is_private: false,
           bio: "Minha bio",
           can_see_details: true,
@@ -72,7 +72,7 @@ describe("app.profile_card", () => {
           id: owner.id,
           handle: owner.handle,
           display_name: "Pessoa de Teste",
-          avatar_url: "https://exemplo.invalid/foto.png",
+          avatar_url: "https://lh3.googleusercontent.com/a/foto",
           is_private: true,
           bio: null,
           can_see_details: false,

@@ -33,7 +33,7 @@ function pendingOf(tx: Tx) {
 async function createProfile(tx: Tx, isPrivate: boolean) {
   const id = await createUser(tx, {
     full_name: "Pessoa de Teste",
-    avatar_url: "https://exemplo.invalid/foto.png",
+    avatar_url: "https://lh3.googleusercontent.com/a/foto",
   });
   const handle = `t${id.replaceAll("-", "").slice(0, 12)}`;
   await tx
@@ -57,7 +57,7 @@ describe("app.pending_follow_requests", () => {
           follower_id: asker.id,
           handle: asker.handle,
           display_name: "Pessoa de Teste",
-          avatar_url: "https://exemplo.invalid/foto.png",
+          avatar_url: "https://lh3.googleusercontent.com/a/foto",
         },
       ]);
     }));
