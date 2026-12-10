@@ -5,6 +5,7 @@ import { ShelfSkeleton } from "@/components/catalog/shelf";
 import { ShelfSection } from "@/components/catalog/shelf-section";
 import type { DiscoverState } from "@/lib/discover-url";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
+import { FriendShelvesSection } from "../_activity/friend-shelves-section";
 import { ShelfItems } from "./shelf-items";
 
 // Prateleiras da tela Descobrir sem filtro: em alta e nos cinemas, do tipo
@@ -27,6 +28,9 @@ export async function DiscoverShelves({ state }: { state: DiscoverState }) {
   };
   return (
     <div className="flex flex-col gap-10 md:gap-12">
+      <Suspense fallback={null}>
+        <FriendShelvesSection media={media} labels={labels} />
+      </Suspense>
       <ShelfSection id="trending" title={t("shelf.trending")} {...labels}>
         <Suspense fallback={<ShelfSkeleton />}>
           <ShelfItems input={{ kind: "trending", mediaType }} ranked />

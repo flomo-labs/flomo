@@ -107,6 +107,15 @@
     "unavailableHint": "O catálogo está indisponível no momento. Tente de novo em instantes.",
     "retry": "Tentar de novo"
   },
+  "FriendShelves": {
+    "watched": "Assistidos pelos seus amigos",
+    "trending": "Em alta entre seus amigos",
+    "rated": "Bem avaliados por quem você segue",
+    "friends": "{count, plural, one {1 amigo} other {# amigos}}",
+    "average": "{stars} ★ · {count, plural, one {1 amigo} other {# amigos}}",
+    "followPrompt": "Siga pessoas para ver o que elas assistem.",
+    "followLink": "Buscar pessoas"
+  },
   "TitleFriends": {
     "title": "{count, plural, one {1 amigo assistiu} other {# amigos assistiram}}",
     "rating": "Nota {stars}",
