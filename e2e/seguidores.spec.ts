@@ -58,14 +58,20 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
   const menus = owner.page.getByRole("button", { name: /^Mais opções para / });
   // Primeiro trecho: 30, do vínculo mais recente ao mais antigo.
   await expect(menus).toHaveCount(30);
-  await expect(owner.page.getByText(seeded[30].name, { exact: true })).toBeVisible();
-  await expect(owner.page.getByText(seeded[0].name, { exact: true })).toHaveCount(0);
+  await expect(
+    owner.page.getByText(seeded[30].name, { exact: true }),
+  ).toBeVisible();
+  await expect(
+    owner.page.getByText(seeded[0].name, { exact: true }),
+  ).toHaveCount(0);
   // Rolar até o fim pede o trecho seguinte.
   await owner.page.evaluate(() =>
     window.scrollTo(0, document.body.scrollHeight),
   );
   await expect(menus).toHaveCount(31, { timeout: SLOW });
-  await expect(owner.page.getByText(seeded[0].name, { exact: true })).toBeVisible();
+  await expect(
+    owner.page.getByText(seeded[0].name, { exact: true }),
+  ).toBeVisible();
 
   // Remover seguidor (menu da linha + confirmação) tira da lista e da contagem.
   await menus.first().click();
@@ -75,7 +81,9 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
     .getByRole("button", { name: "Remover seguidor" })
     .click();
   await expect(menus).toHaveCount(30, { timeout: SLOW });
-  await expect(owner.page.getByText(seeded[30].name, { exact: true })).toHaveCount(0);
+  await expect(
+    owner.page.getByText(seeded[30].name, { exact: true }),
+  ).toHaveCount(0);
   await owner.page.goto(`/@${owner.handle}`);
   await expect(counts(owner.page)).toContainText("30 seguidores");
 
@@ -84,10 +92,16 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
     .getByRole("link", { name: /seguindo/ })
     .click();
   await expect(owner.page).toHaveURL(`/@${owner.handle}/seguindo`);
-  await expect(owner.page.getByText(seeded[0].name, { exact: true })).toBeVisible();
+  await expect(
+    owner.page.getByText(seeded[0].name, { exact: true }),
+  ).toBeVisible();
   await owner.page.getByRole("button", { name: /^Mais opções para / }).click();
   await owner.page
     .getByRole("menuitem", { name: /^Deixar de seguir / })
+    .click();
+  await owner.page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Deixar de seguir", exact: true })
     .click();
   await expect(
     owner.page.getByText(`Você deixou de seguir ${seeded[0].name}.`),
@@ -109,14 +123,21 @@ test("bloquear e desbloquear: vínculo desfeito e perfil escondido do bloqueado"
 
   // A bloqueia B (com confirmação): o vínculo some e o Seguir também.
   await a.page.goto(`/@${b.handle}`);
-  await a.page.getByRole("button", { name: /^Bloquear / }).click();
+  await a.page
+    .getByRole("button", { name: /^Mais opções do perfil de / })
+    .click();
+  await a.page.getByRole("menuitem", { name: "Bloquear" }).click();
   await a.page
     .getByRole("dialog")
     .getByRole("button", { name: "Bloquear", exact: true })
     .click();
+  await a.page
+    .getByRole("button", { name: /^Mais opções do perfil de / })
+    .click();
   await expect(
-    a.page.getByRole("button", { name: /^Desbloquear / }),
+    a.page.getByRole("menuitem", { name: "Desbloquear" }),
   ).toBeVisible({ timeout: SLOW });
+  await a.page.keyboard.press("Escape");
   await expect(a.page.getByRole("button", { name: /^Seguir / })).toHaveCount(0);
   await a.page.goto(`/@${a.handle}`);
   await expect(counts(a.page)).toContainText("0 seguidor");
@@ -131,7 +152,10 @@ test("bloquear e desbloquear: vínculo desfeito e perfil escondido do bloqueado"
 
   // Desbloquear não restaura o vínculo: B volta a ver A, mas precisa seguir de novo.
   await a.page.goto(`/@${b.handle}`);
-  await a.page.getByRole("button", { name: /^Desbloquear / }).click();
+  await a.page
+    .getByRole("button", { name: /^Mais opções do perfil de / })
+    .click();
+  await a.page.getByRole("menuitem", { name: "Desbloquear" }).click();
   await expect(a.page.getByRole("button", { name: /^Seguir / })).toBeVisible({
     timeout: SLOW,
   });
@@ -198,7 +222,9 @@ test("limite de pedidos de seguir mostra a mensagem e não cria o vínculo", asy
     await expect(
       b.page.getByText(/Você fez muitos pedidos para seguir em pouco tempo/),
     ).toBeVisible({ timeout: SLOW });
-    await expect(b.page.getByRole("button", { name: /^Seguir / })).toBeVisible();
+    await expect(
+      b.page.getByRole("button", { name: /^Seguir / }),
+    ).toBeVisible();
   });
 });
 

@@ -24,6 +24,12 @@ export function followButtonLabels(tf: FollowTranslator): FollowButtonLabels {
     failed: tf("failed"),
     rateLimited: tf("rateLimited"),
     blocked: tf("blockedFollow"),
+    unfollowConfirmTitle: tf("unfollowConfirmTitle", { name: "{name}" }),
+    unfollowConfirmDescription: tf("unfollowConfirmDescription", {
+      name: "{name}",
+    }),
+    unfollowConfirm: tf("unfollowConfirm"),
+    unfollowCancel: tf("unfollowCancel"),
   };
 }
 

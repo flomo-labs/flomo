@@ -34,6 +34,10 @@ const labels: FollowButtonLabels = {
   failed: "Não foi possível concluir agora.",
   rateLimited: "Muitos pedidos para seguir. Tente mais tarde.",
   blocked: "Você bloqueou esta pessoa.",
+  unfollowConfirmTitle: "Deixar de seguir {name}?",
+  unfollowConfirmDescription: "Descrição",
+  unfollowConfirm: "Deixar de seguir",
+  unfollowCancel: "Cancelar",
 };
 
 function renderButton() {

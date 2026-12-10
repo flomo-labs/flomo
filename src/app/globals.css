@@ -205,6 +205,17 @@
   }
 }
 
+/* Nome no cartão do perfil (#631): como `text-page-title`, mas no celular a
+   fonte vem de `--name-fit` (encolhe para a maior palavra caber, com piso). */
+@utility text-profile-name {
+  font-size: var(--name-fit, 1.5rem);
+  line-height: 1.2;
+  font-weight: 700;
+  @media (min-width: 48rem) {
+    font-size: 1.875rem;
+  }
+}
+
 @utility text-section-title {
   font-size: 1.25rem;
   line-height: 1.4;

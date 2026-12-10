@@ -4,7 +4,7 @@ import { SettingsSection } from "@/components/settings-section";
 import { Separator } from "@/components/ui/separator";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import { isProvisionalHandle } from "@/contracts/profile";
+import { isProvisionalHandle, SOCIAL_NETWORKS } from "@/contracts/profile";
 import { requireUser } from "@/app/_auth/session";
 import { updateHandle } from "@/app/_profile/actions";
 import {
@@ -69,6 +69,13 @@ async function Identity() {
             displayName,
             bio: profile?.bio ?? "",
             isPrivate: profile?.isPrivate ?? false,
+            social: Object.fromEntries(
+              SOCIAL_NETWORKS.map((n) => [
+                n.key,
+                profile?.socialLinks.find((l) => l.network === n.key)
+                  ?.username ?? "",
+              ]),
+            ),
           }}
           labels={profileLabels}
         />
