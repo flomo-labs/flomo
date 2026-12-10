@@ -8,7 +8,6 @@ import { WhatsNewSection } from "@/app/_app-version/whats-new-section";
 import { DeleteAccountDialog } from "@/app/_account/delete-account-dialog";
 import { SignInMethods } from "@/app/_account/sign-in-methods";
 import { getRequestAuth, requireUser } from "@/app/_auth/session";
-import { featureEnabled } from "@/app/_early-access/feature";
 import { BirthDateForm } from "@/app/_privacy/birth-date-form";
 import { loadActivityPrivacy } from "@/app/_privacy/queries";
 import { today } from "@/app/_privacy/today";
@@ -54,11 +53,10 @@ export default function ContaPage({
   );
 }
 
-// Data de nascimento (#721): só para quem tem a atividade dos amigos liberada
-// (acesso antecipado); só o dono vê.
+// Data de nascimento: vale para todos (ajusta as configurações iniciais de
+// privacidade, #760); só o dono vê.
 async function BirthDateSection() {
   const user = await requireUser("/configuracoes/conta");
-  if (!(await featureEnabled("atividade-amigos"))) return null;
   const [view, t] = await Promise.all([
     loadActivityPrivacy(user),
     getTranslations("dataNascimento"),

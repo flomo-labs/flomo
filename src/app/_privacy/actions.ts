@@ -10,6 +10,9 @@ import {
 import type { ActivityShareKey } from "@/contracts/activity-privacy";
 import { withUser } from "@/infra/db/client";
 import { createActivityPrivacyRepository } from "@/infra/db/activity-privacy-repository";
+import { createLibraryPrivacyRepository } from "@/infra/db/library-privacy-repository";
+import { setLibraryShare } from "@/domain/privacy/library-privacy";
+import type { LibraryShareKey } from "@/contracts/library-privacy";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
 import { today } from "./today";
@@ -21,8 +24,9 @@ export type BirthDateFormState = {
   saved?: boolean;
 };
 
-// Camada fina (ADR-004): resolve o usuário, confere a funcionalidade e chama o
-// caso de uso. Só quem tem a funcionalidade liberada grava.
+// Camada fina (ADR-004): resolve o usuário e chama o caso de uso. A data de
+// nascimento vale para todos (ajusta as configurações iniciais da conta; a
+// biblioteca no perfil, #760, não tem acesso antecipado).
 export async function saveBirthDateAction(
   _prev: BirthDateFormState,
   formData: FormData,
@@ -35,9 +39,6 @@ export async function saveBirthDateAction(
         message: "Sua sessão expirou. Entre de novo.",
       },
     };
-  }
-  if (!(await featureEnabled(FEATURE))) {
-    return { error: { code: "INVALID_INPUT", message: "Confira a data." } };
   }
   const value = formData.get("birthDate");
   const result = await withUser(user.claims, (tx) =>
@@ -66,6 +67,27 @@ export async function setActivityShareAction(
   const result = await withUser(user.claims, (tx) =>
     setActivityShare(
       { privacy: createActivityPrivacyRepository(tx) },
+      { id: user.id },
+      { key, value },
+      today(),
+    ),
+  );
+  if (!result.ok) return { ok: false };
+  revalidatePath("/configuracoes/privacidade");
+  return { ok: true };
+}
+
+// Salva um interruptor da biblioteca no perfil na hora em que a pessoa o muda
+// (#760): vale para todos, sem acesso antecipado.
+export async function setLibraryShareAction(
+  key: LibraryShareKey,
+  value: boolean,
+): Promise<ActivityShareResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false };
+  const result = await withUser(user.claims, (tx) =>
+    setLibraryShare(
+      { privacy: createLibraryPrivacyRepository(tx) },
       { id: user.id },
       { key, value },
       today(),
