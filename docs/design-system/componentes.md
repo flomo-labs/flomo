@@ -342,6 +342,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** elenco na página do título, entre a sinopse e "Onde assistir"
 - **Detalhes:** `SectionHeader` "Elenco" e fileira rolável (`overflow-x-auto`) de cartões `w-24`: `Poster` 2:3 (`w185`; sem foto, o bloco neutro), nome `text-sm font-medium` e personagem `text-caption muted`. Servidor, lê `getCast` (#105); sem elenco ou com o catálogo fora do ar a seção some.
 
+### `TitleFriends` (#724)
+
+- **Para quê:** "N amigos assistiram" na página do título, entre a sinopse e o elenco
+- **Detalhes:** `SectionHeader` com a contagem e linha de pílulas (`rounded-full`, hover `bg-muted`) com `Avatar` (foto ou iniciais), nome `text-sm font-medium` e, se o amigo compartilha notas, "Nota 4,5" em `text-caption muted`; cada pílula leva ao perfil. Mostra até 12 amigos e "E mais N amigos." quando há mais. Servidor, lê `getTitleFriends` (`app.title_friends`); sem login, sem amigos ou sem a funcionalidade `atividade-amigos` liberada, o bloco some.
+
 ### `StarRating`
 
 - **Para quê:** nota em meias estrelas
