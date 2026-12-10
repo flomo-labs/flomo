@@ -107,6 +107,25 @@
     "unavailableHint": "O catálogo está indisponível no momento. Tente de novo em instantes.",
     "retry": "Tentar de novo"
   },
+  "FriendActivity": {
+    "open": "Atividade dos amigos",
+    "title": "Atividade dos amigos",
+    "description": "O que quem você segue fez nos últimos 30 dias.",
+    "verb": {
+      "watched": "assistiu",
+      "comment": "comentou em",
+      "like": "{count, plural, one {curtiu um comentário em} other {curtiu # comentários, o último em}}"
+    },
+    "rangeOne": "T{season} E{episode}",
+    "range": "T{fromSeason} E{fromEpisode} a T{toSeason} E{toEpisode}",
+    "spoiler": "Comentário com spoiler.",
+    "empty": "Siga pessoas para ver o que elas assistem.",
+    "emptyLink": "Buscar pessoas",
+    "loadMore": "Ver mais",
+    "loading": "Carregando…",
+    "error": "Não foi possível carregar a atividade agora.",
+    "retry": "Tentar de novo"
+  },
   "FriendShelves": {
     "watched": "Assistidos pelos seus amigos",
     "trending": "Em alta entre seus amigos",

@@ -342,6 +342,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** elenco na página do título, entre a sinopse e "Onde assistir"
 - **Detalhes:** `SectionHeader` "Elenco" e fileira rolável (`overflow-x-auto`) de cartões `w-24`: `Poster` 2:3 (`w185`; sem foto, o bloco neutro), nome `text-sm font-medium` e personagem `text-caption muted`. Servidor, lê `getCast` (#105); sem elenco ou com o catálogo fora do ar a seção some.
 
+### `ActivityDrawer` + `ActivityItem` (#722)
+
+- **Para quê:** drawer de atividade dos amigos, aberto por um botão no cabeçalho (ícone de relógio, `IconButton` translúcido `lg`, ao lado da lupa)
+- **Detalhes:** usa o `Dialog`: bottom sheet no celular e, de `sm` para cima, painel colado à direita (`sm:right-2 sm:top-2 sm:bottom-2`, `sm:max-w-sm`, com `!` para vencer o centralizado). Linhas `ActivityItem`: `Avatar`, "**fulano** assistiu **Título** T1 E1 a T1 E3 · 4,5 ★" (nomes em `font-medium`, o resto `muted`), comentário em caixa `bg-muted` (com spoiler, só o aviso em itálico) e "há 2 horas" em `text-xs muted`. "Ver mais" por cursor; sem amigos, "Siga pessoas para ver o que elas assistem. Buscar pessoas". Só busca ao abrir e ao pedir mais; o texto sai traduzido do servidor (`toDrawerItem`). Só com a chave `atividade-amigos` liberada.
+
 ### `FriendShelf` + `FriendShelvesSection` (#723)
 
 - **Para quê:** prateleiras de amigos no Descobrir (assistidos, em alta, bem avaliados), antes de "Em alta"
