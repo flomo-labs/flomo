@@ -227,7 +227,7 @@ async function ProfileContent({
           <IconButton
             className="z-10 col-start-3 row-start-1 shrink-0 justify-self-end"
             aria-label={t("edit")}
-            render={<Link href="/configuracoes" />}
+            render={<Link href="/configuracoes/perfil" />}
             nativeButton={false}
           >
             <Icon name="create" />
