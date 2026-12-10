@@ -32,6 +32,7 @@ function fakeProfiles(visible: ProfileView[]) {
     findByHandle: async (handle) =>
       visible.find((p) => p.handle === handle) ?? null,
     getStats: async (id) => (visible.some((p) => p.id === id) ? STATS : null),
+    setAvatarUrl: async () => "updated" as const,
     updateDetails: async (userId, details) => {
       if (userId !== OWNER) return "not_found";
       updates.push(details);

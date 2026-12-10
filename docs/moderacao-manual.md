@@ -47,7 +47,7 @@ set bio = null
 where handle = '<handle>';
 ```
 
-O mesmo vale para `display_name` e `avatar_url`. Para um handle ofensivo, troque por um provisório (`u_` mais 12 letras e números minúsculos); a pessoa escolhe outro na próxima entrada.
+O mesmo vale para `display_name` e `avatar_url`. Para foto enviada, depois de limpar `avatar_url`, apague também o arquivo em Storage > `avatars` > pasta com o id do perfil (a foto continua acessível por quem tem o endereço até lá). Para um handle ofensivo, troque por um provisório (`u_` mais 12 letras e números minúsculos); a pessoa escolhe outro na próxima entrada.
 
 ## O que ainda não existe (#89)
 

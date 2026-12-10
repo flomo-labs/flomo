@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deleteAccount, REAUTH_MAX_AGE_MS } from "./delete-account";
+import type { AvatarStorage } from "../profile/ports";
 import type { AccountRepository } from "./ports";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
@@ -15,9 +16,19 @@ function fakeAccounts(existing: string[]) {
   return { repo, users };
 }
 
+const removedAvatars: string[] = [];
+const avatars: AvatarStorage = {
+  async put() {
+    return { url: "" };
+  },
+  async removeAll(userId) {
+    removedAvatars.push(userId);
+  },
+};
+
 function run(repo: AccountRepository, signedInAt: Date | null) {
   return deleteAccount(
-    { accounts: repo, now: () => NOW },
+    { accounts: repo, avatars, now: () => NOW },
     { id: OWNER },
     { signedInAt },
   );
@@ -31,15 +42,13 @@ describe("deleteAccount", () => {
 
     expect(result).toEqual({ ok: true, value: null });
     expect(users.has(OWNER)).toBe(false);
+    expect(removedAvatars).toContain(OWNER);
   });
 
   it("aceita no limite da janela", async () => {
     const { repo, users } = fakeAccounts([OWNER]);
 
-    const result = await run(
-      repo,
-      new Date(NOW.getTime() - REAUTH_MAX_AGE_MS),
-    );
+    const result = await run(repo, new Date(NOW.getTime() - REAUTH_MAX_AGE_MS));
 
     expect(result.ok).toBe(true);
     expect(users.has(OWNER)).toBe(false);

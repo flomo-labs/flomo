@@ -11,10 +11,19 @@ import { initializeAppVersionSeen } from "@/domain/app-version/app-version";
 import { withUser } from "@/infra/db/client";
 import { createAppVersionSeenRepository } from "@/infra/db/app-version-seen-repository";
 import { currentAppVersion } from "../_app-version/current-version";
+import {
+  AVATAR_MAX_INPUT_BYTES,
+  changeAvatar,
+  removeAvatar,
+  type AvatarErrorCode,
+} from "@/domain/profile/avatar";
 import { updateProfile } from "@/domain/profile/profile-page";
 import { createProfileRepository } from "@/infra/db/profile-repository";
+import { createAvatarProcessor } from "@/infra/image/avatar-processor";
+import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { safeNextPath } from "../_auth/redirect";
 import { getCurrentUser } from "../_auth/session";
+import { featureEnabled } from "../_early-access/feature";
 
 export type HandleFormState = {
   error?: UseCaseError<ChangeHandleErrorCode | "UNAUTHENTICATED">;
@@ -144,4 +153,86 @@ export async function saveProfile(
       isPrivate: result.value.isPrivate,
     },
   };
+}
+
+export type AvatarFormState = {
+  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED" | "NOT_AVAILABLE">;
+  avatarUrl?: string | null;
+};
+
+// Enviar, trocar e remover a foto do perfil (#744). Atrás da chave de acesso
+// antecipado `foto-perfil`; exibir a foto vale para todos.
+const FEATURE = "foto-perfil";
+
+async function avatarUser() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      error: {
+        code: "UNAUTHENTICATED" as const,
+        message: "Sua sessão expirou. Entre de novo.",
+      },
+    };
+  }
+  if (!(await featureEnabled(FEATURE))) {
+    return {
+      error: {
+        code: "NOT_AVAILABLE" as const,
+        message: "Esta funcionalidade ainda não está liberada para você.",
+      },
+    };
+  }
+  return { user };
+}
+
+// Recebe o campo `photo` (arquivo já recortado e reduzido no navegador). A
+// regra (limite, reprocessamento, troca e limpeza) fica em
+// domain/profile/avatar.ts.
+export async function uploadAvatar(
+  formData: FormData,
+): Promise<AvatarFormState> {
+  const auth = await avatarUser();
+  if ("error" in auth) return { error: auth.error };
+  const photo = formData.get("photo");
+  // Confere o tamanho antes de ler o arquivo para a memória.
+  if (photo instanceof File && photo.size > AVATAR_MAX_INPUT_BYTES) {
+    return {
+      error: {
+        code: "FILE_TOO_LARGE",
+        message: "A foto é grande demais. Escolha outra.",
+      },
+    };
+  }
+  const file =
+    photo instanceof File
+      ? { bytes: new Uint8Array(await photo.arrayBuffer()) }
+      : null;
+  const result = await withUser(auth.user.claims, (tx) =>
+    changeAvatar(
+      {
+        profiles: createProfileRepository(tx),
+        avatars: createAvatarStorage(),
+        processor: createAvatarProcessor(),
+      },
+      auth.user,
+      file,
+    ),
+  );
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/", "layout");
+  return { avatarUrl: result.value.avatarUrl };
+}
+
+export async function removeOwnAvatar(): Promise<AvatarFormState> {
+  const auth = await avatarUser();
+  if ("error" in auth) return { error: auth.error };
+  const result = await withUser(auth.user.claims, (tx) =>
+    removeAvatar(
+      { profiles: createProfileRepository(tx), avatars: createAvatarStorage() },
+      auth.user,
+    ),
+  );
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/", "layout");
+  return { avatarUrl: null };
 }

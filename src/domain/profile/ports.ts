@@ -48,4 +48,26 @@ export interface ProfileRepository {
     userId: string,
     details: UpdateProfileInput,
   ): Promise<"updated" | "not_found">;
+
+  // Grava (ou, com `null`, limpa) a foto do perfil. O banco só aceita
+  // endereços de origem conhecida (migration 0060).
+  setAvatarUrl(
+    userId: string,
+    avatarUrl: string | null,
+  ): Promise<"updated" | "not_found">;
+}
+
+// Prepara a imagem enviada: confere que é uma foto de verdade (JPEG, PNG ou
+// WebP), corrige a orientação, recorta o quadrado central, reduz e devolve
+// WebP sem metadados (EXIF, GPS). `null` quando não é uma imagem aceita.
+export interface AvatarProcessor {
+  process(bytes: Uint8Array): Promise<Uint8Array | null>;
+}
+
+// Armazenamento das fotos, implementado em infra/ (ADR-001).
+export interface AvatarStorage {
+  // Guarda a foto já processada e devolve o endereço público dela.
+  put(userId: string, webp: Uint8Array): Promise<{ url: string }>;
+  // Apaga as fotos do usuário, menos a que tem este endereço (se houver).
+  removeAll(userId: string, exceptUrl?: string): Promise<void>;
 }

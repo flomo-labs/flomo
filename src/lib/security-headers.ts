@@ -6,8 +6,14 @@
 // poder ser aplicada. Nonce exigiria renderização dinâmica em toda página, o
 // que vai contra o Cache Components.
 
-// Pôsteres e logos vêm direto do CDN do TMDB (`unoptimized` no <Image>).
-const IMAGE_HOSTS = ["https://image.tmdb.org"];
+// Pôsteres e logos vêm direto do CDN do TMDB (`unoptimized` no <Image>). Fotos
+// de perfil vêm do Google (cadastro) e do Storage do Supabase (enviadas); o
+// banco só aceita essas duas origens (migration 0060).
+const IMAGE_HOSTS = [
+  "https://image.tmdb.org",
+  "https://*.googleusercontent.com",
+  "https://*.supabase.co",
+];
 
 export const ENFORCED_CSP = [
   "frame-ancestors 'none'",

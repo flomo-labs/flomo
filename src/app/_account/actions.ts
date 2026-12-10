@@ -8,6 +8,7 @@ import {
 } from "@/domain/account/delete-account";
 import { type UseCaseError } from "@/domain/result";
 import { createAccountRepository, signedInAt } from "@/infra/auth/supabase";
+import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { getCurrentUser, getRequestAuth } from "../_auth/session";
 
 export type DeleteAccountFormState = {
@@ -30,7 +31,11 @@ export async function deleteOwnAccount(): Promise<DeleteAccountFormState> {
   }
 
   const result = await deleteAccount(
-    { accounts: createAccountRepository(), now: () => new Date() },
+    {
+      accounts: createAccountRepository(),
+      avatars: createAvatarStorage(),
+      now: () => new Date(),
+    },
     user,
     { signedInAt: signedInAt(user.claims) },
   );

@@ -27,6 +27,7 @@ function fakeProfiles(initial: Record<string, string>) {
     },
     findByHandle: async () => null,
     getStats: async () => null,
+    setAvatarUrl: async () => "updated" as const,
     updateDetails: async () => "not_found",
   };
   return { repo, handles };
