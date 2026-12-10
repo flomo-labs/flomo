@@ -24,7 +24,8 @@ import {
 
 // Exercita a migration 0064 (#119): `app.library_of` e o caso de uso
 // `listPersonLibrary`, pelo mesmo caminho da borda (repositório dentro do
-// `withUser`).
+// `withUser`). Desde a 0066 (#776) quem olha também precisa ter a própria
+// biblioteca aberta.
 afterAll(closeTestDb);
 
 async function person(tx: Tx, isPrivate = false) {
@@ -35,6 +36,15 @@ async function person(tx: Tx, isPrivate = false) {
     .set({ handle, isPrivate })
     .where(eq(profiles.id, id));
   return { id, handle };
+}
+
+// Quem olha, com a própria biblioteca e as notas abertas (reciprocidade, #776).
+async function opener(tx: Tx) {
+  const p = await person(tx);
+  await tx
+    .insert(accountPrivacy)
+    .values({ userId: p.id, birthDate: anos(30), libraryShowRatings: true });
+  return p;
 }
 
 function anos(n: number) {
@@ -77,7 +87,7 @@ describe("biblioteca de outra pessoa", () => {
   it("lista só o que não está oculto, com filtros e sem nota por padrão", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await tx
         .insert(accountPrivacy)
         .values({ userId: owner.id, birthDate: anos(30) });
@@ -121,7 +131,7 @@ describe("biblioteca de outra pessoa", () => {
   it("com as notas ligadas, a nota do filme aparece", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await tx.insert(accountPrivacy).values({
         userId: owner.id,
         birthDate: anos(30),
@@ -138,13 +148,25 @@ describe("biblioteca de outra pessoa", () => {
       expect(r.ok && r.value.visible && r.value.items[0].halfStars).toBe(9);
     }));
 
+  it("reciprocidade: quem fechou a própria biblioteca não vê a de ninguém", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      const viewer = await person(tx);
+      await tx.insert(accountPrivacy).values([
+        { userId: owner.id, birthDate: anos(30) },
+        { userId: viewer.id, birthDate: anos(30), libraryOpen: false },
+      ]);
+      const r = await list(tx, viewer.id, owner.handle);
+      expect(r).toEqual({ ok: true, value: { visible: false } });
+    }));
+
   it("fechada (idade, escolha, privado, bloqueio): visible false, sem dizer o motivo", () =>
     inRollback(async (tx) => {
       const undated = await person(tx);
       const closed = await person(tx);
       const priv = await person(tx, true);
       const blocker = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await tx.insert(accountPrivacy).values([
         { userId: closed.id, birthDate: anos(30), libraryOpen: false },
         { userId: priv.id, birthDate: anos(30) },
@@ -173,7 +195,7 @@ describe("biblioteca de outra pessoa", () => {
   it("perfil privado com seguidor aceito: aberta", () =>
     inRollback(async (tx) => {
       const owner = await person(tx, true);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await tx
         .insert(accountPrivacy)
         .values({ userId: owner.id, birthDate: anos(30) });
@@ -195,7 +217,7 @@ describe("biblioteca de outra pessoa", () => {
   it("pagina por cursor, sem repetir nem pular, na ordem da Biblioteca", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await tx
         .insert(accountPrivacy)
         .values({ userId: owner.id, birthDate: anos(30) });
@@ -231,7 +253,7 @@ describe("biblioteca de outra pessoa", () => {
   it("cursor inválido é entrada inválida", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       const r = await list(tx, viewer.id, owner.handle, { cursor: "lixo" });
       expect(r.ok).toBe(false);
     }));

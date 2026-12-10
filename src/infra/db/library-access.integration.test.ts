@@ -11,7 +11,8 @@ import { accountPrivacy, blocks, follows, profiles } from "./schema";
 
 // Exercita a migration 0063 (#759): `app.library_access`, que diz o que a
 // pessoa logada pode ver da biblioteca de outra (perfil, seguidor, bloqueio,
-// idade e interruptores).
+// idade e interruptores) e, desde a 0066 (#776), a reciprocidade: quem olha
+// também precisa ter a própria biblioteca (e as notas) abertas.
 afterAll(closeTestDb);
 
 async function person(tx: Tx, isPrivate = false) {
@@ -20,6 +21,16 @@ async function person(tx: Tx, isPrivate = false) {
     .update(profiles)
     .set({ handle: `t${id.replaceAll("-", "").slice(0, 12)}`, isPrivate })
     .where(eq(profiles.id, id));
+  return id;
+}
+
+// Quem olha, com a própria biblioteca aberta (adulto, padrão); `ratings`
+// liga também as notas.
+async function opener(tx: Tx, ratings = false) {
+  const id = await person(tx);
+  await tx
+    .insert(accountPrivacy)
+    .values({ userId: id, birthDate: anos(30), libraryShowRatings: ratings });
   return id;
 }
 
@@ -75,7 +86,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
   it("perfil público de adulto: aberta a quem entrou, notas desligadas", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await settings(tx, owner, { birthDate: anos(30) });
       expect(await access(tx, viewer, owner)).toEqual([true, false]);
     }));
@@ -84,7 +95,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
     inRollback(async (tx) => {
       const minor = await person(tx);
       const undated = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await settings(tx, minor, { birthDate: anos(17) });
       expect(await access(tx, viewer, minor)).toEqual([false, false]);
       expect(await access(tx, viewer, undated)).toEqual([false, false]);
@@ -94,7 +105,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
     inRollback(async (tx) => {
       const minorOpen = await person(tx);
       const adultClosed = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await settings(tx, minorOpen, { birthDate: anos(15), libraryOpen: true });
       await settings(tx, adultClosed, {
         birthDate: anos(40),
@@ -108,20 +119,22 @@ describe("acesso à biblioteca de outra pessoa", () => {
   it("as notas só aparecem com o interruptor de notas ligado", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await settings(tx, owner, {
         birthDate: anos(30),
         libraryShowRatings: true,
       });
-      expect(await access(tx, viewer, owner)).toEqual([true, true]);
+      expect(await access(tx, viewer, owner)).toEqual([true, false]);
+      const both = await opener(tx, true);
+      expect(await access(tx, both, owner)).toEqual([true, true]);
     }));
 
   it("perfil privado: só quem segue com vínculo aceito", () =>
     inRollback(async (tx) => {
       const owner = await person(tx, true);
-      const accepted = await person(tx);
-      const pending = await person(tx);
-      const stranger = await person(tx);
+      const accepted = await opener(tx);
+      const pending = await opener(tx);
+      const stranger = await opener(tx);
       await settings(tx, owner, { birthDate: anos(30) });
       await follow(tx, accepted, owner);
       await follow(tx, pending, owner, false);
@@ -133,7 +146,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
   it("perfil privado com a biblioteca fechada continua fechado para quem segue", () =>
     inRollback(async (tx) => {
       const owner = await person(tx, true);
-      const accepted = await person(tx);
+      const accepted = await opener(tx);
       await settings(tx, owner, { birthDate: anos(30), libraryOpen: false });
       await follow(tx, accepted, owner);
       expect(await access(tx, accepted, owner)).toEqual([false, false]);
@@ -142,8 +155,8 @@ describe("acesso à biblioteca de outra pessoa", () => {
   it("bloqueio em qualquer sentido fecha, mesmo em perfil público", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
-      const blockedByOwner = await person(tx);
-      const blockerOfOwner = await person(tx);
+      const blockedByOwner = await opener(tx);
+      const blockerOfOwner = await opener(tx);
       await settings(tx, owner, { birthDate: anos(30) });
       await tx.insert(blocks).values([
         { blockerId: owner, blockedId: blockedByOwner },
@@ -153,9 +166,49 @@ describe("acesso à biblioteca de outra pessoa", () => {
       expect(await access(tx, blockerOfOwner, owner)).toEqual([false, false]);
     }));
 
+  it("reciprocidade: quem fechou a própria biblioteca não vê a de ninguém", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      await settings(tx, owner, { birthDate: anos(30) });
+      const closed = await person(tx);
+      await settings(tx, closed, { birthDate: anos(30), libraryOpen: false });
+      const minor = await person(tx);
+      await settings(tx, minor, { birthDate: anos(15) });
+      const undated = await person(tx);
+      expect(await access(tx, closed, owner)).toEqual([false, false]);
+      expect(await access(tx, minor, owner)).toEqual([false, false]);
+      expect(await access(tx, undated, owner)).toEqual([false, false]);
+      // Reabrir devolve a visão na hora.
+      await tx
+        .update(accountPrivacy)
+        .set({ libraryOpen: true })
+        .where(eq(accountPrivacy.userId, closed));
+      expect(await access(tx, closed, owner)).toEqual([true, false]);
+    }));
+
+  it("reciprocidade das notas: sem as suas, não vê as dos outros", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      await settings(tx, owner, {
+        birthDate: anos(30),
+        libraryShowRatings: true,
+      });
+      const off = await opener(tx, false);
+      const on = await opener(tx, true);
+      expect(await access(tx, off, owner)).toEqual([true, false]);
+      expect(await access(tx, on, owner)).toEqual([true, true]);
+    }));
+
+  it("o dono com a biblioteca fechada continua vendo a própria, com notas", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      await settings(tx, owner, { birthDate: anos(30), libraryOpen: false });
+      expect(await access(tx, owner, owner)).toEqual([true, true]);
+    }));
+
   it("pessoa inexistente e visitante sem login recebem tudo falso", () =>
     inRollback(async (tx) => {
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       const ghost = "00000000-0000-4000-8000-000000000000";
       expect(await access(tx, viewer, ghost)).toEqual([false, false]);
       const rows = await tx.execute(
@@ -166,7 +219,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
 
   it("a função não é chamável por anon nem por public", () =>
     inRollback(async (tx) => {
-      const viewer = await person(tx);
+      const viewer = await opener(tx);
       await expect(
         tx.transaction(async (t) => {
           await t.execute(sql`set local role anon`);
