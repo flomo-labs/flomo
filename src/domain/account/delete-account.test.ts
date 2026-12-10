@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { deleteAccount, REAUTH_MAX_AGE_MS } from "./delete-account";
 import type { AvatarStorage } from "../profile/ports";
 import type { AccountRepository } from "./ports";
@@ -43,6 +43,28 @@ describe("deleteAccount", () => {
     expect(result).toEqual({ ok: true, value: null });
     expect(users.has(OWNER)).toBe(false);
     expect(removedAvatars).toContain(OWNER);
+  });
+
+  it("apaga a conta mesmo se o Storage falhar ao apagar as fotos", async () => {
+    const { repo, users } = fakeAccounts([OWNER]);
+    const failing: AvatarStorage = {
+      async put() {
+        return { url: "" };
+      },
+      async removeAll() {
+        throw new Error("storage fora do ar");
+      },
+    };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await deleteAccount(
+      { accounts: repo, avatars: failing, now: () => NOW },
+      { id: OWNER },
+      { signedInAt: new Date(NOW.getTime() - 60_000) },
+    );
+
+    expect(result.ok).toBe(true);
+    expect(users.has(OWNER)).toBe(false);
   });
 
   it("aceita no limite da janela", async () => {
