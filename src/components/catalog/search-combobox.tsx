@@ -37,7 +37,11 @@ import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 300;
 
-type PersonSuggestion = { handle: string; displayName: string | null };
+type PersonSuggestion = {
+  handle: string;
+  displayName: string | null;
+  avatarUrl?: string | null;
+};
 
 // Textos da seção Usuários do menu. Só quem entrou na conta recebe; sem eles o
 // menu mostra só a seção de títulos.
@@ -788,6 +792,7 @@ export function SearchCombobox({
                       <SearchPersonSuggestion
                         handle={person.handle}
                         displayName={person.displayName}
+                        avatarUrl={person.avatarUrl}
                       />
                     </li>
                   );
