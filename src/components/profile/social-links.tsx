@@ -47,7 +47,7 @@ export function SocialLinks({
               />
             }
           >
-            <SocialIcon network={link.network} className="size-4" />
+            <SocialIcon network={link.network} className="size-5" />
           </Button>
         </li>
       ))}
