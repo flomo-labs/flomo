@@ -501,3 +501,24 @@ describe("recent_searches: formato no banco", () => {
       ).rejects.toEqual(pgError(UNIQUE_VIOLATION));
     }));
 });
+
+describe("app.recent_searches: foto da pessoa (0062, #753)", () => {
+  it("devolve avatar_url da pessoa pesquisada", () =>
+    inRollback(async (tx) => {
+      const me = await createUser(tx);
+      const ana = await createPerson(tx);
+      const photo = "https://lh3.googleusercontent.com/a/foto";
+      await tx
+        .update(profiles)
+        .set({ avatarUrl: photo })
+        .where(eq(profiles.id, ana.id));
+      await record(tx, me, { kind: "person", handle: ana.handle });
+      const rows = await asUser(tx, me, (t) =>
+        t.execute<{ kind: string; avatar_url: string | null }>(
+          sql`select kind, avatar_url from app.recent_searches()`,
+        ),
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0].avatar_url).toBe(photo);
+    }));
+});
