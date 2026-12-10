@@ -35,20 +35,19 @@ export function ActivityItem({ item }: { item: DrawerItem }) {
         </Avatar>
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-sm break-words">
-          <Link href={`/@${item.actor.handle}`} className="font-medium">
+        <p className="text-sm break-words text-muted-foreground">
+          <Link
+            href={`/@${item.actor.handle}`}
+            className="font-semibold text-foreground"
+          >
             {item.actor.name}
           </Link>{" "}
           {item.verb}{" "}
-          <Link href={item.titleHref} className="font-medium">
+          <Link href={item.titleHref} className="font-semibold text-foreground">
             {item.titleName}
           </Link>
-          {item.range ? (
-            <span className="text-muted-foreground"> {item.range}</span>
-          ) : null}
-          {item.stars ? (
-            <span className="text-muted-foreground"> · {item.stars} ★</span>
-          ) : null}
+          {item.range ? <span> {item.range}</span> : null}
+          {item.stars ? <span> · {item.stars} ★</span> : null}
         </p>
         {item.comment ? (
           <p

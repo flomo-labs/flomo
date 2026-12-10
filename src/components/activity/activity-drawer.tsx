@@ -99,16 +99,15 @@ export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
 
   return (
     <>
-      <IconButton
-        tone="translucent"
-        size="lg"
+      <button
+        type="button"
         aria-label={labels.open}
         aria-expanded={open}
-        className="shrink-0"
         onClick={() => set(!open)}
+        className="relative grid size-control-lg shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground"
       >
-        <Icon name="time" />
-      </IconButton>
+        <Icon name="time" className="size-5" />
+      </button>
       {mounted && dockOpen
         ? createPortal(
             <aside
@@ -204,20 +203,24 @@ function Sheet({
         >
           <span className="h-1 w-9 rounded-full bg-muted-foreground/50" />
         </div>
-        <div className="flex items-start justify-between gap-3 px-4 pt-2 pb-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <DialogPrimitive.Title className="text-card-title">
-              {labels.title}
-            </DialogPrimitive.Title>
-            <DialogPrimitive.Description className="text-sm text-muted-foreground">
-              {labels.description}
-            </DialogPrimitive.Description>
-          </div>
-          <DialogPrimitive.Close
-            render={<IconButton size="sm" aria-label={labels.close} />}
-          >
-            <Icon name="close" />
-          </DialogPrimitive.Close>
+        <DialogPrimitive.Close
+          render={
+            <IconButton
+              size="sm"
+              aria-label={labels.close}
+              className="absolute top-2 right-3"
+            />
+          }
+        >
+          <Icon name="close" />
+        </DialogPrimitive.Close>
+        <div className="flex min-w-0 flex-col gap-1 px-4 pt-2 pr-14 pb-3">
+          <DialogPrimitive.Title className="text-card-title">
+            {labels.title}
+          </DialogPrimitive.Title>
+          <DialogPrimitive.Description className="text-sm text-muted-foreground">
+            {labels.description}
+          </DialogPrimitive.Description>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-4">
           {children}
