@@ -560,6 +560,10 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão preenchido centralizado (era texto solto; tracejado até a #613); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
 
+### `SocialLinks` (#631)
+
+`src/components/profile/social-links.tsx`. Links de redes sociais do perfil: lista (`ul` com `aria-label`) de `Button` `outline` `size="sm"` com o nome da rede, em linha que quebra (`flex-wrap gap-2`). Cada link vem pronto (`href` https montado por `socialLinkUrl`, `label`, `ariaLabel` "Rede: usuário (abre em outra aba)"), abre em outra aba com `rel="noopener noreferrer nofollow ugc"`. Sem links, não desenha nada. Fica abaixo do nome de usuário, no cartão do perfil. A edição são sete campos `FormField` (um por rede) no formulário do perfil, com o nome de usuário na rede (nunca o endereço). Ícones das redes ficam fora por ora (precisam de arquivos oficiais das marcas): o texto é o rótulo.
+
 ### `TextLink` (#553)
 
 - **Para quê:** links de texto (`src/components/text-link.tsx`; `textLinkVariants` para `<a>` e quando o `Link` precisa de outras props). Substitui o sublinhado só no hover, que parecia elemento sem estilo.

@@ -1,6 +1,10 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
-import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/contracts/profile";
+import {
+  HANDLE_MAX_LENGTH,
+  HANDLE_MIN_LENGTH,
+  SOCIAL_NETWORKS,
+} from "@/contracts/profile";
 
 // Textos dos formulários do perfil (namespace ProfileEdit), montados no
 // servidor e passados aos formulários, que são de cliente. Os com valor da
@@ -38,6 +42,11 @@ export type ProfileFormLabels = {
   previewTitle: string;
   bio: string;
   bioCounter: string;
+  socialTitle: string;
+  socialHelp: string;
+  socialPlaceholder: string;
+  // Nome de cada rede, na ordem de `SOCIAL_NETWORKS`.
+  socialNetworks: { key: string; label: string }[];
   private: string;
   privateHint: string;
   submit: string;
@@ -53,6 +62,13 @@ export async function profileFormLabels(): Promise<ProfileFormLabels> {
     previewTitle: t("previewTitle"),
     bio: t("bio"),
     bioCounter: t.raw("bioCounter") as string,
+    socialTitle: t("socialTitle"),
+    socialHelp: t("socialHelp"),
+    socialPlaceholder: t("socialPlaceholder"),
+    socialNetworks: SOCIAL_NETWORKS.map((n) => ({
+      key: n.key,
+      label: n.label,
+    })),
     private: t("private"),
     privateHint: t("privateHint"),
     submit: t("saveProfile"),

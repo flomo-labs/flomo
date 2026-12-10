@@ -24,7 +24,9 @@ import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { socialLinkUrl, socialNetworkLabel } from "@/contracts/profile";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
@@ -67,12 +69,28 @@ async function ProfileContent({
   const user = await requireUser(profilePath(raw));
   const result = await loadProfilePage(user, raw);
   if (!result.ok) notFound();
-  const { profile, stats, isOwn } = result.value;
+  const { profile, stats, socialLinks, isOwn } = result.value;
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
   const tr = await getTranslations("Report");
   const name = profile.displayName ?? `@${profile.handle}`;
+  // Valor fora do formato (não deveria ocorrer) é ignorado, nunca vira link.
+  const socialItems = socialLinks.flatMap((link) => {
+    const href = socialLinkUrl(link);
+    const label = socialNetworkLabel(link.network);
+    if (!href || !label) return [];
+    return [
+      {
+        href,
+        label,
+        ariaLabel: t("socialLinkLabel", {
+          network: label,
+          username: link.username,
+        }),
+      },
+    ];
+  });
   // Quem bloqueou vê só nome e handle da pessoa (o cartão já vem sem bio nem
   // números); no lugar de Seguir, o botão Desbloquear. Perfil próprio não tem
   // Bloquear nem Seguir.
@@ -122,6 +140,11 @@ async function ProfileContent({
             <p className="text-muted-foreground break-words">
               @{profile.handle}
             </p>
+            <SocialLinks
+              links={socialItems}
+              listLabel={t("socialLinks")}
+              className="mt-1"
+            />
             {followsMe ? (
               <Badge variant="outline" className="w-fit">
                 {tf("followsYou")}
