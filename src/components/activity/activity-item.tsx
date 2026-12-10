@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { profileInitials } from "@/app/_profile/initials";
 import type { DrawerItem } from "@/app/_activity/drawer-items";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86_400_000],
@@ -25,14 +24,11 @@ export function ActivityItem({ item }: { item: DrawerItem }) {
   return (
     <li className="flex gap-3 py-3">
       <Link href={`/@${item.actor.handle}`} className="shrink-0">
-        <Avatar>
-          {item.actor.avatarUrl ? (
-            <AvatarImage src={item.actor.avatarUrl} alt="" />
-          ) : null}
-          <AvatarFallback>
-            {profileInitials(item.actor.displayName, item.actor.handle)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          avatarUrl={item.actor.avatarUrl}
+          displayName={item.actor.displayName}
+          handle={item.actor.handle}
+        />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-sm break-words text-muted-foreground">

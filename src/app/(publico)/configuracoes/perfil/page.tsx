@@ -8,9 +8,11 @@ import { isProvisionalHandle } from "@/contracts/profile";
 import { requireUser } from "@/app/_auth/session";
 import { updateHandle } from "@/app/_profile/actions";
 import {
+  avatarEditorLabels,
   handleFormLabels,
   profileFormLabels,
 } from "@/app/_profile/form-labels";
+import { AvatarEditor } from "@/app/_profile/avatar-editor";
 import { HandleForm } from "@/app/_profile/handle-form";
 import {
   IdentityPreviewCard,
@@ -40,24 +42,28 @@ export default function PerfilPage() {
 // Cartão "Você aparece assim" no topo, nome exibido (com bio e perfil privado)
 // e nome de usuário. O cartão acompanha o que se digita nos dois campos. Troca do
 // nome de usuário a qualquer momento: o antigo fica livre na hora e os links antigos
-// param de funcionar. A foto continua a do Google.
+// param de funcionar. Enviar, trocar e remover a foto fica no bloco "Foto".
 async function Identity() {
   const user = await requireUser("/configuracoes/perfil");
   const profile = await getOwnProfile(user);
   const handle =
     profile && !isProvisionalHandle(profile.handle) ? profile.handle : "";
   const displayName = profile?.displayName ?? "";
-  const [profileLabels, handleLabels] = await Promise.all([
+  const [profileLabels, handleLabels, photoLabels] = await Promise.all([
     profileFormLabels(),
     handleFormLabels("changeHandle"),
+    avatarEditorLabels(),
   ]);
   return (
-    <IdentityPreviewProvider initial={{ displayName, handle }}>
+    <IdentityPreviewProvider
+      initial={{ displayName, handle, avatarUrl: profile?.avatarUrl ?? null }}
+    >
       <SettingsSection
         title="Perfil"
         description="Como outras pessoas veem e encontram você."
       >
         <IdentityPreviewCard label={profileLabels.previewTitle} />
+        <AvatarEditor labels={photoLabels} />
         <ProfileForm
           defaults={{
             displayName,

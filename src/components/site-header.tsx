@@ -148,6 +148,7 @@ async function Account() {
   return (
     <UserMenu
       label={handle ? `@${handle}` : "Minha conta"}
+      avatarUrl={profile?.avatarUrl}
       initials={handle ? profileInitials(profile?.displayName, handle) : "?"}
       needsHandle={!handle}
       profileHref={handle ? profilePath(handle) : null}

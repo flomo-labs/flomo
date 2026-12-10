@@ -29,6 +29,8 @@ describe("securityHeaders", () => {
   });
 
   it("aceita os pôsteres do TMDB", () => {
-    expect(reportOnlyCsp(false)).toMatch(/img-src [^;]*https:\/\/image\.tmdb\.org/);
+    expect(reportOnlyCsp(false)).toMatch(
+      /img-src [^;]*https:\/\/image\.tmdb\.org/,
+    );
   });
 });

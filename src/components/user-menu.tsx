@@ -8,7 +8,7 @@ import { ROADMAP_PATH } from "@/content/roadmap-link";
 import { NotificationDot } from "@/components/notification-dot";
 import { RoadmapMenuItem } from "@/components/roadmap-menu-item";
 import { SiteInfoMenuItems } from "@/components/site-info-menu-items";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -47,6 +47,7 @@ function triggerName(label: string): string {
 export function UserMenu({
   label,
   initials,
+  avatarUrl,
   needsHandle,
   profileHref,
   tmdbNotice,
@@ -55,6 +56,7 @@ export function UserMenu({
 }: {
   label: string;
   initials: string;
+  avatarUrl?: string | null;
   needsHandle: boolean;
   profileHref: string | null;
   tmdbNotice: string;
@@ -97,9 +99,11 @@ export function UserMenu({
           </span>
         ) : null}
         <span className="relative">
-          <Avatar className="size-control-lg!">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
+          <UserAvatar
+            avatarUrl={avatarUrl}
+            initials={initials}
+            className="size-control-lg!"
+          />
           {hasPending ? <NotificationDot /> : null}
         </span>
       </DropdownMenuTrigger>

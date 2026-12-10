@@ -1,5 +1,4 @@
-import { profileInitials } from "@/app/_profile/initials";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import type { FriendShelfFriend } from "@/domain/activity/friend-shelves-ports";
 
 // Fotos de até 3 amigos, sobrepostas, para ficar sobre o canto do pôster (ao
@@ -17,12 +16,14 @@ export function FriendAvatars({
       className="pointer-events-none absolute right-1.5 bottom-1.5 flex -space-x-2"
     >
       {friends.slice(0, 3).map((f) => (
-        <Avatar key={f.id} size="sm" className="ring-2 ring-white">
-          {f.avatarUrl ? <AvatarImage src={f.avatarUrl} alt="" /> : null}
-          <AvatarFallback>
-            {profileInitials(f.displayName, f.handle)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          key={f.id}
+          size="sm"
+          className="ring-2 ring-white"
+          avatarUrl={f.avatarUrl}
+          displayName={f.displayName}
+          handle={f.handle}
+        />
       ))}
     </span>
   );

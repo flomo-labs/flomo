@@ -19,6 +19,7 @@ export type FollowListItem = {
   profileId: string;
   handle: string;
   displayName: string | null;
+  avatarUrl: string | null;
   // Como o usuário logado se relaciona com a pessoa (`null` = não segue).
   following: FollowStatus | null;
   // A pessoa segue o usuário logado (vínculo aceito).

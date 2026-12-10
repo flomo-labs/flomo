@@ -144,10 +144,20 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Regra de layout:** tudo dentro de `SettingsSection` (um cartão por assunto); listas internas usam linhas com divisor fino, **sem cartão dentro de cartão**.
 - **Fora dos componentes:** leitura do zip e detecção do formato ficam em `src/lib/import/` (`fflate`, só no navegador).
 
+### `UserAvatar` (`profile/user-avatar.tsx`, #745)
+
+- **Para quê:** o avatar da pessoa em todo o app (menu da conta, cabeçalho do perfil, "Você aparece assim", listas de seguidores, seguindo, solicitações e bloqueados, comentários, atividade dos amigos, amigos do título, administração do acesso antecipado). Um lugar só para a regra "foto, ou iniciais".
+- **Detalhes:** envolve o `Avatar` (mesmos tamanhos: `sm` 24 px, padrão `control-sm`, `lg` `control-lg`; telas que precisam de mais passam `className` com `size-*`, e `fallbackClassName` ajusta o tamanho da letra). Props `avatarUrl`, `displayName`, `handle` (as iniciais saem de `profileInitials`) e `initials` para forçar o texto (ex.: "?" no autor sem perfil legível). A imagem é um `<img>` simples com `referrerPolicy="no-referrer"` (o Google recusa certos referrers), sem o otimizador do Next: a foto já é pequena. Se a foto falha ao carregar, aparecem as iniciais. Fora do componente (de propósito): o avatar do elenco (foto do TMDB, inicial do ator) e as sugestões da busca de pessoas, que ainda mostram só iniciais (o contrato de sugestões não traz a foto).
+
+### `AvatarEditor` e `AvatarCropDialog` (`_profile/avatar-editor.tsx`, `profile/avatar-crop-dialog.tsx`, #745)
+
+- **Para quê:** bloco "Foto" em Configurações > Perfil, logo abaixo de "Você aparece assim".
+- **Detalhes:** `UserAvatar` `size-20` à esquerda; à direita a ajuda em `text-sm muted` e os botões `sm`: "Escolher foto"/"Trocar foto" (`outline`) e, havendo foto, "Remover foto" (`ghost`). Escolher abre o diálogo de recorte (`Dialog`): quadrado de 256 px (prévia desenhada num `canvas`, com a mesma conta do recorte final) com a foto recortada em círculo (`rounded-full`, `ring-border`), arrastar move (`touch-none`, ponteiro capturado) e um controle `range` (1x a 3x, `accent-primary`) amplia mantendo o centro; a conta fica em `lib/avatar-crop.ts` (a imagem nunca deixa borda vazia). Confirmar gera um JPEG de 512 px no navegador e envia (botão com `Spinner` enquanto envia); avisos por `toast` (sucesso e erro). Depois do envio o cartão "Você aparece assim" já mostra a nova foto.
+
 ### `IdentityPreviewCard` (`_profile/identity-preview.tsx`, #256)
 
 - **Para quê:** topo de Configurações, "Você aparece assim"
-- **Detalhes:** `Card` `variant="raised"` `padding="lg"` (`section`, dentro do cartão Perfil) com `Avatar` `size-14` (iniciais do nome exibido, via `profileInitials`), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
+- **Detalhes:** `Card` `variant="raised"` `padding="lg"` (`section`, dentro do cartão Perfil) com `UserAvatar` `size-14` (foto ou iniciais do nome exibido), "Você aparece assim" em `text-xs muted`, nome em negrito e `nome de usuário` em `text-sm muted`. Reage ao que se digita nos dois formulários (nome e nome de usuário) por um contexto (`IdentityPreviewProvider`); sem o provedor (ex.: `/cadastro`), os formulários funcionam e o cartão não aparece
 
 ### `FollowButton`, `FollowRequests` (`follow/`, #76)
 

@@ -1,15 +1,19 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Card } from "@/components/ui/card";
-import { profileInitials } from "./initials";
 
-type Identity = { displayName: string; handle: string };
+type Identity = {
+  displayName: string;
+  handle: string;
+  avatarUrl: string | null;
+};
 
 type Preview = Identity & {
   setDisplayName: (value: string) => void;
   setHandle: (value: string) => void;
+  setAvatarUrl: (value: string | null) => void;
 };
 
 // Os dois formulários (nome exibido e nome de usuário) são separados, mas o cartão
@@ -27,9 +31,17 @@ export function IdentityPreviewProvider({
 }) {
   const [displayName, setDisplayName] = useState(initial.displayName);
   const [handle, setHandle] = useState(initial.handle);
+  const [avatarUrl, setAvatarUrl] = useState(initial.avatarUrl);
   const value = useMemo(
-    () => ({ displayName, handle, setDisplayName, setHandle }),
-    [displayName, handle],
+    () => ({
+      displayName,
+      handle,
+      avatarUrl,
+      setDisplayName,
+      setHandle,
+      setAvatarUrl,
+    }),
+    [displayName, handle, avatarUrl],
   );
   return (
     <IdentityPreviewContext.Provider value={value}>
@@ -42,7 +54,7 @@ export function useIdentityPreview() {
   return useContext(IdentityPreviewContext);
 }
 
-// "Você aparece assim": iniciais, nome e nome de usuário como saem no perfil.
+// "Você aparece assim": foto (ou iniciais), nome e nome de usuário como saem no perfil.
 export function IdentityPreviewCard({ label }: { label: string }) {
   const preview = useIdentityPreview();
   if (!preview) return null;
@@ -56,11 +68,14 @@ export function IdentityPreviewCard({ label }: { label: string }) {
       aria-label={label}
       className="flex items-center gap-4"
     >
-      <Avatar size="lg" className="size-14">
-        <AvatarFallback className="text-base font-semibold">
-          {profileInitials(preview.displayName, handle)}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar
+        size="lg"
+        avatarUrl={preview.avatarUrl}
+        displayName={preview.displayName}
+        handle={handle}
+        className="size-14"
+        fallbackClassName="text-base font-semibold"
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="font-semibold break-words">{name || "…"}</p>
