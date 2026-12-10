@@ -135,7 +135,7 @@ async function ProfileContent({
           avatarUrl={profile.avatarUrl}
           displayName={profile.displayName}
           handle={profile.handle}
-          className="md:row-span-2 data-[size=lg]:size-24 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+          className="md:row-span-2 data-[size=lg]:size-28! md:data-[size=lg]:size-24! lg:data-[size=lg]:size-32!"
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
         <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
