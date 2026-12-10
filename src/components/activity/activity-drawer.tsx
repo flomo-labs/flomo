@@ -11,6 +11,7 @@ import { useFriendActivity } from "@/components/activity/use-friend-activity";
 import { Icon } from "@/components/icon";
 import { DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { cn } from "@/lib/utils";
 
 export type ActivityDrawerLabels = ActivityListLabels & {
   open: string;
@@ -63,11 +64,12 @@ export function ActivityDrawer({
   placement,
 }: {
   labels: ActivityDrawerLabels;
-  // `inline`: dentro da pílula do cabeçalho, só no celular (abre a folha).
-  // `rail`: em trilho próprio, só no desktop (abre o painel lateral). O
-  // cabeçalho monta os dois e o CSS esconde o que não serve; cada um só cuida
-  // do seu modo, para o painel e a folha não aparecerem duas vezes.
-  placement: "inline" | "rail";
+  // `inline`: botão dentro da pílula do cabeçalho, só no celular (abre a
+  // folha). `edge`: aba na borda direita da tela, só no desktop (abre o painel
+  // lateral). O cabeçalho e o layout montam um cada e o CSS esconde o que não
+  // serve; cada um só cuida do seu modo, para o painel e a folha não
+  // aparecerem duas vezes.
+  placement: "inline" | "edge";
 }) {
   const desktop = useSyncExternalStore(
     subscribeDesktop,
@@ -81,7 +83,7 @@ export function ActivityDrawer({
   );
   const dockPref = useSyncExternalStore(subscribeDock, getDock, getServerDock);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const mine = placement === "rail" ? desktop : !desktop;
+  const mine = placement === "edge" ? desktop : !desktop;
   const open = mine && (desktop ? dockPref : sheetOpen);
 
   function set(next: boolean) {
@@ -110,23 +112,32 @@ export function ActivityDrawer({
 
   return (
     <>
-      <div
-        className={
-          placement === "rail"
-            ? "pointer-events-auto hidden h-12.5 items-center rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:flex md:backdrop-blur-md"
-            : "md:hidden"
-        }
-      >
+      {placement === "edge" ? (
         <button
           type="button"
           aria-label={labels.open}
           aria-expanded={open}
           onClick={() => set(!open)}
-          className="relative grid size-control-lg shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground"
+          className={cn(
+            "fixed top-1/2 z-sticky hidden h-14 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-l-field border border-r-0 border-border bg-nav-surface text-muted-foreground shadow-elevation-1 transition-[right] duration-base ease-standard hover:text-foreground md:flex",
+            open ? "right-96" : "right-0",
+          )}
         >
-          <Icon name="time" className="size-5" />
+          <Icon name={open ? "chevronForward" : "time"} className="size-5" />
         </button>
-      </div>
+      ) : (
+        <div className="md:hidden">
+          <button
+            type="button"
+            aria-label={labels.open}
+            aria-expanded={open}
+            onClick={() => set(!open)}
+            className="relative grid size-control-lg shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground"
+          >
+            <Icon name="time" className="size-5" />
+          </button>
+        </div>
+      )}
       {mounted && dockOpen
         ? createPortal(
             <aside

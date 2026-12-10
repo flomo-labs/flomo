@@ -44,32 +44,24 @@ export function SiteHeader() {
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="flex items-center gap-2 justify-self-end">
-          <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
-            <Suspense
-              fallback={
-                <div className="hidden h-control w-48 lg:w-52 md:block" />
-              }
-            >
-              <HeaderSearch />
-            </Suspense>
-            <Suspense
-              fallback={
-                <div className="size-control-lg md:hidden" aria-hidden />
-              }
-            >
-              <MobileSearch />
-            </Suspense>
-            <Suspense fallback={null}>
-              <ActivityDrawerHost placement="inline" />
-            </Suspense>
-            <Suspense fallback={<div className="size-control-lg" />}>
-              <Account />
-            </Suspense>
-          </div>
-          {/* Desktop: o botão de atividade fica em trilho próprio, à direita da foto. */}
+        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
+          <Suspense
+            fallback={
+              <div className="hidden h-control w-48 lg:w-52 md:block" />
+            }
+          >
+            <HeaderSearch />
+          </Suspense>
+          <Suspense
+            fallback={<div className="size-control-lg md:hidden" aria-hidden />}
+          >
+            <MobileSearch />
+          </Suspense>
           <Suspense fallback={null}>
-            <ActivityDrawerHost placement="rail" />
+            <ActivityDrawerHost placement="inline" />
+          </Suspense>
+          <Suspense fallback={<div className="size-control-lg" />}>
+            <Account />
           </Suspense>
         </div>
       </div>

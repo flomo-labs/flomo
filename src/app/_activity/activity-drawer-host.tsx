@@ -5,14 +5,14 @@ import { featureEnabled } from "../_early-access/feature";
 
 // Botão do drawer de atividade no cabeçalho (#722). Só aparece para quem
 // entrou e tem a funcionalidade `atividade-amigos` liberada.
-// O cabeçalho tem duas posições (dentro da pílula no celular e em trilho próprio
-// no desktop); a chave é lida uma vez por requisição.
+// O cabeçalho tem duas posições (dentro da pílula no celular e aba na borda
+// direita no desktop); a chave é lida uma vez por requisição.
 const enabled = cache(() => featureEnabled("atividade-amigos"));
 
 export async function ActivityDrawerHost({
   placement,
 }: {
-  placement: "inline" | "rail";
+  placement: "inline" | "edge";
 }) {
   if (!(await enabled())) return null;
   const t = await getTranslations("FriendActivity");
