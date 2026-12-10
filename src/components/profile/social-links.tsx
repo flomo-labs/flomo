@@ -12,8 +12,8 @@ export type SocialLinkItem = {
   ariaLabel: string;
 };
 
-// Links de redes sociais do perfil (#631): botões de contorno com o nome da
-// rede, em linha que quebra. Abrem em outra aba, sem `opener` nem `referrer`;
+// Links de redes sociais do perfil (#631): botões de contorno só com o logo da
+// rede (o nome fica no `aria-label` e no `title`), em linha que quebra. Abrem em outra aba, sem `opener` nem `referrer`;
 // `nofollow ugc` porque o endereço vem de uma pessoa. Sem links, não
 // desenha nada.
 export function SocialLinks({
@@ -35,7 +35,7 @@ export function SocialLinks({
         <li key={link.href}>
           <Button
             variant="outline"
-            size="sm"
+            size="icon-sm"
             nativeButton={false}
             render={
               <a
@@ -43,11 +43,11 @@ export function SocialLinks({
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
                 aria-label={link.ariaLabel}
+                title={link.label}
               />
             }
           >
             <SocialIcon network={link.network} className="size-4" />
-            {link.label}
           </Button>
         </li>
       ))}
