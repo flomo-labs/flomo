@@ -52,6 +52,12 @@ export const profiles = pgTable(
       "profiles_bio_length",
       sql`${t.bio} is null or (char_length(${t.bio}) between 1 and 160 and ${t.bio} ~ '\\S')`,
     ),
+    // Só https de origem conhecida (Google e o bucket `avatars`): função
+    // app.avatar_url_allowed, migration 0060 (#340).
+    check(
+      "profiles_avatar_url_allowed",
+      sql`app.avatar_url_allowed(${t.avatarUrl})`,
+    ),
     // Único ignorando os separadores: renato.silva = renato_silva = renatosilva.
     uniqueIndex("profiles_handle_normalized_key").using(
       "btree",
