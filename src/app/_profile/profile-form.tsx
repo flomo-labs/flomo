@@ -15,7 +15,12 @@ import type { ProfileFormLabels } from "./form-labels";
 import { useIdentityPreview } from "./identity-preview";
 
 type Props = {
-  defaults: { displayName: string; bio: string; isPrivate: boolean };
+  defaults: {
+    displayName: string;
+    bio: string;
+    isPrivate: boolean;
+    social: Record<string, string>;
+  };
   labels: ProfileFormLabels;
 };
 
@@ -34,6 +39,7 @@ export function ProfileForm({ defaults, labels }: Props) {
   const [displayName, setDisplayName] = useState(defaults.displayName);
   const [bio, setBio] = useState(defaults.bio);
   const [isPrivate, setIsPrivate] = useState(defaults.isPrivate);
+  const [social, setSocial] = useState(defaults.social);
   // O que está gravado: o botão só habilita quando algo difere disso.
   const [saved, setSaved] = useState(defaults);
   // Depois de salvar, mostra o que ficou gravado (sem os espaços das pontas).
@@ -45,6 +51,7 @@ export function ProfileForm({ defaults, labels }: Props) {
       preview?.setDisplayName(state.submitted.displayName);
       setBio(state.submitted.bio);
       setIsPrivate(state.submitted.isPrivate);
+      setSocial(state.submitted.social);
       setSaved(state.submitted);
     }
   }
@@ -52,7 +59,10 @@ export function ProfileForm({ defaults, labels }: Props) {
   const changed =
     displayName.trim() !== saved.displayName ||
     bio.trim() !== saved.bio ||
-    isPrivate !== saved.isPrivate;
+    isPrivate !== saved.isPrivate ||
+    labels.socialNetworks.some(
+      ({ key }) => (social[key] ?? "").trim() !== (saved.social[key] ?? ""),
+    );
   const bioLength = [...bio].length;
   const errorId = "perfil-erro";
 
@@ -100,6 +110,34 @@ export function ProfileForm({ defaults, labels }: Props) {
           />
         )}
       </FormField>
+      <h3 className="text-base font-semibold">{labels.socialTitle}</h3>
+      <p id="redes-ajuda" className="text-sm text-muted-foreground">
+        {labels.socialHelp}
+      </p>
+      {labels.socialNetworks.map(({ key, label }) => (
+        <FormField
+          key={key}
+          id={`social_${key}`}
+          label={label}
+          invalid={Boolean(state.error)}
+          describedBy={state.error ? `${errorId} redes-ajuda` : "redes-ajuda"}
+        >
+          {(control) => (
+            <Input
+              name={`social_${key}`}
+              value={social[key] ?? ""}
+              onChange={(event) =>
+                setSocial((s) => ({ ...s, [key]: event.target.value }))
+              }
+              placeholder={labels.socialPlaceholder}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              {...control}
+            />
+          )}
+        </FormField>
+      ))}
       <Label className="gap-2 font-normal">
         <Checkbox
           name="isPrivate"

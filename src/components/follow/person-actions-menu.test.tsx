@@ -48,6 +48,10 @@ const labels: FollowToggleLabels = {
   failed: "Não foi possível concluir agora.",
   rateLimited: "Muitos pedidos para seguir. Tente mais tarde.",
   blocked: "Você bloqueou esta pessoa.",
+  unfollowConfirmTitle: "Deixar de seguir {name}?",
+  unfollowConfirmDescription: "Descrição",
+  unfollowConfirm: "Deixar de seguir",
+  unfollowCancel: "Cancelar",
 };
 
 const removeLabels: RemoveFollowerLabels = {
@@ -88,6 +92,10 @@ describe("PersonActionsMenu", () => {
     await openMenu(false);
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Deixar de seguir Ana" }),
+    );
+    expect(unfollow).not.toHaveBeenCalled();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Deixar de seguir" }),
     );
     await waitFor(() =>
       expect(toastSuccess).toHaveBeenCalledWith("Você deixou de seguir Ana."),
