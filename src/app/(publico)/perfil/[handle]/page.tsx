@@ -139,8 +139,8 @@ async function ProfileContent({
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
         <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
-          <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-start-1">
-            <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
+          <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-1">
+            <h1 className="pr-11 text-page-title font-brand font-extrabold font-stretch-expanded break-words md:pr-0">
               {name}
             </h1>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -209,7 +209,7 @@ async function ProfileContent({
         </div>
         {isOwn ? (
           <IconButton
-            className="col-start-3 row-start-1 shrink-0 md:justify-self-end"
+            className="z-10 col-start-3 row-start-1 shrink-0 justify-self-end"
             aria-label={t("edit")}
             render={<Link href="/configuracoes" />}
             nativeButton={false}
@@ -218,7 +218,7 @@ async function ProfileContent({
           </IconButton>
         ) : (
           <>
-            <div className="col-start-3 row-start-1 md:justify-self-end">
+            <div className="z-10 col-start-3 row-start-1 justify-self-end md:justify-self-end">
               <ProfileActionsMenu
                 profileId={profile.id}
                 name={name}
