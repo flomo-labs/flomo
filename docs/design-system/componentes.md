@@ -163,7 +163,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** perfil de outra pessoa (botão no cabeçalho) e perfil próprio (solicitações pendentes)
 - **Detalhes:**
-  - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; clicar nos dois últimos desfaz; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
+  - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; no cartão do perfil usa `pill` (pílula `rounded-full`, "Seguindo"/"Solicitado" em `secondary`, cinza sem destaque), no canto inferior direito no desktop e na largura toda embaixo no celular; clicar nos dois últimos desfaz; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
   - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com linhas de `PersonRow` (`Card` `li`; avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
 
 ### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity` (`early-access/`, #450)
@@ -241,12 +241,12 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Sem resultado, o mesmo botão vai no `EmptyState` da busca.
   - A busca por título não muda
 
-### `BlockButton`, `BlockedList` (`block/`, #298)
+### `ProfileActionsMenu`, `BlockedList` (`profile/`, `block/`, #298)
 
-- **Para quê:** perfil de outra pessoa (botão ao lado de Seguir) e Configurações (grupo Privacidade, seção "Pessoas bloqueadas")
+- **Para quê:** perfil de outra pessoa (menu "…" no canto superior direito do cartão) e Configurações (grupo Privacidade, seção "Pessoas bloqueadas")
 - **Detalhes:**
-  - `BlockButton`: `Button` `sm` `ghost` "Bloquear", abaixo do `FollowButton` (coluna alinhada à direita no cabeçalho); abre `Dialog` de confirmação (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
-  - Bloqueada a pessoa, o botão vira `outline` "Desbloquear" (age direto, sem diálogo) e o `FollowButton` some; não existe no perfil próprio.
+  - `ProfileActionsMenu` (`profile/`): `IconButton` "…" (`ellipsisHorizontal`) com `DropdownMenu` de **Bloquear** (ou **Desbloquear**) e **Denunciar** (abre o e-mail de contato já preenchido, com o endereço da página lido no clique). Bloquear abre `Dialog` de confirmação fora do menu (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
+  - Bloqueada a pessoa, o item vira "Desbloquear" (age direto, sem diálogo) e o `FollowButton` some; não existe no perfil próprio.
   - `BlockedList`: lista `ul` de cartões `rounded-card bg-surface shadow-card p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` Desbloquear), no mesmo desenho de `FollowRequests`; vazia mostra "Você não bloqueou ninguém." em `text-sm muted`.
   - Avisos por `toast`
 

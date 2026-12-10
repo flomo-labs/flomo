@@ -471,7 +471,6 @@
     "edit": "Editar perfil",
     "socialLinks": "Redes sociais",
     "socialLinkLabel": "{network}: {username} (abre em outra aba)",
-    "noBio": "Sem bio.",
     "stats": "Números",
     "series": "{count, plural, =0 {séries} one {série} other {séries}}",
     "movies": "{count, plural, =0 {filmes} one {filme} other {filmes}}",
@@ -616,6 +615,7 @@
     "errorInvalid": "Confira a data de nascimento."
   },
   "bloqueios": {
+    "menuAria": "Mais opções do perfil de {name}",
     "block": "Bloquear",
     "unblock": "Desbloquear",
     "confirmTitle": "Bloquear {name}?",

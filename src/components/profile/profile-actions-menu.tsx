@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { block, unblock } from "@/app/_block/actions";
+import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,9 +15,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { Spinner } from "@/components/ui/spinner";
+import type { ReportLabels } from "@/components/report/report-link";
+import { contactEmail } from "@/content/legal";
+import { buildReportMailto, fillReportTemplate } from "@/lib/report-mailto";
 
-export type BlockButtonLabels = {
+export type ProfileActionsMenuLabels = {
+  // Nome acessível do botão "…" ({name}).
+  menuAria: string;
   block: string;
   unblock: string;
   // Diálogo de confirmação ({name}).
@@ -24,34 +37,35 @@ export type BlockButtonLabels = {
   confirmDescription: string;
   confirm: string;
   cancel: string;
-  // Nomes acessíveis ({name}).
-  blockAria: string;
-  unblockAria: string;
   // Avisos ({name}).
   blocked: string;
   unblocked: string;
   failed: string;
+  report: ReportLabels;
 };
 
 const fill = (text: string, name: string) =>
   text.replaceAll("{name}", () => name);
 
-// Bloquear / Desbloquear no perfil de outra pessoa. Bloquear pede confirmação
-// (o diálogo explica o que acontece); desbloquear age direto, porque não tira
-// nada de ninguém. Depois da ação a tela é atualizada pelo servidor: o botão
-// Seguir some do perfil bloqueado e volta ao desbloquear. Nunca aparece no
-// perfil próprio (quem monta a tela não o renderiza).
-export function BlockButton({
+// Botão "…" no canto do cartão do perfil de outra pessoa, com Bloquear (ou
+// Desbloquear) e Denunciar. Bloquear pede confirmação num diálogo (fora do
+// menu, que desmonta ao fechar); desbloquear age direto, porque não tira nada
+// de ninguém. Denunciar abre o e-mail de contato já preenchido (#483), com o
+// endereço da página lido no clique. Depois de bloquear ou desbloquear a tela
+// é atualizada pelo servidor. Nunca aparece no perfil próprio.
+export function ProfileActionsMenu({
   profileId,
   name,
+  handle,
   blocked,
   labels,
 }: {
   profileId: string;
   // Nome para os avisos e nomes acessíveis.
   name: string;
+  handle: string;
   blocked: boolean;
-  labels: BlockButtonLabels;
+  labels: ProfileActionsMenuLabels;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -79,33 +93,48 @@ export function BlockButton({
     });
   }
 
-  if (blocked) {
-    const aria = fill(labels.unblockAria, name);
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => run(unblock, labels.unblocked)}
-        disabled={pending}
-        aria-label={aria}
-        title={aria}
-      >
-        {pending ? <Spinner /> : null}
-        {labels.unblock}
-      </Button>
+  function report() {
+    const body = fillReportTemplate(labels.report.body, {
+      handle,
+      url: window.location.href,
+    });
+    window.location.assign(
+      buildReportMailto(contactEmail, labels.report.subject, body),
     );
   }
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(true)}
-        aria-label={fill(labels.blockAria, name)}
-      >
-        {labels.block}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <IconButton
+              aria-label={fill(labels.menuAria, name)}
+              title={fill(labels.menuAria, name)}
+              className="shrink-0"
+            />
+          }
+        >
+          <Icon name="ellipsisHorizontal" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-44">
+          <DropdownMenuItem
+            onClick={() =>
+              blocked ? run(unblock, labels.unblocked) : setOpen(true)
+            }
+            className="pointer-coarse:min-h-touch"
+          >
+            {blocked ? labels.unblock : labels.block}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={report}
+            className="pointer-coarse:min-h-touch"
+          >
+            <Icon name="flag" />
+            {fillReportTemplate(labels.report.label, { name })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
