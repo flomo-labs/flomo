@@ -52,23 +52,34 @@ export function AvatarCropDialog({
   onConfirm: (photo: Blob) => void;
 }) {
   const preview = useRef<HTMLCanvasElement>(null);
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [image, setImage] = useState<ImageBitmap | null>(null);
   const [failed, setFailed] = useState(false);
   const [crop, setCrop] = useState<CropState>({ zoom: 1, x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; from: CropState } | null>(null);
 
   useEffect(() => {
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      setImage(img);
-      setCrop(initialCrop(img, VIEW));
-    };
-    img.onerror = () => setFailed(true);
-    img.src = url;
+    let cancelled = false;
+    let bitmap: ImageBitmap | null = null;
+    // `createImageBitmap` respeita a orientação do EXIF e dispensa criar um
+    // endereço temporário para o arquivo.
+    createImageBitmap(file).then(
+      (decoded) => {
+        if (cancelled) {
+          decoded.close();
+          return;
+        }
+        bitmap = decoded;
+        setImage(decoded);
+        setCrop(initialCrop(decoded, VIEW));
+      },
+      () => {
+        if (!cancelled) setFailed(true);
+      },
+    );
     return () => {
-      URL.revokeObjectURL(url);
+      cancelled = true;
+      bitmap?.close();
       setImage(null);
       setFailed(false);
     };
