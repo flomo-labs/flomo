@@ -155,3 +155,19 @@ export const setTitleHiddenInputSchema = z.object({
 export const removeTitleInputSchema = z.object({
   titleId: z.uuid(),
 });
+
+// Biblioteca de outra pessoa (#119): um tipo e uma situação por vez, em
+// páginas por cursor (o cursor é opaco para quem chama).
+export const listPersonLibraryInputSchema = z.object({
+  handle: z.string().min(1).max(40),
+  mediaType: z.enum(["tv", "movie"]).optional(),
+  status: z
+    .enum(["watchlist", "watching", "paused", "watched", "dropped"])
+    .optional(),
+  limit: z.number().int().min(1).max(100).default(60),
+  cursor: z.string().min(1).max(300).optional(),
+});
+
+export type ListPersonLibraryInput = z.infer<
+  typeof listPersonLibraryInputSchema
+>;
