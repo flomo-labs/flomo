@@ -1,5 +1,12 @@
 import type { FriendShelfKind } from "@/contracts/friend-shelves";
 
+export type FriendShelfFriend = {
+  id: string;
+  handle: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+};
+
 export type FriendShelfItem = {
   titleId: string;
   name: string;
@@ -9,6 +16,8 @@ export type FriendShelfItem = {
   // Média das notas dos amigos em meias estrelas; só na prateleira "rated".
   avgHalfStars: number | null;
   lastAt: Date;
+  // Até 3 amigos, os que assistiram mais recentemente (fotos sobre o pôster).
+  friends: FriendShelfFriend[];
 };
 
 export type TitleFriend = {

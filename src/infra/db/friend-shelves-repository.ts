@@ -14,6 +14,12 @@ type ShelfRow = {
   friend_count: number;
   avg_half_stars: string | null;
   last_at: Date | string;
+  friends: Array<{
+    id: string;
+    handle: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+  }>;
 };
 
 type FriendRow = {
@@ -44,6 +50,7 @@ export function createFriendShelfRepository(tx: Tx): FriendShelfRepository {
           avgHalfStars:
             r.avg_half_stars === null ? null : Number(r.avg_half_stars),
           lastAt: new Date(r.last_at),
+          friends: r.friends,
         }),
       );
     },

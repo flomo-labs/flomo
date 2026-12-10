@@ -10,6 +10,7 @@ export function PosterCard({
   posterAlt,
   title,
   year,
+  overlay,
   children,
 }: {
   href: string;
@@ -18,16 +19,21 @@ export function PosterCard({
   title: string;
   // Ano de lançamento (AAAA), abaixo do título.
   year?: string | null;
+  // Camada sobre o pôster (ex.: fotos de amigos no canto).
+  overlay?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <Link href={href} className="group flex min-w-0 flex-col gap-1.5">
-      <Poster
-        path={posterPath}
-        size="w342"
-        alt={posterAlt}
-        className="transition-opacity group-hover:opacity-80"
-      />
+      <div className="relative">
+        <Poster
+          path={posterPath}
+          size="w342"
+          alt={posterAlt}
+          className="transition-opacity group-hover:opacity-80"
+        />
+        {overlay}
+      </div>
       <span className="line-clamp-2 text-sm break-words leading-tight font-medium">
         {title}
       </span>

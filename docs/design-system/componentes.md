@@ -342,6 +342,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** elenco na página do título, entre a sinopse e "Onde assistir"
 - **Detalhes:** `SectionHeader` "Elenco" e fileira rolável (`overflow-x-auto`) de cartões `w-24`: `Poster` 2:3 (`w185`; sem foto, o bloco neutro), nome `text-sm font-medium` e personagem `text-caption muted`. Servidor, lê `getCast` (#105); sem elenco ou com o catálogo fora do ar a seção some.
 
+### `FriendShelf` + `FriendShelvesSection` (#723)
+
+- **Para quê:** prateleiras de amigos no Descobrir (assistidos, em alta, bem avaliados), antes de "Em alta"
+- **Detalhes:** `ShelfSection` (mesmo cabeçalho recolhível no celular) com `PosterCard` na grade de pôsteres; sob o título, `text-xs muted` com "N amigos" ou, na de bem avaliados, "4,5 ★ · N amigos". Até 3 fotos de amigos sobrepostas (`FriendAvatars`, `Avatar` `sm` com anel `ring-background`, `-space-x-2`) no canto inferior direito do pôster, como no Apple Music; o `PosterCard` ganhou a prop `overlay` para isso. Cada prateleira some sem dados; sem nenhuma, uma linha discreta "Siga pessoas para ver o que elas assistem. Buscar pessoas". Segue o tipo da barra (séries/filmes). Servidor, só com a chave `atividade-amigos` liberada.
+
 ### `TitleFriends` (#724)
 
 - **Para quê:** "N amigos assistiram" na página do título, entre a sinopse e o elenco
