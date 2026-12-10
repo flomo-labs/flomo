@@ -19,6 +19,7 @@ import {
 } from "@/domain/profile/avatar";
 import { updateProfile } from "@/domain/profile/profile-page";
 import { createProfileRepository } from "@/infra/db/profile-repository";
+import { createRateLimiter } from "@/lib/rate-limit";
 import { createAvatarProcessor } from "@/infra/image/avatar-processor";
 import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { safeNextPath } from "../_auth/redirect";
@@ -155,11 +156,21 @@ export async function saveProfile(
 }
 
 export type AvatarFormState = {
-  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED">;
+  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED" | "RATE_LIMITED">;
   avatarUrl?: string | null;
 };
 
 // Enviar, trocar e remover a foto do perfil (#744), aberto a todos.
+// Freio por usuário: cada envio decodifica e grava uma imagem. Envio e
+// remoção dividem o mesmo contador, para alternar não burlar o limite. Conta
+// na memória de cada instância (src/lib/rate-limit.ts), então é um freio
+// parcial, como os das curtidas e das buscas.
+const checkAvatarRate = createRateLimiter({
+  limit: 10,
+  windowMs: 60_000,
+  maxKeys: 5000,
+});
+
 async function avatarUser() {
   const user = await getCurrentUser();
   if (!user) {
@@ -167,6 +178,14 @@ async function avatarUser() {
       error: {
         code: "UNAUTHENTICATED" as const,
         message: "Sua sessão expirou. Entre de novo.",
+      },
+    };
+  }
+  if (!checkAvatarRate(user.id, Date.now()).allowed) {
+    return {
+      error: {
+        code: "RATE_LIMITED" as const,
+        message: "Muitas tentativas. Aguarde um pouco e tente de novo.",
       },
     };
   }
