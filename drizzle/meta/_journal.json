@@ -421,6 +421,20 @@
       "when": 1796869282342,
       "tag": "0059_atividade_amigos_voto_junto",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796875141372,
+      "tag": "0060_avatar_url_validada",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796875167274,
+      "tag": "0061_bucket_avatars",
+      "breakpoints": true
     }
   ]
 }
