@@ -17,7 +17,6 @@ import {
   initialCrop,
   MAX_ZOOM,
   MIN_ZOOM,
-  displayScale,
   sourceRect,
   zoomCrop,
   type CropState,
@@ -52,7 +51,7 @@ export function AvatarCropDialog({
   onCancel: () => void;
   onConfirm: (photo: Blob) => void;
 }) {
-  const [src, setSrc] = useState<string | null>(null);
+  const preview = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [crop, setCrop] = useState<CropState>({ zoom: 1, x: 0, y: 0 });
@@ -63,7 +62,6 @@ export function AvatarCropDialog({
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      setSrc(url);
       setImage(img);
       setCrop(initialCrop(img, VIEW));
     };
@@ -71,11 +69,32 @@ export function AvatarCropDialog({
     img.src = url;
     return () => {
       URL.revokeObjectURL(url);
-      setSrc(null);
       setImage(null);
       setFailed(false);
     };
   }, [file]);
+
+  // A prévia é desenhada num canvas (em vez de um <img> com o endereço do
+  // arquivo): mesma conta do recorte final, sem montar HTML com o endereço.
+  useEffect(() => {
+    const canvas = preview.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (!image) return;
+    const { sx, sy, size } = sourceRect(image, VIEW, crop);
+    context.drawImage(
+      image,
+      sx,
+      sy,
+      size,
+      size,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+  }, [image, crop]);
 
   function confirm() {
     if (!image) return;
@@ -92,8 +111,6 @@ export function AvatarCropDialog({
       0.9,
     );
   }
-
-  const scale = image ? displayScale(image, VIEW, crop.zoom) : 1;
 
   return (
     <Dialog
@@ -139,22 +156,14 @@ export function AvatarCropDialog({
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
             >
-              {src?.startsWith("blob:") && image ? (
-                // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:), sem otimização
-                <img
-                  src={src}
-                  alt=""
-                  draggable={false}
-                  className="absolute top-0 left-0 max-w-none origin-top-left"
-                  style={{
-                    width: image.width,
-                    height: image.height,
-                    transform: `translate(${crop.x}px, ${crop.y}px) scale(${scale})`,
-                  }}
-                />
-              ) : (
-                <Spinner className="absolute inset-0 m-auto" />
-              )}
+              <canvas
+                ref={preview}
+                width={VIEW * 2}
+                height={VIEW * 2}
+                aria-hidden="true"
+                className="size-full"
+              />
+              {image ? null : <Spinner className="absolute inset-0 m-auto" />}
             </div>
             <label className="flex w-full max-w-64 items-center gap-3 text-sm text-muted-foreground">
               {labels.zoom}
