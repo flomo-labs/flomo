@@ -82,6 +82,7 @@ async function ProfileContent({
     if (!href || !label) return [];
     return [
       {
+        network: link.network,
         href,
         label,
         ariaLabel: t("socialLinkLabel", {

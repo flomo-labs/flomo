@@ -15,6 +15,7 @@ describe("SocialLinks", () => {
         listLabel="Redes sociais"
         links={[
           {
+            network: "x" as const,
             href: "https://x.com/ana",
             label: "X",
             ariaLabel: "X: ana (abre em outra aba)",
@@ -28,5 +29,6 @@ describe("SocialLinks", () => {
     expect(html).toContain("noopener");
     expect(html).toContain("nofollow");
     expect(html).toContain('aria-label="X: ana (abre em outra aba)"');
+    expect(html).toContain("<svg");
   });
 });

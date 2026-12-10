@@ -1,6 +1,9 @@
+import type { SocialNetwork } from "@/contracts/profile";
 import { Button } from "@/components/ui/button";
+import { SocialIcon } from "./social-icon";
 
 export type SocialLinkItem = {
+  network: SocialNetwork;
   // Endereço https montado a partir do nome de usuário na rede.
   href: string;
   // Nome da rede (texto visível).
@@ -43,6 +46,7 @@ export function SocialLinks({
               />
             }
           >
+            <SocialIcon network={link.network} className="size-4" />
             {link.label}
           </Button>
         </li>
