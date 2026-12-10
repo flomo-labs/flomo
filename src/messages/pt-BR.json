@@ -107,6 +107,11 @@
     "unavailableHint": "O catálogo está indisponível no momento. Tente de novo em instantes.",
     "retry": "Tentar de novo"
   },
+  "TitleFriends": {
+    "title": "{count, plural, one {1 amigo assistiu} other {# amigos assistiram}}",
+    "rating": "Nota {stars}",
+    "more": "{count, plural, one {E mais 1 amigo.} other {E mais # amigos.}}"
+  },
   "Reactions": {
     "title": "Como foi?",
     "favoriteCharacter": "Quem foi seu personagem favorito?",
