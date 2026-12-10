@@ -31,6 +31,7 @@ type Row = {
   comment_author_id: string | null;
   comment_author_handle: string | null;
   comment_author_display_name: string | null;
+  character_name: string | null;
 };
 
 function position(season: number | null, episode: number | null) {
@@ -59,6 +60,7 @@ function toEvent(r: Row): FriendActivityEvent {
     to: position(r.season_to, r.episode_to),
     itemCount: r.item_count,
     halfStars: r.half_stars,
+    characterName: r.character_name,
     comment:
       r.comment_id !== null &&
       r.comment_body !== null &&

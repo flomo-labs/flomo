@@ -117,6 +117,8 @@ export const characterVotes = pgTable(
     index("character_votes_movie_idx")
       .on(t.titleId, t.personId)
       .where(sql`${t.episodeId} is null`),
+    // Atividade dos amigos (#722): votos recentes de quem a pessoa segue.
+    index("character_votes_user_created_idx").on(t.userId, t.createdAt.desc()),
     ownRowsOnly("character_votes", t.userId),
   ],
 );

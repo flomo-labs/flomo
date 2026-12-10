@@ -114,6 +114,7 @@
     "verb": {
       "watched": "assistiu",
       "comment": "comentou em",
+      "vote": "votou {team} em",
       "like": "{count, plural, one {curtiu um comentário em} other {curtiu # comentários, o último em}}"
     },
     "rangeOne": "T{season} E{episode}",

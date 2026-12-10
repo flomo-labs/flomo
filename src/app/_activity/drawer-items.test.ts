@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FriendActivityEvent } from "@/domain/activity/ports";
-import { toDrawerItem } from "./drawer-items";
+import { teamTag, toDrawerItem } from "./drawer-items";
 
 const t = (key: string, v?: Record<string, string | number>) =>
   `${key}${v ? JSON.stringify(v) : ""}`;
@@ -16,6 +16,7 @@ const base: FriendActivityEvent = {
   to: { season: 1, episode: 3 },
   itemCount: 3,
   halfStars: null,
+  characterName: null,
   comment: null,
 };
 
@@ -56,5 +57,32 @@ describe("toDrawerItem", () => {
     );
     expect(i.range).toBeNull();
     expect(i.comment).toEqual({ text: "spoiler", spoiler: true });
+  });
+});
+
+describe("teamTag", () => {
+  it("usa o primeiro nome do personagem, sem acento nem símbolos", () => {
+    expect(teamTag("Ted Lasso")).toBe("#TeamTed");
+    expect(teamTag("  ted lasso ")).toBe("#TeamTed");
+    expect(teamTag("José Silva")).toBe("#TeamJose");
+    expect(teamTag("Walter White (Heisenberg)")).toBe("#TeamWalter");
+    expect(teamTag("")).toBe("");
+    expect(teamTag(null)).toBe("");
+  });
+
+  it("voto leva o time no verbo e a faixa do episódio", () => {
+    const i = toDrawerItem(
+      {
+        ...base,
+        kind: "vote",
+        itemCount: 1,
+        to: base.from,
+        characterName: "Ted Lasso",
+      },
+      t,
+    );
+    expect(i.verb).toContain("verb.vote");
+    expect(i.verb).toContain("#TeamTed");
+    expect(i.range).toContain("rangeOne");
   });
 });

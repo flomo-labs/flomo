@@ -24,5 +24,10 @@ export const friendActivityInputSchema = z.object({
 });
 export type FriendActivityInput = z.input<typeof friendActivityInputSchema>;
 
-export const FRIEND_ACTIVITY_KINDS = ["watched", "comment", "like"] as const;
+export const FRIEND_ACTIVITY_KINDS = [
+  "watched",
+  "comment",
+  "like",
+  "vote",
+] as const;
 export type FriendActivityKind = (typeof FRIEND_ACTIVITY_KINDS)[number];

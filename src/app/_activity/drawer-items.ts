@@ -46,6 +46,14 @@ function range(e: FriendActivityEvent, t: Translate): string | null {
   });
 }
 
+// "Ted Lasso" vira "#TeamTed": brincadeira com o primeiro nome do personagem,
+// sem letras fora de A-Z e números (não é uma hashtag de verdade).
+export function teamTag(name: string | null): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  const clean = first.normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
+  return clean ? `#Team${clean[0].toUpperCase()}${clean.slice(1)}` : "";
+}
+
 export function toDrawerItem(e: FriendActivityEvent, t: Translate): DrawerItem {
   const comment = e.comment
     ? e.comment.containsSpoilers
@@ -61,10 +69,13 @@ export function toDrawerItem(e: FriendActivityEvent, t: Translate): DrawerItem {
       displayName: e.actor.displayName,
       avatarUrl: e.actor.avatarUrl,
     },
-    verb: t(`verb.${e.kind}`, { count: e.itemCount }),
+    verb: t(`verb.${e.kind}`, {
+      count: e.itemCount,
+      team: teamTag(e.characterName),
+    }),
     titleName: e.title.name,
     titleHref: `/titulo/${e.title.id}`,
-    range: e.kind === "watched" ? range(e, t) : null,
+    range: e.kind === "watched" || e.kind === "vote" ? range(e, t) : null,
     stars: e.halfStars !== null ? formatStars(e.halfStars) : null,
     comment,
     occurredAt: e.occurredAt.toISOString(),

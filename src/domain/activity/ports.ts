@@ -32,6 +32,8 @@ export type FriendActivityEvent = {
   to: { season: number; episode: number } | null;
   itemCount: number;
   halfStars: number | null;
+  // Só no `vote`: o personagem votado ("Ted Lasso").
+  characterName: string | null;
   comment: {
     id: string;
     body: string;
