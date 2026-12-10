@@ -130,7 +130,6 @@ export function ProfileActionsMenu({
             onClick={report}
             className="pointer-coarse:min-h-touch"
           >
-            <Icon name="flag" />
             {fillReportTemplate(labels.report.label, { name })}
           </DropdownMenuItem>
         </DropdownMenuContent>
