@@ -9,6 +9,7 @@ import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
+import { ActivityDrawerHost } from "@/app/_activity/activity-drawer-host";
 import { Logo } from "./logo";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
@@ -55,6 +56,9 @@ export function SiteHeader() {
             fallback={<div className="size-control-lg md:hidden" aria-hidden />}
           >
             <MobileSearch />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ActivityDrawerHost placement="inline" />
           </Suspense>
           <Suspense fallback={<div className="size-control-lg" />}>
             <Account />

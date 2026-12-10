@@ -185,7 +185,11 @@ describe("página e edição do perfil com o banco", () => {
         ),
       );
       expect(own.ok && own.value).toMatchObject({
-        profile: { bio: "Fica escondida.", isPrivate: true, canSeeDetails: true },
+        profile: {
+          bio: "Fica escondida.",
+          isPrivate: true,
+          canSeeDetails: true,
+        },
         stats: { seriesCount: 0 },
         isOwn: true,
       });

@@ -8,6 +8,7 @@ import {
 } from "./integration-test-utils";
 import {
   accountPrivacy,
+  characterVotes,
   commentLikes,
   comments,
   episodes,
@@ -384,5 +385,132 @@ describe("repositório da atividade dos amigos", () => {
         after = { cursorAt: last.cursorAt, eventKey: last.eventKey };
       }
       expect(vistos).toEqual(["A", "B", "C"]);
+    }));
+
+  it("voto em personagem: evento #Team, pelo interruptor de assistidos, só dos últimos 30 dias", () =>
+    inRollback(async (tx) => {
+      await ligarFuncionalidade(tx);
+      const eu = await createUser(tx);
+      const amigo = await createUser(tx);
+      await adulto(tx, amigo);
+      await seguir(tx, eu, amigo);
+      const s = await serie(tx);
+      const [ep1, ep2, ep3] = s.eps;
+      await tx.insert(characterVotes).values([
+        {
+          userId: amigo,
+          titleId: s.titleId,
+          episodeId: ep1.id,
+          personId: "1",
+          personName: "Jason Sudeikis",
+          character: "Ted Lasso",
+          createdAt: atras(2),
+        },
+        {
+          userId: amigo,
+          titleId: s.titleId,
+          episodeId: ep2.id,
+          personId: "2",
+          personName: "Hannah Waddingham",
+          character: null,
+          createdAt: atras(24 * 40),
+        },
+        {
+          // Quem se interpreta ("Self - Host") usa o nome do ator.
+          userId: amigo,
+          titleId: s.titleId,
+          episodeId: ep3.id,
+          personId: "3",
+          personName: "Jimmy Fallon",
+          character: "Self - Host",
+          createdAt: atras(1),
+        },
+      ]);
+      const rows = await feed(tx, eu);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({
+        kind: "vote",
+        character_name: "Jimmy Fallon",
+        episode_from: 3,
+      });
+      expect(rows[1]).toMatchObject({
+        kind: "vote",
+        actor_id: amigo,
+        character_name: "Ted Lasso",
+        season_from: 1,
+        episode_from: 1,
+        item_count: 1,
+      });
+      await tx
+        .update(accountPrivacy)
+        .set({ shareWatched: false })
+        .where(sql`user_id = ${amigo}`);
+      expect(await feed(tx, eu)).toHaveLength(0);
+    }));
+
+  it("voto junto do assistiu na mesma janela: uma linha só; sozinho, leva a nota", () =>
+    inRollback(async (tx) => {
+      await ligarFuncionalidade(tx);
+      const eu = await createUser(tx);
+      const amigo = await createUser(tx);
+      await adulto(tx, amigo);
+      await seguir(tx, eu, amigo);
+      const s = await serie(tx);
+      const [ep1, ep2] = s.eps;
+      const t0 = Math.floor(Date.now() / (6 * HORA)) * 6 * HORA - 6 * HORA;
+      // Episódio 1: assistiu e votou na mesma janela de 6 h.
+      await tx.insert(watchEvents).values({
+        userId: amigo,
+        titleId: s.titleId,
+        episodeId: ep1.id,
+        watchedAt: new Date(t0 + 600_000),
+        watchedAtPrecision: "exact",
+        source: "live",
+      });
+      await tx.insert(characterVotes).values({
+        userId: amigo,
+        titleId: s.titleId,
+        episodeId: ep1.id,
+        personId: "1",
+        personName: "Jason Sudeikis",
+        character: "Ted Lasso",
+        createdAt: new Date(t0 + 900_000),
+      });
+      let rows = await feed(tx, eu);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        kind: "watched",
+        character_name: "Ted Lasso",
+      });
+      // Voto de outro episódio, dias depois e sem "assistiu" na janela: sozinho,
+      // com a nota do episódio.
+      await tx.insert(characterVotes).values({
+        userId: amigo,
+        titleId: s.titleId,
+        episodeId: ep2.id,
+        personId: "2",
+        personName: "Brett Goldstein",
+        character: "Roy Kent",
+        createdAt: atras(24 * 3),
+      });
+      await tx.insert(ratings).values({
+        userId: amigo,
+        titleId: s.titleId,
+        episodeId: ep2.id,
+        halfStars: 8,
+      });
+      rows = await feed(tx, eu);
+      expect(rows).toHaveLength(2);
+      expect(rows[1]).toMatchObject({
+        kind: "vote",
+        character_name: "Roy Kent",
+        half_stars: 8,
+      });
+      await tx
+        .update(accountPrivacy)
+        .set({ shareRatings: false })
+        .where(sql`user_id = ${amigo}`);
+      rows = await feed(tx, eu);
+      expect(rows[1]).toMatchObject({ kind: "vote", half_stars: null });
     }));
 });

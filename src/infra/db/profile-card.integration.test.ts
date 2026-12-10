@@ -95,7 +95,10 @@ describe("app.profile_card", () => {
       const rows = await asUser(tx, owner.id, (utx) =>
         cardOf(utx, owner.handle),
       );
-      expect(rows[0]).toMatchObject({ bio: "Minha bio", can_see_details: true });
+      expect(rows[0]).toMatchObject({
+        bio: "Minha bio",
+        can_see_details: true,
+      });
     }));
 
   it("handle que não existe não responde", () =>
