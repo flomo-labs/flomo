@@ -296,7 +296,12 @@ describe("recent_searches: pessoas", () => {
       const ana = await createPerson(tx, "Ana Teste");
       await record(tx, me, { kind: "person", handle: ana.handle });
       expect(await list(tx, me)).toEqual([
-        { kind: "person", handle: ana.handle, displayName: "Ana Teste" },
+        {
+          kind: "person",
+          handle: ana.handle,
+          displayName: "Ana Teste",
+          avatarUrl: null,
+        },
       ]);
 
       // Trocou o nome e o handle: a lista acompanha, sem cópia velha.
@@ -306,7 +311,12 @@ describe("recent_searches: pessoas", () => {
         .set({ displayName: "Ana Nova", handle: newHandle })
         .where(eq(profiles.id, ana.id));
       expect(await list(tx, me)).toEqual([
-        { kind: "person", handle: newHandle, displayName: "Ana Nova" },
+        {
+          kind: "person",
+          handle: newHandle,
+          displayName: "Ana Nova",
+          avatarUrl: null,
+        },
       ]);
     }));
 
@@ -382,7 +392,12 @@ describe("recent_searches: pessoas", () => {
         t.insert(blocks).values({ blockerId: me.id, blockedId: ana.id }),
       );
       expect(await list(tx, me.id)).toEqual([
-        { kind: "person", handle: bia.handle, displayName: "Ana Teste" },
+        {
+          kind: "person",
+          handle: bia.handle,
+          displayName: "Ana Teste",
+          avatarUrl: null,
+        },
       ]);
       // A Ana (bloqueada) também não me vê mais na lista dela.
       expect(await list(tx, ana.id)).toEqual([]);
@@ -399,7 +414,12 @@ describe("recent_searches: pessoas", () => {
         t.insert(blocks).values({ blockerId: bia.id, blockedId: me.id }),
       );
       expect(await list(tx, me.id)).toEqual([
-        { kind: "person", handle: ana.handle, displayName: "Ana Teste" },
+        {
+          kind: "person",
+          handle: ana.handle,
+          displayName: "Ana Teste",
+          avatarUrl: null,
+        },
       ]);
     }));
 

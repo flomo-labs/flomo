@@ -40,6 +40,7 @@ export function SearchRecentItem({
         <SearchPersonSuggestion
           handle={item.handle}
           displayName={item.displayName}
+          avatarUrl={item.avatarUrl}
         />
       )}
       <button
