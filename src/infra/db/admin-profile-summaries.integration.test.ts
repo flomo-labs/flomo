@@ -24,7 +24,7 @@ describe("app.admin_profile_summaries", () => {
           handle: `t${alvo.replaceAll("-", "").slice(0, 12)}`,
           displayName: "Pessoa Privada",
           bio: "bio que não deve sair",
-          avatarUrl: "https://exemplo.test/foto.png",
+          avatarUrl: "https://lh3.googleusercontent.com/a/foto",
           isPrivate: true,
         })
         .where(eq(profiles.id, alvo));
@@ -42,7 +42,7 @@ describe("app.admin_profile_summaries", () => {
         "id",
       ]);
       expect(rows[0].display_name).toBe("Pessoa Privada");
-      expect(rows[0].avatar_url).toBe("https://exemplo.test/foto.png");
+      expect(rows[0].avatar_url).toBe("https://lh3.googleusercontent.com/a/foto");
     }));
 
   it("pessoa comum recebe erro de permissão", () =>
