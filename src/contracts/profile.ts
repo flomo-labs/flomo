@@ -113,6 +113,114 @@ function optionalText(max: number, message: string) {
   );
 }
 
+// Links de redes sociais do perfil (#630, épica #758). Lista fechada de redes:
+// a pessoa informa só o nome de usuário na rede (nunca um endereço livre) e o
+// link é montado aqui, sempre `https` e sempre no domínio da rede. Uma
+// entrada por rede, até uma por rede no total. O banco só confere a forma
+// (lista, quantidade, rede conhecida, texto curto); o formato de cada nome de
+// usuário vale só aqui (mudar a lista de redes não exige migration).
+export const SOCIAL_NETWORKS = [
+  {
+    key: "instagram",
+    label: "Instagram",
+    pattern: /^[a-z0-9._]{1,30}$/i,
+    url: (u: string) => `https://www.instagram.com/${u}`,
+  },
+  {
+    key: "x",
+    label: "X",
+    pattern: /^[a-z0-9_]{1,15}$/i,
+    url: (u: string) => `https://x.com/${u}`,
+  },
+  {
+    key: "facebook",
+    label: "Facebook",
+    pattern: /^[a-z0-9.]{5,50}$/i,
+    url: (u: string) => `https://www.facebook.com/${u}`,
+  },
+  {
+    key: "tiktok",
+    label: "TikTok",
+    pattern: /^[a-z0-9._]{2,24}$/i,
+    url: (u: string) => `https://www.tiktok.com/@${u}`,
+  },
+  {
+    key: "youtube",
+    label: "YouTube",
+    pattern: /^[a-z0-9._-]{3,30}$/i,
+    url: (u: string) => `https://www.youtube.com/@${u}`,
+  },
+  {
+    key: "letterboxd",
+    label: "Letterboxd",
+    pattern: /^[a-z0-9_]{2,15}$/i,
+    url: (u: string) => `https://letterboxd.com/${u}/`,
+  },
+  {
+    key: "bluesky",
+    label: "Bluesky",
+    // Nome de usuário da rede é um domínio (ex.: nome.bsky.social).
+    pattern:
+      /^(?=.{3,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i,
+    url: (u: string) => `https://bsky.app/profile/${u}`,
+  },
+] as const;
+
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]["key"];
+
+const SOCIAL_NETWORK_KEYS = SOCIAL_NETWORKS.map((n) => n.key) as [
+  SocialNetwork,
+  ...SocialNetwork[],
+];
+
+export const SOCIAL_LINKS_MAX = SOCIAL_NETWORKS.length;
+
+export const socialLinkSchema = z
+  .object({
+    network: z.enum(SOCIAL_NETWORK_KEYS),
+    // Aceita um `@` na frente (some) e espaços nas pontas.
+    username: z
+      .string()
+      .trim()
+      .transform((s) => s.replace(/^@/, "")),
+  })
+  .superRefine((link, ctx) => {
+    const network = SOCIAL_NETWORKS.find((n) => n.key === link.network);
+    if (!network || !network.pattern.test(link.username)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["username"],
+        message: `Nome de usuário inválido para ${network?.label ?? "esta rede"}.`,
+      });
+    }
+  });
+
+export type SocialLink = z.infer<typeof socialLinkSchema>;
+
+export const socialLinksSchema = z
+  .array(socialLinkSchema)
+  .max(SOCIAL_LINKS_MAX, "Muitos links.")
+  .refine(
+    (links) => new Set(links.map((l) => l.network)).size === links.length,
+    { message: "Use um link por rede." },
+  );
+
+// Endereço do link (sempre `https`); `null` para rede desconhecida, rede de
+// valor que não passa no formato ou valor mal formado vindo do banco.
+export function socialLinkUrl(link: {
+  network: string;
+  username: string;
+}): string | null {
+  const network = SOCIAL_NETWORKS.find((n) => n.key === link.network);
+  if (!network || !network.pattern.test(link.username)) return null;
+  return network.url(link.username);
+}
+
+// Rótulo da rede em português, para o texto de acessibilidade do ícone.
+export function socialNetworkLabel(key: string): string | null {
+  return SOCIAL_NETWORKS.find((n) => n.key === key)?.label ?? null;
+}
+
 export const updateProfileInputSchema = z.object({
   displayName: optionalText(
     DISPLAY_NAME_MAX_LENGTH,
@@ -123,6 +231,8 @@ export const updateProfileInputSchema = z.object({
     `A bio pode ter até ${BIO_MAX_LENGTH} caracteres.`,
   ),
   isPrivate: z.boolean(),
+  // Ausente = não muda; presente troca a lista inteira (vazia apaga).
+  socialLinks: socialLinksSchema.optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileInputSchema>;

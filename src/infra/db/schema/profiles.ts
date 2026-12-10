@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  jsonb,
   pgPolicy,
   pgTable,
   text,
@@ -10,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
+import type { SocialLink } from "@/contracts/profile";
 import { currentUserId, ownRowsOnly } from "./rls";
 
 // Perfil público do usuário. Nasce pelo trigger em auth.users e morre em
@@ -23,6 +25,13 @@ export const profiles = pgTable(
     handle: text("handle").notNull(),
     displayName: text("display_name"),
     bio: text("bio"),
+    // Links de redes sociais (#630): lista de { network, username } (até 7,
+    // uma por rede). O banco só confere a forma; o formato de cada nome de
+    // usuário e o endereço montado ficam em `src/contracts/profile.ts`.
+    socialLinks: jsonb("social_links")
+      .$type<SocialLink[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     avatarUrl: text("avatar_url"),
     isPrivate: boolean("is_private").notNull().default(false),
     locale: text("locale").notNull().default("pt-BR"),
@@ -51,6 +60,11 @@ export const profiles = pgTable(
     check(
       "profiles_bio_length",
       sql`${t.bio} is null or (char_length(${t.bio}) between 1 and 160 and ${t.bio} ~ '\\S')`,
+    ),
+    // Forma da lista de links (função app.social_links_valid, migration 0065).
+    check(
+      "profiles_social_links_valid",
+      sql`app.social_links_valid(${t.socialLinks})`,
     ),
     // Só https de origem conhecida (Google e o bucket `avatars`): função
     // app.avatar_url_allowed, migration 0060 (#340).

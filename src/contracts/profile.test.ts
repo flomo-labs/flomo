@@ -3,6 +3,8 @@ import {
   handleSchema,
   isProvisionalHandle,
   normalizeHandle,
+  socialLinksSchema,
+  socialLinkUrl,
   updateProfileInputSchema,
 } from "./profile";
 
@@ -115,7 +117,9 @@ describe("updateProfileInputSchema", () => {
   });
 
   it("recusa o caractere nulo, que o banco não guarda", () => {
-    expect(updateProfileInputSchema.safeParse({ ...base, bio: "a\u0000b" }).success).toBe(false);
+    expect(
+      updateProfileInputSchema.safeParse({ ...base, bio: "a\u0000b" }).success,
+    ).toBe(false);
   });
 
   it("conta caracteres como o banco (emoji de um código vale 1)", () => {
@@ -147,5 +151,59 @@ describe("updateProfileInputSchema", () => {
     expect(
       updateProfileInputSchema.parse({ ...base, bio: "\u0085" }).bio,
     ).toBeNull();
+  });
+});
+
+describe("links de redes sociais", () => {
+  it("monta o endereço https a partir do nome de usuário", () => {
+    const parsed = socialLinksSchema.parse([
+      { network: "instagram", username: " @ana.silva " },
+      { network: "x", username: "ana_s" },
+      { network: "bluesky", username: "ana.bsky.social" },
+    ]);
+    expect(parsed[0].username).toBe("ana.silva");
+    expect(parsed.map(socialLinkUrl)).toEqual([
+      "https://www.instagram.com/ana.silva",
+      "https://x.com/ana_s",
+      "https://bsky.app/profile/ana.bsky.social",
+    ]);
+  });
+
+  it.each([
+    [{ network: "instagram", username: "ana silva" }],
+    [{ network: "x", username: "nome_muito_longo_demais" }],
+    [{ network: "facebook", username: "ab" }],
+    [{ network: "bluesky", username: "semdominio" }],
+    [{ network: "orkut", username: "ana" }],
+    [{ network: "x", username: "https://evil.example/ana" }],
+    [{ network: "x", username: "ana/../x" }],
+    [{ network: "x", username: "<script>" }],
+  ])("recusa %j", (link) => {
+    expect(socialLinksSchema.safeParse([link]).success).toBe(false);
+  });
+
+  it("recusa duas entradas da mesma rede", () => {
+    expect(
+      socialLinksSchema.safeParse([
+        { network: "x", username: "ana" },
+        { network: "x", username: "bia" },
+      ]).success,
+    ).toBe(false);
+  });
+
+  it("socialLinkUrl devolve null para valor fora do formato", () => {
+    expect(socialLinkUrl({ network: "x", username: "ana/../x" })).toBeNull();
+    expect(socialLinkUrl({ network: "orkut", username: "ana" })).toBeNull();
+  });
+
+  it("a edição do perfil aceita omitir os links, e troca a lista quando vem", () => {
+    const base = { displayName: "A", bio: "", isPrivate: false };
+    expect(updateProfileInputSchema.parse(base).socialLinks).toBeUndefined();
+    expect(
+      updateProfileInputSchema.parse({
+        ...base,
+        socialLinks: [{ network: "x", username: "ana" }],
+      }).socialLinks,
+    ).toHaveLength(1);
   });
 });
