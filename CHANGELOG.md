@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Atividade dos amigos (em acesso antecipado, só para quem recebeu a funcionalidade): um painel de atividade com o que quem você segue assistiu (com a nota e o voto no personagem, "#TeamTed"), comentou e curtiu, que fica fixo ao lado no desktop e se atualiza a cada 10 minutos, e vira uma folha ajustável no celular; prateleiras de amigos no Descobrir (assistidos, em alta e bem avaliados, com a foto dos amigos sobre o pôster); e "N amigos assistiram" na página do título. Em Configurações, a data de nascimento (Conta) e quatro interruptores (o que assisti, notas, curtidas e comentários) controlam o que você compartilha; sem data de nascimento nada é compartilhado até você ligar (#85, #719 a #724, #729).
+
 ## [0.14.0] - 2026-12-09
 
 ### Adicionado
