@@ -142,11 +142,6 @@ async function ProfileContent({
             <p className="text-muted-foreground break-words">
               @{profile.handle}
             </p>
-            <SocialLinks
-              links={socialItems}
-              listLabel={t("socialLinks")}
-              className="mt-1"
-            />
             {followsMe ? (
               <Badge variant="outline" className="w-fit">
                 {tf("followsYou")}
@@ -194,6 +189,11 @@ async function ProfileContent({
                 }
               />
             )}
+            <SocialLinks
+              links={socialItems}
+              listLabel={t("socialLinks")}
+              className="mt-2"
+            />
           </div>
           <div className="flex min-w-0 flex-col gap-3">
             {profile.canSeeDetails ? (
