@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import type { FollowStatus } from "@/contracts/follow";
 import { useFollowToggle, type FollowToggleLabels } from "./use-follow-toggle";
@@ -16,6 +17,8 @@ export function FollowButton({
   status,
   followsYou = false,
   labels,
+  pill = false,
+  className,
 }: {
   profileId: string;
   // Nome para os avisos e nomes acessíveis.
@@ -24,6 +27,9 @@ export function FollowButton({
   // A pessoa do perfil segue quem está logado: o botão vira "Seguir de volta".
   followsYou?: boolean;
   labels: FollowButtonLabels;
+  // Pílula: cartão do perfil (rosa em "Seguir", cinza sem destaque nos outros).
+  pill?: boolean;
+  className?: string;
 }) {
   const { current, pending, toggle, text, aria } = useFollowToggle({
     profileId,
@@ -35,8 +41,9 @@ export function FollowButton({
 
   return (
     <Button
-      variant={current === null ? "default" : "outline"}
+      variant={current === null ? "default" : pill ? "secondary" : "outline"}
       size="sm"
+      className={cn(pill && "rounded-full", className)}
       onClick={toggle}
       disabled={pending}
       aria-label={aria}

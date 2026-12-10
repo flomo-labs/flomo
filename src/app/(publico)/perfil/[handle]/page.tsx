@@ -16,8 +16,6 @@ import { LibraryPreview } from "@/app/_profile/library-preview";
 import { PersonLibraryPreview } from "@/app/_profile/person-library-preview";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { FollowCounts } from "@/components/follow/follow-counts";
-import { BlockButton } from "@/components/block/block-button";
-import { ReportLink } from "@/components/report/report-link";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
@@ -25,6 +23,7 @@ import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
 import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { socialLinkUrl, socialNetworkLabel } from "@/contracts/profile";
@@ -105,18 +104,23 @@ async function ProfileContent({
       isOwn ? loadFollowRequests(user) : [],
       isOwn ? false : loadHasBlocked(user, profile.id),
     ]);
-  const blockLabels = {
+  const menuLabels = {
+    menuAria: tb("menuAria", { name: "{name}" }),
     block: tb("block"),
     unblock: tb("unblock"),
     confirmTitle: tb("confirmTitle", { name: "{name}" }),
     confirmDescription: tb("confirmDescription", { name: "{name}" }),
     confirm: tb("confirm"),
     cancel: tb("cancel"),
-    blockAria: tb("blockAria", { name: "{name}" }),
-    unblockAria: tb("unblockAria", { name: "{name}" }),
     blocked: tb("blocked", { name: "{name}" }),
     unblocked: tb("unblocked", { name: "{name}" }),
     failed: tb("failed"),
+    report: {
+      label: tr("label"),
+      aria: tr.raw("profileAria") as string,
+      subject: tr("profileSubject"),
+      body: tr.raw("profileBody") as string,
+    },
   };
 
   return (
@@ -124,17 +128,17 @@ async function ProfileContent({
       <Card
         render={<header />}
         padding="lg"
-        className="grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-4 md:flex md:gap-6 md:p-6"
+        className="grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-4 md:grid md:grid-cols-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-0 md:p-6"
       >
         <UserAvatar
           size="lg"
           avatarUrl={profile.avatarUrl}
           displayName={profile.displayName}
           handle={profile.handle}
-          className="data-[size=lg]:size-24 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+          className="md:row-span-2 data-[size=lg]:size-24 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
-        <div className="contents md:grid md:min-w-0 md:flex-1 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
+        <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
           <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-start-1">
             <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
               {name}
@@ -195,19 +199,15 @@ async function ProfileContent({
             listLabel={t("socialLinks")}
             className="col-span-3 md:col-span-1 md:col-start-1 md:row-start-2"
           />
-          <div className="col-span-3 flex min-w-0 flex-col gap-3 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1">
-            {profile.canSeeDetails ? (
-              <p className="whitespace-pre-line break-words">
-                {profile.bio ?? (
-                  <span className="text-muted-foreground">{t("noBio")}</span>
-                )}
-              </p>
-            ) : null}
-          </div>
+          {profile.canSeeDetails && profile.bio ? (
+            <p className="col-span-3 min-w-0 whitespace-pre-line break-words md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1">
+              {profile.bio}
+            </p>
+          ) : null}
         </div>
         {isOwn ? (
           <IconButton
-            className="col-start-3 row-start-1 shrink-0 md:col-auto md:row-auto"
+            className="col-start-3 row-start-1 shrink-0 md:justify-self-end"
             aria-label={t("edit")}
             render={<Link href="/configuracoes" />}
             nativeButton={false}
@@ -215,7 +215,16 @@ async function ProfileContent({
             <Icon name="create" />
           </IconButton>
         ) : (
-          <div className="col-start-3 row-start-1 flex flex-col items-end gap-1 md:col-auto md:row-auto">
+          <>
+            <div className="col-start-3 row-start-1 md:justify-self-end">
+              <ProfileActionsMenu
+                profileId={profile.id}
+                name={name}
+                handle={profile.handle}
+                blocked={isBlocked}
+                labels={menuLabels}
+              />
+            </div>
             {isBlocked ? null : (
               <FollowButton
                 profileId={profile.id}
@@ -223,25 +232,11 @@ async function ProfileContent({
                 status={followStatus}
                 followsYou={followsMe}
                 labels={followButtonLabels(tf)}
+                pill
+                className="col-span-3 w-full md:col-span-1 md:col-start-3 md:row-start-2 md:w-auto md:self-end md:justify-self-end"
               />
             )}
-            <BlockButton
-              profileId={profile.id}
-              name={name}
-              blocked={isBlocked}
-              labels={blockLabels}
-            />
-            <ReportLink
-              name={name}
-              labels={{
-                label: tr("label"),
-                aria: tr.raw("profileAria") as string,
-                subject: tr("profileSubject"),
-                body: tr.raw("profileBody") as string,
-              }}
-              values={{ handle: profile.handle }}
-            />
-          </div>
+          </>
         )}
       </Card>
       {isOwn && requests.length > 0 ? (
