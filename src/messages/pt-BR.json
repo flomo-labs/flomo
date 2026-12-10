@@ -576,7 +576,7 @@
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",
     "sectionDescription": "Escolha o que as pessoas que seguem você podem ver da sua atividade no Flomo. Só vale para o que você marcar ao vivo; o que veio de importação ou de registro retroativo nunca aparece. Desligar vale também para o que já foi registrado. A mudança é salva na hora.",
-    "reminder": "Informe sua data de nascimento para começar com a atividade ligada: sem ela, tudo começa desligado.",
+    "reminder": "Informe sua data de nascimento para ajustar suas configurações de privacidade.",
     "reminderLink": "Informar em Conta",
     "watched": "O que assisti",
     "watchedHint": "Episódios e filmes que você marca como vistos na hora.",
@@ -588,9 +588,20 @@
     "commentsHint": "Os comentários que você publica.",
     "failed": "Não foi possível salvar agora. Tente de novo."
   },
+  "bibliotecaPrivacidade": {
+    "sectionTitle": "Biblioteca no seu perfil",
+    "sectionDescription": "Escolha o que as pessoas que podem ver o seu perfil veem da sua biblioteca. A mudança é salva na hora.",
+    "reminder": "Informe sua data de nascimento para ajustar suas configurações de privacidade.",
+    "reminderLink": "Informar em Conta",
+    "open": "Mostrar minha biblioteca",
+    "openHint": "Suas séries e filmes, sem os que você ocultou.",
+    "ratings": "Mostrar minhas notas",
+    "ratingsHint": "A nota aparece junto de cada filme.",
+    "failed": "Não foi possível salvar agora. Tente de novo."
+  },
   "dataNascimento": {
     "sectionTitle": "Data de nascimento",
-    "sectionDescription": "Só você vê. Define o padrão da atividade compartilhada: quem tem 18 anos ou mais começa com tudo ligado; sem a data, ou abaixo de 18 anos, começa tudo desligado.",
+    "sectionDescription": "Só você vê. Usamos a data para ajustar as configurações iniciais da sua conta.",
     "label": "Data de nascimento",
     "calendar": "Abrir calendário",
     "submit": "Salvar",
