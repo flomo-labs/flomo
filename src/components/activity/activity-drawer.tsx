@@ -58,7 +58,17 @@ function setDock(next: boolean) {
 //   o uso do app), lembra se estava aberto e se atualiza a cada 10 minutos;
 // - celular: abre uma folha por baixo, que se arrasta até a tela toda.
 // Só busca dados enquanto está aberto; fechar e abrir recarrega do começo.
-export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
+export function ActivityDrawer({
+  labels,
+  placement,
+}: {
+  labels: ActivityDrawerLabels;
+  // `inline`: dentro da pílula do cabeçalho, só no celular (abre a folha).
+  // `rail`: em trilho próprio, só no desktop (abre o painel lateral). O
+  // cabeçalho monta os dois e o CSS esconde o que não serve; cada um só cuida
+  // do seu modo, para o painel e a folha não aparecerem duas vezes.
+  placement: "inline" | "rail";
+}) {
   const desktop = useSyncExternalStore(
     subscribeDesktop,
     getDesktop,
@@ -71,14 +81,15 @@ export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
   );
   const dockPref = useSyncExternalStore(subscribeDock, getDock, getServerDock);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const open = desktop ? dockPref : sheetOpen;
+  const mine = placement === "rail" ? desktop : !desktop;
+  const open = mine && (desktop ? dockPref : sheetOpen);
 
   function set(next: boolean) {
     if (desktop) setDock(next);
     else setSheetOpen(next);
   }
 
-  const dockOpen = open && desktop;
+  const dockOpen = open && desktop; // `open` já exige o modo deste botão
   useEffect(() => {
     if (!dockOpen) return;
     document.body.dataset.activityDock = "open";
@@ -99,15 +110,23 @@ export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={labels.open}
-        aria-expanded={open}
-        onClick={() => set(!open)}
-        className="relative grid size-control-lg shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground"
+      <div
+        className={
+          placement === "rail"
+            ? "pointer-events-auto hidden h-12.5 items-center rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:flex md:backdrop-blur-md"
+            : "md:hidden"
+        }
       >
-        <Icon name="time" className="size-5" />
-      </button>
+        <button
+          type="button"
+          aria-label={labels.open}
+          aria-expanded={open}
+          onClick={() => set(!open)}
+          className="relative grid size-control-lg shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground"
+        >
+          <Icon name="time" className="size-5" />
+        </button>
+      </div>
       {mounted && dockOpen
         ? createPortal(
             <aside
