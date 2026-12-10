@@ -151,7 +151,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `AvatarEditor` e `AvatarCropDialog` (`_profile/avatar-editor.tsx`, `profile/avatar-crop-dialog.tsx`, #745)
 
-- **Para quê:** bloco "Foto" em Configurações > Perfil, logo abaixo de "Você aparece assim"; só com a funcionalidade `foto-perfil` liberada.
+- **Para quê:** bloco "Foto" em Configurações > Perfil, logo abaixo de "Você aparece assim".
 - **Detalhes:** `UserAvatar` `size-20` à esquerda; à direita a ajuda em `text-sm muted` e os botões `sm`: "Escolher foto"/"Trocar foto" (`outline`) e, havendo foto, "Remover foto" (`ghost`). Escolher abre o diálogo de recorte (`Dialog`): quadrado de 256 px (prévia desenhada num `canvas`, com a mesma conta do recorte final) com a foto recortada em círculo (`rounded-full`, `ring-border`), arrastar move (`touch-none`, ponteiro capturado) e um controle `range` (1x a 3x, `accent-primary`) amplia mantendo o centro; a conta fica em `lib/avatar-crop.ts` (a imagem nunca deixa borda vazia). Confirmar gera um JPEG de 512 px no navegador e envia (botão com `Spinner` enquanto envia); avisos por `toast` (sucesso e erro). Depois do envio o cartão "Você aparece assim" já mostra a nova foto.
 
 ### `IdentityPreviewCard` (`_profile/identity-preview.tsx`, #256)

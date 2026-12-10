@@ -23,7 +23,6 @@ import { createAvatarProcessor } from "@/infra/image/avatar-processor";
 import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { safeNextPath } from "../_auth/redirect";
 import { getCurrentUser } from "../_auth/session";
-import { featureEnabled } from "../_early-access/feature";
 
 export type HandleFormState = {
   error?: UseCaseError<ChangeHandleErrorCode | "UNAUTHENTICATED">;
@@ -156,14 +155,11 @@ export async function saveProfile(
 }
 
 export type AvatarFormState = {
-  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED" | "NOT_AVAILABLE">;
+  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED">;
   avatarUrl?: string | null;
 };
 
-// Enviar, trocar e remover a foto do perfil (#744). Atrás da chave de acesso
-// antecipado `foto-perfil`; exibir a foto vale para todos.
-const FEATURE = "foto-perfil";
-
+// Enviar, trocar e remover a foto do perfil (#744), aberto a todos.
 async function avatarUser() {
   const user = await getCurrentUser();
   if (!user) {
@@ -171,14 +167,6 @@ async function avatarUser() {
       error: {
         code: "UNAUTHENTICATED" as const,
         message: "Sua sessão expirou. Entre de novo.",
-      },
-    };
-  }
-  if (!(await featureEnabled(FEATURE))) {
-    return {
-      error: {
-        code: "NOT_AVAILABLE" as const,
-        message: "Esta funcionalidade ainda não está liberada para você.",
       },
     };
   }
