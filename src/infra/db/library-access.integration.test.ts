@@ -186,6 +186,34 @@ describe("acesso à biblioteca de outra pessoa", () => {
       expect(await access(tx, closed, owner)).toEqual([true, false]);
     }));
 
+  it("reciprocidade: o interruptor aberto de quem olha vale mesmo para menor ou sem data", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      await settings(tx, owner, { birthDate: anos(30) });
+      const minorOpen = await person(tx);
+      await settings(tx, minorOpen, { birthDate: anos(15), libraryOpen: true });
+      const undatedOpen = await person(tx);
+      await settings(tx, undatedOpen, { libraryOpen: true });
+      expect(await access(tx, minorOpen, owner)).toEqual([true, false]);
+      expect(await access(tx, undatedOpen, owner)).toEqual([true, false]);
+    }));
+
+  it("reciprocidade: notas ligadas com a biblioteca fechada não abrem nada", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      await settings(tx, owner, {
+        birthDate: anos(30),
+        libraryShowRatings: true,
+      });
+      const viewer = await person(tx);
+      await settings(tx, viewer, {
+        birthDate: anos(30),
+        libraryOpen: false,
+        libraryShowRatings: true,
+      });
+      expect(await access(tx, viewer, owner)).toEqual([false, false]);
+    }));
+
   it("reciprocidade das notas: sem as suas, não vê as dos outros", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);

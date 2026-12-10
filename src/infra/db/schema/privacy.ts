@@ -35,7 +35,7 @@ export const accountPrivacy = pgTable(
     // pode ver o perfil só para quem tem 18 anos ou mais; fechada para menores
     // e para quem não informou a data. As notas na biblioteca começam
     // desligadas. O que outras pessoas veem é o resultado de
-    // `app.library_access` (migration 0063), nunca estas colunas.
+    // `app.library_access` (migrations 0063 e 0066), nunca estas colunas.
     libraryOpen: boolean("library_open"),
     libraryShowRatings: boolean("library_show_ratings"),
     updatedAt: timestamp("updated_at", { withTimezone: true })

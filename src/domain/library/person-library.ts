@@ -31,7 +31,7 @@ export type PersonLibraryAccess = { canView: boolean; showRatings: boolean };
 
 export interface PersonLibraryRepository {
   // O que quem está logado pode ver da biblioteca de `ownerId`
-  // (`app.library_access`, migration 0063).
+  // (`app.library_access`, migrations 0063 e 0066).
   getAccess(ownerId: string): Promise<PersonLibraryAccess>;
 
   // Uma página da biblioteca (`app.library_of`, migration 0064); vazia
