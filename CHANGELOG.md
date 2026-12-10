@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Corrigido
+
+- Nas faixas que deslizam para o lado no celular (como os números do perfil), a seta também aparece na borda esquerda depois de deslizar (#774).
+
 ### Adicionado
 
 - Foto de perfil também nas buscas recentes de pessoas (#753).
