@@ -142,14 +142,16 @@ async function ProfileContent({
             <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
               {name}
             </h1>
-            <p className="text-muted-foreground break-words">
-              @{profile.handle}
-            </p>
-            {followsMe ? (
-              <Badge variant="outline" className="w-fit">
-                {tf("followsYou")}
-              </Badge>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="min-w-0 text-muted-foreground break-words">
+                @{profile.handle}
+              </p>
+              {followsMe ? (
+                <Badge variant="outline" className="w-fit">
+                  {tf("followsYou")}
+                </Badge>
+              ) : null}
+            </div>
             {profile.isPrivate ? (
               <Badge
                 variant="secondary"
