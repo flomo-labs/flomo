@@ -1,0 +1,117 @@
+import { listPersonLibraryInputSchema } from "@/contracts/library";
+import { CATALOG_LOCALE, type MediaType } from "../catalog/types";
+import type { ProfileRepository } from "../profile/ports";
+import { fail, ok, type Result } from "../result";
+import type { AuthenticatedUser } from "../user";
+import type { LibraryStatus } from "./values";
+
+// Biblioteca de outra pessoa (#119, épica #758). Só título e situação: sem
+// progresso, datas nem episódios vistos. A nota só vem quando a pessoa
+// deixou as notas visíveis, e só existe nota de filme (série tem nota por
+// episódio, que não sai daqui). Ocultos nunca saem.
+export type PersonLibraryItem = {
+  titleId: string;
+  mediaType: MediaType;
+  status: LibraryStatus;
+  title: string;
+  posterPath: string | null;
+  // Meias estrelas (1 a 10); nulo sem nota ou com as notas fechadas.
+  halfStars: number | null;
+};
+
+// Posição da última linha recebida, para a página seguinte. Datas em texto,
+// com microssegundos, para não pular nem repetir título.
+export type PersonLibraryCursor = {
+  sortAt: string;
+  updatedAt: string;
+  titleId: string;
+};
+
+export type PersonLibraryAccess = { canView: boolean; showRatings: boolean };
+
+export interface PersonLibraryRepository {
+  // O que quem está logado pode ver da biblioteca de `ownerId`
+  // (`app.library_access`, migration 0063).
+  getAccess(ownerId: string): Promise<PersonLibraryAccess>;
+
+  // Uma página da biblioteca (`app.library_of`, migration 0064); vazia
+  // quando não há permissão.
+  list(
+    ownerId: string,
+    locale: string,
+    options: {
+      mediaType?: MediaType;
+      status?: LibraryStatus;
+      limit: number;
+      cursor?: PersonLibraryCursor;
+    },
+  ): Promise<{
+    items: PersonLibraryItem[];
+    last: PersonLibraryCursor | null;
+  }>;
+}
+
+export type PersonLibraryDeps = {
+  profiles: Pick<ProfileRepository, "findByHandle">;
+  personLibrary: PersonLibraryRepository;
+};
+
+export type PersonLibraryPage =
+  // Fechada: não diz o motivo (escolha, idade, perfil privado ou bloqueio).
+  | { visible: false }
+  | {
+      visible: true;
+      items: PersonLibraryItem[];
+      // Cursor opaco da próxima página; nulo quando acabou.
+      nextCursor: string | null;
+      ratingsVisible: boolean;
+    };
+
+export function encodeCursor(cursor: PersonLibraryCursor): string {
+  return [cursor.sortAt, cursor.updatedAt, cursor.titleId].join("|");
+}
+
+const TIMESTAMP = /^(-infinity|\d{4}-\d{2}-\d{2}[ T][0-9:.+-]+)$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function decodeCursor(raw: string): PersonLibraryCursor | null {
+  const [sortAt, updatedAt, titleId, ...extra] = raw.split("|");
+  if (extra.length > 0 || !sortAt || !updatedAt || !titleId) return null;
+  if (!TIMESTAMP.test(sortAt) || !TIMESTAMP.test(updatedAt)) return null;
+  if (updatedAt === "-infinity" || !UUID.test(titleId)) return null;
+  return { sortAt, updatedAt, titleId };
+}
+
+export async function listPersonLibrary(
+  deps: PersonLibraryDeps,
+  _viewer: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<PersonLibraryPage, "INVALID_INPUT" | "PROFILE_NOT_FOUND">> {
+  const parsed = listPersonLibraryInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Filtro inválido.");
+  const { handle, mediaType, status, limit, cursor: rawCursor } = parsed.data;
+  let cursor: PersonLibraryCursor | undefined;
+  if (rawCursor) {
+    const decoded = decodeCursor(rawCursor);
+    if (!decoded) return fail("INVALID_INPUT", "Cursor inválido.");
+    cursor = decoded;
+  }
+  const profile = await deps.profiles.findByHandle(handle.trim().toLowerCase());
+  if (!profile) return fail("PROFILE_NOT_FOUND", "Perfil não encontrado.");
+  const access = await deps.personLibrary.getAccess(profile.id);
+  if (!access.canView) return ok({ visible: false });
+  const { items, last } = await deps.personLibrary.list(
+    profile.id,
+    CATALOG_LOCALE,
+    { mediaType, status, limit, cursor },
+  );
+  return ok({
+    visible: true,
+    items: access.showRatings
+      ? items
+      : items.map((i) => ({ ...i, halfStars: null })),
+    // Página cheia pode ter próxima; a última página vem com menos itens.
+    nextCursor: last && items.length >= limit ? encodeCursor(last) : null,
+    ratingsVisible: access.showRatings,
+  });
+}

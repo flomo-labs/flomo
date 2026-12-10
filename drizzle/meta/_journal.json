@@ -449,6 +449,13 @@
       "when": 1796919983500,
       "tag": "0063_biblioteca_no_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796920498113,
+      "tag": "0064_biblioteca_de_outra_pessoa",
+      "breakpoints": true
     }
   ]
 }
