@@ -18,6 +18,7 @@ import {
   useFollowToggle,
   type FollowToggleLabels,
 } from "./use-follow-toggle";
+import { UnfollowDialog } from "./unfollow-dialog";
 
 // Menu "⋮" de cada pessoa nas listas de seguidores e de seguindo: Seguir /
 // Seguir de volta / Deixar de seguir / Cancelar solicitação e, na lista de
@@ -45,7 +46,14 @@ export function PersonActionsMenu({
   onRemoved?: (deleted: boolean) => void;
 }) {
   const [removeOpen, setRemoveOpen] = useState(false);
-  const { pending, toggle, aria } = useFollowToggle({
+  const {
+    pending,
+    toggle,
+    confirmUnfollow,
+    confirmOpen,
+    setConfirmOpen,
+    aria,
+  } = useFollowToggle({
     profileId,
     name,
     status,
@@ -84,6 +92,14 @@ export function PersonActionsMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      <UnfollowDialog
+        name={name}
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        pending={pending}
+        onConfirm={confirmUnfollow}
+        labels={labels}
+      />
       {removeLabels ? (
         <RemoveFollowerDialog
           followerId={profileId}
