@@ -435,6 +435,13 @@
       "when": 1796875167274,
       "tag": "0061_bucket_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796879243176,
+      "tag": "0062_buscas_recentes_com_foto",
+      "breakpoints": true
     }
   ]
 }
