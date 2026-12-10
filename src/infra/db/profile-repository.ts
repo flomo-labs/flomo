@@ -1,4 +1,5 @@
 import { and, eq, ne, sql } from "drizzle-orm";
+import { type SocialLink, socialLinksSchema } from "@/contracts/profile";
 import type {
   ProfileRepository,
   ProfileStats,
@@ -77,6 +78,14 @@ export function createProfileRepository(tx: Tx): ProfileRepository {
       return view;
     },
 
+    async getSocialLinks(profileId) {
+      const [row] = await tx.execute<{ links: unknown }>(
+        sql`select app.profile_links(${profileId}::uuid) as links`,
+      );
+      const parsed = socialLinksSchema.safeParse(row?.links ?? []);
+      return parsed.success ? parsed.data : [];
+    },
+
     async getStats(profileId) {
       const [row] = await tx.execute<{
         series_count: number;
@@ -124,6 +133,7 @@ export type OwnProfile = {
   bio: string | null;
   isPrivate: boolean;
   avatarUrl: string | null;
+  socialLinks: SocialLink[];
 };
 
 // Perfil do próprio usuário, para a borda decidir telas (ex.: primeiro acesso).
@@ -139,6 +149,7 @@ export async function findOwnProfile(
       bio: profiles.bio,
       isPrivate: profiles.isPrivate,
       avatarUrl: profiles.avatarUrl,
+      socialLinks: profiles.socialLinks,
     })
     .from(profiles)
     .where(eq(profiles.id, userId));

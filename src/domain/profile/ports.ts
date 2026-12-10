@@ -1,4 +1,4 @@
-import type { UpdateProfileInput } from "@/contracts/profile";
+import type { SocialLink, UpdateProfileInput } from "@/contracts/profile";
 
 // Perfil como aparece na página do perfil (função app.profile_card, migration
 // 0017). De perfil privado de outra pessoa vêm só nome, handle e foto: `bio`
@@ -40,6 +40,10 @@ export interface ProfileRepository {
 
   // `null` se o handle não existe.
   findByHandle(handle: string): Promise<ProfileView | null>;
+
+  // Links de redes sociais do perfil, com a visibilidade da bio
+  // (`app.profile_links`, migration 0065); lista vazia quando não pode ver.
+  getSocialLinks(profileId: string): Promise<SocialLink[]>;
 
   // `null` quando a função não responde (mesmas regras de visibilidade).
   getStats(profileId: string): Promise<ProfileStats | null>;
