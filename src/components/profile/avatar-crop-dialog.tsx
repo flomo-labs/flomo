@@ -139,7 +139,7 @@ export function AvatarCropDialog({
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
             >
-              {src && image ? (
+              {src?.startsWith("blob:") && image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:), sem otimização
                 <img
                   src={src}
