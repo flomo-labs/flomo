@@ -13,6 +13,7 @@ import {
   loadFollowsMe,
 } from "@/app/_follow/queries";
 import { LibraryPreview } from "@/app/_profile/library-preview";
+import { PersonLibraryPreview } from "@/app/_profile/person-library-preview";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { FollowCounts } from "@/components/follow/follow-counts";
 import { BlockButton } from "@/components/block/block-button";
@@ -277,6 +278,21 @@ async function ProfileContent({
           }
         >
           <LibraryPreview user={user} />
+        </Suspense>
+      ) : null}
+      {!isOwn && profile.canSeeDetails && !isBlocked ? (
+        <Suspense
+          fallback={
+            <LoadingRegion>
+              <PosterGridSkeleton count={5} />
+            </LoadingRegion>
+          }
+        >
+          <PersonLibraryPreview
+            user={user}
+            handle={profile.handle}
+            basePath={profilePath(profile.handle)}
+          />
         </Suspense>
       ) : null}
       {isOwn ? (

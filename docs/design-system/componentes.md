@@ -560,6 +560,10 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 - **Alinhado ao desenho nesta rodada**: "Ver tudo ›" magenta com seta (era cinza, sem seta; substituído pelo título com chevron em #546); `EmptyState` em cartão preenchido centralizado (era texto solto; tracejado até a #613); `Skeleton` como primitivo.
 - **Feito em #122**: visual do `SegmentedControl` e a aba Para assistir / Em breve de `/seguintes` (agora `SegmentedControl`).
 
+### Biblioteca de outra pessoa (#761)
+
+`PersonLibraryPreview` (prévia no perfil: seções Séries e Filmes, `SectionHeader` com "Ver tudo", grade de 3 colunas no celular, 6 no `sm`, mostrando só as 3 primeiras no celular) e `PersonLibraryCard` (`PosterCard` com situação e, no filme, a nota "4,5 ★" quando visível; sem barra de progresso) em `src/app/_profile/`. A tela `/@handle/biblioteca` usa `PageHeader` com `BackLink`, dois grupos de links em botão (tipo: `default` no atual; situação: `secondary` no atual, `outline` nos outros, `aria-current="page"`) e "Ver mais" (`Button outline` que leva à próxima página por cursor). Fechada: só um parágrafo `text-muted-foreground`, sem motivo.
+
 ### `SocialLinks` (#631)
 
 `src/components/profile/social-links.tsx`. Links de redes sociais do perfil: lista (`ul` com `aria-label`) de `Button` `outline` `size="sm"` com o nome da rede, em linha que quebra (`flex-wrap gap-2`). Cada link vem pronto (`href` https montado por `socialLinkUrl`, `label`, `ariaLabel` "Rede: usuário (abre em outra aba)"), abre em outra aba com `rel="noopener noreferrer nofollow ugc"`. Sem links, não desenha nada. Fica abaixo do nome de usuário, no cartão do perfil. A edição são sete campos `FormField` (um por rede) no formulário do perfil, com o nome de usuário na rede (nunca o endereço). Ícones das redes ficam fora por ora (precisam de arquivos oficiais das marcas): o texto é o rótulo.
