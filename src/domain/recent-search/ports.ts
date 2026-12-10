@@ -15,7 +15,14 @@ export type RecentSearchItem =
       year: string | null;
       posterPath: string | null;
     }
-  | { kind: "person"; handle: string; displayName: string | null };
+  | {
+      kind: "person";
+      handle: string;
+      displayName: string | null;
+      // Só vem do servidor (função app.recent_searches); o que o navegador
+      // guarda para visitante não leva foto.
+      avatarUrl?: string | null;
+    };
 
 // Porta do histórico de buscas recentes, implementada em infra/ (ADR-001).
 // Dentro do `withUser`, o RLS só deixa enxergar e mexer nas linhas do próprio

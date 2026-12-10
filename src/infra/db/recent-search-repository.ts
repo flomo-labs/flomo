@@ -27,6 +27,7 @@ export function createRecentSearchRepository(tx: Tx): RecentSearchRepository {
         poster_path: string | null;
         handle: string | null;
         display_name: string | null;
+        avatar_url: string | null;
       }>(sql`select * from app.recent_searches()`);
       return [...rows].flatMap((r): RecentSearchItem[] => {
         if (r.kind === "query" && r.term !== null) {
@@ -55,6 +56,7 @@ export function createRecentSearchRepository(tx: Tx): RecentSearchRepository {
               kind: "person",
               handle: r.handle,
               displayName: r.display_name,
+              avatarUrl: r.avatar_url,
             },
           ];
         }
