@@ -105,6 +105,15 @@ export function createProfileRepository(tx: Tx): ProfileRepository {
         .returning({ id: profiles.id });
       return rows.length > 0 ? "updated" : "not_found";
     },
+
+    async setAvatarUrl(userId, avatarUrl) {
+      const rows = await tx
+        .update(profiles)
+        .set({ avatarUrl })
+        .where(eq(profiles.id, userId))
+        .returning({ id: profiles.id });
+      return rows.length > 0 ? "updated" : "not_found";
+    },
   };
 }
 
