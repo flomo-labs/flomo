@@ -35,7 +35,11 @@ export type PeopleSuggestionsPage =
   | {
       ok: true;
       tooShort: boolean;
-      items: { handle: string; displayName: string | null }[];
+      items: {
+        handle: string;
+        displayName: string | null;
+        avatarUrl: string | null;
+      }[];
     }
   | { ok: false; code: "RATE_LIMITED" | "INVALID_INPUT" };
 
@@ -126,6 +130,7 @@ export async function loadPeopleSuggestions(
       items: result.value.people.map((p) => ({
         handle: p.handle,
         displayName: p.displayName,
+        avatarUrl: p.avatarUrl,
       })),
     } as const;
   });

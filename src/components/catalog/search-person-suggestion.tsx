@@ -5,14 +5,17 @@ import { UserAvatar } from "@/components/profile/user-avatar";
 export function SearchPersonSuggestion({
   handle,
   displayName,
+  avatarUrl,
 }: {
   handle: string;
   displayName: string | null;
+  avatarUrl?: string | null;
 }) {
   return (
     <>
       <UserAvatar
         displayName={displayName}
+        avatarUrl={avatarUrl}
         handle={handle}
         className="size-control-sm shrink-0 sm:size-control-lg"
       />
