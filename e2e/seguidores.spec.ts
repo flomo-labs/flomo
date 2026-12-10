@@ -99,6 +99,10 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
   await owner.page
     .getByRole("menuitem", { name: /^Deixar de seguir / })
     .click();
+  await owner.page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Deixar de seguir", exact: true })
+    .click();
   await expect(
     owner.page.getByText(`Você deixou de seguir ${seeded[0].name}.`),
   ).toBeVisible({ timeout: SLOW });

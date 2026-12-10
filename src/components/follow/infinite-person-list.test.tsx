@@ -55,6 +55,10 @@ const follow = {
   failed: "falhou",
   rateLimited: "limite",
   blocked: "bloqueada",
+  unfollowConfirmTitle: "Deixar de seguir {name}?",
+  unfollowConfirmDescription: "Descrição",
+  unfollowConfirm: "Deixar de seguir",
+  unfollowCancel: "Cancelar",
 };
 
 const labels: InfinitePersonListLabels = {

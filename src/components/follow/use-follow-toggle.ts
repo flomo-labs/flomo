@@ -27,6 +27,11 @@ export type FollowToggleLabels = {
   rateLimited: string;
   // Bloqueio vigente (BLOCKED): só chega a quem bloqueou a pessoa.
   blocked: string;
+  // Confirmação de "Deixar de seguir" ({name}).
+  unfollowConfirmTitle: string;
+  unfollowConfirmDescription: string;
+  unfollowConfirm: string;
+  unfollowCancel: string;
 };
 
 export const fillName = (text: string, name: string) =>
@@ -56,9 +61,25 @@ export function useFollowToggle({
   const [override, setOverride] = useState<{
     value: FollowStatus | null;
   } | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const current = override ? override.value : status;
 
+  // Deixar de seguir (vínculo aceito) pede confirmação; seguir e cancelar um
+  // pedido pendente agem direto.
   function toggle() {
+    if (pending) return;
+    if (current === "accepted") {
+      setConfirmOpen(true);
+      return;
+    }
+    run();
+  }
+
+  function confirmUnfollow() {
+    run();
+  }
+
+  function run() {
     if (pending) return;
     startTransition(async () => {
       try {
@@ -91,6 +112,7 @@ export function useFollowToggle({
             ),
           );
         } else {
+          setConfirmOpen(false);
           setOverride({ value: null });
           toast.success(
             fillName(
@@ -124,5 +146,14 @@ export function useFollowToggle({
     name,
   );
 
-  return { current, pending, toggle, text, aria };
+  return {
+    current,
+    pending,
+    toggle,
+    confirmUnfollow,
+    confirmOpen,
+    setConfirmOpen,
+    text,
+    aria,
+  };
 }
