@@ -123,18 +123,18 @@ async function ProfileContent({
       <Card
         render={<header />}
         padding="lg"
-        className="flex items-start gap-4 md:gap-6 md:p-6"
+        className="grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-4 md:flex md:gap-6 md:p-6"
       >
         <UserAvatar
           size="lg"
           avatarUrl={profile.avatarUrl}
           displayName={profile.displayName}
           handle={profile.handle}
-          className="data-[size=lg]:size-20 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+          className="data-[size=lg]:size-24 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8">
-          <div className="flex min-w-0 flex-col gap-1">
+        <div className="contents md:grid md:min-w-0 md:flex-1 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
+          <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-start-1">
             <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
               {name}
             </h1>
@@ -188,13 +188,13 @@ async function ProfileContent({
                 }
               />
             )}
-            <SocialLinks
-              links={socialItems}
-              listLabel={t("socialLinks")}
-              className="mt-2"
-            />
           </div>
-          <div className="flex min-w-0 flex-col gap-3">
+          <SocialLinks
+            links={socialItems}
+            listLabel={t("socialLinks")}
+            className="col-span-3 md:col-span-1 md:col-start-1 md:row-start-2"
+          />
+          <div className="col-span-3 flex min-w-0 flex-col gap-3 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1">
             {profile.canSeeDetails ? (
               <p className="whitespace-pre-line break-words">
                 {profile.bio ?? (
@@ -206,7 +206,7 @@ async function ProfileContent({
         </div>
         {isOwn ? (
           <IconButton
-            className="shrink-0"
+            className="col-start-3 row-start-1 shrink-0 md:col-auto md:row-auto"
             aria-label={t("edit")}
             render={<Link href="/configuracoes" />}
             nativeButton={false}
@@ -214,7 +214,7 @@ async function ProfileContent({
             <Icon name="create" />
           </IconButton>
         ) : (
-          <div className="flex flex-col items-end gap-1">
+          <div className="col-start-3 row-start-1 flex flex-col items-end gap-1 md:col-auto md:row-auto">
             {isBlocked ? null : (
               <FollowButton
                 profileId={profile.id}
