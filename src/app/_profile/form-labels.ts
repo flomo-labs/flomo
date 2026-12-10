@@ -60,3 +60,44 @@ export async function profileFormLabels(): Promise<ProfileFormLabels> {
     saved: t("saved"),
   };
 }
+
+export type AvatarEditorLabels = {
+  title: string;
+  help: string;
+  choose: string;
+  change: string;
+  remove: string;
+  saved: string;
+  removed: string;
+  failed: string;
+  crop: {
+    title: string;
+    description: string;
+    zoom: string;
+    confirm: string;
+    cancel: string;
+    loadFailed: string;
+  };
+};
+
+export async function avatarEditorLabels(): Promise<AvatarEditorLabels> {
+  const t = await getTranslations("ProfileEdit");
+  return {
+    title: t("avatarTitle"),
+    help: t("avatarHelp"),
+    choose: t("avatarChoose"),
+    change: t("avatarChange"),
+    remove: t("avatarRemove"),
+    saved: t("avatarSaved"),
+    removed: t("avatarRemoved"),
+    failed: t("avatarFailed"),
+    crop: {
+      title: t("avatarCropTitle"),
+      description: t("avatarCropDescription"),
+      zoom: t("avatarZoom"),
+      confirm: t("avatarConfirm"),
+      cancel: t("avatarCancel"),
+      loadFailed: t("avatarLoadFailed"),
+    },
+  };
+}

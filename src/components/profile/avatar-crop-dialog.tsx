@@ -1,0 +1,191 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  clampCrop,
+  initialCrop,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  displayScale,
+  sourceRect,
+  zoomCrop,
+  type CropState,
+} from "@/lib/avatar-crop";
+
+export type AvatarCropLabels = {
+  title: string;
+  description: string;
+  zoom: string;
+  confirm: string;
+  cancel: string;
+  loadFailed: string;
+};
+
+// Lado do quadrado de recorte na tela e da foto enviada (2x para telas nítidas).
+const VIEW = 256;
+const OUTPUT = 512;
+
+// Recorte quadrado da foto antes do envio: arrastar move, o controle amplia.
+// Devolve um JPEG de 512 px (o servidor ainda o reprocessa e guarda em 256 px
+// WebP). Texto e envio ficam com quem chama (`AvatarEditor`).
+export function AvatarCropDialog({
+  file,
+  labels,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  file: File | null;
+  labels: AvatarCropLabels;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: (photo: Blob) => void;
+}) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [crop, setCrop] = useState<CropState>({ zoom: 1, x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; from: CropState } | null>(null);
+
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      setSrc(url);
+      setImage(img);
+      setCrop(initialCrop(img, VIEW));
+    };
+    img.onerror = () => setFailed(true);
+    img.src = url;
+    return () => {
+      URL.revokeObjectURL(url);
+      setSrc(null);
+      setImage(null);
+      setFailed(false);
+    };
+  }, [file]);
+
+  function confirm() {
+    if (!image) return;
+    const { sx, sy, size } = sourceRect(image, VIEW, crop);
+    const canvas = document.createElement("canvas");
+    canvas.width = OUTPUT;
+    canvas.height = OUTPUT;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.drawImage(image, sx, sy, size, size, 0, 0, OUTPUT, OUTPUT);
+    canvas.toBlob(
+      (blob) => (blob ? onConfirm(blob) : setFailed(true)),
+      "image/jpeg",
+      0.9,
+    );
+  }
+
+  const scale = image ? displayScale(image, VIEW, crop.zoom) : 1;
+
+  return (
+    <Dialog
+      open={file !== null}
+      onOpenChange={(open) => {
+        if (!open && !busy) onCancel();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{labels.title}</DialogTitle>
+          <DialogDescription>{labels.description}</DialogDescription>
+        </DialogHeader>
+        {failed ? (
+          <p role="alert" className="text-sm text-destructive">
+            {labels.loadFailed}
+          </p>
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            <div
+              className="relative touch-none overflow-hidden rounded-full bg-muted ring-1 ring-border select-none"
+              style={{ width: VIEW, height: VIEW }}
+              onPointerDown={(event) => {
+                if (!image) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = {
+                  x: event.clientX,
+                  y: event.clientY,
+                  from: crop,
+                };
+              }}
+              onPointerMove={(event) => {
+                const d = drag.current;
+                if (!d || !image) return;
+                setCrop(
+                  clampCrop(image, VIEW, {
+                    zoom: d.from.zoom,
+                    x: d.from.x + event.clientX - d.x,
+                    y: d.from.y + event.clientY - d.y,
+                  }),
+                );
+              }}
+              onPointerUp={() => (drag.current = null)}
+              onPointerCancel={() => (drag.current = null)}
+            >
+              {src && image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:), sem otimização
+                <img
+                  src={src}
+                  alt=""
+                  draggable={false}
+                  className="absolute top-0 left-0 max-w-none origin-top-left"
+                  style={{
+                    width: image.width,
+                    height: image.height,
+                    transform: `translate(${crop.x}px, ${crop.y}px) scale(${scale})`,
+                  }}
+                />
+              ) : (
+                <Spinner className="absolute inset-0 m-auto" />
+              )}
+            </div>
+            <label className="flex w-full max-w-64 items-center gap-3 text-sm text-muted-foreground">
+              {labels.zoom}
+              <input
+                type="range"
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
+                step={0.01}
+                value={crop.zoom}
+                disabled={!image}
+                onChange={(event) =>
+                  image &&
+                  setCrop(
+                    zoomCrop(image, VIEW, crop, Number(event.target.value)),
+                  )
+                }
+                className="flex-1 accent-primary"
+              />
+            </label>
+          </div>
+        )}
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" disabled={busy} />}>
+            {labels.cancel}
+          </DialogClose>
+          <Button onClick={confirm} disabled={!image || busy}>
+            {busy ? <Spinner /> : null}
+            {labels.confirm}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

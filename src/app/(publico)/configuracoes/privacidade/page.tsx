@@ -93,6 +93,7 @@ async function BlockedPeople() {
           profileId: p.profileId,
           handle: p.handle,
           displayName: p.displayName,
+          avatarUrl: p.avatarUrl,
         }))}
         labels={{
           empty: t("empty"),

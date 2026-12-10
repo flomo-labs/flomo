@@ -24,8 +24,7 @@ import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { profileInitials } from "@/app/_profile/initials";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
@@ -107,14 +106,14 @@ async function ProfileContent({
         padding="lg"
         className="flex items-start gap-4 md:gap-6 md:p-6"
       >
-        <Avatar
+        <UserAvatar
           size="lg"
+          avatarUrl={profile.avatarUrl}
+          displayName={profile.displayName}
+          handle={profile.handle}
           className="data-[size=lg]:size-20 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
-        >
-          <AvatarFallback className="text-xl md:text-2xl lg:text-4xl">
-            {profileInitials(profile.displayName, profile.handle)}
-          </AvatarFallback>
-        </Avatar>
+          fallbackClassName="text-xl md:text-2xl lg:text-4xl"
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">

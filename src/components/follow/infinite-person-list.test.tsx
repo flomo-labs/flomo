@@ -81,6 +81,7 @@ function person(n: number): FollowListItem {
     profileId: `00000000-0000-4000-8000-00000000000${n}`,
     handle: `p${n}`,
     displayName: `Pessoa ${n}`,
+    avatarUrl: null,
     following: null,
     followsYou: false,
     isSelf: false,

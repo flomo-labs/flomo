@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { profileInitials } from "@/app/_profile/initials";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Card } from "@/components/ui/card";
 
 export type PersonRowPerson = {
   handle: string;
   displayName: string | null;
+  avatarUrl?: string | null;
 };
 
 // Lista de pessoas (nome, @handle e foto): usada nas listas de seguidores e de
@@ -33,11 +33,11 @@ export function PersonRow({
         href={`/@${person.handle}`}
         className="flex min-w-0 flex-1 items-center gap-3"
       >
-        <Avatar>
-          <AvatarFallback>
-            {profileInitials(person.displayName, person.handle)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          avatarUrl={person.avatarUrl}
+          displayName={person.displayName}
+          handle={person.handle}
+        />
         <span className="flex min-w-0 flex-col">
           <span className="font-medium break-words">{name}</span>
           <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

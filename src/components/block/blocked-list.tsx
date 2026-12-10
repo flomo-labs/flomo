@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { unblock } from "@/app/_block/actions";
-import { profileInitials } from "@/app/_profile/initials";
 import { SettingsRow, SettingsRows } from "@/components/settings-rows";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Button } from "@/components/ui/button";
 
 export type BlockedListItem = {
   profileId: string;
   handle: string;
   displayName: string | null;
+  avatarUrl?: string | null;
 };
 
 export type BlockedListLabels = {
@@ -72,11 +72,11 @@ export function BlockedList({
               href={`/@${item.handle}`}
               className="flex min-w-0 flex-1 items-center gap-3"
             >
-              <Avatar>
-                <AvatarFallback>
-                  {profileInitials(item.displayName, item.handle)}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                avatarUrl={item.avatarUrl}
+                displayName={item.displayName}
+                handle={item.handle}
+              />
               <span className="flex min-w-0 flex-col">
                 <span className="font-medium break-words">{name}</span>
                 <span className="text-sm text-muted-foreground break-words">

@@ -11,6 +11,7 @@ export type FollowRequestItem = {
   followerId: string;
   handle: string;
   displayName: string | null;
+  avatarUrl?: string | null;
 };
 
 export type FollowRequestsLabels = {

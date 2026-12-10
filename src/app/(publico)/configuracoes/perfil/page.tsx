@@ -8,9 +8,11 @@ import { isProvisionalHandle } from "@/contracts/profile";
 import { requireUser } from "@/app/_auth/session";
 import { updateHandle } from "@/app/_profile/actions";
 import {
+  avatarEditorLabels,
   handleFormLabels,
   profileFormLabels,
 } from "@/app/_profile/form-labels";
+import { AvatarEditor } from "@/app/_profile/avatar-editor";
 import { HandleForm } from "@/app/_profile/handle-form";
 import {
   IdentityPreviewCard,
@@ -18,6 +20,7 @@ import {
 } from "@/app/_profile/identity-preview";
 import { ProfileForm } from "@/app/_profile/profile-form";
 import { getOwnProfile } from "@/app/_profile/queries";
+import { featureEnabled } from "@/app/_early-access/feature";
 
 export const metadata: Metadata = { title: "Perfil · Configurações · Flomo" };
 
@@ -40,24 +43,30 @@ export default function PerfilPage() {
 // Cartão "Você aparece assim" no topo, nome exibido (com bio e perfil privado)
 // e nome de usuário. O cartão acompanha o que se digita nos dois campos. Troca do
 // nome de usuário a qualquer momento: o antigo fica livre na hora e os links antigos
-// param de funcionar. A foto continua a do Google.
+// param de funcionar. Enviar, trocar e remover a foto fica atrás da chave
+// `foto-perfil` (acesso antecipado); sem ela, a foto continua a do Google.
 async function Identity() {
   const user = await requireUser("/configuracoes/perfil");
   const profile = await getOwnProfile(user);
   const handle =
     profile && !isProvisionalHandle(profile.handle) ? profile.handle : "";
   const displayName = profile?.displayName ?? "";
-  const [profileLabels, handleLabels] = await Promise.all([
+  const [profileLabels, handleLabels, canEditPhoto] = await Promise.all([
     profileFormLabels(),
     handleFormLabels("changeHandle"),
+    featureEnabled("foto-perfil"),
   ]);
+  const photoLabels = canEditPhoto ? await avatarEditorLabels() : null;
   return (
-    <IdentityPreviewProvider initial={{ displayName, handle }}>
+    <IdentityPreviewProvider
+      initial={{ displayName, handle, avatarUrl: profile?.avatarUrl ?? null }}
+    >
       <SettingsSection
         title="Perfil"
         description="Como outras pessoas veem e encontram você."
       >
         <IdentityPreviewCard label={profileLabels.previewTitle} />
+        {photoLabels ? <AvatarEditor labels={photoLabels} /> : null}
         <ProfileForm
           defaults={{
             displayName,

@@ -95,7 +95,11 @@ export function CommentForm({
           {labels.spoilers}
         </Label>
         <span
-          className={tooLong ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
+          className={
+            tooLong
+              ? "text-sm text-destructive"
+              : "text-sm text-muted-foreground"
+          }
         >
           {labels.counter
             .replace("{count}", String(length))

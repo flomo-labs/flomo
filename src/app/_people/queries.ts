@@ -84,6 +84,7 @@ export async function loadPeopleSearch(
           profileId: person.profileId,
           handle: person.handle,
           displayName: person.displayName,
+          avatarUrl: person.avatarUrl,
           following: relation?.following ?? null,
           followsYou: relation?.followsViewer ?? false,
           isSelf: false,

@@ -50,8 +50,16 @@ export const metadata: Metadata = {
   // apple-icon.png (src/app/) ficam como reserva, na versão do modo claro.
   icons: {
     icon: [
-      { url: "/icon-claro.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
-      { url: "/icon-escuro.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+      {
+        url: "/icon-claro.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/icon-escuro.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
     // Declarado aqui porque `icons` na metadata faz o Next ignorar o
     // apple-icon.png da convenção de arquivos: sem isto, o iPhone perde o ícone.

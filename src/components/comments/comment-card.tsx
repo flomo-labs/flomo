@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { profileInitials } from "@/app/_profile/initials";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ReportLink, type ReportLabels } from "@/components/report/report-link";
@@ -36,7 +35,11 @@ export type CommentCardData = {
   // Já formatada (`formatCommentDate`).
   date: string;
   // `null`: perfil privado que o usuário segue; o comentário vem sem autor.
-  author: { handle: string; displayName: string | null } | null;
+  author: {
+    handle: string;
+    displayName: string | null;
+    avatarUrl?: string | null;
+  } | null;
 };
 
 // Comentário de outra pessoa: foto, nome, data e texto. Com spoiler, o texto
@@ -56,11 +59,12 @@ export function CommentCard({
   const hidden = comment.containsSpoilers && !revealed;
   const identity = (
     <>
-      <Avatar>
-        <AvatarFallback>
-          {author ? profileInitials(author.displayName, author.handle) : "?"}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar
+        avatarUrl={author?.avatarUrl}
+        displayName={author?.displayName}
+        handle={author?.handle}
+        initials={author ? undefined : "?"}
+      />
       <span className="font-medium break-words">{name}</span>
     </>
   );

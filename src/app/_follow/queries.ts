@@ -118,11 +118,14 @@ export async function loadFollowList(
     );
     return {
       items: people.map((person) => {
-        const relation = relations.find((r) => r.profileId === person.profileId);
+        const relation = relations.find(
+          (r) => r.profileId === person.profileId,
+        );
         return {
           profileId: person.profileId,
           handle: person.handle,
           displayName: person.displayName,
+          avatarUrl: person.avatarUrl,
           following: relation?.following ?? null,
           followsYou: relation?.followsViewer ?? false,
           isSelf: person.profileId === user.id,

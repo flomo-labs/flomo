@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getTitleFriends } from "@/app/_activity/title-friends";
-import { profileInitials } from "@/app/_profile/initials";
 import { SectionHeader } from "@/components/section-header";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { formatStars } from "@/domain/rating/format";
 
 // "N amigos assistiram" na tela do título (#724, ADR-005): avatares de quem a
@@ -32,14 +31,11 @@ export async function TitleFriends({ titleId }: { titleId: string }) {
                 href={`/@${friend.handle}`}
                 className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 hover:bg-muted"
               >
-                <Avatar>
-                  {friend.avatarUrl ? (
-                    <AvatarImage src={friend.avatarUrl} alt="" />
-                  ) : null}
-                  <AvatarFallback>
-                    {profileInitials(friend.displayName, friend.handle)}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  avatarUrl={friend.avatarUrl}
+                  displayName={friend.displayName}
+                  handle={friend.handle}
+                />
                 <span className="flex flex-col leading-tight">
                   <span className="text-sm font-medium break-words">
                     {name}
