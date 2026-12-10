@@ -70,6 +70,11 @@ describe("teamTag", () => {
     expect(teamTag(null)).toBe("");
   });
 
+  it("assistiu com personagem junto também leva o time", () => {
+    const i = toDrawerItem({ ...base, characterName: "Roy Kent" }, t);
+    expect(i.team).toBe("#TeamRoy");
+  });
+
   it("voto leva o time no verbo e a faixa do episódio", () => {
     const i = toDrawerItem(
       {

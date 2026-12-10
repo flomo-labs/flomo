@@ -75,7 +75,7 @@ export function toDrawerItem(e: FriendActivityEvent, t: Translate): DrawerItem {
     titleName: e.title.name,
     titleHref: `/titulo/${e.title.id}`,
     range: e.kind === "watched" || e.kind === "vote" ? range(e, t) : null,
-    team: e.kind === "vote" ? teamTag(e.characterName) || null : null,
+    team: teamTag(e.characterName) || null,
     stars: e.halfStars !== null ? formatStars(e.halfStars) : null,
     comment,
     occurredAt: e.occurredAt.toISOString(),

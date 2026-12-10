@@ -414,6 +414,13 @@
       "when": 1796867131508,
       "tag": "0058_atividade_amigos_voto_team",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796869282342,
+      "tag": "0059_atividade_amigos_voto_junto",
+      "breakpoints": true
     }
   ]
 }
