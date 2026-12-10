@@ -17,7 +17,6 @@ export type ActivityDrawerLabels = ActivityListLabels & {
   open: string;
   close: string;
   title: string;
-  description: string;
 };
 
 const DESKTOP_QUERY = "(min-width: 48rem)";
@@ -169,11 +168,8 @@ function PanelHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 p-4">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-card-title">{labels.title}</h2>
-        <p className="text-sm text-muted-foreground">{labels.description}</p>
-      </div>
+    <div className="flex items-center justify-between gap-3 p-4">
+      <h2 className="text-section-title min-w-0 break-words">{labels.title}</h2>
       <IconButton size="sm" aria-label={labels.close} onClick={onClose}>
         <Icon name="close" />
       </IconButton>
@@ -244,14 +240,9 @@ function Sheet({
         >
           <Icon name="close" />
         </DialogPrimitive.Close>
-        <div className="flex min-w-0 flex-col gap-1 px-4 pt-2 pr-14 pb-3">
-          <DialogPrimitive.Title className="text-card-title">
-            {labels.title}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="text-sm text-muted-foreground">
-            {labels.description}
-          </DialogPrimitive.Description>
-        </div>
+        <DialogPrimitive.Title className="text-section-title px-4 pt-2 pr-14 pb-3">
+          {labels.title}
+        </DialogPrimitive.Title>
         <div className="flex-1 overflow-y-auto overscroll-contain px-4">
           {children}
         </div>

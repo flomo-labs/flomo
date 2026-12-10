@@ -23,7 +23,6 @@ export async function ActivityDrawerHost({
         open: t("open"),
         close: t("close"),
         title: t("title"),
-        description: t("description"),
         empty: t("empty"),
         emptyLink: t("emptyLink"),
         loadMore: t("loadMore"),
