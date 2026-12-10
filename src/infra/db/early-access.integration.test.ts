@@ -70,9 +70,7 @@ async function semFuncionalidadesDeFabrica(
 // Quem já está no programa (ex.: a conta real de quem usa o ambiente) e os
 // pedidos e usos de código existentes: os testes que contam membros ou
 // resgates partem de zero, dentro da transação (desfeita no fim).
-async function semMembros(
-  tx: Parameters<Parameters<typeof inRollback>[0]>[0],
-) {
+async function semMembros(tx: Parameters<Parameters<typeof inRollback>[0]>[0]) {
   await tx.execute(sql`delete from early_access_redemptions`);
   await tx.execute(sql`delete from early_access_requests`);
   await tx.execute(sql`delete from early_access_members`);

@@ -107,6 +107,40 @@
     "unavailableHint": "O catálogo está indisponível no momento. Tente de novo em instantes.",
     "retry": "Tentar de novo"
   },
+  "FriendActivity": {
+    "open": "Atividade dos amigos",
+    "close": "Fechar",
+    "title": "Atividade dos amigos",
+    "verb": {
+      "watched": "assistiu",
+      "comment": "comentou em",
+      "vote": "assistiu",
+      "like": "{count, plural, one {curtiu um comentário em} other {curtiu # comentários, o último em}}"
+    },
+    "rangeOne": "T{season} E{episode}",
+    "range": "T{fromSeason} E{fromEpisode} a T{toSeason} E{toEpisode}",
+    "spoiler": "Comentário com spoiler.",
+    "empty": "Siga pessoas para ver o que elas assistem.",
+    "emptyLink": "Buscar pessoas",
+    "loadMore": "Ver mais",
+    "loading": "Carregando…",
+    "error": "Não foi possível carregar a atividade agora.",
+    "retry": "Tentar de novo"
+  },
+  "FriendShelves": {
+    "watched": "Assistidos pelos seus amigos",
+    "trending": "Em alta entre seus amigos",
+    "rated": "Bem avaliados por quem você segue",
+    "friends": "{count, plural, one {1 amigo} other {# amigos}}",
+    "average": "{stars} ★ · {count, plural, one {1 amigo} other {# amigos}}",
+    "followPrompt": "Siga pessoas para ver o que elas assistem.",
+    "followLink": "Buscar pessoas"
+  },
+  "TitleFriends": {
+    "title": "{count, plural, one {1 amigo assistiu} other {# amigos assistiram}}",
+    "rating": "Nota {stars}",
+    "more": "{count, plural, one {E mais 1 amigo.} other {E mais # amigos.}}"
+  },
   "Reactions": {
     "title": "Como foi?",
     "favoriteCharacter": "Quem foi seu personagem favorito?",
@@ -524,6 +558,32 @@
     "removeFollowerConfirm": "Remover seguidor",
     "removeFollowerCancel": "Cancelar",
     "followerRemoved": "{name} não segue mais você."
+  },
+  "atividadePrivacidade": {
+    "sectionTitle": "Atividade para quem segue você",
+    "sectionDescription": "Escolha o que as pessoas que seguem você podem ver da sua atividade no Flomo. Só vale para o que você marcar ao vivo; o que veio de importação ou de registro retroativo nunca aparece. Desligar vale também para o que já foi registrado. A mudança é salva na hora.",
+    "reminder": "Informe sua data de nascimento para começar com a atividade ligada: sem ela, tudo começa desligado.",
+    "reminderLink": "Informar em Conta",
+    "watched": "O que assisti",
+    "watchedHint": "Episódios e filmes que você marca como vistos na hora.",
+    "ratings": "Notas",
+    "ratingsHint": "A nota aparece junto do que você assistiu.",
+    "likes": "Curtidas",
+    "likesHint": "Os comentários que você curte.",
+    "comments": "Comentários",
+    "commentsHint": "Os comentários que você publica.",
+    "failed": "Não foi possível salvar agora. Tente de novo."
+  },
+  "dataNascimento": {
+    "sectionTitle": "Data de nascimento",
+    "sectionDescription": "Só você vê. Define o padrão da atividade compartilhada: quem tem 18 anos ou mais começa com tudo ligado; sem a data, ou abaixo de 18 anos, começa tudo desligado.",
+    "label": "Data de nascimento",
+    "calendar": "Abrir calendário",
+    "submit": "Salvar",
+    "saving": "Salvando...",
+    "saved": "Data de nascimento salva.",
+    "errorFuture": "A data de nascimento não pode ser no futuro.",
+    "errorInvalid": "Confira a data de nascimento."
   },
   "bloqueios": {
     "block": "Bloquear",

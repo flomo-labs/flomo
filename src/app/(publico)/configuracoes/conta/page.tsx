@@ -8,6 +8,11 @@ import { WhatsNewSection } from "@/app/_app-version/whats-new-section";
 import { DeleteAccountDialog } from "@/app/_account/delete-account-dialog";
 import { SignInMethods } from "@/app/_account/sign-in-methods";
 import { getRequestAuth, requireUser } from "@/app/_auth/session";
+import { featureEnabled } from "@/app/_early-access/feature";
+import { BirthDateForm } from "@/app/_privacy/birth-date-form";
+import { loadActivityPrivacy } from "@/app/_privacy/queries";
+import { today } from "@/app/_privacy/today";
+import { getTranslations } from "next-intl/server";
 import { getOwnProfile } from "@/app/_profile/queries";
 
 export const metadata: Metadata = { title: "Conta · Configurações · Flomo" };
@@ -31,6 +36,9 @@ export default function ContaPage({
           <SignInMethodsSection searchParams={searchParams} />
         </Suspense>
       </SettingsSection>
+      <Suspense fallback={null}>
+        <BirthDateSection />
+      </Suspense>
       <WhatsNewSection />
       <SettingsSection
         title="Conta"
@@ -43,6 +51,37 @@ export default function ContaPage({
         </Suspense>
       </SettingsSection>
     </>
+  );
+}
+
+// Data de nascimento (#721): só para quem tem a atividade dos amigos liberada
+// (acesso antecipado); só o dono vê.
+async function BirthDateSection() {
+  const user = await requireUser("/configuracoes/conta");
+  if (!(await featureEnabled("atividade-amigos"))) return null;
+  const [view, t] = await Promise.all([
+    loadActivityPrivacy(user),
+    getTranslations("dataNascimento"),
+  ]);
+  return (
+    <SettingsSection
+      title={t("sectionTitle")}
+      description={t("sectionDescription")}
+    >
+      <BirthDateForm
+        defaultValue={view.birthDate}
+        today={today()}
+        labels={{
+          label: t("label"),
+          calendar: t("calendar"),
+          submit: t("submit"),
+          saving: t("saving"),
+          saved: t("saved"),
+          errorFuture: t("errorFuture"),
+          errorInvalid: t("errorInvalid"),
+        }}
+      />
+    </SettingsSection>
   );
 }
 

@@ -22,6 +22,7 @@ import { BackLink } from "@/components/back-link";
 import { Poster } from "@/components/catalog/poster";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { SeasonAccordionItem } from "@/components/catalog/season-accordion-item";
+import { TitleFriends } from "@/components/catalog/title-friends";
 import { TitleCast } from "@/components/catalog/title-cast";
 import { WatchProviders } from "@/components/catalog/watch-providers";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -179,6 +180,10 @@ async function TitleContent({
           {title.overview ?? t("Title.noOverview")}
         </p>
       </section>
+
+      <Suspense fallback={null}>
+        <TitleFriends titleId={title.id} />
+      </Suspense>
 
       <Suspense fallback={null}>
         <TitleCast titleId={title.id} />

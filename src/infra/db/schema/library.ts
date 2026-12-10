@@ -192,6 +192,11 @@ export const watchEvents = pgTable(
       t.watchedAt.desc().nullsLast(),
       t.id.desc().nullsFirst(),
     ),
+    // Atividade dos amigos (#720): só os registros marcados na hora, por
+    // pessoa e do mais recente para o mais antigo.
+    index("watch_events_user_live_idx")
+      .on(t.userId, t.watchedAt.desc())
+      .where(sql`${t.source} = 'live'`),
     index("watch_events_user_episode_idx").on(t.userId, t.episodeId),
     index("watch_events_user_title_idx").on(t.userId, t.titleId),
     ownRowsOnly("watch_events", t.userId),
