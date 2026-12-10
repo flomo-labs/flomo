@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { loadHasBlocked } from "@/app/_block/queries";
 import { followButtonLabels } from "@/app/_follow/labels";
@@ -45,6 +45,11 @@ export const metadata: Metadata = {
 
 // Perfil em /@handle (reescrito para cá em next.config.ts). Só para quem
 // entrou; de perfil privado de outra pessoa, só nome, handle e foto.
+// Tamanho (em letras) da maior palavra do nome, para ajustar a fonte.
+function longestWord(name: string): number {
+  return Math.max(1, ...name.split(/\s+/).map((w) => Array.from(w).length));
+}
+
 export default function ProfilePage({ params }: PageProps<"/perfil/[handle]">) {
   return (
     <Suspense
@@ -138,8 +143,20 @@ async function ProfileContent({
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
         <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
-          <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-1">
-            <h1 className="pr-11 text-page-title font-brand font-extrabold font-stretch-expanded break-words md:pr-0">
+          <div className="max-md:@container col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-1">
+            <h1
+              // Celular, nome comprido: a fonte encolhe até caber a maior
+              // palavra na largura do bloco (0,9em por letra, a fonte é
+              // larga), com piso de 18px; só abaixo disso a palavra quebra. No
+              // desktop o bloco fica numa coluna `auto` e não serve de
+              // contêiner: tamanho fixo.
+              style={
+                {
+                  "--name-fit": `clamp(1.125rem, calc((100cqw - 2.75rem) / (${longestWord(name)} * 0.9)), 1.5rem)`,
+                } as CSSProperties
+              }
+              className="pr-11 text-profile-name font-brand font-extrabold font-stretch-expanded break-words md:pr-0"
+            >
               {name}
             </h1>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
