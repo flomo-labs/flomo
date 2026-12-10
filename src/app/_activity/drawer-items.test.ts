@@ -82,7 +82,7 @@ describe("teamTag", () => {
       t,
     );
     expect(i.verb).toContain("verb.vote");
-    expect(i.verb).toContain("#TeamTed");
+    expect(i.team).toBe("#TeamTed");
     expect(i.range).toContain("rangeOne");
   });
 });

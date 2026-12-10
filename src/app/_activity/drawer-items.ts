@@ -20,6 +20,8 @@ export type DrawerItem = {
   range: string | null;
   // Nota do amigo (meias estrelas já formatadas, ex.: "4,5").
   stars: string | null;
+  // Voto em personagem: "#TeamTed" (brincadeira, não é hashtag de verdade).
+  team: string | null;
   // Comentário (ou o aviso de spoiler no lugar dele).
   comment: { text: string; spoiler: boolean } | null;
   occurredAt: string;
@@ -69,13 +71,11 @@ export function toDrawerItem(e: FriendActivityEvent, t: Translate): DrawerItem {
       displayName: e.actor.displayName,
       avatarUrl: e.actor.avatarUrl,
     },
-    verb: t(`verb.${e.kind}`, {
-      count: e.itemCount,
-      team: teamTag(e.characterName),
-    }),
+    verb: t(`verb.${e.kind}`, { count: e.itemCount }),
     titleName: e.title.name,
     titleHref: `/titulo/${e.title.id}`,
     range: e.kind === "watched" || e.kind === "vote" ? range(e, t) : null,
+    team: e.kind === "vote" ? teamTag(e.characterName) || null : null,
     stars: e.halfStars !== null ? formatStars(e.halfStars) : null,
     comment,
     occurredAt: e.occurredAt.toISOString(),

@@ -48,6 +48,7 @@ export function ActivityItem({ item }: { item: DrawerItem }) {
           </Link>
           {item.range ? <span> {item.range}</span> : null}
           {item.stars ? <span> · {item.stars} ★</span> : null}
+          {item.team ? <span> · {item.team}</span> : null}
         </p>
         {item.comment ? (
           <p
