@@ -59,17 +59,11 @@ async function LoginForm({
         <p>
           Ao entrar ou criar sua conta, você declara ter 18 anos ou mais e
           concorda com os{" "}
-          <Link
-            href="/termos"
-            className={textLinkVariants({ tone: "neutral" })}
-          >
+          <Link href="/termos" className={textLinkVariants({ tone: "neutral" })}>
             Termos de uso
           </Link>{" "}
           e com a{" "}
-          <Link
-            href="/privacidade"
-            className={textLinkVariants({ tone: "neutral" })}
-          >
+          <Link href="/privacidade" className={textLinkVariants({ tone: "neutral" })}>
             Política de privacidade
           </Link>
           .

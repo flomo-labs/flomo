@@ -10,9 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function Page({
-  params,
-}: PageProps<"/perfil/[handle]/seguindo">) {
+export default function Page({ params }: PageProps<"/perfil/[handle]/seguindo">) {
   return (
     <Suspense
       fallback={
@@ -30,5 +28,10 @@ async function Content({
   params,
 }: Pick<PageProps<"/perfil/[handle]/seguindo">, "params">) {
   const { handle } = await params;
-  return <FollowListPage kind="following" handle={handle} />;
+  return (
+    <FollowListPage
+      kind="following"
+      handle={handle}
+    />
+  );
 }

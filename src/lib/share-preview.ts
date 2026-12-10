@@ -41,9 +41,7 @@ export function sharePreview({
   description,
   image,
 }: Preview): Pick<Metadata, "openGraph" | "twitter"> {
-  const images = image
-    ? [{ url: image.url, alt: image.alt }]
-    : [BRAND_PREVIEW_IMAGE];
+  const images = image ? [{ url: image.url, alt: image.alt }] : [BRAND_PREVIEW_IMAGE];
   return {
     openGraph: { ...SHARE_BASE, title, description, images },
     twitter: {

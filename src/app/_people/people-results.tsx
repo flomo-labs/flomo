@@ -37,7 +37,10 @@ export async function PeopleResults({ query }: { query: string }) {
     return <EmptyState title={t("empty", { query: term })} />;
   }
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-4">
+    <section
+      aria-label={t("title")}
+      className="flex flex-col gap-4"
+    >
       <InfinitePersonList
         key={term}
         source={{ type: "search", query }}
