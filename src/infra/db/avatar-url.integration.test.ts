@@ -69,6 +69,13 @@ describe("profiles.avatar_url", () => {
       expect(row.avatarUrl).toBeNull();
     }));
 
+  it("cadastro com foto de projeto Supabase vinda do cliente entra sem foto", () =>
+    inRollback(async (tx) => {
+      const id = await createUser(tx, { avatar_url: BUCKET });
+      const [row] = await tx.select().from(profiles).where(eq(profiles.id, id));
+      expect(row.avatarUrl).toBeNull();
+    }));
+
   it("app.avatar_url_allowed aceita nulo", () =>
     inRollback(async (tx) => {
       const [r] = await tx.execute<{ ok: boolean }>(

@@ -37,7 +37,7 @@ describe("trigger de cadastro", () => {
     inRollback(async (tx) => {
       const id = await createUser(tx, {
         full_name: "Pessoa Teste",
-        avatar_url: "https://exemplo.invalid/foto.png",
+        avatar_url: "https://lh3.googleusercontent.com/a/foto",
       });
 
       const [profile] = await tx
@@ -47,7 +47,7 @@ describe("trigger de cadastro", () => {
 
       expect(profile.handle).toBe(`u_${id.replaceAll("-", "").slice(0, 12)}`);
       expect(profile.displayName).toBe("Pessoa Teste");
-      expect(profile.avatarUrl).toBe("https://exemplo.invalid/foto.png");
+      expect(profile.avatarUrl).toBe("https://lh3.googleusercontent.com/a/foto");
       expect(profile).toMatchObject({
         isPrivate: false,
         locale: "pt-BR",

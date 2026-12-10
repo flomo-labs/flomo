@@ -30,7 +30,12 @@ alter table public.profiles
   check (app.avatar_url_allowed(avatar_url));
 --> statement-breakpoint
 -- O gatilho do cadastro nunca pode falhar por causa da foto: metadados com
--- endereço fora da regra entram como "sem foto".
+-- endereço fora da regra entram como "sem foto". Os metadados do cadastro por
+-- e-mail são escritos pelo próprio cliente, então só a origem do Google é
+-- aceita ali; o bucket `avatars` só recebe endereço gravado pelo servidor
+-- (qualquer projeto *.supabase.co passaria no padrão, inclusive o de quem
+-- quisesse hospedar a imagem e rastrear quem a vê). O corte do nome em 50
+-- caracteres (0016) continua.
 create or replace function app.handle_new_user()
 returns trigger
 language plpgsql
@@ -47,8 +52,12 @@ begin
   values (
     new.id,
     'u_' || left(replace(new.id::text, '-', ''), 12),
-    coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'),
-    case when app.avatar_url_allowed(photo) then photo else null end
+    nullif(left(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name')), 50), ''),
+    case
+      when photo ~ '^https://lh[0-9]+\.googleusercontent\.com/'
+        and app.avatar_url_allowed(photo) then photo
+      else null
+    end
   );
   return new;
 end;
