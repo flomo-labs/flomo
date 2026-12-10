@@ -400,6 +400,13 @@
       "when": 1796856811364,
       "tag": "0056_atividade_amigos_prateleiras",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796863500103,
+      "tag": "0057_atividade_amigos_prateleiras_fotos",
+      "breakpoints": true
     }
   ]
 }

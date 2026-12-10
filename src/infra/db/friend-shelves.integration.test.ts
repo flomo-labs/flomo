@@ -95,6 +95,9 @@ describe("prateleiras de amigos", () => {
       const rows = await prateleira(tx, eu, "watched");
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({ title_name: "Ao vivo", friend_count: 1 });
+      expect(rows[0].friends).toEqual([
+        expect.objectContaining({ id: a, handle: expect.any(String) }),
+      ]);
       expect(await prateleira(tx, eu, "invalido")).toHaveLength(0);
     }));
 
@@ -109,11 +112,19 @@ describe("prateleiras de amigos", () => {
       await tx.insert(blocks).values({ blockerId: bloqueado, blockedId: eu });
       const pop = await filme(tx, "Popular");
       const raro = await filme(tx, "Raro");
-      for (const u of [a, b, mudo, bloqueado]) await viu(tx, u, pop);
+      await viu(tx, a, pop, 1);
+      await viu(tx, b, pop, 2);
+      await viu(tx, mudo, pop, 3);
+      await viu(tx, bloqueado, pop, 4);
       await viu(tx, a, raro, 0.5);
       const rows = await prateleira(tx, eu, "trending");
       expect(rows.map((r) => r.title_name)).toEqual(["Popular", "Raro"]);
       expect(rows[0].friend_count).toBe(2);
+      // Fotos: no máximo 3, só de quem aparece (nem o que desligou, nem o
+      // bloqueado), do que assistiu mais recentemente para o mais antigo.
+      expect(
+        (rows[0].friends as Array<{ id: string }>).map((f) => f.id),
+      ).toEqual([a, b]);
     }));
 
   it("bem avaliados: média >= 4 estrelas, só quem compartilha notas", () =>

@@ -345,7 +345,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `FriendShelf` + `FriendShelvesSection` (#723)
 
 - **Para quê:** prateleiras de amigos no Descobrir (assistidos, em alta, bem avaliados), antes de "Em alta"
-- **Detalhes:** `ShelfSection` (mesmo cabeçalho recolhível no celular) com `PosterCard` na grade de pôsteres; sob o título, `text-xs muted` com "N amigos" ou, na de bem avaliados, "4,5 ★ · N amigos". Cada prateleira some sem dados; sem nenhuma, uma linha discreta "Siga pessoas para ver o que elas assistem. Buscar pessoas". Segue o tipo da barra (séries/filmes). Servidor, só com a chave `atividade-amigos` liberada.
+- **Detalhes:** `ShelfSection` (mesmo cabeçalho recolhível no celular) com `PosterCard` na grade de pôsteres; sob o título, `text-xs muted` com "N amigos" ou, na de bem avaliados, "4,5 ★ · N amigos". Até 3 fotos de amigos sobrepostas (`FriendAvatars`, `Avatar` `sm` com anel `ring-background`, `-space-x-2`) no canto inferior direito do pôster, como no Apple Music; o `PosterCard` ganhou a prop `overlay` para isso. Cada prateleira some sem dados; sem nenhuma, uma linha discreta "Siga pessoas para ver o que elas assistem. Buscar pessoas". Segue o tipo da barra (séries/filmes). Servidor, só com a chave `atividade-amigos` liberada.
 
 ### `TitleFriends` (#724)
 

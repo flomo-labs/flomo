@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import { FriendAvatars } from "@/components/catalog/friend-avatars";
 import { PosterCard } from "@/components/catalog/poster-card";
 import type { FriendShelfItem } from "@/domain/activity/friend-shelves-ports";
 import { formatAverageStars } from "@/domain/rating/format";
@@ -25,6 +26,7 @@ export async function FriendShelf({
             posterPath={item.posterPath}
             posterAlt={title("poster", { title: item.name })}
             title={item.name}
+            overlay={<FriendAvatars friends={item.friends} />}
           >
             <span className="-mt-1 text-xs leading-tight text-muted-foreground">
               {showAverage && item.avgHalfStars !== null
