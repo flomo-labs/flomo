@@ -33,7 +33,16 @@ export async function deleteAccount(
   }
 
   // A foto de perfil mora fora do banco: sai antes, senão ficaria órfã.
-  await deps.avatars.removeAll(user.id);
+  // Uma falha do Storage não pode impedir a pessoa de apagar a conta: o erro
+  // fica no log (sobra arquivo órfão a limpar à mão).
+  try {
+    await deps.avatars.removeAll(user.id);
+  } catch (error) {
+    console.error(
+      "Falha ao apagar as fotos do perfil ao excluir a conta:",
+      error,
+    );
+  }
   // "not_found" também é sucesso: a conta já não existe (pedido repetido).
   await deps.accounts.deleteUser(user.id);
   return ok(null);
