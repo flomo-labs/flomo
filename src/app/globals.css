@@ -641,3 +641,12 @@ body:has([data-auth]) > footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* Drawer de atividade dos amigos (#722) no desktop: o painel fica fixo à
+   direita (24rem) e a página inteira, cabeçalho incluso, abre espaço para ele
+   em vez de ficar por baixo. Quem liga o atributo é o `ActivityDrawer`. */
+@media (min-width: 48rem) {
+  body[data-activity-dock="open"] {
+    padding-right: 24rem;
+  }
+}

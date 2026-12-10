@@ -17,7 +17,7 @@ export function FriendAvatars({
       className="pointer-events-none absolute right-1.5 bottom-1.5 flex -space-x-2"
     >
       {friends.slice(0, 3).map((f) => (
-        <Avatar key={f.id} size="sm" className="ring-2 ring-background">
+        <Avatar key={f.id} size="sm" className="ring-2 ring-white">
           {f.avatarUrl ? <AvatarImage src={f.avatarUrl} alt="" /> : null}
           <AvatarFallback>
             {profileInitials(f.displayName, f.handle)}

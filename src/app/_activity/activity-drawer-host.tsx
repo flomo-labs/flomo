@@ -11,6 +11,7 @@ export async function ActivityDrawerHost() {
     <ActivityDrawer
       labels={{
         open: t("open"),
+        close: t("close"),
         title: t("title"),
         description: t("description"),
         empty: t("empty"),

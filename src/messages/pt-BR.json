@@ -109,6 +109,7 @@
   },
   "FriendActivity": {
     "open": "Atividade dos amigos",
+    "close": "Fechar",
     "title": "Atividade dos amigos",
     "description": "O que quem você segue fez nos últimos 30 dias.",
     "verb": {

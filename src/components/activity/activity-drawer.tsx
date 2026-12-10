@@ -1,145 +1,228 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useTransition } from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
-  loadFriendActivityAction,
-  type DrawerPage,
-} from "@/app/_activity/actions";
-import type { DrawerItem } from "@/app/_activity/drawer-items";
-import { ActivityItem } from "@/components/activity/activity-item";
+  ActivityList,
+  type ActivityListLabels,
+} from "@/components/activity/activity-list";
+import { useFriendActivity } from "@/components/activity/use-friend-activity";
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
-import { Spinner } from "@/components/ui/spinner";
 
-export type ActivityDrawerLabels = {
+export type ActivityDrawerLabels = ActivityListLabels & {
   open: string;
+  close: string;
   title: string;
   description: string;
-  empty: string;
-  emptyLink: string;
-  loadMore: string;
-  error: string;
-  retry: string;
-  loading: string;
 };
 
-// Drawer de atividade dos amigos (#722, ADR-005): botão no cabeçalho que abre
-// uma folha (de baixo no celular, painel à direita no desktop) com o que quem
-// a pessoa segue fez, do mais recente para o mais antigo, por cursor. Só busca
-// dados ao abrir e ao pedir mais (sem polling nem realtime); fechar e abrir de
-// novo recarrega do começo.
-export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
-  const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<DrawerItem[] | null>(null);
-  const [hasMore, setHasMore] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [pending, startTransition] = useTransition();
+const DESKTOP_QUERY = "(min-width: 48rem)";
+const STORAGE_KEY = "flomo:activity-dock";
+// Folha do celular: abre com 60% da tela e vai até a tela toda; arrastada
+// abaixo de 30% da tela, fecha.
+const SHEET_OPEN_FRACTION = 0.6;
+const SHEET_CLOSE_FRACTION = 0.3;
 
-  function load(after: DrawerItem["cursor"] | null) {
-    startTransition(async () => {
-      const page: DrawerPage = await loadFriendActivityAction(after);
-      if (!page.ok) {
-        setFailed(true);
-        return;
-      }
-      setFailed(false);
-      setHasMore(page.hasMore);
-      setItems((current) =>
-        after && current ? [...current, ...page.items] : page.items,
-      );
-    });
+const subscribeDesktop = (onChange: () => void) => {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
+const getServerDesktop = () => false;
+const subscribeNothing = () => () => {};
+
+// Estado do painel lateral, lembrado entre visitas (localStorage). Fica fora do
+// React para o valor salvo valer já na primeira pintura, sem efeito.
+const dockListeners = new Set<() => void>();
+const subscribeDock = (onChange: () => void) => {
+  dockListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    dockListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+};
+const getDock = () => localStorage.getItem(STORAGE_KEY) === "1";
+const getServerDock = () => false;
+function setDock(next: boolean) {
+  localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+  dockListeners.forEach((l) => l());
+}
+
+// Drawer de atividade dos amigos (#722, ADR-005). Um botão no cabeçalho:
+// - desktop: abre um painel fixo à direita que empurra a página (não bloqueia
+//   o uso do app), lembra se estava aberto e se atualiza a cada 10 minutos;
+// - celular: abre uma folha por baixo, que se arrasta até a tela toda.
+// Só busca dados enquanto está aberto; fechar e abrir recarrega do começo.
+export function ActivityDrawer({ labels }: { labels: ActivityDrawerLabels }) {
+  const desktop = useSyncExternalStore(
+    subscribeDesktop,
+    getDesktop,
+    getServerDesktop,
+  );
+  const mounted = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  const dockPref = useSyncExternalStore(subscribeDock, getDock, getServerDock);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const open = desktop ? dockPref : sheetOpen;
+
+  function set(next: boolean) {
+    if (desktop) setDock(next);
+    else setSheetOpen(next);
   }
 
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (next) {
-      setItems(null);
-      load(null);
+  const dockOpen = open && desktop;
+  useEffect(() => {
+    if (!dockOpen) return;
+    document.body.dataset.activityDock = "open";
+    return () => {
+      delete document.body.dataset.activityDock;
+    };
+  }, [dockOpen]);
+
+  const data = useFriendActivity({ active: open, autoRefresh: desktop });
+  const list = (
+    <ActivityList
+      labels={labels}
+      {...data}
+      onLoad={data.load}
+      onNavigate={desktop ? undefined : () => set(false)}
+    />
+  );
+
+  return (
+    <>
+      <IconButton
+        tone="translucent"
+        size="lg"
+        aria-label={labels.open}
+        aria-expanded={open}
+        className="shrink-0"
+        onClick={() => set(!open)}
+      >
+        <Icon name="time" />
+      </IconButton>
+      {mounted && dockOpen
+        ? createPortal(
+            <aside
+              aria-label={labels.title}
+              className="fixed inset-y-0 right-0 z-sticky flex w-96 flex-col border-l border-border bg-background"
+            >
+              <PanelHeader labels={labels} onClose={() => set(false)} />
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+                {list}
+              </div>
+            </aside>,
+            document.body,
+          )
+        : null}
+      <DialogPrimitive.Root open={open && !desktop} onOpenChange={set}>
+        <Sheet labels={labels} onClose={() => set(false)}>
+          {list}
+        </Sheet>
+      </DialogPrimitive.Root>
+    </>
+  );
+}
+
+function PanelHeader({
+  labels,
+  onClose,
+}: {
+  labels: ActivityDrawerLabels;
+  onClose: () => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 p-4">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="text-card-title">{labels.title}</h2>
+        <p className="text-sm text-muted-foreground">{labels.description}</p>
+      </div>
+      <IconButton size="sm" aria-label={labels.close} onClick={onClose}>
+        <Icon name="close" />
+      </IconButton>
+    </div>
+  );
+}
+
+// Folha de baixo do celular, com altura ajustável pela alça: arrastar para
+// cima aumenta até a tela toda, para baixo diminui e, bem baixo, fecha.
+function Sheet({
+  labels,
+  onClose,
+  children,
+}: {
+  labels: ActivityDrawerLabels;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const [height, setHeight] = useState(() =>
+    typeof window === "undefined"
+      ? 0
+      : Math.round(window.innerHeight * SHEET_OPEN_FRACTION),
+  );
+  const drag = useRef<{ y: number; h: number } | null>(null);
+
+  function onDown(e: React.PointerEvent<HTMLDivElement>) {
+    drag.current = { y: e.clientY, h: height };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    const next = drag.current.h + (drag.current.y - e.clientY);
+    setHeight(Math.max(0, Math.min(window.innerHeight, next)));
+  }
+  function onUp() {
+    drag.current = null;
+    if (height < window.innerHeight * SHEET_CLOSE_FRACTION) {
+      onClose();
+      setHeight(Math.round(window.innerHeight * SHEET_OPEN_FRACTION));
     }
   }
 
-  const last = items?.at(-1);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger
-        render={
-          <IconButton
-            tone="translucent"
-            size="lg"
-            aria-label={labels.open}
-            className="shrink-0"
-          />
-        }
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Popup
+        style={{ height: height || undefined }}
+        className="fixed inset-x-0 bottom-0 z-overlay flex max-h-dvh flex-col rounded-t-sheet bg-popover pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none duration-fast data-open:animate-in data-open:slide-in-from-bottom-full data-closed:animate-out data-closed:slide-out-to-bottom-full motion-reduce:animate-none!"
       >
-        <Icon name="time" />
-      </DialogTrigger>
-      <DialogContent className="sm:top-2! sm:right-2! sm:bottom-2! sm:left-auto! sm:h-[calc(100dvh-1rem)]! sm:max-h-none! sm:translate-x-0! sm:translate-y-0! content-start">
-        <DialogHeader>
-          <DialogTitle>{labels.title}</DialogTitle>
-          <DialogDescription>{labels.description}</DialogDescription>
-        </DialogHeader>
-        {failed ? (
-          <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-muted-foreground">{labels.error}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                load(items?.length ? (last?.cursor ?? null) : null)
-              }
-            >
-              {labels.retry}
-            </Button>
+        <div
+          data-slot="activity-grabber"
+          className="flex h-6 shrink-0 cursor-grab touch-none justify-center pt-2"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        >
+          <span className="h-1 w-9 rounded-full bg-muted-foreground/50" />
+        </div>
+        <div className="flex items-start justify-between gap-3 px-4 pt-2 pb-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            <DialogPrimitive.Title className="text-card-title">
+              {labels.title}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="text-sm text-muted-foreground">
+              {labels.description}
+            </DialogPrimitive.Description>
           </div>
-        ) : null}
-        {items === null && !failed ? (
-          <p
-            role="status"
-            className="flex items-center gap-2 text-sm text-muted-foreground"
+          <DialogPrimitive.Close
+            render={<IconButton size="sm" aria-label={labels.close} />}
           >
-            <Spinner /> {labels.loading}
-          </p>
-        ) : null}
-        {items && items.length === 0 && !failed ? (
-          <p className="text-sm text-muted-foreground">
-            {labels.empty}{" "}
-            <Link
-              href="/buscar?tipo=pessoas"
-              onClick={() => setOpen(false)}
-              className="underline"
-            >
-              {labels.emptyLink}
-            </Link>
-          </p>
-        ) : null}
-        {items && items.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-border">
-            {items.map((item) => (
-              <ActivityItem key={item.key} item={item} />
-            ))}
-          </ul>
-        ) : null}
-        {hasMore && last ? (
-          <Button
-            variant="outline"
-            className="rounded-full"
-            disabled={pending}
-            onClick={() => load(last.cursor)}
-          >
-            {pending ? labels.loading : labels.loadMore}
-          </Button>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+            <Icon name="close" />
+          </DialogPrimitive.Close>
+        </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4">
+          {children}
+        </div>
+      </DialogPrimitive.Popup>
+    </DialogPortal>
   );
 }
