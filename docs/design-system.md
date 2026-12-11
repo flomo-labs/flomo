@@ -84,7 +84,8 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.55 0.24 27)` | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto) |
 | `border` | branco 8% | preto 8% | linhas finas (divisor de lista, barra) |
 | `field-border` | branco 40% | preto 45% | borda de campo e de controle (3:1) |
-| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de campo, checkbox, rádio, aba ativa |
+| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de checkbox, rádio, aba ativa |
+| `field-fill` | branco 12% | preto 8% | fundo de campo, select, textarea e botão secundário (`outline`): sem borda, como no HIG da Apple; véu que funciona sobre qualquer camada. O contorno fica abaixo de 3:1 por decisão de design; o alto contraste (opção em Aparência) cobre a acessibilidade |
 | `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
 | `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
 | `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |

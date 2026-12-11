@@ -3,12 +3,12 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "cn";
 
 // Aparência única dos campos de formulário, igual à do campo de data
-// (`DateField`): pílula, borda `border`, fundo `background`, 44px. A busca
+// (`DateField`): pílula, sem borda, fundo `field-fill`, 44px. A busca
 // (`variant="search"`) mantém a aparência própria.
 const VARIANTS = {
-  form: "h-touch rounded-full border-border bg-background px-4 text-base",
+  form: "h-touch rounded-full border-transparent bg-field-fill px-4 text-base",
   search:
-    "h-control pointer-coarse:h-touch rounded-field border-field-border bg-field px-2.5 py-1 text-base md:text-sm",
+    "h-control pointer-coarse:h-touch rounded-field border-transparent bg-field-fill px-2.5 py-1 text-base md:text-sm",
 } as const;
 
 function Input({

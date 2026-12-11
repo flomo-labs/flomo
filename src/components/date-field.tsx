@@ -99,7 +99,7 @@ export function DateField({
             iso && (!max || iso <= max) && (!min || iso >= min) ? iso : "",
           );
         }}
-        className="block h-touch w-full min-w-0 max-w-full rounded-full border border-border bg-background pl-4 pr-12 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
+        className="block h-touch w-full min-w-0 max-w-full rounded-full border border-transparent bg-field-fill pl-4 pr-12 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
       />
       {/* Com toque (`pointer-coarse`), o ícone é só o desenho: um
           `input type="date"` invisível por cima dele abre o seletor nativo do
