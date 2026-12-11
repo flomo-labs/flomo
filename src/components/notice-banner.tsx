@@ -81,29 +81,30 @@ export function NoticeBanner({
       padding="lg"
       role="region"
       aria-label={notice.title}
-      className="flex items-start gap-3"
+      className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-3 md:gap-y-2"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="font-semibold">{notice.title}</p>
-        <p className="text-sm text-muted-foreground">{notice.description}</p>
-        <div>
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={<Link href={notice.href} onClick={dismiss} />}
-          >
-            {notice.actionLabel}
-          </Button>
-        </div>
-      </div>
+      <p className="font-semibold">{notice.title}</p>
       <IconButton
         size="sm"
         aria-label={dismissLabel}
         onClick={dismiss}
-        className="shrink-0"
+        className="col-start-2 row-start-1 shrink-0"
       >
         <Icon name="close" />
       </IconButton>
+      {/* Celular: texto na largura toda e botão ocupando a base do card.
+          Desktop: texto à esquerda e botão do outro lado, embaixo do "x". */}
+      <p className="col-span-2 text-sm text-muted-foreground md:col-span-1 md:row-start-2">
+        {notice.description}
+      </p>
+      <Button
+        size="sm"
+        nativeButton={false}
+        className="col-span-2 w-full text-primary-foreground! md:col-span-1 md:col-start-2 md:row-start-2 md:self-end md:w-auto"
+        render={<Link href={notice.href} onClick={dismiss} />}
+      >
+        {notice.actionLabel}
+      </Button>
     </Card>
   );
 }
