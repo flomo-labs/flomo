@@ -24,6 +24,32 @@ const PATHS: Record<SocialNetwork, string> = {
     "M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026",
 };
 
+// Compensação óptica (pedido do Renato, 2026-12-11): os logos têm formas e
+// pesos diferentes no mesmo quadro de 24 (círculo e quadrado cheios pesam mais
+// que o X ou o Letterboxd). Cada um tem a caixa real do desenho (`box`: centro
+// x, centro y, maior lado) e a fração do espaço do ícone que deve ocupar
+// (`fill`): formas maciças menores, traços finos e formas largas maiores. O
+// viewBox é um quadrado centrado no centro do desenho, então todos ficam
+// centralizados e com tamanho visual parecido.
+const OPTICAL: Record<
+  SocialNetwork,
+  { cx: number; cy: number; side: number; fill: number }
+> = {
+  instagram: { cx: 12, cy: 12, side: 24, fill: 0.8 },
+  x: { cx: 12, cy: 12, side: 24, fill: 0.84 },
+  facebook: { cx: 12, cy: 12, side: 24, fill: 0.84 },
+  tiktok: { cx: 11.995, cy: 12, side: 24, fill: 0.86 },
+  youtube: { cx: 12, cy: 12.01, side: 24, fill: 0.96 },
+  letterboxd: { cx: 12, cy: 12, side: 24, fill: 1 },
+  bluesky: { cx: 12, cy: 12, side: 24, fill: 0.92 },
+};
+
+function viewBoxOf(network: SocialNetwork) {
+  const { cx, cy, side, fill } = OPTICAL[network];
+  const size = side / fill;
+  return `${cx - size / 2} ${cy - size / 2} ${size} ${size}`;
+}
+
 // Ícone decorativo (o nome da rede fica no rótulo de acessibilidade do botão).
 export function SocialIcon({
   network,
@@ -34,7 +60,7 @@ export function SocialIcon({
 >) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox={viewBoxOf(network)}
       fill="currentColor"
       aria-hidden="true"
       focusable="false"

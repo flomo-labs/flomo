@@ -157,6 +157,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 ### Ícones
 - **Padrão:** Ionicons v8 copiados como dados no componente `Icon` (`src/components/icon.tsx`); tamanho por `size-*`. Não importar outra biblioteca de ícones em tela (o `Spinner` é um SVG próprio porque o Ionicons não tem um arco de carregamento).
 - **Traço regular** (contorno) como estilo-base; a versão preenchida (`filled`) é só para o item ativo (navegação) e estados marcados (check de visto, coração curtido).
+- **Logos de redes sociais** (`SocialIcon`, Simple Icons, `currentColor`): compensação óptica por rede em `OPTICAL` (`social-icon.tsx`): viewBox quadrado centrado no desenho, com a fração ocupada menor para formas maciças (Instagram, Facebook) e maior para traços finos ou largos (YouTube, Letterboxd). Rede nova: medir a caixa do desenho e ajustar `fill` olhando a fileira inteira (#793).
 - Ícone sem texto leva rótulo acessível (`aria-label` ou `sr-only`). Ícone decorativo leva `aria-hidden`.
 - Campo de formulário: rótulo, ajuda e erro sempre pelo `FormField`/`FieldError` (`role="alert"`, `aria-describedby`, `aria-invalid`); ver `design-system/componentes.md`.
 - Abas (Seguintes: círculo com play; Descobrir: bússola no celular e no desktop (a busca tem a lupa do cabeçalho no celular); Biblioteca: marcador; Perfil: pessoa em círculo). No celular a navegação flutuante já usa esses ícones (`NAV_ICONS` em `shell/nav-icons.ts`), os mesmos da pílula do cabeçalho do desktop (#548).
