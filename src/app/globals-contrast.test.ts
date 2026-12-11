@@ -135,6 +135,16 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     );
   });
 
+  // Sobre `surface-raised` o placeholder fica em 3,9:1 (escuro) e 4,4:1
+  // (claro): pendente de decisão do Renato, por isso não entra aqui.
+  it.each(["background", "surface"])(
+    "placeholder legível sobre o fundo de campo em %s (4,5:1)",
+    (layer) => {
+      const base = over(c("field-fill"), c(layer));
+      expect(ratio(c("muted-foreground"), base)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
   it.each(["background", "surface"])(
     "borda de campo visível sobre %s (3:1)",
     (layer) => {

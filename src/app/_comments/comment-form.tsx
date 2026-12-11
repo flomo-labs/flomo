@@ -108,7 +108,7 @@ export function CommentForm({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending || blank || tooLong}>
+        <Button type="submit" size="lg" disabled={pending || blank || tooLong}>
           {labels.submit}
         </Button>
         {onCancel ? (

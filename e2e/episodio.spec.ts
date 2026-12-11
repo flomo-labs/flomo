@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { signUpAndSignIn } from "./support/auth";
+import { finishBirthDate } from "./support/profile";
 
 // Tela de episódio (#561): abrir pelo título, marcar como visto e comentar.
 test("abre o episódio, marca como visto e comenta", async ({
@@ -13,7 +14,7 @@ test("abre o episódio, marca como visto e comenta", async ({
   await page.goto("/cadastro");
   await page.getByLabel("Nome de usuário").fill(handle);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page).not.toHaveURL(/\/cadastro/);
+  await finishBirthDate(page);
 
   await page.goto("/buscar?q=flomo");
   await page

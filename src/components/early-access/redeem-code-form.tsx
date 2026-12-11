@@ -57,7 +57,7 @@ export function RedeemCodeForm({ labels }: { labels: MyLabels }) {
           />
         )}
       </FormField>
-      <Button type="submit" disabled={pending || !code.trim()}>
+      <Button type="submit" size="lg" disabled={pending || !code.trim()}>
         {labels.redeemButton}
       </Button>
     </form>

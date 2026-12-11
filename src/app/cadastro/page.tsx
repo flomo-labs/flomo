@@ -9,7 +9,12 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { safeNextPath } from "../_auth/redirect";
 import { requireUser } from "../_auth/session";
-import { chooseHandle } from "../_profile/actions";
+import { BirthDateForm } from "../_privacy/birth-date-form";
+import { loadActivityPrivacy } from "../_privacy/queries";
+import { today } from "../_privacy/today";
+import { getTranslations } from "next-intl/server";
+import { chooseHandle, completeSetup } from "../_profile/actions";
+import { DisplayNameField } from "../_profile/display-name-field";
 import { handleFormLabels } from "../_profile/form-labels";
 import { HandleForm } from "../_profile/handle-form";
 import { getOwnProfile } from "../_profile/queries";
@@ -29,15 +34,6 @@ export default function CadastroPage({ searchParams }: PageProps<"/cadastro">) {
       }
     >
       <div className="flex flex-col gap-4">
-        <PageHeader
-          title="Escolha seu nome de usuário"
-          description={
-            <span className="text-sm">
-              É como as pessoas vão encontrar você no Flomo. Dá para trocar
-              depois.
-            </span>
-          }
-        />
         <Suspense
           fallback={
             <LoadingRegion>
@@ -59,13 +55,64 @@ async function ChooseHandle({
   const user = await requireUser(`/cadastro?next=${encodeURIComponent(next)}`);
   const profile = await getOwnProfile(user);
   if (profile && !isProvisionalHandle(profile.handle)) {
-    redirect(next);
+    // Segundo passo: a data de nascimento, obrigatória (ECA Digital).
+    const privacy = await loadActivityPrivacy(user);
+    if (privacy.birthDate !== null) redirect(next);
+    const [t, tp] = await Promise.all([
+      getTranslations("dataNascimento"),
+      getTranslations("ProfileEdit"),
+    ]);
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title={t("onboardingTitle")}
+          description={
+            <span className="text-sm">{t("onboardingDescription")}</span>
+          }
+        />
+        <BirthDateForm
+          defaultValue={null}
+          today={today()}
+          action={completeSetup}
+          next={next}
+          showLabel
+          hint={t("onboardingHint")}
+          before={
+            <DisplayNameField
+              defaultValue={profile.displayName ?? ""}
+              label={tp("displayName")}
+              hint={tp("displayNameHint")}
+            />
+          }
+          labels={{
+            label: t("label"),
+            calendar: t("calendar"),
+            submit: t("continue"),
+            saving: t("saving"),
+            saved: t("saved"),
+            errorFuture: t("errorFuture"),
+            errorInvalid: t("errorInvalid"),
+          }}
+        />
+      </div>
+    );
   }
   return (
-    <HandleForm
-      action={chooseHandle}
-      next={next}
-      labels={await handleFormLabels("continue")}
-    />
+    <>
+      <PageHeader
+        title="Escolha seu nome de usuário"
+        description={
+          <span className="text-sm">
+            É como as pessoas vão encontrar você no Flomo. Dá para trocar
+            depois.
+          </span>
+        }
+      />
+      <HandleForm
+        action={chooseHandle}
+        next={next}
+        labels={await handleFormLabels("continue")}
+      />
+    </>
   );
 }

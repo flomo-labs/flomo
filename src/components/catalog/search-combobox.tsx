@@ -591,6 +591,7 @@ export function SearchCombobox({
             />
           ) : null}
           <Input
+            variant="search"
             ref={input}
             id={id}
             name="q"

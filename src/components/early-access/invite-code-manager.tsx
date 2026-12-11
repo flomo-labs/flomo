@@ -108,7 +108,7 @@ export function InviteCodeManager({
             />
           )}
         </FormField>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {labels.createCode}
         </Button>
       </form>

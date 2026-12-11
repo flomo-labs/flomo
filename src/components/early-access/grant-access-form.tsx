@@ -55,7 +55,7 @@ export function GrantAccessForm({ labels }: { labels: AdminLabels }) {
           />
         )}
       </FormField>
-      <Button type="submit" disabled={pending || !value.trim()}>
+      <Button type="submit" size="lg" disabled={pending || !value.trim()}>
         {labels.grantButton}
       </Button>
     </form>

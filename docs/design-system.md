@@ -84,7 +84,8 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.55 0.24 27)` | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto) |
 | `border` | branco 8% | preto 8% | linhas finas (divisor de lista, barra) |
 | `field-border` | branco 40% | preto 45% | borda de campo e de controle (3:1) |
-| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de campo, checkbox, rádio, aba ativa |
+| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de checkbox, rádio, aba ativa |
+| `field-fill` | branco 12% | preto 8% | fundo de campo, select, textarea e botão secundário (`outline`): sem borda, como no HIG da Apple; véu que funciona sobre qualquer camada. O contorno fica abaixo de 3:1 por decisão de design; o alto contraste (opção em Aparência) cobre a acessibilidade |
 | `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
 | `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
 | `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |
@@ -216,3 +217,13 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
 - Padrões de tela, feedback de ação e carregamento: [`design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md).
+
+## Campos e botões no estilo HIG (decisão de 2026-12-11, PR 789)
+
+- **Sem borda, só fundo.** Campo (`Input`, `Textarea`, `Select`, `DateField`), botão `outline`, botão de ícone `filled` e chip de filtro usam o mesmo fundo `field-fill` (véu branco 12% no escuro, preto 8% no claro), como o app da Apple. O botão do Google usa o tema neutro da marca (sem borda, `rounded-full`).
+- **Uma escala de altura.** Campo, select, botão `lg` e botão de ícone padrão têm 40px no mouse e 44px no toque; o botão de 36px (`default`) fica para barras de ferramentas. Todo botão de enviar de formulário é `lg`, para alinhar com o campo ao lado.
+- **Botão sem fundo não existe fora de ícone em barra.** Ação secundária tem fundo (`outline`) e ação destrutiva usa `destructive` (fundo `destructive/10`, texto vermelho, sem borda); "Remover foto" é `destructive`. `ghost` fica só para ícones em barras.
+- **Chip de filtro:** `field-fill` sem borda; com valor escolhido, acento suave (`accent-text/12`).
+- **Acessibilidade.** O contorno dos campos fica abaixo de 3:1 por decisão de design (o HIG também usa contraste baixo); o placeholder passa de 4,5:1 em página e cartão, mas fica em 3,9:1 (escuro) e 4,4:1 (claro) sobre cartão elevado (pendente). A garantia de 3:1 virá com a opção de alto contraste em Configurações > Aparência (issue própria). `globals-contrast.test.ts` cobre o placeholder.
+- **Segmented que não cabe:** rola na horizontal com degradê (provisório); a solução definitiva é a lista de serviços de importação (issue própria).
+

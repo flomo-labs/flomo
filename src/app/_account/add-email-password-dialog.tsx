@@ -146,7 +146,7 @@ export function AddEmailPasswordDialog() {
                 >
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={pending}>
+                <Button type="submit" size="lg" disabled={pending}>
                   {pending ? "Enviando..." : "Enviar link de confirmação"}
                 </Button>
               </DialogFooter>

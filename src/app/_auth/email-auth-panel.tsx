@@ -183,7 +183,7 @@ export function EmailAuthPanel({
           {!isSignUp ? (
             <Link
               href="/esqueci-senha"
-              className="-mt-1 self-end py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="-mt-1 self-end py-1 text-sm text-muted-foreground hover:text-foreground"
             >
               Esqueci a senha
             </Link>

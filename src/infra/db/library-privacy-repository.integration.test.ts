@@ -33,7 +33,7 @@ describe("privacidade da biblioteca no banco", () => {
         const lib = { privacy: createLibraryPrivacyRepository(u) };
         expect((await getLibraryPrivacy(lib, { id }, TODAY)).sharing).toEqual({
           open: true,
-          ratings: false,
+          ratings: true,
         });
         await setLibraryShare(
           lib,
@@ -44,12 +44,12 @@ describe("privacidade da biblioteca no banco", () => {
         await setLibraryShare(
           lib,
           { id },
-          { key: "ratings", value: true },
+          { key: "ratings", value: false },
           TODAY,
         );
         expect((await getLibraryPrivacy(lib, { id }, TODAY)).sharing).toEqual({
           open: false,
-          ratings: true,
+          ratings: false,
         });
         // A data continua lá e os da atividade seguem no padrão (nulos).
         const activity = await createActivityPrivacyRepository(u).find(id);
@@ -67,7 +67,7 @@ describe("privacidade da biblioteca no banco", () => {
         });
         expect((await getLibraryPrivacy(lib, { id }, TODAY)).sharing).toEqual({
           open: false,
-          ratings: true,
+          ratings: false,
         });
       });
     }));

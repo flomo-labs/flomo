@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 // Fundo e contorno de cada estilo. O contorno de `filled` vai num pseudo
 // elemento (como no `Avatar`) para não mexer no tamanho do botão.
 const toneClass = {
-  // Preenchido: superfície elevada, para telas comuns (voltar, mais).
-  filled:
-    "relative bg-muted hover:bg-muted/80 after:absolute after:inset-0 after:rounded-full after:border after:border-border",
+  // Preenchido: o mesmo fundo dos campos e do botão `outline` (`field-fill`,
+  // sem contorno), para telas comuns (voltar, mais, filtro).
+  filled: "",
   // Translúcido: sobre conteúdo que rola (rolar ao topo, fechar a busca).
   translucent:
     "border-border bg-nav-surface shadow-elevation-1 hover:bg-surface-raised!",
@@ -18,8 +18,8 @@ const iconSizeClass =
   "[&_svg:not([class*='size-'])]:size-4 pointer-coarse:[&_svg:not([class*='size-'])]:size-5";
 
 const sizeMap = {
-  // 36px, 44px no toque.
-  default: "icon",
+  // 40px, 44px no toque (a mesma altura dos campos e do botão `lg`).
+  default: "icon-lg",
   // 32px, 44px no toque.
   sm: "icon-sm",
   // 40px, 44px no toque.
@@ -53,7 +53,7 @@ function IconButton({
 }: IconButtonProps) {
   return (
     <Button
-      variant={tone === "filled" ? "secondary" : "ghost"}
+      variant={tone === "filled" ? "outline" : "ghost"}
       size={sizeMap[size]}
       className={iconButtonVariants({ tone, className })}
       {...props}

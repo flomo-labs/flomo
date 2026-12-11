@@ -148,7 +148,7 @@ export function ProfileForm({ defaults, labels }: Props) {
       </Label>
       <p className="text-xs text-muted-foreground">{labels.privateHint}</p>
       <FieldError id={errorId}>{state.error?.message}</FieldError>
-      <Button type="submit" disabled={pending || !changed}>
+      <Button type="submit" size="lg" disabled={pending || !changed}>
         {pending ? labels.saving : labels.submit}
       </Button>
     </form>

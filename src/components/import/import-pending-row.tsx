@@ -176,6 +176,7 @@ export function ImportPendingRow({
             />
             <Button
               variant="outline"
+              size="lg"
               disabled={
                 busy ||
                 looking ||

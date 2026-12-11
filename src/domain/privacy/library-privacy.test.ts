@@ -36,7 +36,7 @@ describe("getLibraryPrivacy", () => {
     });
   });
 
-  it("adulto sem escolha: aberta; menor: fechada", async () => {
+  it("adulto sem escolha: aberta e com notas; menor: fechada e sem notas", async () => {
     const adult = fake({
       birthDate: "1990-01-01",
       privacy: { open: null, ratings: null },
@@ -49,7 +49,13 @@ describe("getLibraryPrivacy", () => {
       (await getLibraryPrivacy(adult.deps, USER, TODAY)).sharing.open,
     ).toBe(true);
     expect(
+      (await getLibraryPrivacy(adult.deps, USER, TODAY)).sharing.ratings,
+    ).toBe(true);
+    expect(
       (await getLibraryPrivacy(minor.deps, USER, TODAY)).sharing.open,
+    ).toBe(false);
+    expect(
+      (await getLibraryPrivacy(minor.deps, USER, TODAY)).sharing.ratings,
     ).toBe(false);
   });
 
@@ -75,8 +81,15 @@ describe("setLibraryShare", () => {
     expect(f.saved).toEqual({ open: false, ratings: null });
     await setLibraryShare(f.deps, USER, { key: "open", value: true }, TODAY);
     expect(f.saved).toEqual({ open: null, ratings: null });
+    await setLibraryShare(
+      f.deps,
+      USER,
+      { key: "ratings", value: false },
+      TODAY,
+    );
+    expect(f.saved).toEqual({ open: null, ratings: false });
     await setLibraryShare(f.deps, USER, { key: "ratings", value: true }, TODAY);
-    expect(f.saved).toEqual({ open: null, ratings: true });
+    expect(f.saved).toEqual({ open: null, ratings: null });
   });
 
   it("sem data, ligar grava verdadeiro (abre mesmo sem idade informada)", async () => {

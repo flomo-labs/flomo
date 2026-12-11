@@ -16,10 +16,11 @@ export type LibraryPrivacyView = {
 
 const EMPTY: LibraryPrivacy = { open: null, ratings: null };
 
-// Mesma regra de `app.library_access` (migrations 0063 e 0066; a regra também depende da biblioteca de quem olha): aberta a partir dos
-// 18 anos; sem data ou menor, fechada; notas desligadas.
+// Mesma regra de `app.library_access` (migrations 0063 e 0066; a regra também depende da biblioteca de quem olha): aberta e com
+// notas a partir dos 18 anos; sem data ou menor, fechada e sem notas.
 function defaults(birthDate: string | null, today: string) {
-  return { open: isAdult(birthDate, today), ratings: false };
+  const adult = isAdult(birthDate, today);
+  return { open: adult, ratings: adult };
 }
 
 function view(

@@ -353,7 +353,8 @@
     "empty": "Adicione séries e filmes à biblioteca para ver o que vem a seguir.",
     "search": "Descobrir",
     "unavailable": "Não foi possível carregar os Seguintes agora. Tente de novo em instantes.",
-    "chooseHandle": "Escolha seu nome de usuário para concluir o cadastro."
+    "chooseHandle": "Escolha seu nome de usuário para concluir o cadastro.",
+    "birthDateReminder": "Informe sua data de nascimento para concluir o cadastro."
   },
   "Landing": {
     "headline": "O próximo episódio, sempre à mão.",
@@ -629,6 +630,10 @@
     "submit": "Salvar",
     "saving": "Salvando...",
     "saved": "Data de nascimento salva.",
+    "continue": "Continuar",
+    "onboardingTitle": "Confirme seus dados",
+    "onboardingHint": "Só você vê a sua data de nascimento.",
+    "onboardingDescription": "Confirme o nome que aparece no seu perfil e informe sua data de nascimento.",
     "errorFuture": "A data de nascimento não pode ser no futuro.",
     "errorInvalid": "Confira a data de nascimento."
   },
