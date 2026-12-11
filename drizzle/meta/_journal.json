@@ -470,6 +470,13 @@
       "when": 1796946114363,
       "tag": "0066_reciprocidade_biblioteca",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796950202280,
+      "tag": "0067_progresso_biblioteca_de_outra_pessoa",
+      "breakpoints": true
     }
   ]
 }

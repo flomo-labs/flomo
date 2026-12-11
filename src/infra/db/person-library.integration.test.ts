@@ -13,11 +13,14 @@ import {
 import {
   accountPrivacy,
   blocks,
+  episodes,
   follows,
   profiles,
   ratings,
+  seasons,
   titles,
   titleTranslations,
+  userEpisodeProgress,
   userTitles,
   watchEvents,
 } from "./schema";
@@ -146,6 +149,59 @@ describe("biblioteca de outra pessoa", () => {
         .values({ userId: owner.id, titleId: filme, halfStars: 9 });
       const r = await list(tx, viewer.id, owner.handle);
       expect(r.ok && r.value.visible && r.value.items[0].halfStars).toBe(9);
+    }));
+
+  it("série: só a porcentagem de andamento e se terminou; filme sem andamento", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      const viewer = await opener(tx);
+      await tx
+        .insert(accountPrivacy)
+        .values({ userId: owner.id, birthDate: anos(30) });
+      const [serie] = await tx
+        .insert(titles)
+        .values({ mediaType: "tv", originalTitle: "Serie", status: "ended" })
+        .returning({ id: titles.id });
+      const filme = await title(tx, "movie", "Filme");
+      const [regular] = await tx
+        .insert(seasons)
+        .values({ titleId: serie.id, seasonNumber: 1 })
+        .returning({ id: seasons.id });
+      const [special] = await tx
+        .insert(seasons)
+        .values({ titleId: serie.id, seasonNumber: 0 })
+        .returning({ id: seasons.id });
+      const eps = await tx
+        .insert(episodes)
+        .values([
+          { seasonId: regular.id, episodeNumber: 1, airDate: "2000-01-01" },
+          { seasonId: regular.id, episodeNumber: 2, airDate: "2000-01-08" },
+          { seasonId: regular.id, episodeNumber: 3, airDate: "2000-01-15" },
+          { seasonId: regular.id, episodeNumber: 4, airDate: "2000-01-22" },
+          { seasonId: regular.id, episodeNumber: 5, airDate: "2999-01-01" },
+          { seasonId: special.id, episodeNumber: 1, airDate: "2000-02-01" },
+        ])
+        .returning({ id: episodes.id });
+      await tx.insert(userEpisodeProgress).values(
+        [eps[0], eps[1], eps[5]].map((e) => ({
+          userId: owner.id,
+          episodeId: e.id,
+          titleId: serie.id,
+        })),
+      );
+      await tx.insert(userTitles).values([
+        { userId: owner.id, titleId: serie.id, status: "watching" },
+        { userId: owner.id, titleId: filme, status: "watched" },
+      ]);
+      const r = await list(tx, viewer.id, owner.handle);
+      const items = r.ok && r.value.visible ? r.value.items : [];
+      const tv = items.find((i) => i.titleId === serie.id);
+      const movie = items.find((i) => i.titleId === filme);
+      // 2 de 4 regulares já lançados (o futuro e os especiais não contam).
+      expect(tv?.progressPercent).toBe(50);
+      expect(tv?.seriesEnded).toBe(true);
+      expect(movie?.progressPercent).toBeNull();
+      expect(movie?.seriesEnded).toBe(false);
     }));
 
   it("reciprocidade: quem fechou a própria biblioteca não vê a de ninguém", () =>

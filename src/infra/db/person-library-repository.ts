@@ -30,6 +30,8 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
         title: string;
         poster_path: string | null;
         half_stars: number | null;
+        progress_pct: number | null;
+        series_ended: boolean | null;
         cursor_sort: string;
         cursor_updated: string;
       }>(sql`select * from app.library_of(
@@ -50,6 +52,8 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
           title: r.title,
           posterPath: r.poster_path,
           halfStars: r.half_stars,
+          progressPercent: r.progress_pct,
+          seriesEnded: r.series_ended === true,
         }),
       );
       const last = rows.at(-1);
