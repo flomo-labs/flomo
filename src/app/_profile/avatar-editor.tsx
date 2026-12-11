@@ -77,7 +77,7 @@ export function AvatarEditor({ labels }: { labels: AvatarEditorLabels }) {
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="lg"
               disabled={pending}
               onClick={() => input.current?.click()}
             >
@@ -86,8 +86,8 @@ export function AvatarEditor({ labels }: { labels: AvatarEditorLabels }) {
             {avatarUrl ? (
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
+                variant="destructive"
+                size="lg"
                 disabled={pending}
                 onClick={remove}
               >

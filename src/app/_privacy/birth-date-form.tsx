@@ -85,6 +85,7 @@ export function BirthDateForm({
       <FieldError id="nascimento-erro">{errorText}</FieldError>
       <Button
         type="submit"
+        size="lg"
         disabled={pending || value === "" || value === saved}
       >
         {pending ? labels.saving : labels.submit}

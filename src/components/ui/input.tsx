@@ -6,7 +6,7 @@ import { cn } from "cn";
 // (`DateField`): pílula, sem borda, fundo `field-fill`, 44px. A busca
 // (`variant="search"`) mantém a aparência própria.
 const VARIANTS = {
-  form: "h-touch rounded-full border-transparent bg-field-fill px-4 text-base",
+  form: "h-control-lg pointer-coarse:h-touch rounded-full border-transparent bg-field-fill px-4 text-base",
   search:
     "h-control pointer-coarse:h-touch rounded-field border-transparent bg-field-fill px-2.5 py-1 text-base md:text-sm",
 } as const;

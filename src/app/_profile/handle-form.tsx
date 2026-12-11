@@ -108,6 +108,7 @@ export function HandleForm({
       </FormField>
       <Button
         type="submit"
+        size="lg"
         variant={submitVariant}
         disabled={pending || !changed}
       >
