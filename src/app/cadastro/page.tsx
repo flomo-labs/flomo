@@ -10,11 +10,11 @@ import { isProvisionalHandle } from "@/contracts/profile";
 import { safeNextPath } from "../_auth/redirect";
 import { requireUser } from "../_auth/session";
 import { BirthDateForm } from "../_privacy/birth-date-form";
-import { completeBirthDateAction } from "../_privacy/actions";
 import { loadActivityPrivacy } from "../_privacy/queries";
 import { today } from "../_privacy/today";
 import { getTranslations } from "next-intl/server";
-import { chooseHandle } from "../_profile/actions";
+import { chooseHandle, completeSetup } from "../_profile/actions";
+import { DisplayNameField } from "../_profile/display-name-field";
 import { handleFormLabels } from "../_profile/form-labels";
 import { HandleForm } from "../_profile/handle-form";
 import { getOwnProfile } from "../_profile/queries";
@@ -67,7 +67,10 @@ async function ChooseHandle({
     // Segundo passo: a data de nascimento, obrigatória (ECA Digital).
     const privacy = await loadActivityPrivacy(user);
     if (privacy.birthDate !== null) redirect(next);
-    const t = await getTranslations("dataNascimento");
+    const [t, tp] = await Promise.all([
+      getTranslations("dataNascimento"),
+      getTranslations("ProfileEdit"),
+    ]);
     return (
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("onboardingTitle")}</h2>
@@ -77,8 +80,15 @@ async function ChooseHandle({
         <BirthDateForm
           defaultValue={null}
           today={today()}
-          action={completeBirthDateAction}
+          action={completeSetup}
           next={next}
+          before={
+            <DisplayNameField
+              defaultValue={profile.displayName ?? ""}
+              label={tp("displayName")}
+              hint={tp("displayNameHint")}
+            />
+          }
           labels={{
             label: t("label"),
             calendar: t("calendar"),

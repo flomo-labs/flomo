@@ -12,7 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Data de nascimento obrigatória, pedida no mesmo passo do nome de usuário: contas novas informam no cadastro e contas existentes na próxima entrada (só você vê). Quem tem 18 anos ou mais começa com a biblioteca e as notas abertas e a atividade ligada; menores e quem não informou começam com tudo fechado, e o que você escolher em Privacidade vale mais que o padrão (#731).
+- Data de nascimento obrigatória, pedida logo depois do nome de usuário, numa tela que também confirma o nome de exibição: contas novas informam no cadastro e contas existentes na próxima entrada (só você vê). Quem tem 18 anos ou mais começa com a biblioteca e as notas abertas e a atividade ligada; menores e quem não informou começam com tudo fechado, e o que você escolher em Privacidade vale mais que o padrão (#731).
 - Biblioteca no perfil: a biblioteca de uma pessoa aparece no perfil dela (séries e filmes, por situação, em pôsteres ou em lista, com o filtro de tipo e situação), com a barra de andamento das séries e a nota dos filmes quando ela deixa as notas visíveis. Quem fecha a própria biblioteca também não vê a das outras pessoas. Em Configurações > Privacidade dá para fechar a biblioteca e esconder as notas (#758, #759, #119, #760, #761, #776, #780).
 - Links de redes sociais no perfil (Instagram, X, Facebook, TikTok, YouTube, Letterboxd e Bluesky), só com o ícone, e o card do perfil refeito: foto maior no celular, menu "…" com Bloquear e Denunciar e botão Seguir em pílula (#630, #631).
 - Biblioteca: a barra de andamento das séries agora tem uma cor por situação (assistindo em rosa, em dia em verde, concluída em azul, pausada em laranja, abandonada em vermelho).

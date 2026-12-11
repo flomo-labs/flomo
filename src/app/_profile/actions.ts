@@ -24,6 +24,11 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { createAvatarProcessor } from "@/infra/image/avatar-processor";
 import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { safeNextPath } from "../_auth/redirect";
+import {
+  saveBirthDateAction,
+  type BirthDateFormState,
+} from "../_privacy/actions";
+import { findOwnProfile } from "@/infra/db/profile-repository";
 import { getCurrentUser } from "../_auth/session";
 
 export type HandleFormState = {
@@ -99,6 +104,48 @@ export async function chooseHandle(
   redirect(
     `/cadastro?next=${encodeURIComponent(safeNextPath(formData.get("next")))}`,
   );
+}
+
+// Segundo passo do primeiro acesso: nome de exibição e data de nascimento
+// (obrigatória). Salva a data, depois o nome (só se mudou) e segue para o
+// destino. Sem data, nada é salvo.
+export async function completeSetup(
+  prev: BirthDateFormState,
+  formData: FormData,
+): Promise<BirthDateFormState> {
+  const birth = formData.get("birthDate");
+  if (typeof birth !== "string" || birth.trim() === "") {
+    return {
+      error: {
+        code: "INVALID_INPUT",
+        message: "Informe a data de nascimento.",
+      },
+    };
+  }
+  const result = await saveBirthDateAction(prev, formData);
+  if (!result.saved) return result;
+  const user = await getCurrentUser();
+  const typed = formData.get("displayName");
+  if (user && typeof typed === "string") {
+    const updated = await withUser(user.claims, async (tx) => {
+      const own = await findOwnProfile(tx, user.id);
+      if (!own || typed.trim() === (own.displayName ?? "")) return { ok: true };
+      return updateProfile({ profiles: createProfileRepository(tx) }, user, {
+        displayName: typed,
+        bio: own.bio ?? "",
+        isPrivate: own.isPrivate,
+      });
+    });
+    if (!updated.ok) {
+      return {
+        error: {
+          code: "INVALID_INPUT",
+          message: "Confira o nome de exibição.",
+        },
+      };
+    }
+  }
+  redirect(safeNextPath(formData.get("next")));
 }
 
 // Troca a qualquer momento, nas configurações.

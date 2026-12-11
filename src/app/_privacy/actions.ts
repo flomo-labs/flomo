@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { type UseCaseError } from "@/domain/result";
 import {
   saveBirthDate,
@@ -15,7 +14,6 @@ import { createLibraryPrivacyRepository } from "@/infra/db/library-privacy-repos
 import { setLibraryShare } from "@/domain/privacy/library-privacy";
 import type { LibraryShareKey } from "@/contracts/library-privacy";
 import { getCurrentUser } from "../_auth/session";
-import { safeNextPath } from "../_auth/redirect";
 import { featureEnabled } from "../_early-access/feature";
 import { today } from "./today";
 
@@ -55,27 +53,6 @@ export async function saveBirthDateAction(
   revalidatePath("/configuracoes/privacidade");
   revalidatePath("/configuracoes/conta");
   return { saved: true };
-}
-
-// Primeiro acesso (e quem entra sem a data): a data é obrigatória, no mesmo
-// passo em que se escolhe o nome de usuário. Vazia não passa; salva e segue
-// para onde a pessoa ia.
-export async function completeBirthDateAction(
-  prev: BirthDateFormState,
-  formData: FormData,
-): Promise<BirthDateFormState> {
-  const value = formData.get("birthDate");
-  if (typeof value !== "string" || value.trim() === "") {
-    return {
-      error: {
-        code: "INVALID_INPUT",
-        message: "Informe a data de nascimento.",
-      },
-    };
-  }
-  const result = await saveBirthDateAction(prev, formData);
-  if (!result.saved) return result;
-  redirect(safeNextPath(formData.get("next")));
 }
 
 export type ActivityShareResult = { ok: boolean };

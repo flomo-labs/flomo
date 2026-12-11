@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/date-field";
@@ -26,17 +26,20 @@ export function BirthDateForm({
   labels,
   action = saveBirthDateAction,
   next,
+  before,
 }: {
   defaultValue: string | null;
   today: string;
   labels: BirthDateLabels;
-  // No primeiro acesso a ação é `completeBirthDateAction`: exige a data e
-  // segue para `next`.
+  // No primeiro acesso a ação é `completeSetup`: exige a data, salva o nome
+  // de exibição e segue para `next`.
   action?: (
     state: BirthDateFormState,
     formData: FormData,
   ) => Promise<BirthDateFormState>;
   next?: string;
+  // Campos que vêm antes da data (primeiro acesso: nome de exibição).
+  before?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   useEffect(() => {
@@ -58,6 +61,7 @@ export function BirthDateForm({
 
   return (
     <form action={formAction} className="flex w-full flex-col gap-3">
+      {before}
       <DateField
         value={value}
         onChange={setValue}

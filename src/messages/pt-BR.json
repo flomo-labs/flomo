@@ -631,8 +631,8 @@
     "saving": "Salvando...",
     "saved": "Data de nascimento salva.",
     "continue": "Continuar",
-    "onboardingTitle": "Informe sua data de nascimento",
-    "onboardingDescription": "Só você vê. Usamos a data para ajustar as configurações iniciais de privacidade da sua conta: quem é menor de 18 anos começa com biblioteca e atividade fechadas. Dá para trocar em Configurações.",
+    "onboardingTitle": "Como você quer aparecer?",
+    "onboardingDescription": "Confirme o nome de exibição e informe sua data de nascimento (só você vê). Usamos a data para ajustar as configurações iniciais de privacidade da sua conta: quem é menor de 18 anos começa com biblioteca e atividade fechadas. Dá para trocar em Configurações.",
     "errorFuture": "A data de nascimento não pode ser no futuro.",
     "errorInvalid": "Confira a data de nascimento."
   },
