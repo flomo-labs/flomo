@@ -88,7 +88,7 @@ export function NoticeBanner({
         size="sm"
         aria-label={dismissLabel}
         onClick={dismiss}
-        className="col-start-2 row-start-1 shrink-0"
+        className="col-start-2 row-start-1 shrink-0 justify-self-end"
       >
         <Icon name="close" />
       </IconButton>
