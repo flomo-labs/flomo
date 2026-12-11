@@ -2,21 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/segmented-control";
-import { Icon } from "@/components/icon";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-
-// Mesmo padrão do menu da foto: no celular o item é largo, com alvo de toque.
-const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
+import { FilterMenu } from "@/components/filter-menu";
 
 export type PersonLibraryKind = "tudo" | "series" | "filmes";
 export type PersonLibraryViewValue = "grouped" | "posters" | "list";
@@ -80,68 +66,24 @@ export function PersonLibraryFilters({
         ariaLabel={labels.kind}
         options={kindOptions}
       />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <IconButton aria-label={labels.filter} className="relative" />
-          }
-        >
-          <Icon name="filterOutline" />
-          {status || view !== "grouped" ? (
-            <span
-              aria-hidden
-              className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-background bg-primary"
-            />
-          ) : null}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          sideOffset={8}
-          className="w-64 max-w-[calc(100vw-1rem)] max-md:max-h-[min(28rem,var(--available-height))] max-md:p-0 md:w-auto md:min-w-48"
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuLabel className="max-md:px-4">
-              {labels.view}
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={view}
-              onValueChange={(value) =>
-                go({ view: value as PersonLibraryViewValue })
-              }
-            >
-              {viewOptions.map((o) => (
-                <DropdownMenuRadioItem
-                  key={o.value}
-                  value={o.value}
-                  className={ITEM}
-                >
-                  {o.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel className="max-md:px-4">
-              {labels.status}
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={status ?? ""}
-              onValueChange={(value) => go({ status: value || undefined })}
-            >
-              {statusOptions.map((o) => (
-                <DropdownMenuRadioItem
-                  key={o.value}
-                  value={o.value}
-                  className={ITEM}
-                >
-                  {o.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <FilterMenu
+        ariaLabel={labels.filter}
+        active={Boolean(status) || view !== "grouped"}
+        groups={[
+          {
+            label: labels.view,
+            value: view,
+            onChange: (value) => go({ view: value as PersonLibraryViewValue }),
+            options: viewOptions,
+          },
+          {
+            label: labels.status,
+            value: status ?? "",
+            onChange: (value) => go({ status: value || undefined }),
+            options: statusOptions,
+          },
+        ]}
+      />
     </div>
   );
 }

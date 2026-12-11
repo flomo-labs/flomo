@@ -1,9 +1,12 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { FilterMenu } from "@/components/filter-menu";
 import { SegmentedControl } from "@/components/segmented-control";
 
-// Visões e recortes por tipo da Biblioteca. As listas de todas as combinações
+// Visões e recortes por tipo da Biblioteca: segmentado Tudo/Séries/Filmes e,
+// ao lado, o botão de filtro com as visões (mesmo layout da biblioteca de
+// outra pessoa). As listas de todas as combinações
 // chegam de uma vez, então trocar é instantâneo. A visão vive só nesta tela
 // (ao reabrir, volta para a primeira); o tipo começa pelo da rota e a URL
 // acompanha a troca, sem navegar.
@@ -21,7 +24,7 @@ export function LibraryFilters<V extends string, T extends string>({
   typePaths: Record<T, string>;
   lists: Record<`${V}:${T}`, ReactNode>;
   labels: {
-    views: string;
+    filter: string;
     view: Record<V, string>;
     types: string;
     type: Record<T, string>;
@@ -62,19 +65,23 @@ export function LibraryFilters<V extends string, T extends string>({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <SegmentedControl
-          value={view}
-          onChange={setView}
-          ariaLabel={labels.views}
-          options={views.map((v) => ({ value: v, label: labels.view[v] }))}
-        />
-        <SegmentedControl
-          compactOnMobile
           value={type}
           onChange={selectType}
           ariaLabel={labels.types}
           options={types.map((t) => ({ value: t, label: labels.type[t] }))}
+        />
+        <FilterMenu
+          ariaLabel={labels.filter}
+          active={view !== views[0]}
+          groups={[
+            {
+              value: view,
+              onChange: (next) => setView(next as V),
+              options: views.map((v) => ({ value: v, label: labels.view[v] })),
+            },
+          ]}
         />
       </div>
       <div onClickCapture={onListClick}>{lists[`${view}:${type}`]}</div>

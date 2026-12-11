@@ -278,7 +278,7 @@
   "LibraryPage": {
     "title": "Biblioteca",
     "description": "Tudo o que você acompanha no Flomo.",
-    "views": "Visão da biblioteca",
+    "filter": "Filtros",
     "view": {
       "grouped": "Por situação",
       "posters": "Pôsteres",

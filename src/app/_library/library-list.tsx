@@ -82,7 +82,7 @@ export async function LibraryViews({
       typePaths={LIBRARY_TYPE_PATH}
       lists={lists}
       labels={{
-        views: t("views"),
+        filter: t("filter"),
         view: {
           grouped: t("view.grouped"),
           posters: t("view.posters"),
