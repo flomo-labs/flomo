@@ -489,6 +489,8 @@
     "personRating": "{stars} ★",
     "personLibraryTitle": "Biblioteca de {name}",
     "personLibraryType": "Tipo",
+    "personLibraryEverything": "Tudo",
+    "personLibraryFilter": "Filtrar por situação",
     "personLibrarySeries": "Séries",
     "personLibraryMovies": "Filmes",
     "personLibraryStatus": "Situação",

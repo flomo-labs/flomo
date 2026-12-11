@@ -11,6 +11,10 @@ import { BackLink } from "@/components/back-link";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { PageHeader } from "@/components/page-header";
+import {
+  PersonLibraryFilters,
+  type PersonLibraryKind,
+} from "@/components/profile/person-library-filters";
 import { Button } from "@/components/ui/button";
 import { LIBRARY_STATUSES, type LibraryStatus } from "@/domain/library/values";
 
@@ -49,8 +53,8 @@ function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-// Biblioteca de outra pessoa (#761), em /@handle/biblioteca: um tipo (séries
-// ou filmes) e, se quiser, uma situação por vez, em páginas por cursor. Quem
+// Biblioteca de outra pessoa (#761), em /@handle/biblioteca: tudo, só séries
+// ou só filmes (segmentado) e, se quiser, uma situação por vez, em páginas por cursor. Quem
 // não pode ver lê o aviso, sem o motivo.
 async function Content({
   params,
@@ -58,7 +62,9 @@ async function Content({
 }: Pick<PageProps<"/perfil/[handle]/biblioteca">, "params" | "searchParams">) {
   const { handle } = await params;
   const query = await searchParams;
-  const kind = one(query.tipo) === "filmes" ? "filmes" : "series";
+  const tipo = one(query.tipo);
+  const kind: PersonLibraryKind =
+    tipo === "filmes" || tipo === "series" ? tipo : "tudo";
   const statusRaw = one(query.situacao);
   const status = (LIBRARY_STATUSES as readonly string[]).includes(
     statusRaw ?? "",
@@ -75,14 +81,9 @@ async function Content({
   const tl = await getTranslations("LibraryPage");
   const name = profile.displayName ?? `@${profile.handle}`;
   const base = `${profilePath(profile.handle)}/biblioteca`;
-  const href = (next: {
-    tipo?: string;
-    situacao?: string;
-    cursor?: string;
-  }) => {
+  const href = (next: { situacao?: string; cursor?: string }) => {
     const qs = new URLSearchParams();
-    const tipo = next.tipo ?? kind;
-    if (tipo !== "series") qs.set("tipo", tipo);
+    if (kind !== "tudo") qs.set("tipo", kind);
     if (next.situacao) qs.set("situacao", next.situacao);
     if (next.cursor) qs.set("cursor", next.cursor);
     const text = qs.toString();
@@ -91,7 +92,8 @@ async function Content({
 
   const result = await loadPersonLibrary(user, {
     handle: profile.handle,
-    mediaType: kind === "filmes" ? "movie" : "tv",
+    mediaType:
+      kind === "filmes" ? "movie" : kind === "series" ? "tv" : undefined,
     status,
     cursor,
   });
@@ -110,64 +112,30 @@ async function Content({
         <p className="text-muted-foreground">{t("personLibraryClosed")}</p>
       ) : (
         <>
-          <nav aria-label={t("personLibraryType")} className="flex gap-2">
-            {(["series", "filmes"] as const).map((tipo) => (
-              <Button
-                key={tipo}
-                variant={kind === tipo ? "default" : "outline"}
-                size="sm"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={href({ tipo })}
-                    aria-current={kind === tipo ? "page" : undefined}
-                  />
-                }
-              >
-                {t(
-                  tipo === "series"
-                    ? "personLibrarySeries"
-                    : "personLibraryMovies",
-                )}
-              </Button>
-            ))}
-          </nav>
-          <nav
-            aria-label={t("personLibraryStatus")}
-            className="flex flex-wrap gap-2"
-          >
-            <Button
-              variant={status ? "outline" : "secondary"}
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link
-                  href={href({})}
-                  aria-current={status ? undefined : "page"}
-                />
-              }
-            >
-              {t("personLibraryAll")}
-            </Button>
-            {STATUS_ORDER.map((s) => (
-              <Button
-                key={s}
-                variant={status === s ? "secondary" : "outline"}
-                size="sm"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={href({ situacao: s })}
-                    aria-current={status === s ? "page" : undefined}
-                  />
-                }
-              >
-                {tl(
+          <PersonLibraryFilters
+            base={base}
+            kind={kind}
+            status={status}
+            kindOptions={[
+              { value: "tudo", label: t("personLibraryEverything") },
+              { value: "series", label: t("personLibrarySeries") },
+              { value: "filmes", label: t("personLibraryMovies") },
+            ]}
+            statusOptions={[
+              { value: "", label: t("personLibraryAll") },
+              ...STATUS_ORDER.map((s) => ({
+                value: s,
+                label: tl(
                   `group.${s === "watched" && kind === "filmes" ? "watchedMovie" : s}`,
-                )}
-              </Button>
-            ))}
-          </nav>
+                ),
+              })),
+            ]}
+            labels={{
+              kind: t("personLibraryType"),
+              filter: t("personLibraryFilter"),
+              status: t("personLibraryStatus"),
+            }}
+          />
           {result.value.items.length === 0 ? (
             <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>
           ) : (
