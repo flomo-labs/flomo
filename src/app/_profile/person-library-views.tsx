@@ -16,8 +16,9 @@ import { PersonLibraryCard } from "./person-library-card";
 export type PersonLibraryView = "grouped" | "posters" | "list";
 
 // As três visões da biblioteca de outra pessoa (#761), como na própria
-// Biblioteca. Sem progresso: da biblioteca de outra pessoa só saem título,
-// situação e, no filme, a nota (se ela deixou as notas visíveis).
+// Biblioteca. Da biblioteca de outra pessoa saem só título,
+// situação, a porcentagem de andamento da série e, no filme, a nota (se ela
+// deixou as notas visíveis).
 export async function PersonLibraryItems({
   view,
   items,

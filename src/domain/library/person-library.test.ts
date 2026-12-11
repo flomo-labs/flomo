@@ -43,9 +43,11 @@ function deps(
       getAccess: async () => access,
       list: async (_id, _locale, options) => {
         calls.push(options);
-        const last = items.at(-1);
+        const page = items.slice(0, options.limit);
+        const last = page.at(-1);
         return {
-          items,
+          items: page,
+          hasMore: items.length > options.limit,
           last: last
             ? {
                 sortAt: "2026-01-01 10:00:00.123456+00",
@@ -85,10 +87,11 @@ describe("listPersonLibrary", () => {
     expect(r.ok && r.value.visible && r.value.items[0].halfStars).toBeNull();
   });
 
-  it("página cheia traz cursor; página incompleta não", async () => {
+  it("só traz cursor quando há mais títulos depois da página", async () => {
     const { d } = deps({ canView: true, showRatings: true }, [
       item(1, 9),
       item(2, null),
+      item(3, null),
     ]);
     const full = await listPersonLibrary(d, VIEWER, {
       handle: "maria_01",
@@ -101,6 +104,14 @@ describe("listPersonLibrary", () => {
         titleId: item(2, null).titleId,
       }),
     );
+    // Uma página cheia que é exatamente o fim da biblioteca não oferece mais.
+    const exact = await listPersonLibrary(d, VIEWER, {
+      handle: "maria_01",
+      limit: 3,
+    });
+    expect(
+      exact.ok && exact.value.visible && exact.value.nextCursor,
+    ).toBeNull();
     const partial = await listPersonLibrary(d, VIEWER, {
       handle: "maria_01",
       limit: 5,
@@ -117,6 +128,7 @@ describe("listPersonLibrary", () => {
       { handle: "maria_01", cursor: "a|b|c" },
       { handle: "maria_01", status: "hidden" },
       { handle: "maria_01", limit: 500 },
+      { handle: "maria_01", limit: 100 },
     ]) {
       expect(await listPersonLibrary(d, VIEWER, input)).toMatchObject({
         ok: false,
