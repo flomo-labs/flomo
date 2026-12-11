@@ -34,15 +34,6 @@ export default function CadastroPage({ searchParams }: PageProps<"/cadastro">) {
       }
     >
       <div className="flex flex-col gap-4">
-        <PageHeader
-          title="Escolha seu nome de usuário"
-          description={
-            <span className="text-sm">
-              É como as pessoas vão encontrar você no Flomo. Dá para trocar
-              depois.
-            </span>
-          }
-        />
         <Suspense
           fallback={
             <LoadingRegion>
@@ -72,11 +63,13 @@ async function ChooseHandle({
       getTranslations("ProfileEdit"),
     ]);
     return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("onboardingTitle")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t("onboardingDescription")}
-        </p>
+      <>
+        <PageHeader
+          title={t("onboardingTitle")}
+          description={
+            <span className="text-sm">{t("onboardingDescription")}</span>
+          }
+        />
         <BirthDateForm
           defaultValue={null}
           today={today()}
@@ -99,14 +92,25 @@ async function ChooseHandle({
             errorInvalid: t("errorInvalid"),
           }}
         />
-      </div>
+      </>
     );
   }
   return (
-    <HandleForm
-      action={chooseHandle}
-      next={next}
-      labels={await handleFormLabels("continue")}
-    />
+    <>
+      <PageHeader
+        title="Escolha seu nome de usuário"
+        description={
+          <span className="text-sm">
+            É como as pessoas vão encontrar você no Flomo. Dá para trocar
+            depois.
+          </span>
+        }
+      />
+      <HandleForm
+        action={chooseHandle}
+        next={next}
+        labels={await handleFormLabels("continue")}
+      />
+    </>
   );
 }
