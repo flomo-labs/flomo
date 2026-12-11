@@ -7,7 +7,7 @@ import type {
 import type { LibraryStatus } from "@/domain/library/values";
 
 // Biblioteca de outra pessoa: só as funções `app.library_access` (0063) e
-// `app.library_of` (0064), que aplicam perfil, seguidor, bloqueio, idade e
+// `app.library_of` (0064, 0067), que aplicam perfil, seguidor, bloqueio, idade e
 // ocultos. Recebe a transação do `withUser` (ADR-003).
 export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
   return {
@@ -39,12 +39,15 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
         ${locale},
         ${mediaType ?? null}::text,
         ${status ?? null}::text,
-        ${limit}::integer,
+        ${limit + 1}::integer,
         ${cursor?.sortAt ?? null}::timestamptz,
         ${cursor?.updatedAt ?? null}::timestamptz,
         ${cursor?.titleId ?? null}::uuid
       )`);
-      const items = rows.map(
+      // Pede um a mais para saber se há próxima página (o banco limita a 100).
+      const hasMore = rows.length > limit;
+      const pageRows = rows.slice(0, limit);
+      const items = pageRows.map(
         (r): PersonLibraryItem => ({
           titleId: r.title_id,
           mediaType: r.media_type === "movie" ? "movie" : "tv",
@@ -56,9 +59,10 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
           seriesEnded: r.series_ended === true,
         }),
       );
-      const last = rows.at(-1);
+      const last = pageRows.at(-1);
       return {
         items,
+        hasMore,
         last: last
           ? {
               sortAt: last.cursor_sort,

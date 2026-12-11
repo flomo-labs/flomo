@@ -118,7 +118,7 @@ export const listLibraryInputSchema = z.object({
   filter: z.enum(LIBRARY_FILTERS).default("all"),
   // Só um tipo e/ou só os primeiros títulos (prévia do perfil).
   mediaType: z.enum(["tv", "movie"]).optional(),
-  limit: z.number().int().min(1).max(100).optional(),
+  limit: z.number().int().min(1).max(99).optional(),
 });
 
 // Colocar o título na biblioteca (ou mudar a situação) sem marcar nada.
@@ -164,7 +164,7 @@ export const listPersonLibraryInputSchema = z.object({
   status: z
     .enum(["watchlist", "watching", "paused", "watched", "dropped"])
     .optional(),
-  limit: z.number().int().min(1).max(100).default(60),
+  limit: z.number().int().min(1).max(99).default(60),
   cursor: z.string().min(1).max(300).optional(),
 });
 

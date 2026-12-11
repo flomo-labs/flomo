@@ -44,13 +44,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// Perfil em /@handle (reescrito para cá em next.config.ts). Só para quem
-// entrou; de perfil privado de outra pessoa, só nome, handle e foto.
 // Tamanho (em letras) da maior palavra do nome, para ajustar a fonte.
 function longestWord(name: string): number {
   return Math.max(1, ...name.split(/\s+/).map((w) => Array.from(w).length));
 }
 
+// Perfil em /@handle (reescrito para cá em next.config.ts). Só para quem
+// entrou; de perfil privado de outra pessoa, só nome, handle e foto.
 export default function ProfilePage({ params }: PageProps<"/perfil/[handle]">) {
   return (
     <Suspense

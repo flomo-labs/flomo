@@ -123,7 +123,7 @@ export const SOCIAL_NETWORKS = [
   {
     key: "instagram",
     label: "Instagram",
-    pattern: /^[a-z0-9._]{1,30}$/i,
+    pattern: /^(?=.*[a-z0-9])[a-z0-9._]{1,30}$/i,
     url: (u: string) => `https://www.instagram.com/${u}`,
   },
   {
@@ -135,19 +135,19 @@ export const SOCIAL_NETWORKS = [
   {
     key: "facebook",
     label: "Facebook",
-    pattern: /^[a-z0-9.]{5,50}$/i,
+    pattern: /^(?=.*[a-z0-9])[a-z0-9.]{5,50}$/i,
     url: (u: string) => `https://www.facebook.com/${u}`,
   },
   {
     key: "tiktok",
     label: "TikTok",
-    pattern: /^[a-z0-9._]{2,24}$/i,
+    pattern: /^(?=.*[a-z0-9])[a-z0-9._]{2,24}$/i,
     url: (u: string) => `https://www.tiktok.com/@${u}`,
   },
   {
     key: "youtube",
     label: "YouTube",
-    pattern: /^[a-z0-9._-]{3,30}$/i,
+    pattern: /^(?=.*[a-z0-9])[a-z0-9._-]{3,30}$/i,
     url: (u: string) => `https://www.youtube.com/@${u}`,
   },
   {

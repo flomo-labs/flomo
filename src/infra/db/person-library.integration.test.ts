@@ -25,7 +25,7 @@ import {
   watchEvents,
 } from "./schema";
 
-// Exercita a migration 0064 (#119): `app.library_of` e o caso de uso
+// Exercita as migrations 0064 e 0067 (#119, #780): `app.library_of` e o caso de uso
 // `listPersonLibrary`, pelo mesmo caminho da borda (repositório dentro do
 // `withUser`). Desde a 0066 (#776) quem olha também precisa ter a própria
 // biblioteca aberta.
@@ -304,6 +304,30 @@ describe("biblioteca de outra pessoa", () => {
       expect(seen).toHaveLength(5);
       expect(new Set(seen).size).toBe(5);
       expect(seen[0]).toBe(ids[3]);
+    }));
+
+  it("página cheia que é o fim da biblioteca não traz cursor", () =>
+    inRollback(async (tx) => {
+      const owner = await person(tx);
+      const viewer = await opener(tx);
+      await tx
+        .insert(accountPrivacy)
+        .values({ userId: owner.id, birthDate: anos(30) });
+      for (let i = 0; i < 4; i++) {
+        const id = await title(tx, "movie", `G${i}`);
+        await tx
+          .insert(userTitles)
+          .values({ userId: owner.id, titleId: id, status: "watched" });
+      }
+      const first = await list(tx, viewer.id, owner.handle, { limit: 2 });
+      if (!first.ok || !first.value.visible || !first.value.nextCursor)
+        throw new Error("esperava a segunda página");
+      const second = await list(tx, viewer.id, owner.handle, {
+        limit: 2,
+        cursor: first.value.nextCursor,
+      });
+      expect(second.ok && second.value.visible && second.value.items).toHaveLength(2);
+      expect(second.ok && second.value.visible && second.value.nextCursor).toBeNull();
     }));
 
   it("cursor inválido é entrada inválida", () =>

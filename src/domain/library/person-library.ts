@@ -39,7 +39,7 @@ export interface PersonLibraryRepository {
   // (`app.library_access`, migrations 0063 e 0066).
   getAccess(ownerId: string): Promise<PersonLibraryAccess>;
 
-  // Uma página da biblioteca (`app.library_of`, migration 0064); vazia
+  // Uma página da biblioteca (`app.library_of`, migrations 0064 e 0067); vazia
   // quando não há permissão.
   list(
     ownerId: string,
@@ -53,6 +53,8 @@ export interface PersonLibraryRepository {
   ): Promise<{
     items: PersonLibraryItem[];
     last: PersonLibraryCursor | null;
+    // Há mais títulos depois desta página (o repositório pede um a mais).
+    hasMore: boolean;
   }>;
 }
 
@@ -105,7 +107,7 @@ export async function listPersonLibrary(
   if (!profile) return fail("PROFILE_NOT_FOUND", "Perfil não encontrado.");
   const access = await deps.personLibrary.getAccess(profile.id);
   if (!access.canView) return ok({ visible: false });
-  const { items, last } = await deps.personLibrary.list(
+  const { items, last, hasMore } = await deps.personLibrary.list(
     profile.id,
     CATALOG_LOCALE,
     { mediaType, status, limit, cursor },
@@ -115,8 +117,9 @@ export async function listPersonLibrary(
     items: access.showRatings
       ? items
       : items.map((i) => ({ ...i, halfStars: null })),
-    // Página cheia pode ter próxima; a última página vem com menos itens.
-    nextCursor: last && items.length >= limit ? encodeCursor(last) : null,
+    // Só há cursor se existe mais um título depois da página (uma biblioteca
+    // com exatamente uma página cheia não oferece "Ver mais" vazio).
+    nextCursor: last && hasMore ? encodeCursor(last) : null,
     ratingsVisible: access.showRatings,
   });
 }
