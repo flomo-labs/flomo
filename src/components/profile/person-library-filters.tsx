@@ -6,8 +6,6 @@ import { Icon } from "@/components/icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -19,7 +17,7 @@ export type PersonLibraryKind = "tudo" | "series" | "filmes";
 type Option = { value: string; label: string };
 
 // Filtros da biblioteca de outra pessoa (#761): um segmentado Tudo/Séries/
-// Filmes e, ao lado, um botão circular de filtro com a situação num menu. A
+// Filmes e, ao lado, um botão circular de filtro com a situação num menu (sem título: só há um tipo de filtro; se surgirem outros, voltam os grupos). A
 // escolha vive na URL (a lista vem do servidor): trocar navega, sem manter a
 // página por cursor. Com uma situação escolhida, um ponto no botão avisa que há
 // filtro ativo.
@@ -73,19 +71,17 @@ export function PersonLibraryFilters({
           ) : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{labels.status}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={status ?? ""}
-              onValueChange={(value) => go({ status: value || undefined })}
-            >
-              {statusOptions.map((o) => (
-                <DropdownMenuRadioItem key={o.value} value={o.value}>
-                  {o.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
+          <DropdownMenuRadioGroup
+            aria-label={labels.status}
+            value={status ?? ""}
+            onValueChange={(value) => go({ status: value || undefined })}
+          >
+            {statusOptions.map((o) => (
+              <DropdownMenuRadioItem key={o.value} value={o.value}>
+                {o.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
