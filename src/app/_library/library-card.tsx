@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { PosterCard } from "@/components/catalog/poster-card";
-import { Progress } from "@/components/ui/progress";
+import { LibraryProgress } from "@/components/catalog/library-progress";
 import type { LibraryItem } from "@/domain/library/ports";
+import { progressTone } from "@/domain/library/progress-tone";
 
 // Cartão de um título da biblioteca, usado na Biblioteca e na prévia do Perfil.
 // Em listas que misturam situações, `showStatus` mostra a situação da série e
@@ -26,10 +27,11 @@ export async function LibraryCard({
       title={item.title}
     >
       {progress && progress.released > 0 ? (
-        <Progress
+        <LibraryProgress
           value={progress.watched}
           max={progress.released}
-          aria-label={t("LibraryPage.progressLabel", { title: item.title })}
+          tone={progressTone(item.status, item.seriesEnded)}
+          label={t("LibraryPage.progressLabel", { title: item.title })}
         />
       ) : null}
       <LibraryCaption item={item} showStatus={showStatus} showSeen={showSeen} />

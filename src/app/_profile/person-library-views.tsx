@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import { LibraryProgress } from "@/components/catalog/library-progress";
 import { PosterRow } from "@/components/catalog/poster-row";
 import { PosterTile } from "@/components/catalog/poster-tile";
 import { SectionHeader } from "@/components/section-header";
@@ -7,6 +8,7 @@ import {
   groupLibrary,
   type LibraryGroup,
 } from "@/domain/library/library-groups";
+import { progressTone } from "@/domain/library/progress-tone";
 import type { PersonLibraryItem } from "@/domain/library/person-library";
 import { formatStars } from "@/domain/rating/format";
 import { PersonLibraryCard } from "./person-library-card";
@@ -99,6 +101,13 @@ async function PersonLibraryRow({ item }: { item: PersonLibraryItem }) {
       <span className="line-clamp-2 text-sm font-medium break-words">
         {item.title}
       </span>
+      {item.progressPercent !== null ? (
+        <LibraryProgress
+          value={item.progressPercent}
+          tone={progressTone(item.status, item.seriesEnded)}
+          label={t("LibraryPage.progressLabel", { title: item.title })}
+        />
+      ) : null}
       <span className="text-xs text-muted-foreground">{parts.join(" · ")}</span>
     </PosterRow>
   );

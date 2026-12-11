@@ -81,6 +81,8 @@ export type LibraryItem = {
   title: string;
   posterPath: string | null;
   progress: { watched: number; released: number } | null;
+  // Série terminada ou cancelada (cor da barra de andamento); falso em filme.
+  seriesEnded: boolean;
 };
 
 export interface LibraryRepository {

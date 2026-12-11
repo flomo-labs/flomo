@@ -5,10 +5,16 @@ import { cn } from "cn";
 
 function Progress({
   className,
+  indicatorClassName,
+  trackClassName,
   children,
   value,
   ...props
-}: ProgressPrimitive.Root.Props) {
+}: ProgressPrimitive.Root.Props & {
+  // Cor/forma da barra e da trilha (ex.: a cor por situação da Biblioteca).
+  indicatorClassName?: string;
+  trackClassName?: string;
+}) {
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -17,8 +23,8 @@ function Progress({
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
+      <ProgressTrack className={trackClassName}>
+        <ProgressIndicator className={indicatorClassName} />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   );
