@@ -118,7 +118,7 @@ export const listLibraryInputSchema = z.object({
   filter: z.enum(LIBRARY_FILTERS).default("all"),
   // Só um tipo e/ou só os primeiros títulos (prévia do perfil).
   mediaType: z.enum(["tv", "movie"]).optional(),
-  limit: z.number().int().min(1).max(100).optional(),
+  limit: z.number().int().min(1).max(99).optional(),
 });
 
 // Colocar o título na biblioteca (ou mudar a situação) sem marcar nada.
@@ -155,3 +155,19 @@ export const setTitleHiddenInputSchema = z.object({
 export const removeTitleInputSchema = z.object({
   titleId: z.uuid(),
 });
+
+// Biblioteca de outra pessoa (#119): um tipo e uma situação por vez, em
+// páginas por cursor (o cursor é opaco para quem chama).
+export const listPersonLibraryInputSchema = z.object({
+  handle: z.string().min(1).max(40),
+  mediaType: z.enum(["tv", "movie"]).optional(),
+  status: z
+    .enum(["watchlist", "watching", "paused", "watched", "dropped"])
+    .optional(),
+  limit: z.number().int().min(1).max(99).default(60),
+  cursor: z.string().min(1).max(300).optional(),
+});
+
+export type ListPersonLibraryInput = z.infer<
+  typeof listPersonLibraryInputSchema
+>;

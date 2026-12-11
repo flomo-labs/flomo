@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
+import { PosterTile } from "@/components/catalog/poster-tile";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { EmptyState } from "@/components/empty-state";
@@ -82,7 +83,7 @@ export async function LibraryViews({
       typePaths={LIBRARY_TYPE_PATH}
       lists={lists}
       labels={{
-        views: t("views"),
+        filter: t("filter"),
         view: {
           grouped: t("view.grouped"),
           posters: t("view.posters"),
@@ -128,7 +129,24 @@ async function LibraryItems({
       />
     );
   }
-  if (view === "hidden" || view === "posters") {
+  if (view === "posters") {
+    const tt = await getTranslations("Title");
+    // Mosaico: só os pôsteres, sem nome nem progresso (`PosterTile`).
+    return (
+      <ul className={GRID}>
+        {items.map((item) => (
+          <li key={item.titleId}>
+            <PosterTile
+              href={`/titulo/${item.titleId}`}
+              posterPath={item.posterPath}
+              posterAlt={tt("poster", { title: item.title })}
+            />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (view === "hidden") {
     return (
       <ul className={GRID}>
         {items.map((item) => (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { loadHasBlocked } from "@/app/_block/queries";
 import { followButtonLabels } from "@/app/_follow/labels";
@@ -13,10 +13,9 @@ import {
   loadFollowsMe,
 } from "@/app/_follow/queries";
 import { LibraryPreview } from "@/app/_profile/library-preview";
+import { PersonLibraryPreview } from "@/app/_profile/person-library-preview";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { FollowCounts } from "@/components/follow/follow-counts";
-import { BlockButton } from "@/components/block/block-button";
-import { ReportLink } from "@/components/report/report-link";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
@@ -24,7 +23,10 @@ import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
+import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { socialLinkUrl, socialNetworkLabel } from "@/contracts/profile";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
@@ -41,6 +43,11 @@ export const metadata: Metadata = {
   title: "Perfil · Flomo",
   robots: { index: false },
 };
+
+// Tamanho (em letras) da maior palavra do nome, para ajustar a fonte.
+function longestWord(name: string): number {
+  return Math.max(1, ...name.split(/\s+/).map((w) => Array.from(w).length));
+}
 
 // Perfil em /@handle (reescrito para cá em next.config.ts). Só para quem
 // entrou; de perfil privado de outra pessoa, só nome, handle e foto.
@@ -67,12 +74,29 @@ async function ProfileContent({
   const user = await requireUser(profilePath(raw));
   const result = await loadProfilePage(user, raw);
   if (!result.ok) notFound();
-  const { profile, stats, isOwn } = result.value;
+  const { profile, stats, socialLinks, isOwn } = result.value;
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
   const tr = await getTranslations("Report");
   const name = profile.displayName ?? `@${profile.handle}`;
+  // Valor fora do formato (não deveria ocorrer) é ignorado, nunca vira link.
+  const socialItems = socialLinks.flatMap((link) => {
+    const href = socialLinkUrl(link);
+    const label = socialNetworkLabel(link.network);
+    if (!href || !label) return [];
+    return [
+      {
+        network: link.network,
+        href,
+        label,
+        ariaLabel: t("socialLinkLabel", {
+          network: label,
+          username: link.username,
+        }),
+      },
+    ];
+  });
   // Quem bloqueou vê só nome e handle da pessoa (o cartão já vem sem bio nem
   // números); no lugar de Seguir, o botão Desbloquear. Perfil próprio não tem
   // Bloquear nem Seguir.
@@ -85,18 +109,23 @@ async function ProfileContent({
       isOwn ? loadFollowRequests(user) : [],
       isOwn ? false : loadHasBlocked(user, profile.id),
     ]);
-  const blockLabels = {
+  const menuLabels = {
+    menuAria: tb("menuAria", { name: "{name}" }),
     block: tb("block"),
     unblock: tb("unblock"),
     confirmTitle: tb("confirmTitle", { name: "{name}" }),
     confirmDescription: tb("confirmDescription", { name: "{name}" }),
     confirm: tb("confirm"),
     cancel: tb("cancel"),
-    blockAria: tb("blockAria", { name: "{name}" }),
-    unblockAria: tb("unblockAria", { name: "{name}" }),
     blocked: tb("blocked", { name: "{name}" }),
     unblocked: tb("unblocked", { name: "{name}" }),
     failed: tb("failed"),
+    report: {
+      label: tr("label"),
+      aria: tr.raw("profileAria") as string,
+      subject: tr("profileSubject"),
+      body: tr.raw("profileBody") as string,
+    },
   };
 
   return (
@@ -104,29 +133,43 @@ async function ProfileContent({
       <Card
         render={<header />}
         padding="lg"
-        className="flex items-start gap-4 md:gap-6 md:p-6"
+        className="grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-4 md:grid md:grid-cols-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-0 md:p-6"
       >
         <UserAvatar
           size="lg"
           avatarUrl={profile.avatarUrl}
           displayName={profile.displayName}
           handle={profile.handle}
-          className="data-[size=lg]:size-20 md:data-[size=lg]:size-24 lg:data-[size=lg]:size-32"
+          className="md:row-span-2 data-[size=lg]:size-28! md:data-[size=lg]:size-24! lg:data-[size=lg]:size-32!"
           fallbackClassName="text-xl md:text-2xl lg:text-4xl"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[auto_1fr] md:gap-x-8">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-page-title font-brand font-extrabold font-stretch-expanded break-words">
+        <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
+          <div className="max-md:@container col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-1">
+            <h1
+              // Celular, nome comprido: a fonte encolhe até caber a maior
+              // palavra na largura do bloco (0,9em por letra, a fonte é
+              // larga), com piso de 18px; só abaixo disso a palavra quebra. No
+              // desktop o bloco fica numa coluna `auto` e não serve de
+              // contêiner: tamanho fixo.
+              style={
+                {
+                  "--name-fit": `clamp(1.125rem, calc((100cqw - 2.75rem) / (${longestWord(name)} * 0.9)), 1.5rem)`,
+                } as CSSProperties
+              }
+              className="pr-11 text-profile-name font-brand font-extrabold font-stretch-expanded break-words md:pr-0"
+            >
               {name}
             </h1>
-            <p className="text-muted-foreground break-words">
-              @{profile.handle}
-            </p>
-            {followsMe ? (
-              <Badge variant="outline" className="w-fit">
-                {tf("followsYou")}
-              </Badge>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="min-w-0 text-muted-foreground break-words">
+                @{profile.handle}
+              </p>
+              {followsMe ? (
+                <Badge variant="outline" className="w-fit">
+                  {tf("followsYou")}
+                </Badge>
+              ) : null}
+            </div>
             {profile.isPrivate ? (
               <Badge
                 variant="secondary"
@@ -170,27 +213,37 @@ async function ProfileContent({
               />
             )}
           </div>
-          <div className="flex min-w-0 flex-col gap-3">
-            {profile.canSeeDetails ? (
-              <p className="whitespace-pre-line break-words">
-                {profile.bio ?? (
-                  <span className="text-muted-foreground">{t("noBio")}</span>
-                )}
-              </p>
-            ) : null}
-          </div>
+          <SocialLinks
+            links={socialItems}
+            listLabel={t("socialLinks")}
+            className="col-span-3 md:col-span-1 md:col-start-1 md:row-start-2"
+          />
+          {profile.canSeeDetails && profile.bio ? (
+            <p className="col-span-3 min-w-0 whitespace-pre-line break-words md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1">
+              {profile.bio}
+            </p>
+          ) : null}
         </div>
         {isOwn ? (
           <IconButton
-            className="shrink-0"
+            className="z-10 col-start-3 row-start-1 shrink-0 justify-self-end"
             aria-label={t("edit")}
-            render={<Link href="/configuracoes" />}
+            render={<Link href="/configuracoes/perfil" />}
             nativeButton={false}
           >
             <Icon name="create" />
           </IconButton>
         ) : (
-          <div className="flex flex-col items-end gap-1">
+          <>
+            <div className="z-10 col-start-3 row-start-1 justify-self-end md:justify-self-end">
+              <ProfileActionsMenu
+                profileId={profile.id}
+                name={name}
+                handle={profile.handle}
+                blocked={isBlocked}
+                labels={menuLabels}
+              />
+            </div>
             {isBlocked ? null : (
               <FollowButton
                 profileId={profile.id}
@@ -198,25 +251,11 @@ async function ProfileContent({
                 status={followStatus}
                 followsYou={followsMe}
                 labels={followButtonLabels(tf)}
+                pill
+                className="col-span-3 w-full md:col-span-1 md:col-start-3 md:row-start-2 md:w-auto md:self-end md:justify-self-end"
               />
             )}
-            <BlockButton
-              profileId={profile.id}
-              name={name}
-              blocked={isBlocked}
-              labels={blockLabels}
-            />
-            <ReportLink
-              name={name}
-              labels={{
-                label: tr("label"),
-                aria: tr.raw("profileAria") as string,
-                subject: tr("profileSubject"),
-                body: tr.raw("profileBody") as string,
-              }}
-              values={{ handle: profile.handle }}
-            />
-          </div>
+          </>
         )}
       </Card>
       {isOwn && requests.length > 0 ? (
@@ -254,6 +293,21 @@ async function ProfileContent({
           }
         >
           <LibraryPreview user={user} />
+        </Suspense>
+      ) : null}
+      {!isOwn && profile.canSeeDetails && !isBlocked ? (
+        <Suspense
+          fallback={
+            <LoadingRegion>
+              <PosterGridSkeleton count={5} />
+            </LoadingRegion>
+          }
+        >
+          <PersonLibraryPreview
+            user={user}
+            handle={profile.handle}
+            basePath={profilePath(profile.handle)}
+          />
         </Suspense>
       ) : null}
       {isOwn ? (

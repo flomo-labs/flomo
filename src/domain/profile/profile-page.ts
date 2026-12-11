@@ -1,5 +1,6 @@
 import {
   HANDLE_MAX_LENGTH,
+  type SocialLink,
   updateProfileInputSchema,
   type UpdateProfileInput,
 } from "@/contracts/profile";
@@ -11,6 +12,8 @@ export type ProfilePage = {
   profile: ProfileView;
   // Nulo quando o visitante não pode ver os detalhes (perfil privado).
   stats: ProfileStats | null;
+  // Links de redes sociais; vazio quando o visitante não pode ver os detalhes.
+  socialLinks: SocialLink[];
   // O visitante é o dono (mostra o selo "privado" e o link de editar).
   isOwn: boolean;
 };
@@ -37,7 +40,10 @@ export async function getProfilePage(
   const stats = profile.canSeeDetails
     ? await deps.profiles.getStats(profile.id)
     : null;
-  return ok({ profile, stats, isOwn: profile.id === viewer.id });
+  const socialLinks = profile.canSeeDetails
+    ? await deps.profiles.getSocialLinks(profile.id)
+    : [];
+  return ok({ profile, stats, socialLinks, isOwn: profile.id === viewer.id });
 }
 
 // Edição do nome de exibição, da bio e da privacidade, pelo próprio dono.

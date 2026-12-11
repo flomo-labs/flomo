@@ -26,6 +26,7 @@ function fakeProfiles(initial: Record<string, string>) {
       return "updated";
     },
     findByHandle: async () => null,
+    getSocialLinks: async () => [],
     getStats: async () => null,
     setAvatarUrl: async () => "updated" as const,
     updateDetails: async () => "not_found",

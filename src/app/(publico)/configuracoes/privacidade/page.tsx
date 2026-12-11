@@ -9,7 +9,11 @@ import { loadBlockedPeople } from "@/app/_block/queries";
 import { BlockedList } from "@/components/block/blocked-list";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { ActivityShareSwitches } from "@/app/_privacy/activity-share-switches";
-import { loadActivityPrivacy } from "@/app/_privacy/queries";
+import { LibraryShareSwitches } from "@/app/_privacy/library-share-switches";
+import {
+  loadActivityPrivacy,
+  loadLibraryPrivacy,
+} from "@/app/_privacy/queries";
 
 export const metadata: Metadata = {
   title: "Privacidade · Configurações · Flomo",
@@ -19,10 +23,43 @@ export default function PrivacidadePage() {
   return (
     <div className="flex flex-col gap-6">
       <Suspense fallback={null}>
+        <LibraryPrivacy />
+      </Suspense>
+      <Suspense fallback={null}>
         <ActivityPrivacy />
       </Suspense>
       <BlockedPeopleSection />
     </div>
+  );
+}
+
+// Biblioteca no perfil (#760): vale para todos, sem acesso antecipado.
+async function LibraryPrivacy() {
+  const user = await requireUser("/configuracoes/privacidade");
+  const [view, t] = await Promise.all([
+    loadLibraryPrivacy(user),
+    getTranslations("bibliotecaPrivacidade"),
+  ]);
+  return (
+    <SettingsSection
+      title={t("sectionTitle")}
+      description={t("sectionDescription")}
+    >
+      <LibraryShareSwitches
+        defaults={view.sharing}
+        hasBirthDate={view.hasBirthDate}
+        accountHref="/configuracoes/conta"
+        labels={{
+          options: {
+            open: { label: t("open"), hint: t("openHint") },
+            ratings: { label: t("ratings"), hint: t("ratingsHint") },
+          },
+          reminder: t("reminder"),
+          reminderLink: t("reminderLink"),
+          failed: t("failed"),
+        }}
+      />
+    </SettingsSection>
   );
 }
 

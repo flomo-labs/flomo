@@ -17,6 +17,7 @@ import {
   removeAvatar,
   type AvatarErrorCode,
 } from "@/domain/profile/avatar";
+import { SOCIAL_NETWORKS } from "@/contracts/profile";
 import { updateProfile } from "@/domain/profile/profile-page";
 import { createProfileRepository } from "@/infra/db/profile-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -112,7 +113,13 @@ export type ProfileFormState = {
   >;
   saved?: boolean;
   // O que foi enviado: o React limpa o formulário ao fim da ação.
-  submitted?: { displayName: string; bio: string; isPrivate: boolean };
+  submitted?: {
+    displayName: string;
+    bio: string;
+    isPrivate: boolean;
+    // Nome de usuário digitado em cada rede (chave = rede; vazio = sem link).
+    social: Record<string, string>;
+  };
 };
 
 function text(formData: FormData, name: string) {
@@ -125,10 +132,14 @@ export async function saveProfile(
   _prev: ProfileFormState,
   formData: FormData,
 ): Promise<ProfileFormState> {
+  const social = Object.fromEntries(
+    SOCIAL_NETWORKS.map((n) => [n.key, text(formData, `social_${n.key}`)]),
+  );
   const submitted = {
     displayName: text(formData, "displayName"),
     bio: text(formData, "bio"),
     isPrivate: formData.get("isPrivate") === "on",
+    social,
   };
   const user = await getCurrentUser();
   if (!user) {
@@ -140,8 +151,17 @@ export async function saveProfile(
       submitted,
     };
   }
+  // Só entram as redes preenchidas; a lista inteira troca a anterior.
+  const socialLinks = SOCIAL_NETWORKS.flatMap((n) =>
+    social[n.key].trim() === ""
+      ? []
+      : [{ network: n.key, username: social[n.key] }],
+  );
   const result = await withUser(user.claims, (tx) =>
-    updateProfile({ profiles: createProfileRepository(tx) }, user, submitted),
+    updateProfile({ profiles: createProfileRepository(tx) }, user, {
+      ...submitted,
+      socialLinks,
+    }),
   );
   if (!result.ok) return { error: result.error, submitted };
   revalidatePath("/perfil/[handle]", "page");
@@ -151,6 +171,13 @@ export async function saveProfile(
       displayName: result.value.displayName ?? "",
       bio: result.value.bio ?? "",
       isPrivate: result.value.isPrivate,
+      social: Object.fromEntries(
+        SOCIAL_NETWORKS.map((n) => [
+          n.key,
+          result.value.socialLinks?.find((l) => l.network === n.key)
+            ?.username ?? "",
+        ]),
+      ),
     },
   };
 }

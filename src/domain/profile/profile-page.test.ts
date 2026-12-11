@@ -31,6 +31,7 @@ function fakeProfiles(visible: ProfileView[]) {
     updateHandle: async () => "updated",
     findByHandle: async (handle) =>
       visible.find((p) => p.handle === handle) ?? null,
+    getSocialLinks: async () => [],
     getStats: async (id) => (visible.some((p) => p.id === id) ? STATS : null),
     setAvatarUrl: async () => "updated" as const,
     updateDetails: async (userId, details) => {
@@ -43,6 +44,36 @@ function fakeProfiles(visible: ProfileView[]) {
 }
 
 describe("getProfilePage", () => {
+  it("traz os links de redes só quando pode ver os detalhes", async () => {
+    const links = [{ network: "x" as const, username: "ana" }];
+    const open = fakeProfiles([ANA]);
+    const calls: string[] = [];
+    open.repo.getSocialLinks = async (id) => {
+      calls.push(id);
+      return links;
+    };
+    const seen = await getProfilePage(
+      { profiles: open.repo },
+      { id: VIEWER },
+      "ana.silva",
+    );
+    expect(seen.ok && seen.value.socialLinks).toEqual(links);
+    const locked = fakeProfiles([
+      { ...ANA, isPrivate: true, canSeeDetails: false, bio: null },
+    ]);
+    locked.repo.getSocialLinks = async (id) => {
+      calls.push(`locked:${id}`);
+      return links;
+    };
+    const hidden = await getProfilePage(
+      { profiles: locked.repo },
+      { id: VIEWER },
+      "ana.silva",
+    );
+    expect(hidden.ok && hidden.value.socialLinks).toEqual([]);
+    expect(calls).toEqual([ANA.id]);
+  });
+
   it("devolve perfil e números, com o handle da URL normalizado", async () => {
     const { repo } = fakeProfiles([ANA]);
     const result = await getProfilePage(
@@ -52,7 +83,7 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: ANA, stats: STATS, isOwn: false },
+      value: { profile: ANA, stats: STATS, socialLinks: [], isOwn: false },
     });
   });
 
@@ -93,7 +124,7 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: locked, stats: null, isOwn: false },
+      value: { profile: locked, stats: null, socialLinks: [], isOwn: false },
     });
     expect(statsCalls).toBe(0);
   });

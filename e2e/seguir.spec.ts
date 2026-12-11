@@ -26,6 +26,7 @@ test("seguir perfil público, deixar de seguir", async ({ browser }) => {
   await expect(following).toHaveText("Seguindo");
 
   await following.click();
+  await pageB.getByRole("button", { name: "Deixar de seguir", exact: true }).click();
   await expect(pageB.getByRole("button", { name: /^Seguir / })).toBeVisible({
     timeout: SLOW,
   });

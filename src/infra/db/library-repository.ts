@@ -159,6 +159,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
           titleId: userTitles.titleId,
           status: userTitles.status,
           mediaType: titles.mediaType,
+          titleStatus: titles.status,
           originalTitle: titles.originalTitle,
           title: titleTranslations.title,
           posterPath: titleTranslations.posterPath,
@@ -212,6 +213,9 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             mediaType === "tv"
               ? (progress.get(r.titleId) ?? { watched: 0, released: 0 })
               : null,
+          seriesEnded:
+            mediaType === "tv" &&
+            (r.titleStatus === "ended" || r.titleStatus === "canceled"),
         };
       });
     },
