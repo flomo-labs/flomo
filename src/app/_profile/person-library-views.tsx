@@ -1,8 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { PosterRow } from "@/components/catalog/poster-row";
-import { Poster } from "@/components/catalog/poster";
-import Link from "next/link";
+import { PosterTile } from "@/components/catalog/poster-tile";
 import { SectionHeader } from "@/components/section-header";
 import {
   groupLibrary,
@@ -27,7 +26,7 @@ export async function PersonLibraryItems({
   mediaType?: "tv" | "movie";
 }) {
   if (view === "posters") {
-    // Mosaico: só os pôsteres; o nome fica no texto alternativo.
+    // Mosaico: só os pôsteres (`PosterTile`).
     return (
       <ul className={POSTER_GRID_CLASS}>
         {items.map((item) => (
@@ -73,14 +72,11 @@ export async function PersonLibraryItems({
 async function PersonPoster({ item }: { item: PersonLibraryItem }) {
   const t = await getTranslations("Title");
   return (
-    <Link href={`/titulo/${item.titleId}`} className="group block min-w-0">
-      <Poster
-        path={item.posterPath}
-        size="w342"
-        alt={t("poster", { title: item.title })}
-        className="transition-opacity group-hover:opacity-80"
-      />
-    </Link>
+    <PosterTile
+      href={`/titulo/${item.titleId}`}
+      posterPath={item.posterPath}
+      posterAlt={t("poster", { title: item.title })}
+    />
   );
 }
 
