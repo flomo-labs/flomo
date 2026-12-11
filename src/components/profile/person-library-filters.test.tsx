@@ -9,6 +9,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const props = {
   base: "/perfil/ana/biblioteca",
+  view: "grouped" as const,
+  viewOptions: [
+    { value: "grouped" as const, label: "Por situação" },
+    { value: "posters" as const, label: "Pôsteres" },
+    { value: "list" as const, label: "Lista" },
+  ],
   kindOptions: [
     { value: "tudo" as const, label: "Tudo" },
     { value: "series" as const, label: "Séries" },
@@ -19,7 +25,12 @@ const props = {
     { value: "watching", label: "Assistindo" },
     { value: "watched", label: "Assistidos" },
   ],
-  labels: { kind: "Tipo", filter: "Filtrar por situação", status: "Situação" },
+  labels: {
+    kind: "Tipo",
+    filter: "Filtros",
+    view: "Visualização",
+    status: "Situação",
+  },
 };
 
 describe("PersonLibraryFilters", () => {
@@ -38,7 +49,9 @@ describe("PersonLibraryFilters", () => {
   });
 
   it("voltar para Tudo tira o tipo da URL", async () => {
-    render(<PersonLibraryFilters {...props} kind="series" status={undefined} />);
+    render(
+      <PersonLibraryFilters {...props} kind="series" status={undefined} />,
+    );
     await userEvent.click(screen.getByRole("tab", { name: "Tudo" }));
     expect(push).toHaveBeenCalledWith("/perfil/ana/biblioteca", {
       scroll: false,
@@ -46,10 +59,10 @@ describe("PersonLibraryFilters", () => {
   });
 
   it("escolher a situação no menu do filtro navega e mantém o tipo", async () => {
-    render(<PersonLibraryFilters {...props} kind="series" status={undefined} />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Filtrar por situação" }),
+    render(
+      <PersonLibraryFilters {...props} kind="series" status={undefined} />,
     );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Assistidos" }),
     );
@@ -57,5 +70,35 @@ describe("PersonLibraryFilters", () => {
       "/perfil/ana/biblioteca?tipo=series&situacao=watched",
       { scroll: false },
     );
+  });
+
+  it("escolher a visão no menu vai para a URL e mantém tipo e situação", async () => {
+    render(<PersonLibraryFilters {...props} kind="filmes" status="watching" />);
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Pôsteres" }),
+    );
+    expect(push).toHaveBeenCalledWith(
+      "/perfil/ana/biblioteca?tipo=filmes&visao=posteres&situacao=watching",
+      { scroll: false },
+    );
+  });
+
+  it("voltar para Por situação tira a visão da URL", async () => {
+    render(
+      <PersonLibraryFilters
+        {...props}
+        view="list"
+        kind="tudo"
+        status={undefined}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Por situação" }),
+    );
+    expect(push).toHaveBeenCalledWith("/perfil/ana/biblioteca", {
+      scroll: false,
+    });
   });
 });

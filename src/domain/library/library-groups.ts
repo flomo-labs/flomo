@@ -10,13 +10,20 @@ export const GROUP_ORDER: readonly LibraryStatus[] = [
   "watched",
 ];
 
-export type LibraryGroup = { status: LibraryStatus; items: LibraryItem[] };
-export type LibrarySections = {
-  series: LibraryGroup[];
-  movies: LibraryGroup[];
+// Genérico para servir também à biblioteca de outra pessoa (só precisa de
+// situação e tipo).
+type Groupable = { status: LibraryStatus; mediaType: string };
+
+export type LibraryGroup<T extends Groupable = LibraryItem> = {
+  status: LibraryStatus;
+  items: T[];
+};
+export type LibrarySections<T extends Groupable = LibraryItem> = {
+  series: LibraryGroup<T>[];
+  movies: LibraryGroup<T>[];
 };
 
-function groupByStatus(items: LibraryItem[]): LibraryGroup[] {
+function groupByStatus<T extends Groupable>(items: T[]): LibraryGroup<T>[] {
   return GROUP_ORDER.map((status) => ({
     status,
     items: items.filter((i) => i.status === status),
@@ -25,7 +32,9 @@ function groupByStatus(items: LibraryItem[]): LibraryGroup[] {
 
 // Divide a lista da Biblioteca em séries e filmes e, em cada um, em sub-listas
 // por situação. Mantém a ordem dos itens e omite sub-lista vazia.
-export function groupLibrary(items: LibraryItem[]): LibrarySections {
+export function groupLibrary<T extends Groupable>(
+  items: T[],
+): LibrarySections<T> {
   return {
     series: groupByStatus(items.filter((i) => i.mediaType === "tv")),
     movies: groupByStatus(items.filter((i) => i.mediaType === "movie")),

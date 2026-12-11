@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
-import { PersonLibraryCard } from "@/app/_profile/person-library-card";
+import {
+  PersonLibraryItems,
+  type PersonLibraryView,
+} from "@/app/_profile/person-library-views";
 import { loadPersonLibrary } from "@/app/_profile/person-library-queries";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { BackLink } from "@/components/back-link";
@@ -65,6 +68,9 @@ async function Content({
   const tipo = one(query.tipo);
   const kind: PersonLibraryKind =
     tipo === "filmes" || tipo === "series" ? tipo : "tudo";
+  const visao = one(query.visao);
+  const view: PersonLibraryView =
+    visao === "posteres" ? "posters" : visao === "lista" ? "list" : "grouped";
   const statusRaw = one(query.situacao);
   const status = (LIBRARY_STATUSES as readonly string[]).includes(
     statusRaw ?? "",
@@ -84,6 +90,8 @@ async function Content({
   const href = (next: { situacao?: string; cursor?: string }) => {
     const qs = new URLSearchParams();
     if (kind !== "tudo") qs.set("tipo", kind);
+    if (view === "posters") qs.set("visao", "posteres");
+    if (view === "list") qs.set("visao", "lista");
     if (next.situacao) qs.set("situacao", next.situacao);
     if (next.cursor) qs.set("cursor", next.cursor);
     const text = qs.toString();
@@ -115,11 +123,17 @@ async function Content({
           <PersonLibraryFilters
             base={base}
             kind={kind}
+            view={view}
             status={status}
             kindOptions={[
               { value: "tudo", label: t("personLibraryEverything") },
               { value: "series", label: t("personLibrarySeries") },
               { value: "filmes", label: t("personLibraryMovies") },
+            ]}
+            viewOptions={[
+              { value: "grouped", label: tl("view.grouped") },
+              { value: "posters", label: tl("view.posters") },
+              { value: "list", label: tl("view.list") },
             ]}
             statusOptions={[
               { value: "", label: t("personLibraryAll") },
@@ -133,19 +147,24 @@ async function Content({
             labels={{
               kind: t("personLibraryType"),
               filter: t("personLibraryFilter"),
+              view: t("personLibraryView"),
               status: t("personLibraryStatus"),
             }}
           />
           {result.value.items.length === 0 ? (
             <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>
           ) : (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-              {result.value.items.map((item) => (
-                <li key={item.titleId}>
-                  <PersonLibraryCard item={item} showStatus={!status} />
-                </li>
-              ))}
-            </ul>
+            <PersonLibraryItems
+              view={view}
+              items={result.value.items}
+              mediaType={
+                kind === "filmes"
+                  ? "movie"
+                  : kind === "series"
+                    ? "tv"
+                    : undefined
+              }
+            />
           )}
           {result.value.nextCursor ? (
             <div className="flex justify-center">
