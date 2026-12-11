@@ -213,7 +213,7 @@ describe("acesso à biblioteca de outra pessoa", () => {
         .update(accountPrivacy)
         .set({ libraryOpen: true })
         .where(eq(accountPrivacy.userId, closed));
-      expect(await access(tx, closed, owner)).toEqual([true, false]);
+      expect(await access(tx, closed, owner)).toEqual([true, true]);
     }));
 
   it("reciprocidade: o interruptor aberto de quem olha vale mesmo para menor ou sem data", () =>

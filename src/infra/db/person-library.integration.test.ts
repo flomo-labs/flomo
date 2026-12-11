@@ -62,14 +62,12 @@ async function title(tx: Tx, mediaType: "tv" | "movie", name: string) {
     .insert(titles)
     .values({ mediaType, originalTitle: name })
     .returning({ id: titles.id });
-  await tx
-    .insert(titleTranslations)
-    .values({
-      titleId: t.id,
-      locale: "pt-BR",
-      title: `${name} PT`,
-      posterPath: "/p.jpg",
-    });
+  await tx.insert(titleTranslations).values({
+    titleId: t.id,
+    locale: "pt-BR",
+    title: `${name} PT`,
+    posterPath: "/p.jpg",
+  });
   return t.id;
 }
 
@@ -87,13 +85,15 @@ async function list(tx: Tx, viewer: string, handle: string, input = {}) {
 }
 
 describe("biblioteca de outra pessoa", () => {
-  it("lista só o que não está oculto, com filtros e sem nota por padrão", () =>
+  it("lista só o que não está oculto, com filtros e sem nota quando ela as desligou", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);
       const viewer = await opener(tx);
-      await tx
-        .insert(accountPrivacy)
-        .values({ userId: owner.id, birthDate: anos(30) });
+      await tx.insert(accountPrivacy).values({
+        userId: owner.id,
+        birthDate: anos(30),
+        libraryShowRatings: false,
+      });
       const serie = await title(tx, "tv", "Serie");
       const filme = await title(tx, "movie", "Filme");
       const oculto = await title(tx, "movie", "Oculto");
@@ -326,8 +326,12 @@ describe("biblioteca de outra pessoa", () => {
         limit: 2,
         cursor: first.value.nextCursor,
       });
-      expect(second.ok && second.value.visible && second.value.items).toHaveLength(2);
-      expect(second.ok && second.value.visible && second.value.nextCursor).toBeNull();
+      expect(
+        second.ok && second.value.visible && second.value.items,
+      ).toHaveLength(2);
+      expect(
+        second.ok && second.value.visible && second.value.nextCursor,
+      ).toBeNull();
     }));
 
   it("cursor inválido é entrada inválida", () =>

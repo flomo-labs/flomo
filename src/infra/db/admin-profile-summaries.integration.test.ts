@@ -42,7 +42,9 @@ describe("app.admin_profile_summaries", () => {
         "id",
       ]);
       expect(rows[0].display_name).toBe("Pessoa Privada");
-      expect(rows[0].avatar_url).toBe("https://lh3.googleusercontent.com/a/foto");
+      expect(rows[0].avatar_url).toBe(
+        "https://lh3.googleusercontent.com/a/foto",
+      );
     }));
 
   it("pessoa comum recebe erro de permissão", () =>
