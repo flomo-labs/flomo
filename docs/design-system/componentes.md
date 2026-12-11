@@ -435,7 +435,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** botão e logo do Google (#81)
 - **Detalhes:**
-  - segue as diretrizes de marca do Google, sem usar os tokens do Flomo, e acompanha o tema: claro (fundo `#FFFFFF`, traço `#747775`, texto `#1F1F1F`) e escuro (fundo `#131314`, traço `#8E918F`, texto `#E3E3E3`), 1px, Roboto Medium 14px (a tela de entrar alarga e, em `md+`, sobe para 48px e `text-base`). Mantém o formato pílula e o logo de 20px.
+  - segue as diretrizes de marca do Google, sem usar os tokens do Flomo, no tema "neutro" da marca nos dois temas do app (fundo `#F2F2F2`, sem borda, texto `#1F1F1F`; decisão do Renato de 2026-12-11), Roboto Medium 14px (a tela de entrar alarga e, em `md+`, sobe para 48px e `text-base`). `rounded-full` e o logo de 20px.
   - Textos: "Continuar com o Google" (entrar e nova entrada) e "Vincular conta do Google".
   - `GoogleLogo` também aparece na linha do Google em "Formas de entrar"
 
