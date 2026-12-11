@@ -24,6 +24,33 @@ const PATHS: Record<SocialNetwork, string> = {
     "M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026",
 };
 
+// Alinhamento óptico (pedido do Renato, 2026-12-11): cada logo é envolvido por
+// um círculo mínimo de apoio (nunca desenhado): `cx`/`cy`/`r` são o centro e o
+// raio desse círculo no quadro de 24, medidos no desenho. O viewBox é um
+// quadrado centrado no círculo, de modo que todos os círculos ficam iguais e
+// centralizados no botão; `adj` é o ajuste fino (maior que 1 amplia) para as
+// formas que, mesmo no mesmo círculo, parecem menores ou maiores (traço fino
+// ou forma maciça).
+const CIRCLE_FILL = 0.92;
+const OPTICAL: Record<
+  SocialNetwork,
+  { cx: number; cy: number; r: number; adj: number }
+> = {
+  instagram: { cx: 12, cy: 12, r: 14.12, adj: 1.0 },
+  x: { cx: 11.861, cy: 12.127, r: 16.781, adj: 1.22 },
+  facebook: { cx: 12, cy: 12.044, r: 12.003, adj: 0.9 },
+  tiktok: { cx: 11.94, cy: 12.019, r: 12.829, adj: 1.04 },
+  youtube: { cx: 12, cy: 12.001, r: 12.97, adj: 1.1 },
+  letterboxd: { cx: 12, cy: 11.996, r: 12, adj: 1.0 },
+  bluesky: { cx: 12, cy: 11.5, r: 13.836, adj: 1.14 },
+};
+
+function viewBoxOf(network: SocialNetwork) {
+  const { cx, cy, r, adj } = OPTICAL[network];
+  const size = (2 * r) / (CIRCLE_FILL * adj);
+  return `${cx - size / 2} ${cy - size / 2} ${size} ${size}`;
+}
+
 // Ícone decorativo (o nome da rede fica no rótulo de acessibilidade do botão).
 export function SocialIcon({
   network,
@@ -34,7 +61,7 @@ export function SocialIcon({
 >) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox={viewBoxOf(network)}
       fill="currentColor"
       aria-hidden="true"
       focusable="false"
