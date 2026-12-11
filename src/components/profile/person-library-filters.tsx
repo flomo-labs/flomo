@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 
+// Mesmo padrão do menu da foto: no celular o item é largo, com alvo de toque.
+const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
+
 export type PersonLibraryKind = "tudo" | "series" | "filmes";
 export type PersonLibraryViewValue = "grouped" | "posters" | "list";
 
@@ -91,9 +94,15 @@ export function PersonLibraryFilters({
             />
           ) : null}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent
+          align="end"
+          sideOffset={8}
+          className="w-64 max-w-[calc(100vw-1rem)] max-md:max-h-[min(28rem,var(--available-height))] max-md:p-0 md:w-auto md:min-w-48"
+        >
           <DropdownMenuGroup>
-            <DropdownMenuLabel>{labels.view}</DropdownMenuLabel>
+            <DropdownMenuLabel className="max-md:px-4">
+              {labels.view}
+            </DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={view}
               onValueChange={(value) =>
@@ -101,7 +110,11 @@ export function PersonLibraryFilters({
               }
             >
               {viewOptions.map((o) => (
-                <DropdownMenuRadioItem key={o.value} value={o.value}>
+                <DropdownMenuRadioItem
+                  key={o.value}
+                  value={o.value}
+                  className={ITEM}
+                >
                   {o.label}
                 </DropdownMenuRadioItem>
               ))}
@@ -109,13 +122,19 @@ export function PersonLibraryFilters({
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuLabel>{labels.status}</DropdownMenuLabel>
+            <DropdownMenuLabel className="max-md:px-4">
+              {labels.status}
+            </DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={status ?? ""}
               onValueChange={(value) => go({ status: value || undefined })}
             >
               {statusOptions.map((o) => (
-                <DropdownMenuRadioItem key={o.value} value={o.value}>
+                <DropdownMenuRadioItem
+                  key={o.value}
+                  value={o.value}
+                  className={ITEM}
+                >
                   {o.label}
                 </DropdownMenuRadioItem>
               ))}
