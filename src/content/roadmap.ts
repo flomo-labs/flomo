@@ -30,13 +30,6 @@ export const ROADMAP_STATUS_LABEL: Record<RoadmapStatus, string> = {
 
 export const roadmap: readonly RoadmapItem[] = [
   {
-    id: "biblioteca-no-perfil",
-    title: "Biblioteca no perfil",
-    description:
-      "Veja a biblioteca de quem você segue e mostre a sua no seu perfil, com controle de quem vê, além de links para as suas redes sociais.",
-    status: "in-progress",
-  },
-  {
     id: "importacao",
     title: "Importar de outros apps",
     description:
