@@ -84,7 +84,8 @@ async function markVersionSeenOnSetup() {
   }
 }
 
-// Primeiro acesso: salva o handle definitivo e segue para onde o usuário ia.
+// Primeiro acesso: salva o handle definitivo e segue para o passo seguinte
+// (data de nascimento) ou para onde o usuário ia.
 export async function chooseHandle(
   _prev: HandleFormState,
   formData: FormData,
@@ -93,7 +94,11 @@ export async function chooseHandle(
   if (!result.ok)
     return { error: result.error, submitted: submittedHandle(formData) };
   await markVersionSeenOnSetup();
-  redirect(safeNextPath(formData.get("next")));
+  // Volta a /cadastro: falta a data de nascimento, ou, se já existe, a página
+  // segue para o destino.
+  redirect(
+    `/cadastro?next=${encodeURIComponent(safeNextPath(formData.get("next")))}`,
+  );
 }
 
 // Troca a qualquer momento, nas configurações.
