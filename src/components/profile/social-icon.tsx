@@ -42,7 +42,7 @@ const OPTICAL: Record<
   tiktok: { cx: 11.94, cy: 12.019, r: 12.829, adj: 1.04 },
   youtube: { cx: 12, cy: 12.001, r: 12.97, adj: 1.1 },
   letterboxd: { cx: 12, cy: 11.996, r: 12, adj: 1.0 },
-  bluesky: { cx: 12, cy: 9.684, r: 13.836, adj: 1.14 },
+  bluesky: { cx: 12, cy: 11.5, r: 13.836, adj: 1.14 },
 };
 
 function viewBoxOf(network: SocialNetwork) {
