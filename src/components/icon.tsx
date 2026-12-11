@@ -52,6 +52,10 @@ const GLYPHS = {
     outline: stroke("m184 112 144 144-144 144", 48),
     filled: stroke("m184 112 144 144-144 144", 48),
   },
+  chevronBack: {
+    outline: stroke("m328 112-144 144 144 144", 48),
+    filled: stroke("m328 112-144 144 144 144", 48),
+  },
   chevronDown: {
     outline: stroke("m112 184 144 144 144-144", 48),
     filled: stroke("m112 184 144 144 144-144", 48),

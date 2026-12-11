@@ -254,7 +254,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** faixa que rola para o lado só no celular (números do perfil)
 - **Detalhes:**
-  - abre com o item `aria-current` centralizado; mede de novo quando a faixa ou o conteúdo mudam de tamanho (`ResizeObserver`, filhos e netos, `border-box`), não só no `resize` da janela, para a seta aparecer quando o conteúdo cresce depois de carregar; degradê largo (`from-background`, 96px, `z-20` para cobrir conteúdo com camada própria, como as opções do `SegmentedControl`) com seta `chevronForward` na borda direita, que some no fim; o último item aparece cortado de propósito.
+  - abre com o item `aria-current` centralizado; mede de novo quando a faixa ou o conteúdo mudam de tamanho (`ResizeObserver`, filhos e netos, `border-box`), não só no `resize` da janela, para a seta aparecer quando o conteúdo cresce depois de carregar; degradê largo (`from-background`, 96px, `z-20` para cobrir conteúdo com camada própria, como as opções do `SegmentedControl`) com seta `chevronForward` na borda direita, que some no fim; depois de deslizar aparece o espelho na borda esquerda (`chevronBack`, degradê `to-r`), que some de volta no início (#774); o último item aparece cortado de propósito.
   - A partir de `md` não rola e sem degradê.
   - `as` (`div` ou `nav`), `ariaLabel` opcional
   - `bleed`: dá folga vertical (`py-5` com `-my-5`) só no celular para a sombra dos cartões (`shadow-card`, tema claro) não ser cortada pelo `overflow`; usado nas métricas do perfil

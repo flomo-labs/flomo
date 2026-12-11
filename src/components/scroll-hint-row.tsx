@@ -11,8 +11,9 @@ import {
 } from "react";
 
 // Faixa que rola para o lado no celular: leva o item marcado com `aria-current`
-// para a vista ao montar e mostra um degradê com seta na borda direita enquanto
-// há mais conteúdo (some no fim da rolagem). No desktop não rola.
+// para a vista ao montar e mostra um degradê com seta em cada borda que ainda
+// tem conteúdo escondido (a da esquerda só depois de deslizar; cada uma some
+// ao chegar na ponta). No desktop não rola.
 export function ScrollHintRow({
   children,
   as: Tag = "div",
@@ -28,11 +29,13 @@ export function ScrollHintRow({
 }) {
   const ref = useRef<HTMLElement>(null);
   const [hasMore, setHasMore] = useState(false);
+  const [hasLess, setHasLess] = useState(false);
 
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     setHasMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    setHasLess(el.scrollLeft > 1);
   }, []);
 
   useEffect(() => {
@@ -74,6 +77,15 @@ export function ScrollHintRow({
       >
         {children}
       </Tag>
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-0 z-20 flex w-24 items-center justify-start bg-gradient-to-r from-background from-35% to-transparent pl-2 text-muted-foreground transition-opacity md:hidden",
+          hasLess ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <Icon name="chevronBack" className="size-5" />
+      </div>
       <div
         aria-hidden
         className={cn(
