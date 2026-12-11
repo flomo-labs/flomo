@@ -11,13 +11,20 @@ import { signUpAndSignIn } from "./auth";
 // tempo padrão de uma asserção.
 export const SLOW = 15_000;
 
+// Segundo passo do cadastro: a data de nascimento é obrigatória.
+export async function finishBirthDate(page: Page) {
+  await page.getByLabel("Data de nascimento").fill("01/01/1990");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page).not.toHaveURL(/\/cadastro/);
+}
+
 // Escolhe o @handle do usuário recém-criado (tela de cadastro) e o devolve.
 export async function chooseHandle(page: Page) {
   const handle = `e2e.${randomUUID().slice(0, 8)}`;
   await page.goto("/cadastro");
   await page.getByLabel("Nome de usuário").fill(handle);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page).not.toHaveURL(/\/cadastro/);
+  await finishBirthDate(page);
   return handle;
 }
 

@@ -9,6 +9,11 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { safeNextPath } from "../_auth/redirect";
 import { requireUser } from "../_auth/session";
+import { BirthDateForm } from "../_privacy/birth-date-form";
+import { completeBirthDateAction } from "../_privacy/actions";
+import { loadActivityPrivacy } from "../_privacy/queries";
+import { today } from "../_privacy/today";
+import { getTranslations } from "next-intl/server";
 import { chooseHandle } from "../_profile/actions";
 import { handleFormLabels } from "../_profile/form-labels";
 import { HandleForm } from "../_profile/handle-form";
@@ -59,7 +64,33 @@ async function ChooseHandle({
   const user = await requireUser(`/cadastro?next=${encodeURIComponent(next)}`);
   const profile = await getOwnProfile(user);
   if (profile && !isProvisionalHandle(profile.handle)) {
-    redirect(next);
+    // Segundo passo: a data de nascimento, obrigatória (ECA Digital).
+    const privacy = await loadActivityPrivacy(user);
+    if (privacy.birthDate !== null) redirect(next);
+    const t = await getTranslations("dataNascimento");
+    return (
+      <div className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">{t("onboardingTitle")}</h2>
+        <p className="text-sm text-muted-foreground">
+          {t("onboardingDescription")}
+        </p>
+        <BirthDateForm
+          defaultValue={null}
+          today={today()}
+          action={completeBirthDateAction}
+          next={next}
+          labels={{
+            label: t("label"),
+            calendar: t("calendar"),
+            submit: t("continue"),
+            saving: t("saving"),
+            saved: t("saved"),
+            errorFuture: t("errorFuture"),
+            errorInvalid: t("errorInvalid"),
+          }}
+        />
+      </div>
+    );
   }
   return (
     <HandleForm

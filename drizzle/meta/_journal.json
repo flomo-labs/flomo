@@ -477,6 +477,13 @@
       "when": 1796950202280,
       "tag": "0067_progresso_biblioteca_de_outra_pessoa",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797036602280,
+      "tag": "0068_notas_biblioteca_padrao_por_idade",
+      "breakpoints": true
     }
   ]
 }

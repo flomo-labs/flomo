@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/date-field";
 import { FieldError } from "@/components/ui/field-error";
 import { MIN_BIRTH_DATE } from "@/contracts/activity-privacy";
-import { saveBirthDateAction } from "./actions";
+import { saveBirthDateAction, type BirthDateFormState } from "./actions";
 
 export type BirthDateLabels = {
   label: string;
@@ -24,12 +24,21 @@ export function BirthDateForm({
   defaultValue,
   today,
   labels,
+  action = saveBirthDateAction,
+  next,
 }: {
   defaultValue: string | null;
   today: string;
   labels: BirthDateLabels;
+  // No primeiro acesso a ação é `completeBirthDateAction`: exige a data e
+  // segue para `next`.
+  action?: (
+    state: BirthDateFormState,
+    formData: FormData,
+  ) => Promise<BirthDateFormState>;
+  next?: string;
 }) {
-  const [state, formAction, pending] = useActionState(saveBirthDateAction, {});
+  const [state, formAction, pending] = useActionState(action, {});
   useEffect(() => {
     if (state.saved) toast.success(labels.saved, { id: "nascimento-salvo" });
   }, [state, labels.saved]);
@@ -58,8 +67,12 @@ export function BirthDateForm({
         calendarLabel={labels.calendar}
       />
       <input type="hidden" name="birthDate" value={value} />
+      {next !== undefined && <input type="hidden" name="next" value={next} />}
       <FieldError id="nascimento-erro">{errorText}</FieldError>
-      <Button type="submit" disabled={pending || value === saved}>
+      <Button
+        type="submit"
+        disabled={pending || value === "" || value === saved}
+      >
         {pending ? labels.saving : labels.submit}
       </Button>
     </form>

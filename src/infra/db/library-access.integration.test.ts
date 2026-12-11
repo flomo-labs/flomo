@@ -83,6 +83,36 @@ describe("acesso à biblioteca de outra pessoa", () => {
       expect(await access(tx, a, a)).toEqual([true, true]);
     }));
 
+  it("notas: padrão pela idade, ligado a partir dos 18 anos (#731)", () =>
+    inRollback(async (tx) => {
+      const adultOwner = await person(tx);
+      const minorOwner = await person(tx);
+      const undatedOwner = await person(tx);
+      const adultViewer = await person(tx);
+      const undatedViewer = await person(tx);
+      await settings(tx, adultOwner, { birthDate: anos(30) });
+      await settings(tx, minorOwner, {
+        birthDate: anos(15),
+        libraryOpen: true,
+      });
+      await settings(tx, undatedOwner, { libraryOpen: true });
+      await settings(tx, adultViewer, { birthDate: anos(30) });
+      await settings(tx, undatedViewer, { libraryOpen: true });
+      // Adulto com adulto, sem nenhuma escolha: biblioteca e notas.
+      expect(await access(tx, adultViewer, adultOwner)).toEqual([true, true]);
+      // Menor e sem data seguem sem notas, mesmo com a biblioteca aberta.
+      expect(await access(tx, adultViewer, minorOwner)).toEqual([true, false]);
+      expect(await access(tx, adultViewer, undatedOwner)).toEqual([
+        true,
+        false,
+      ]);
+      // Quem olha sem data não vê notas (reciprocidade pelo padrão).
+      expect(await access(tx, undatedViewer, adultOwner)).toEqual([
+        true,
+        false,
+      ]);
+    }));
+
   it("perfil público de adulto: aberta a quem entrou, notas desligadas", () =>
     inRollback(async (tx) => {
       const owner = await person(tx);

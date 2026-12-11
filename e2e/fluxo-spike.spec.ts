@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { signUpAndSignIn } from "./support/auth";
+import { finishBirthDate } from "./support/profile";
 
 // Fluxo do spike (Plano v2, Fase 1): entrar → buscar → abrir título → marcar
 // episódio → avaliar 3,5★ → 2 comentários → /em-breve. Catálogo vem do TMDB
@@ -16,7 +17,7 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
   await page.goto("/cadastro");
   await page.getByLabel("Nome de usuário").fill(handle);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page).not.toHaveURL(/\/cadastro/);
+  await finishBirthDate(page);
 
   // Busca e página da série.
   await page.goto("/buscar?q=flomo");
