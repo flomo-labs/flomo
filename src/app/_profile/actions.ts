@@ -101,8 +101,10 @@ export async function chooseHandle(
   await markVersionSeenOnSetup();
   // Volta a /cadastro: falta a data de nascimento, ou, se já existe, a página
   // segue para o destino.
+  // `etapa` deixa o endereço diferente do atual: redirecionar para a mesma
+  // URL não atualizava a tela, e o campo ficava vazio sem nada acontecer.
   redirect(
-    `/cadastro?next=${encodeURIComponent(safeNextPath(formData.get("next")))}`,
+    `/cadastro?next=${encodeURIComponent(safeNextPath(formData.get("next")))}&etapa=dados`,
   );
 }
 
