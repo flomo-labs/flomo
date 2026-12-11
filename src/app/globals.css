@@ -25,6 +25,8 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
   --color-success-foreground: var(--success-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -251,6 +253,9 @@
   --success: oklch(0.52 0.14 150);
   --success-foreground: oklch(0.985 0 0);
   --success-text: oklch(0.45 0.14 150);
+  /* Cores só de preenchimento (barras de andamento); não servem de texto. */
+  --info: oklch(0.55 0.17 250);
+  --warning: oklch(0.7 0.17 55);
   --destructive: oklch(0.55 0.24 27);
   --border: oklch(0 0 0 / 8%);
   --field-border: oklch(0 0 0 / 45%);
@@ -295,6 +300,8 @@
   --success: oklch(0.52 0.14 150);
   --success-foreground: oklch(0.985 0 0);
   --success-text: oklch(0.78 0.2 150);
+  --info: oklch(0.65 0.16 250);
+  --warning: oklch(0.75 0.16 60);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 8%);
   --field-border: oklch(1 0 0 / 40%);

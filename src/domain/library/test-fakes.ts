@@ -101,6 +101,7 @@ export function createFakeLibrary(catalog: {
                   ).length,
                 }
               : null,
+          seriesEnded: false,
         });
       }
       return options?.limit ? items.slice(0, options.limit) : items;

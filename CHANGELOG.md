@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Biblioteca: a barra de andamento das séries agora tem uma cor por situação (assistindo em rosa, em dia em verde, concluída em azul, pausada em laranja, abandonada em vermelho).
 - Deixar de seguir alguém agora pede confirmação (no botão "Seguindo" e no menu das listas), para evitar toques por engano. Cancelar um pedido "Solicitado" continua direto.
 - Foto de perfil também nas buscas recentes de pessoas (#753).
 - Foto de perfil: a foto do Google (ou a que você enviar) aparece no seu perfil, no menu da conta, nas listas de seguidores e de bloqueados, nos comentários, na atividade dos amigos e nos amigos do título. Em Configurações > Perfil dá para escolher uma foto, enquadrá-la (arrastar e ampliar), trocá-la e removê-la; sem foto, aparecem as iniciais. A foto fica pequena (256 px) e sem dados de localização (#340, #744, #745).

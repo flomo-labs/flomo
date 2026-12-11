@@ -19,6 +19,10 @@ const stroke = (d: string, width = 32): ReactNode => (
 );
 
 const GLYPHS = {
+  filterOutline: {
+    outline: stroke("M32 144h448M128 256h256M192 368h128"),
+    filled: stroke("M32 144h448M128 256h256M192 368h128"),
+  },
   search: {
     outline: (
       <>
