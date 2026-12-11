@@ -463,6 +463,20 @@
       "when": 1796920791516,
       "tag": "0065_links_redes_sociais",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796946114363,
+      "tag": "0066_reciprocidade_biblioteca",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796950202280,
+      "tag": "0067_progresso_biblioteca_de_outra_pessoa",
+      "breakpoints": true
     }
   ]
 }

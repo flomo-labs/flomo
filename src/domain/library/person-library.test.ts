@@ -14,6 +14,8 @@ const item = (n: number, halfStars: number | null): PersonLibraryItem => ({
   status: "watched",
   title: `Filme ${n}`,
   posterPath: null,
+  progressPercent: null,
+  seriesEnded: false,
   halfStars,
 });
 

@@ -5,8 +5,9 @@ import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
 import type { LibraryStatus } from "./values";
 
-// Biblioteca de outra pessoa (#119, épica #758). Só título e situação: sem
-// progresso, datas nem episódios vistos. A nota só vem quando a pessoa
+// Biblioteca de outra pessoa (#119, épica #758). Título, situação e, nas
+// séries, só a porcentagem de andamento (#761): nunca a contagem de episódios,
+// datas nem quais episódios foram vistos. A nota só vem quando a pessoa
 // deixou as notas visíveis, e só existe nota de filme (série tem nota por
 // episódio, que não sai daqui). Ocultos nunca saem.
 export type PersonLibraryItem = {
@@ -17,6 +18,10 @@ export type PersonLibraryItem = {
   posterPath: string | null;
   // Meias estrelas (1 a 10); nulo sem nota ou com as notas fechadas.
   halfStars: number | null;
+  // 0 a 100, só em série (episódios regulares já lançados que a pessoa viu).
+  progressPercent: number | null;
+  // Série terminada ou cancelada (decide a cor da barra); falso em filme.
+  seriesEnded: boolean;
 };
 
 // Posição da última linha recebida, para a página seguinte. Datas em texto,
@@ -31,7 +36,7 @@ export type PersonLibraryAccess = { canView: boolean; showRatings: boolean };
 
 export interface PersonLibraryRepository {
   // O que quem está logado pode ver da biblioteca de `ownerId`
-  // (`app.library_access`, migration 0063).
+  // (`app.library_access`, migrations 0063 e 0066).
   getAccess(ownerId: string): Promise<PersonLibraryAccess>;
 
   // Uma página da biblioteca (`app.library_of`, migration 0064); vazia
