@@ -8,11 +8,11 @@ Referência de tokens, componentes e padrões de tela do Flomo. Fonte dos tokens
 
 ## Onde está cada coisa
 
-| Arquivo                                                                     | Conteúdo                                                                                                                                  |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/design-system.md` (este)                                              | princípios, fundamentos (temas, marca, cor, tipografia, forma, movimento, ícones, estados, voz do texto), decisões em aberto e convenções |
-| [`docs/design-system/componentes.md`](design-system/componentes.md)         | primitivos (`ui/`) e componentes compartilhados, um por seção                                                                             |
-| [`docs/design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md) | padrões de tela, feedback de ação e carregamento                                                                                          |
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/design-system.md` (este) | princípios, fundamentos (temas, marca, cor, tipografia, forma, movimento, ícones, estados, voz do texto), decisões em aberto e convenções |
+| [`docs/design-system/componentes.md`](design-system/componentes.md) | primitivos (`ui/`) e componentes compartilhados, um por seção |
+| [`docs/design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md) | padrões de tela, feedback de ação e carregamento |
 
 ## Como ler o estado de cada regra
 
@@ -49,7 +49,6 @@ Estado: **Padrão** como direção; a aplicação nos tokens e componentes está
 ## 2. Fundamentos
 
 ### Temas
-
 Estado: **Padrão** (#462, entrega também a #202).
 
 - **Dois temas desde a base:** claro e escuro. A classe `dark` em `<html>` liga o escuro; o claro é o `:root`. Estilo shadcn `base-nova`.
@@ -69,34 +68,32 @@ Estado: **Padrão** (#462, entrega também a #202).
 - **Imagem de preview ao compartilhar** (#241): `public/og-flomo.png`, 1200x630 (abaixo de 8 MB), fundo `#0A0A0A` liso, símbolo do ícone escuro (play + barra, degradê framboesa) e "Flomo" em Archivo Expanded ExtraBold branco, centrados, sem slogan; imagem única (previews não seguem o tema). Provisória como o ícone: trocar o arquivo basta. Declarada em `openGraph`/`twitter` por `sharePreview` (`src/lib/share-preview.ts`), com `metadataBase` (`NEXT_PUBLIC_SITE_URL`; em preview da Vercel, o endereço do deploy) para a URL sair absoluta. Todas as páginas herdam a imagem da marca (`twitter:card` `summary_large_image`); a página do título usa o próprio pôster (TMDB `w780`, `twitter:card` `summary`) e, sem pôster, volta à marca. O Next não mescla `openGraph` campo a campo: página que define o seu deve chamar `sharePreview` de novo. Cache dos apps: para forçar a atualização, usar o Depurador de Compartilhamento do Facebook ("Scrape Again"); Instagram e WhatsApp seguem o mesmo cache e podem demorar a trocar.
 
 ### Cor (tokens semânticos; usar `bg-*`, `text-*`, `border-*`)
-
 Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `secondary`, `accent`, `primary`) continuam, como apelidos dos tokens por papel; telas novas preferem o nome do papel.
 
-| Token                                             | Escuro                           | Claro                     | Uso                                                                                                                         |
-| ------------------------------------------------- | -------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `background`                                      | `oklch(0.125 0.003 20)`          | `oklch(0.965 0.004 20)`   | fundo da página                                                                                                             |
-| `surface` (`card`, `popover`)                     | `oklch(0.19 0.004 20)`           | `oklch(1 0 0)`            | cartões, menus, diálogos                                                                                                    |
-| `surface-raised` (`muted`, `secondary`, `accent`) | `oklch(0.28 0.004 20)`           | `oklch(0.925 0.004 20)`   | trilhas, esqueletos, item selecionado, hover de item de menu                                                                |
-| `foreground`                                      | `oklch(0.985 0 0)`               | `oklch(0.18 0.004 20)`    | texto                                                                                                                       |
-| `muted-foreground`                                | `oklch(0.708 0 0)`               | `oklch(0.48 0 0)`         | texto de apoio                                                                                                              |
-| `primary`                                         | `oklch(0.56 0.22 5)`             | igual                     | **preenchimento** de marca: botão principal, barra de progresso, segmento ativo, aviso (texto `primary-foreground`, branco) |
-| `accent-text`                                     | `oklch(0.72 0.19 4)`             | `oklch(0.48 0.2 5)`       | marca **como texto ou ícone**: item ativo, "ver mais", link, estrela da nota                                                |
-| `success` / `success-foreground`                  | `oklch(0.52 0.14 150)` / `0.985` | igual                     | só preenchimento do aviso de "salvo" (`Toaster`)                                                                            |
-| `success-text`                                    | `oklch(0.78 0.2 150)`            | `oklch(0.45 0.14 150)`    | "Visto", concluído, variação positiva                                                                                       |
-| `destructive`                                     | `oklch(0.704 0.191 22.216)`      | `oklch(0.55 0.24 27)`     | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto)                                                                 |
-| `border`                                          | branco 8%                        | preto 8%                  | linhas finas (divisor de lista, barra)                                                                                      |
-| `field-border`                                    | branco 40%                       | preto 45%                 | borda de campo e de controle (3:1)                                                                                          |
-| `field`                                           | branco 5%                        | `oklch(1 0 0)`            | preenchimento de campo, checkbox, rádio, aba ativa                                                                          |
-| `input`                                           | branco 15%                       | preto 6%                  | só fundo de estado desativado (`disabled:bg-input`)                                                                         |
-| `ring`                                            | `oklch(0.556 0 0)`               | `oklch(0.55 0 0)`         | foco (anel 3px a 50%)                                                                                                       |
-| `rank-from` / `rank-to`                           | `accent-text` / `primary`        | `primary` / `accent-text` | degradê do número do ranking                                                                                                |
-| `shadow-card`                                     | nenhuma                          | linha de contorno fina    | elevação real (menu "···" da landing; barra flutuante e folhas, nas próximas fases)                                         |
-| `tmdb`                                            | `#01b4e4`                        | igual                     | só o nome do TMDB na atribuição                                                                                             |
+| Token | Escuro | Claro | Uso |
+|---|---|---|---|
+| `background` | `oklch(0.125 0.003 20)` | `oklch(0.965 0.004 20)` | fundo da página |
+| `surface` (`card`, `popover`) | `oklch(0.19 0.004 20)` | `oklch(1 0 0)` | cartões, menus, diálogos |
+| `surface-raised` (`muted`, `secondary`, `accent`) | `oklch(0.28 0.004 20)` | `oklch(0.925 0.004 20)` | trilhas, esqueletos, item selecionado, hover de item de menu |
+| `foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.004 20)` | texto |
+| `muted-foreground` | `oklch(0.708 0 0)` | `oklch(0.48 0 0)` | texto de apoio |
+| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, segmento ativo, aviso (texto `primary-foreground`, branco) |
+| `accent-text` | `oklch(0.72 0.19 4)` | `oklch(0.48 0.2 5)` | marca **como texto ou ícone**: item ativo, "ver mais", link, estrela da nota |
+| `success` / `success-foreground` | `oklch(0.52 0.14 150)` / `0.985` | igual | só preenchimento do aviso de "salvo" (`Toaster`) |
+| `success-text` | `oklch(0.78 0.2 150)` | `oklch(0.45 0.14 150)` | "Visto", concluído, variação positiva |
+| `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.55 0.24 27)` | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto) |
+| `border` | branco 8% | preto 8% | linhas finas (divisor de lista, barra) |
+| `field-border` | branco 40% | preto 45% | borda de campo e de controle (3:1) |
+| `field` | branco 5% | `oklch(1 0 0)` | preenchimento de campo, checkbox, rádio, aba ativa |
+| `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
+| `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
+| `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |
+| `shadow-card` | nenhuma | linha de contorno fina | elevação real (menu "···" da landing; barra flutuante e folhas, nas próximas fases) |
+| `tmdb` | `#01b4e4` | igual | só o nome do TMDB na atribuição |
 
 Os `sidebar-*` e `chart-*` do shadcn saíram (nenhum código os usava além de `sidebar-primary`, que virou `accent-text`).
 
 Padrões de uso de cor:
-
 - **`primary` nunca é cor de texto** (contraste insuficiente); texto e ícone de marca usam `accent-text`.
 - Item ativo = marca translúcida (`bg-accent-text/12 text-accent-text`), nunca o roxo do Esboço.
 - Etiqueta de episódio (`T2:E4`) = `bg-accent-text/12 text-accent-text`, pílula.
@@ -107,44 +104,40 @@ Padrões de uso de cor:
 - **Nome "Flomo" (decisão de 2026-12-07, #556; aplicada na #556 pelo componente `Logo`, `src/components/logo.tsx`: cabeçalho e landing):** escrito com F maiúsculo em **Archivo Expanded ExtraBold** (peso 800, largura 125%), espaçamento padrão da fonte, sem ajuste entre letras. Só para o nome da marca (cabeçalho, landing, rodapé, preview); o texto do app segue em Inter. Descartadas: Nunito (infantil), Outfit (o "o" redondo demais), Bricolage Grotesque (comum em arte de IA) e o nome todo em minúsculas. Cuidado em tamanhos pequenos (16 a 22 px): conferir que f e l não parecem uma letra só.
 
 ### Tipografia (papéis)
-
 Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`--font-mono`). O nome da marca usa **Archivo Expanded ExtraBold** (ver "Marca").
 
-| Papel                                | Estado                                          | Uso                                                                                        |
-| ------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `page-title`                         | Padrão (24px celular / 30px desktop, 700)       | **único** título de página (`h1`); todas as telas usam `text-page-title`, via `PageHeader` |
-| `section-title` / `section-title-lg` | Padrão (20px 600 / 24px 700)                    | título de seção; `lg` em telas só de listas, como o Descobrir                              |
-| corpo (`text-sm`, 14px)              | Padrão                                          | padrão da interface; `text-base` só em campos (evita zoom no iOS; `md:text-sm`)            |
-| `text-xs` (12px)                     | Padrão                                          | etiquetas e metadados                                                                      |
-| título de cartão                     | Padrão                                          | `text-sm font-medium leading-tight line-clamp-2`                                           |
-| `card-title` (`text-card-title`)     | Padrão (15px, 500)                              | título de cartão de pôster e linha                                                         |
-| `display` (`text-display`)           | Padrão (40px, 700, tracking -0,03em, tabulares) | números de destaque (estatísticas); ainda sem tela que o use                               |
-| `body-lg` (`text-body-lg`)           | Padrão (16px, entrelinha 1,6)                   | texto de leitura um passo acima do corpo                                                   |
-| `caption` (`text-caption`)           | Padrão (12px)                                   | metadados, ajuda e botão `sm`                                                              |
-| `label-caps` (`text-label-caps`)     | Padrão (11px, 600, caixa alta, tracking 0,1em)  | rótulos de métrica e de seção (ex.: títulos das sugestões da busca)                        |
-| `nav-label` (`text-nav-label`)       | Padrão (10px)                                   | só o rótulo da navegação flutuante (cabe em 320px)                                         |
+| Papel | Estado | Uso |
+|---|---|---|
+| `page-title` | Padrão (24px celular / 30px desktop, 700) | **único** título de página (`h1`); todas as telas usam `text-page-title`, via `PageHeader` |
+| `section-title` / `section-title-lg` | Padrão (20px 600 / 24px 700) | título de seção; `lg` em telas só de listas, como o Descobrir |
+| corpo (`text-sm`, 14px) | Padrão | padrão da interface; `text-base` só em campos (evita zoom no iOS; `md:text-sm`) |
+| `text-xs` (12px) | Padrão | etiquetas e metadados |
+| título de cartão | Padrão | `text-sm font-medium leading-tight line-clamp-2` |
+| `card-title` (`text-card-title`) | Padrão (15px, 500) | título de cartão de pôster e linha |
+| `display` (`text-display`) | Padrão (40px, 700, tracking -0,03em, tabulares) | números de destaque (estatísticas); ainda sem tela que o use |
+| `body-lg` (`text-body-lg`) | Padrão (16px, entrelinha 1,6) | texto de leitura um passo acima do corpo |
+| `caption` (`text-caption`) | Padrão (12px) | metadados, ajuda e botão `sm` |
+| `label-caps` (`text-label-caps`) | Padrão (11px, 600, caixa alta, tracking 0,1em) | rótulos de métrica e de seção (ex.: títulos das sugestões da busca) |
+| `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da navegação flutuante (cabe em 320px) |
 
 Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: componente `Logo` (`font-brand font-extrabold font-stretch-expanded`, `text-lg`; a landing sobe para `md:text-xl`), com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da navegação flutuante: `text-nav-label`. Landing: a frase de chamada (`h1`) também usa `font-brand font-extrabold font-stretch-expanded` (`md:max-w-[44rem]`); "Entrar" e "···" do topo são `Button variant="outline"` redondos (o "···" com `size="icon"`); os dois botões grandes forçam `h-13!` (52 px; sem o `!` o `h-control` do Button vencia no desktop). `TextLink` tem `tone="neutral"` (cor secundária, sublinhado fino) usado nos termos do rodapé da landing.
 
 ### Espaçamento
-
 Escala Tailwind (4px). Mais usados: `gap-2` (8), `gap-3` (12), `gap-1`, `gap-4`, `gap-6` (entre blocos da página); entre seções de listas do Descobrir, `gap-10` (celular) / `gap-12` (`md+`). Grades de pôster: `gap-3`. Sem espaçamentos arbitrários.
 
 ### Raios
-
 Base `--radius: 0.875rem` (14px). Escala shadcn: `sm` 0.6×, `md` 0.8×, `lg` 1×, `xl` 1.4×, `2xl` 1.8×, `4xl` 2.6×.
 Tokens do app: `rounded-poster` (12px, pôsteres), `rounded-field` (12px, campos), `rounded-card` (20px, cartões, linhas, diálogos e painéis flutuantes: menu, popover, lista do seletor) e `rounded-sheet` (28px, folha de baixo, só em cima). Campos `rounded-field`, exceto os de **busca** (cabeçalho e `SearchForm` do celular), que são `rounded-full`; botões `rounded-full` (padrão do `Button`); **filtros, abas e etiquetas `rounded-full`**. A escala `sm`/`md` do shadcn segue para itens dentro de painéis (item de menu, aba). **Raios concêntricos:** o raio de um elemento dentro de outro = raio externo − espaço entre eles (ex.: chuvisco da `EmptyTv`: borda 8, traço 3, folga 2,5 → tela 4).
 
 `rounded-[...]` solto só para `inherit` e o raio concêntrico (checkbox 4px, seta da dica 2px), conferido pelo teste de tokens.
 
 ### Profundidade
-
 Cartões não têm borda e vêm do componente `Card` (`ui/card.tsx`, variantes em `docs/design-system/componentes.md`): a separação vem da cor da superfície (`bg-surface`) e, no tema claro, de `shadow-card`. Borda fica para campo, botão `outline`, divisor fino de lista e a lista flutuante da busca. Elevação em três níveis: **0** padrão (sem sombra); **1** `shadow-elevation-1` (menu, popover, lista do seletor, aba ativa, botões flutuantes); **2** `shadow-elevation-2` (avisos e menu "···" da landing). Os valores mudam por tema (`--elevation-1/2` em `:root` e `.dark`); `shadow-sm/md/lg` e `shadow-[...]` são barrados pelo teste de tokens. Painéis flutuantes mantêm `ring-1 ring-foreground/10`. Overlay de diálogo: `bg-black/20` + `backdrop-blur-xs`. Listas de linhas (configurações, ajustes) usam `ListGroup`/`ListRow` (`ui/`): um cartão com divisor fino `divide-border` entre linhas, sem cartão dentro de cartão.
 
 Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-nav` 40 (navegação flutuante e botão "voltar ao topo"), `z-overlay` 50 (diálogos, menus, popovers, dica) e `z-toast` 60 (avisos e a barra de progresso do topo). `z-10`/`z-20` dentro de um bloco `relative` (empilhar só ali) continuam livres.
 
-### Layout
 
+### Layout
 - `page-container`: coluna centrada, máx. `--container-page` (**75rem**), margem lateral 16px (celular) e 32px (≥768px). Textos longos: `max-w-reading` (**48rem**).
 - Breakpoints: `sm` 640, `md` 768 (corte celular/desktop do shell).
 - Cabeçalho: `h-16`, borda inferior. Navegação do celular: **pílula flutuante** (`FloatingNav`, versão B; #547), só logado, margem lateral `0.75rem` ou a folga lateral do aparelho (máx. `max-w-md`) a `0.75rem` do fim + `safe-area-inset-bottom`, `rounded-full`, borda `border`, `shadow-elevation-1`, `z-nav`, fundo translúcido sem desfoque (`bg-nav-surface`: `oklch(0.22 0.004 20 / 90%)` no escuro, `oklch(1 0 0 / 90%)` no claro; opaco com "reduzir transparência"; #569: 90% reduz o que vaza do pôster, texto passa de 4,5:1 com branco ou preto puro por trás, medido em `globals-contrast.test.ts`). Quatro itens (Seguintes, Descobrir, Biblioteca, Perfil) de `h-12`: ícone e rótulo `text-nav-label` (cabe em 320px); o ativo traz ícone preenchido, `bg-nav-active` (um indicador único que desliza entre as abas por `transform`, `duration-slow` + `ease-standard`, #570) (token: véu preto 10% no claro, para aparecer também sobre pôster escuro; `surface-raised` no escuro) e `text-accent-text`; o campo de busca do cabeçalho usa o mesmo `bg-nav-active`. O `body` reserva `5rem` + a folga (`[data-bottom-nav]`) e o botão "voltar ao topo" fica acima da pílula. **Desktop (`md+`, #548):** a mesma pílula (`HeaderNav`) centralizada no cabeçalho, com Seguintes, Descobrir (bússola) e Biblioteca; rótulos visíveis só de `lg` em diante; o Perfil fica no menu da foto. **Botão da foto (#627):** vira item de pílula (`h-control-lg`, `rounded-full`): nome de usuário (`text-sm`, até 10 caracteres e depois reticências, sem o "@"; à esquerda) + foto à direita (concêntrica ao trilho) de `lg` em diante, só a foto abaixo disso e no celular; continua abrindo o menu; na página do próprio perfil ganha `bg-nav-active text-accent-text` (igual às abas) e "Meu perfil" no menu também. A busca do cabeçalho passa a `lg:w-52` para dar espaço. O cabeçalho é **flutuante e fixo no topo** (`sticky top-2`, `z-nav`, sem borda inferior; no celular são duas pílulas, logo com a tag "beta" e foto/Entrar, e no desktop três): logo com a tag "beta", pílula de navegação (só desktop) e grupo busca + foto são pílulas soltas, todas com `bg-nav-surface`, `border`, `shadow-elevation-1` e `md:backdrop-blur-md` (vidro só no desktop; no celular fica sem desfoque, por desempenho; opaco com "reduzir transparência"), 50px de altura; a busca (`h-control-lg`, fundo `surface-raised`, sem borda) e a foto (`size-control-lg`) preenchem o trilho da pílula da direita, com raio concêntrico; o espaço entre elas deixa o conteúdo aparecer. **Lupa no celular (#601):** na pílula da direita, antes da foto/Entrar, em todas as telas (logado ou não): círculo `size-control-lg` (40px, concêntrico com a pílula de 50px), ícone `search` `size-5`, `text-muted-foreground`, só abaixo de `md`; abre a busca em tela cheia (`MobileSearchTrigger`, `SearchCombobox` com `mobileScreen`), com o campo já focado. Atrás das pílulas há uma faixa de desfoque progressivo (`nav-blur-fade`, `h-14.5`: do topo da tela até o fim da barra; `md:backdrop-blur-sm` (sem desfoque no celular, só o degradê) com máscara em degradê de vários passos e `from-background/80`, para o conteúdo não aparecer nos vãos entre as pílulas): discreta, forte no topo e some a partir da metade da barra, sem linha onde o degradê muda. Por cima de todo o desfoque passa um degradê contínuo `from-black/30` até transparente, na mesma altura e sem máscara, que escurece de leve e disfarça a borda do desfoque. Cabeçalhos fixos dentro das telas (temporada aberta) começam em `top-16`, abaixo dele, com fundo opaco `bg-surface`, `border` e `shadow-elevation-2` para se destacarem do conteúdo que rola atrás.
@@ -158,12 +151,10 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 **Vidro no celular (#549, em teste):** interruptor por aparelho em Configurações > Aparência ("Vidro na navegação (teste)", `localStorage` `flomo-nav-glass`, desligado por padrão; script no head marca `<html data-nav-glass>`). Ligado, as pílulas com a classe `nav-glass` (barra de baixo e as do cabeçalho) ganham `backdrop-filter: blur(14px)` abaixo de `md`, só com suporte do navegador e sem "reduzir transparência"; sem isso vale o fundo translúcido de `--nav-surface` (fundo de reserva, contraste inalterado). Toda pílula nova de navegação leva `nav-glass`. **Decisão (2026-12-07):** adotada como opção, não como padrão. No iPhone do dono, com o vidro ligado, a rolagem e a abertura de telas não pareceram mais lentas; não houve medição em Android de entrada. O interruptor fica, desligado por padrão (o celular segue sem desfoque); se algum usuário reclamar de lentidão, rever e, se preciso, remover o interruptor. A regra de "reduzir transparência" usa consulta positiva (`@media (prefers-reduced-transparency: reduce)` desliga o vidro): a forma `not (...)` nunca liga no Safari.
 
 ### Movimento
-
 - Movimento: respeitar `prefers-reduced-motion` (onda dos pôsteres da landing e chuvisco da TV vazia param). Regra global em `globals.css`: com "reduzir movimento", toda animação e transição (diálogos, menus, dicas, hover) vira instantânea; não precisa de `motion-safe:` em componente novo.
 - **Durações:** `duration-fast` 120ms (hover, menus e diálogos), `duration-base` 200ms (padrão: transições de estado) e `duration-slow` 350ms (indicador deslizante). Curvas: `ease-standard` `cubic-bezier(.2,.8,.2,1)` (resposta rápida, estilo iOS) e `--ease-spring` (mola leve) **só em toque e confirmação**, como o check de "marcar como visto" (`animate-confirm`). Animações decorativas infinitas (onda dos pôsteres, chuvisco, barra de progresso) mantêm ritmo próprio. O teste de tokens barra `duration-<número>`.
 
 ### Ícones
-
 - **Padrão:** Ionicons v8 copiados como dados no componente `Icon` (`src/components/icon.tsx`); tamanho por `size-*`. Não importar outra biblioteca de ícones em tela (o `Spinner` é um SVG próprio porque o Ionicons não tem um arco de carregamento).
 - **Traço regular** (contorno) como estilo-base; a versão preenchida (`filled`) é só para o item ativo (navegação) e estados marcados (check de visto, coração curtido).
 - **Logos de redes sociais** (`SocialIcon`, Simple Icons, `currentColor`): alinhamento óptico por rede em `OPTICAL` (`social-icon.tsx`). Cada logo é envolvido por um círculo mínimo de apoio (nunca desenhado; centro e raio medidos no desenho), o viewBox é um quadrado centrado nele, então todos os círculos ficam iguais e centralizados; `adj` é o ajuste fino por forma (X, Bluesky, YouTube e Letterboxd, de traço fino ou largos, ampliados; Facebook, maciço, reduzido). Rede nova: medir o círculo e ajustar `adj` olhando a fileira inteira (#793).
@@ -173,24 +164,21 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 10 reações (chocado, emocionado, entretido, assustado, entediado, empolgado, confuso, tenso, triste, com raiva), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
 
 ### Estados dos componentes
-
 Todo componente interativo cobre os estados abaixo, no escuro e no claro:
 
-| Estado      | Regra                                                                                                                                                                                                                                                                                                                |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Normal      | o desenho de referência da seção do componente                                                                                                                                                                                                                                                                       |
-| Hover       | só em ponteiro (`hover:`); cursor de mão global; na transição, passo fixo da escala de opacidade                                                                                                                                                                                                                     |
-| Foco        | anel visível (`ring`) em todo elemento focável; nunca removido sem substituto                                                                                                                                                                                                                                        |
-| Pressionado | resposta curta de movimento (ver "Movimento"); no toque não depende de hover                                                                                                                                                                                                                                         |
-| Desativado  | `disabled` ou `aria-disabled="true"`; sem cursor de mão; quando a razão não é óbvia, explicar (tooltip ou texto de apoio)                                                                                                                                                                                            |
-| Erro        | `aria-invalid` no campo e mensagem `role="alert"` `text-sm text-destructive` perto do campo; mensagem de bloco no próprio bloco                                                                                                                                                                                      |
-| Carregando  | esqueleto do bloco dentro de `LoadingRegion`, ou botão com texto curto ("Salvando...") e o mesmo tamanho; ver "Carregamento" em `padroes-de-tela.md`                                                                                                                                                                 |
-| Vazio       | `EmptyState` **preenchido**, sem borda tracejada (decisão de 2026-12-07, #557; aplicado na #613), com texto que diz o que fazer. Ação principal em `action` (`Button` padrão) e ação secundária em `secondaryAction` (`Button variant="secondary"`, nunca `outline`): mesma altura e forma, lado a lado quando cabem |
+| Estado | Regra |
+|---|---|
+| Normal | o desenho de referência da seção do componente |
+| Hover | só em ponteiro (`hover:`); cursor de mão global; na transição, passo fixo da escala de opacidade |
+| Foco | anel visível (`ring`) em todo elemento focável; nunca removido sem substituto |
+| Pressionado | resposta curta de movimento (ver "Movimento"); no toque não depende de hover |
+| Desativado | `disabled` ou `aria-disabled="true"`; sem cursor de mão; quando a razão não é óbvia, explicar (tooltip ou texto de apoio) |
+| Erro | `aria-invalid` no campo e mensagem `role="alert"` `text-sm text-destructive` perto do campo; mensagem de bloco no próprio bloco |
+| Carregando | esqueleto do bloco dentro de `LoadingRegion`, ou botão com texto curto ("Salvando...") e o mesmo tamanho; ver "Carregamento" em `padroes-de-tela.md` |
+| Vazio | `EmptyState` **preenchido**, sem borda tracejada (decisão de 2026-12-07, #557; aplicado na #613), com texto que diz o que fazer. Ação principal em `action` (`Button` padrão) e ação secundária em `secondaryAction` (`Button variant="secondary"`, nunca `outline`): mesma altura e forma, lado a lado quando cabem |
 
 ### Voz do texto
-
 Estado: **Padrão** (já praticado; vale para texto novo).
-
 - Português do Brasil, tratamento **"você"**, frases curtas e diretas.
 - Rótulo de ação em verbo no infinitivo ("Salvar", "Vincular Google", "Marcar").
 - Filtro de tipo na ordem Tudo, Séries, Filmes ("Tudo", não "Todos" nem "Ambos").
@@ -201,23 +189,21 @@ Estado: **Padrão** (já praticado; vale para texto novo).
 - Produto, UI, docs e commits dizem só "Flomo" (ADR-002).
 
 ### Acessibilidade
-
 Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem texto, alvos de 44px no toque, `prefers-reduced-motion` respeitado e contraste conferido nos dois temas (ver "Temas").
 
 ## 3. Decisões em aberto
 
-| Tema                                        | Situação                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Acento                                      | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
-| Tema claro                                  | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462                                                                                                                                                                                                                  |
-| Estado vazio                                | **decidido (2026-12-07, #557): preenchido**; aplicação na #613                                                                                                                                                                                                                                                                             |
-| Fonte e nome do logo                        | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`)                                                                                                                                                                                                                                          |
-| Reação com emoji no episódio                | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561)                                                                                                                                                                                  |
-| Barra de navegação de vidro                 | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas                                                                                                                                                                                                                                    |
-| Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários                                                                                                                                                                                                                                                                                                           |
+| Tema | Situação |
+|---|---|
+| Acento | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
+| Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462 |
+| Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
+| Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`) |
+| Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
+| Barra de navegação de vidro | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas |
+| Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários |
 
 ## 4. Convenções
-
 - Reutilizar antes de criar (AGENTS.md, "UI componentization"): shadcn, depois `src/components/`. Um componente por arquivo, agrupado por domínio.
 - Só vira componente o que aparece em 2+ telas.
 - Cursor de mão é global (`globals.css`): botões, abas, itens de menu/opção, checkbox/radio/switch e `summary`, exceto desabilitados (`disabled`, `aria-disabled="true"`, `data-disabled`), que ficam com o cursor padrão. Itens de `dropdown-menu`/`select` e `checkbox`/`radio` trazem `cursor-pointer` no próprio componente; não repetir `cursor-pointer` nas telas.
