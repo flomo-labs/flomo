@@ -63,7 +63,7 @@ async function ChooseHandle({
       getTranslations("ProfileEdit"),
     ]);
     return (
-      <>
+      <div className="flex flex-col gap-6">
         <PageHeader
           title={t("onboardingTitle")}
           description={
@@ -75,6 +75,8 @@ async function ChooseHandle({
           today={today()}
           action={completeSetup}
           next={next}
+          showLabel
+          hint={t("onboardingHint")}
           before={
             <DisplayNameField
               defaultValue={profile.displayName ?? ""}
@@ -92,7 +94,7 @@ async function ChooseHandle({
             errorInvalid: t("errorInvalid"),
           }}
         />
-      </>
+      </div>
     );
   }
   return (

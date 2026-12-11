@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/date-field";
+import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
 import { MIN_BIRTH_DATE } from "@/contracts/activity-privacy";
 import { saveBirthDateAction, type BirthDateFormState } from "./actions";
@@ -27,6 +28,8 @@ export function BirthDateForm({
   action = saveBirthDateAction,
   next,
   before,
+  showLabel,
+  hint,
 }: {
   defaultValue: string | null;
   today: string;
@@ -40,6 +43,9 @@ export function BirthDateForm({
   next?: string;
   // Campos que vêm antes da data (primeiro acesso: nome de exibição).
   before?: ReactNode;
+  // Rótulo visível acima do campo e ajuda abaixo (primeiro acesso).
+  showLabel?: boolean;
+  hint?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   useEffect(() => {
@@ -60,16 +66,20 @@ export function BirthDateForm({
         : undefined;
 
   return (
-    <form action={formAction} className="flex w-full flex-col gap-3">
+    <form action={formAction} className="flex w-full flex-col gap-5">
       {before}
-      <DateField
-        value={value}
-        onChange={setValue}
-        min={MIN_BIRTH_DATE}
-        max={today}
-        aria-label={labels.label}
-        calendarLabel={labels.calendar}
-      />
+      <div className="flex flex-col gap-2">
+        {showLabel ? <Label>{labels.label}</Label> : null}
+        <DateField
+          value={value}
+          onChange={setValue}
+          min={MIN_BIRTH_DATE}
+          max={today}
+          aria-label={labels.label}
+          calendarLabel={labels.calendar}
+        />
+        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      </div>
       <input type="hidden" name="birthDate" value={value} />
       {next !== undefined && <input type="hidden" name="next" value={next} />}
       <FieldError id="nascimento-erro">{errorText}</FieldError>
