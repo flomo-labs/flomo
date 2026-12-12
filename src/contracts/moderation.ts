@@ -23,3 +23,29 @@ export const grantPermissionInputSchema = z.object({
 });
 
 export type GrantPermissionInput = z.infer<typeof grantPermissionInputSchema>;
+
+// Ações do moderador sobre uma denúncia (#797). `hide`, `remove` e
+// `mark_spoiler` valem para comentário; `dismiss` vale para qualquer alvo e
+// encerra a denúncia sem mexer no conteúdo. Perfil só aceita `dismiss` por
+// enquanto (suspender e banir ficam na #801).
+export const MODERATION_ACTIONS = [
+  "hide",
+  "remove",
+  "mark_spoiler",
+  "dismiss",
+] as const;
+
+export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
+
+export const moderationActionSchema = z.enum(MODERATION_ACTIONS);
+
+export const MODERATION_REASON_MAX_LENGTH = 500;
+
+export const moderateReportInputSchema = z.object({
+  reportId: z.uuid(),
+  action: moderationActionSchema,
+  // Todo ato de moderação tem motivo; só espaços não vale.
+  reason: z.string().trim().min(1).max(MODERATION_REASON_MAX_LENGTH),
+});
+
+export type ModerateReportInput = z.infer<typeof moderateReportInputSchema>;

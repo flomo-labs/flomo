@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole } from "drizzle-orm/supabase";
+import { MODERATION_ACTIONS } from "@/contracts/moderation";
 import {
   REPORT_DETAILS_MAX_LENGTH,
   REPORT_REASONS,
@@ -109,5 +110,51 @@ export const reportLimits = pgTable(
   (t) => [
     check("report_limits_window_positive", sql`${t.windowSeconds} > 0`),
     check("report_limits_max_positive", sql`${t.maxCount} > 0`),
+  ],
+).enableRLS();
+
+// Ações do moderador (#797, parte da moderação #89): quem agiu, com qual cargo
+// e permissão, o quê, sobre qual alvo e por quê. Só `app.moderation_act`
+// grava; quem tem a permissão `reports` lê. Sem chave estrangeira: é registro
+// de moderação e sobrevive à exclusão do conteúdo e das contas (ADR-003,
+// seção 9). `target_user_id` guarda a pessoa moderada, base do aviso e da
+// contestação (#799).
+export const moderationActions = pgTable(
+  "moderation_actions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reportId: uuid("report_id").notNull(),
+    actorId: uuid("actor_id").notNull(),
+    actorRole: text("actor_role").notNull(),
+    permission: text("permission").notNull(),
+    action: text("action").notNull(),
+    targetType: text("target_type").notNull(),
+    targetId: uuid("target_id").notNull(),
+    targetUserId: uuid("target_user_id").notNull(),
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "moderation_actions_action",
+      sql`${t.action} in (${list(MODERATION_ACTIONS)})`,
+    ),
+    check(
+      "moderation_actions_actor_role",
+      sql`${t.actorRole} in ('admin', 'moderator')`,
+    ),
+    check(
+      "moderation_actions_reason",
+      sql`char_length(${t.reason}) between 1 and 500 and ${t.reason} ~ '[^[:space:]]'`,
+    ),
+    index("moderation_actions_report_idx").on(t.reportId),
+    index("moderation_actions_target_user_idx").on(t.targetUserId, t.createdAt),
+    pgPolicy("moderation_actions_select_moderator", {
+      for: "select",
+      to: authenticatedRole,
+      using: canModerate("reports"),
+    }),
   ],
 ).enableRLS();

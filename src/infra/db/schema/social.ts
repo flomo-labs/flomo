@@ -119,6 +119,12 @@ export const comments = pgTable(
     }),
     body: text("body").notNull(),
     containsSpoilers: boolean("contains_spoilers").notNull().default(false),
+    // Aviso de spoiler posto pela moderação (#797): o autor não consegue
+    // tirá-lo (trigger app.guard_comment_moderation, migration 0071). Só o
+    // servidor muda.
+    spoilerByModeration: boolean("spoiler_by_moderation")
+      .notNull()
+      .default(false),
     // Só o servidor muda: o trigger (migrations 0009, 0010 e 0012) força
     // `published` no insert e recusa a troca no update.
     moderationStatus: text("moderation_status").notNull().default("published"),
