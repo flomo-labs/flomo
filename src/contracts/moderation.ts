@@ -75,3 +75,54 @@ export const contestReviewInputSchema = z.object({
 export type ContestReviewInput = z.infer<typeof contestReviewInputSchema>;
 
 export type ContestStatus = "open" | "upheld" | "reversed";
+
+// Sanções sobre a conta (#801, parte da moderação #89). `warn` só avisa;
+// `suspend` restringe por um prazo fixo; `ban` é permanente. Valem para a
+// permissão `sanctions`; só `admin` aplica ou desfaz `ban`.
+export const SANCTION_KINDS = ["warn", "suspend", "ban"] as const;
+
+export type SanctionKind = (typeof SANCTION_KINDS)[number];
+
+// Prazos da suspensão, em dias (decisão de 2026-12-12). Mudar o prazo exige
+// mudar o `CHECK` de `account_sanctions` e a função do banco, por migration.
+export const SUSPENSION_DAYS = [1, 7, 30] as const;
+
+export type SuspensionDays = (typeof SUSPENSION_DAYS)[number];
+
+// Uma sanção com mais tempo que isto sem reincidência deixa de contar como
+// reincidência no histórico mostrado a quem modera.
+export const SANCTION_REPEAT_WINDOW_DAYS = 365;
+
+export const sanctionApplyInputSchema = z
+  .object({
+    userId: z.uuid(),
+    kind: z.enum(SANCTION_KINDS),
+    // Só a suspensão tem prazo.
+    days: z
+      .number()
+      .int()
+      .refine((d): d is SuspensionDays =>
+        (SUSPENSION_DAYS as readonly number[]).includes(d),
+      )
+      .optional(),
+    // Denúncia que originou a sanção; sem ela a sanção vai direto ao perfil.
+    reportId: z.uuid().optional(),
+    reason: z.string().trim().min(1).max(MODERATION_REASON_MAX_LENGTH),
+  })
+  .refine((v) => (v.kind === "suspend") === (v.days !== undefined), {
+    message: "Só a suspensão tem prazo, e ela exige um.",
+    path: ["days"],
+  });
+
+export type SanctionApplyInput = z.infer<typeof sanctionApplyInputSchema>;
+
+export const sanctionLiftInputSchema = z.object({
+  sanctionId: z.uuid(),
+  reason: z.string().trim().min(1).max(MODERATION_REASON_MAX_LENGTH),
+});
+
+export type SanctionLiftInput = z.infer<typeof sanctionLiftInputSchema>;
+
+// Estado de restrição de quem está logado: `banned` não entra; `suspended`
+// entra e lê, mas não escreve em público.
+export type RestrictionKind = "suspended" | "banned";

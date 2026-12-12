@@ -1,5 +1,7 @@
 import type {
   ContestDecision,
+  RestrictionKind,
+  SanctionKind,
   ContestStatus,
   ModerationAction,
 } from "@/contracts/moderation";
@@ -50,7 +52,8 @@ export type ContestReviewOutcome =
   | "already_reviewed"
   | "same_actor"
   | "self"
-  | "protected";
+  | "protected"
+  | "ban_requires_admin";
 
 // Aviso de moderação para a pessoa moderada (#799). Nunca traz quem agiu nem
 // quem denunciou.
@@ -93,6 +96,77 @@ export type OpenContest = {
   } | null;
 };
 
+export type ApplySanctionOutcome =
+  | "ok"
+  | "self"
+  | "protected"
+  | "ban_requires_admin"
+  | "not_found"
+  | "already_banned"
+  | "report_not_found"
+  | "already_handled"
+  | "report_mismatch"
+  | "forbidden";
+
+export type LiftSanctionOutcome =
+  | "ok"
+  | "not_found"
+  | "already_lifted"
+  | "self"
+  | "protected"
+  | "ban_requires_admin"
+  | "forbidden";
+
+// Restrição ativa de quem está logado; `null` = sem restrição. `endsAt` é nulo
+// no banimento.
+export type MyRestriction = {
+  kind: RestrictionKind;
+  endsAt: Date | null;
+} | null;
+
+// Sanção na tela de avisos de quem a recebeu (#801). Nunca traz quem agiu.
+export type SanctionNotice = {
+  actionId: string;
+  kind: SanctionKind;
+  days: number | null;
+  reason: string;
+  createdAt: Date;
+  endsAt: Date | null;
+  liftedAt: Date | null;
+  contest: ModerationNotice["contest"];
+};
+
+// Linha do histórico de sanções, mostrado a quem aplica a próxima.
+export type SanctionHistoryItem = {
+  id: string;
+  actionId: string;
+  kind: SanctionKind;
+  days: number | null;
+  startsAt: Date;
+  endsAt: Date | null;
+  liftedAt: Date | null;
+  reason: string;
+  actorId: string;
+  // Não desfeita e dentro da janela de reincidência.
+  countsAsRepeat: boolean;
+};
+
+// Contestação de sanção na fila de quem tem `sanctions`.
+export type OpenSanctionContest = {
+  id: string;
+  message: string;
+  createdAt: Date;
+  actionId: string;
+  kind: SanctionKind;
+  days: number | null;
+  actionReason: string;
+  actionAt: Date;
+  actorId: string;
+  targetUserId: string;
+  endsAt: Date | null;
+  liftedAt: Date | null;
+};
+
 // Porta da moderação, implementada em infra/ (ADR-001). A decisão final é do
 // banco (`app.moderation_act`, RLS de `reports`): permissão, autoajuda,
 // proteção de admin e auditoria.
@@ -120,6 +194,26 @@ export interface ModerationRepository {
     decision: ContestDecision,
     reason: string,
   ): Promise<ContestReviewOutcome>;
+
+  // Sanções (#801). O banco decide permissão, banimento só por admin,
+  // autoajuda e proteção de admin.
+  applySanction(input: {
+    userId: string;
+    kind: SanctionKind;
+    days: number | null;
+    reason: string;
+    reportId: string | null;
+  }): Promise<ApplySanctionOutcome>;
+  liftSanction(
+    sanctionId: string,
+    reason: string,
+  ): Promise<LiftSanctionOutcome>;
+  sanctionHistory(userId: string): Promise<SanctionHistoryItem[] | "forbidden">;
+  myRestriction(): Promise<MyRestriction>;
+  listMySanctionNotices(): Promise<SanctionNotice[]>;
+  listOpenSanctionContests(
+    limit: number,
+  ): Promise<OpenSanctionContest[] | "forbidden">;
 }
 
 export type ModerationDeps = { moderation: ModerationRepository };

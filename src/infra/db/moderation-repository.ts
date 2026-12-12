@@ -1,8 +1,11 @@
 import { asc, eq, sql } from "drizzle-orm";
 import type { ContestStatus } from "@/contracts/moderation";
+import type { SanctionKind } from "@/contracts/moderation";
 import type {
+  ApplySanctionOutcome,
   ContestReviewOutcome,
   ContestSubmitOutcome,
+  LiftSanctionOutcome,
   ModerationRepository,
 } from "@/domain/moderation/ports";
 import type { ProfileSummary } from "@/domain/early-access/ports";
@@ -157,6 +160,163 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
           ),
         );
         return rows[0]?.r ?? "not_found";
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async applySanction({ userId, kind, days, reason, reportId }) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{ r: Exclude<ApplySanctionOutcome, "forbidden"> }>(
+            sql`select app.moderation_sanction_apply(${userId}::uuid, ${kind}, ${days}::integer, ${reason}, ${reportId}::uuid) as r`,
+          ),
+        );
+        return rows[0]?.r ?? "not_found";
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async liftSanction(sanctionId, reason) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{ r: Exclude<LiftSanctionOutcome, "forbidden"> }>(
+            sql`select app.moderation_sanction_lift(${sanctionId}::uuid, ${reason}) as r`,
+          ),
+        );
+        return rows[0]?.r ?? "not_found";
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async sanctionHistory(userId) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{
+            sanction_id: string;
+            action_id: string;
+            kind: SanctionKind;
+            days: number | null;
+            starts_at: Date;
+            ends_at: Date | null;
+            lifted_at: Date | null;
+            reason: string;
+            actor_id: string;
+            counts_as_repeat: boolean;
+          }>(
+            sql`select * from app.moderation_sanction_history(${userId}::uuid)`,
+          ),
+        );
+        return rows.map((r) => ({
+          id: r.sanction_id,
+          actionId: r.action_id,
+          kind: r.kind,
+          days: r.days,
+          startsAt: new Date(r.starts_at),
+          endsAt: r.ends_at ? new Date(r.ends_at) : null,
+          liftedAt: r.lifted_at ? new Date(r.lifted_at) : null,
+          reason: r.reason,
+          actorId: r.actor_id,
+          countsAsRepeat: r.counts_as_repeat,
+        }));
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async myRestriction() {
+      const [row] = await tx.execute<{
+        kind: "suspended" | "banned";
+        ends_at: Date | null;
+      }>(sql`select * from app.my_restriction()`);
+      return row
+        ? {
+            kind: row.kind,
+            endsAt: row.ends_at ? new Date(row.ends_at) : null,
+          }
+        : null;
+    },
+
+    async listMySanctionNotices() {
+      const rows = await tx.execute<{
+        action_id: string;
+        kind: SanctionKind;
+        days: number | null;
+        reason: string;
+        created_at: Date;
+        ends_at: Date | null;
+        lifted_at: Date | null;
+        contest_id: string | null;
+        contest_status: ContestStatus | null;
+        contest_message: string | null;
+        contest_review_reason: string | null;
+        contest_created_at: Date | null;
+        contest_reviewed_at: Date | null;
+      }>(sql`select * from app.my_sanction_notices()`);
+      return rows.map((r) => ({
+        actionId: r.action_id,
+        kind: r.kind,
+        days: r.days,
+        reason: r.reason,
+        createdAt: new Date(r.created_at),
+        endsAt: r.ends_at ? new Date(r.ends_at) : null,
+        liftedAt: r.lifted_at ? new Date(r.lifted_at) : null,
+        contest:
+          r.contest_id && r.contest_status && r.contest_message !== null
+            ? {
+                id: r.contest_id,
+                status: r.contest_status,
+                message: r.contest_message,
+                reviewReason: r.contest_review_reason,
+                createdAt: new Date(r.contest_created_at as Date),
+                reviewedAt: r.contest_reviewed_at
+                  ? new Date(r.contest_reviewed_at)
+                  : null,
+              }
+            : null,
+      }));
+    },
+
+    async listOpenSanctionContests(limit) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{
+            contest_id: string;
+            message: string;
+            created_at: Date;
+            action_id: string;
+            kind: SanctionKind;
+            days: number | null;
+            reason: string;
+            actor_id: string;
+            action_created_at: Date;
+            target_user_id: string;
+            ends_at: Date | null;
+            lifted_at: Date | null;
+          }>(
+            sql`select * from app.moderation_open_sanction_contests(${limit}::integer)`,
+          ),
+        );
+        return rows.map((r) => ({
+          id: r.contest_id,
+          message: r.message,
+          createdAt: new Date(r.created_at),
+          actionId: r.action_id,
+          kind: r.kind,
+          days: r.days,
+          actionReason: r.reason,
+          actionAt: new Date(r.action_created_at),
+          actorId: r.actor_id,
+          targetUserId: r.target_user_id,
+          endsAt: r.ends_at ? new Date(r.ends_at) : null,
+          liftedAt: r.lifted_at ? new Date(r.lifted_at) : null,
+        }));
       } catch (error) {
         if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
         throw error;

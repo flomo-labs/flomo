@@ -42,7 +42,7 @@ export const isAdmin = sql`(select app.is_admin())`;
 // Quem tem a permissão de moderação `key` (`app.has_permission`, migration
 // 0070): `admin` sempre; `moderator` só se a recebeu. A chave é sempre um
 // literal do código, nunca entrada de usuário (por isso o `sql.raw` aqui).
-export const canModerate = (key: "reports") =>
+export const canModerate = (key: "reports" | "sanctions") =>
   sql`(select app.has_permission(${sql.raw(`'${key}'`)}))`;
 
 // Papéis de quem administra ou modera o Flomo (ADR-003, seção 8): `admin` e

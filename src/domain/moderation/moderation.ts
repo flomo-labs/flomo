@@ -90,7 +90,8 @@ export type ContestErrorCode =
   | "ALREADY_REVIEWED"
   | "SAME_ACTOR"
   | "CANNOT_MODERATE_SELF"
-  | "PROTECTED_TARGET";
+  | "PROTECTED_TARGET"
+  | "BAN_REQUIRES_ADMIN";
 
 export async function listMyNotices(
   deps: ModerationDeps,
@@ -147,6 +148,10 @@ const CONTEST_REVIEW_ERRORS = {
   protected: [
     "PROTECTED_TARGET",
     "Só quem administra decide sobre quem administra.",
+  ],
+  ban_requires_admin: [
+    "BAN_REQUIRES_ADMIN",
+    "Só quem administra decide sobre banimento.",
   ],
 } as const;
 

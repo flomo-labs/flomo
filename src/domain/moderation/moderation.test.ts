@@ -42,6 +42,24 @@ function deps(outcome: ActOnReportOutcome = "ok") {
       async reviewContest() {
         return "ok";
       },
+      async applySanction() {
+        return "ok";
+      },
+      async liftSanction() {
+        return "ok";
+      },
+      async sanctionHistory() {
+        return [];
+      },
+      async myRestriction() {
+        return null;
+      },
+      async listMySanctionNotices() {
+        return [];
+      },
+      async listOpenSanctionContests() {
+        return [];
+      },
     },
   };
   return { d, calls };
