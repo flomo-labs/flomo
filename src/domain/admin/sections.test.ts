@@ -18,6 +18,8 @@ describe("seções de administração", () => {
     ]);
     expect(canAccessSection(["moderator"], "acesso-antecipado")).toBe(false);
     expect(canAccessSection(["moderator"], "denuncias")).toBe(true);
+    expect(canAccessSection(["moderator"], "moderadores")).toBe(false);
+    expect(canAccessSection(["admin"], "moderadores")).toBe(true);
     expect(canAccessSection([], "denuncias")).toBe(false);
   });
 
@@ -29,7 +31,7 @@ describe("seções de administração", () => {
     ).toEqual(["denuncias"]);
     expect(
       sectionsForStaff(["admin", "moderator"], []).map((s) => s.key),
-    ).toEqual(["acesso-antecipado", "denuncias"]);
+    ).toEqual(["acesso-antecipado", "denuncias", "moderadores"]);
     expect(sectionsForStaff([], ["reports"])).toEqual([]);
   });
 });

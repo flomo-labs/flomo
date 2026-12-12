@@ -3,6 +3,8 @@ import type messages from "@/messages/pt-BR.json";
 
 export type QueueLabels = (typeof messages)["moderacao"]["fila"];
 
+export type ModeratorLabels = (typeof messages)["moderacao"]["moderadores"];
+
 export type NoticeLabels = (typeof messages)["moderacao"]["avisos"];
 export type ContestLabels = (typeof messages)["moderacao"]["contestacoes"];
 
