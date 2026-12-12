@@ -189,13 +189,13 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `NotificationBell`, `NotificationList`, `NotificationRow` (`notifications/`, #826)
 
-- **Para quê:** central de notificações. O sino fica na pílula do cabeçalho, entre a busca e a foto, e abre um painel suspenso; a página `/notificacoes` usa a mesma lista (`NotificationsPageList`)
+- **Para quê:** central de notificações. O sino fica na pílula do cabeçalho, entre a busca e a foto, e abre um painel suspenso. A página `/notificacoes` usa a mesma lista (`NotificationsPageList`)
 - **Detalhes:**
   - Sino: `Popover` com o ícone `notifications` (cheio com o painel aberto), alvo de 44 px, selo `bg-primary` com a contagem ("99+" acima de 99, só visual) e nome acessível "Notificações, N não lidas". Substitui o ponto provisório (`NotificationDot`, #353) do menu da conta.
-  - Painel: título "Notificações", "Marcar todas como lidas" (desligado sem não lidas), lista com rolagem (`max-h` de 34 rem), rodapé "Ver todas" que leva a `/notificacoes`. No celular ocupa a largura da tela. Abrir NÃO marca nada como lido; só tocar na linha ou em "Marcar todas".
+  - Painel: título "Notificações", "Marcar todas como lidas" (desligado sem não lidas), lista com rolagem (`max-h` de 34 rem), rodapé "Ver todas" que leva a `/notificacoes`. No celular ocupa a largura da tela. Abrir NÃO marca nada como lido. Só tocar na linha ou em "Marcar todas".
   - Linha: foto de quem agiu (ou o ícone do sino nos avisos da moderação), frase com o nome em negrito, hora relativa ("há 2 h", data completa no `title`) e, se não lida, ponto `bg-primary` mais texto em semibold (o estado não depende só de cor). A linha inteira é o alvo (`min-h-touch`). Pedido de seguir traz Aceitar e Recusar na linha e depois vira "Você aceitou o pedido de …".
   - Estados: esqueleto (4 linhas), vazio (ícone, "Nada por aqui ainda" e apoio), erro com "Tentar de novo" e "Ver mais" por cursor.
-  - Contagem: vem do servidor (cache de cerca de 60 s por pessoa), é buscada de novo a cada navegação e quando a aba volta a ficar visível (no mínimo a cada 60 s); sem timer em segundo plano. O estado compartilhado entre sino e página fica em `unread-store.ts`.
+  - Contagem: vem do servidor (cache de cerca de 60 s por pessoa), é buscada de novo a cada navegação e quando a aba volta a ficar visível (no mínimo a cada 60 s). Não há timer em segundo plano. O estado compartilhado entre sino e página fica em `unread-store.ts`.
   - O item "Solicitações para seguir" e o dos avisos da moderação continuam no menu da conta, agora sem o ponto na foto.
 
 ### `PersonList`, `PersonRow`, `FollowCounts` (`follow/`, #299)
