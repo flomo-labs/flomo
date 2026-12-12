@@ -31,14 +31,17 @@ as $$
   )
 $$;
 --> statement-breakpoint
+-- plpgsql (e não sql): o corpo só é conferido na execução, e a tabela
+-- `moderator_permissions` ainda não existe neste ponto da migration.
 create function app.has_permission(p_key text)
 returns boolean
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select exists (
+begin
+  return exists (
     select 1 from public.user_roles r
     where r.user_id = app.current_user_id()
       and (
@@ -51,7 +54,8 @@ as $$
           )
         )
       )
-  )
+  );
+end;
 $$;
 --> statement-breakpoint
 revoke execute on function app.is_moderator(), app.has_permission(text)
