@@ -597,8 +597,8 @@
     "followerRemoved": "{name} não segue mais você."
   },
   "notificacoesPreferencias": {
-    "optionalTitle": "Você escolhe",
-    "optionalDescription": "Escolha o que avisa você no Flomo. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu; só impede as próximas.",
+    "optionalTitle": "Avisos que você pode desligar",
+    "optionalDescription": "Escolha o que avisa você no Flomo. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu e só impede as próximas.",
     "followRequest": "Pedidos para seguir você",
     "followRequestHint": "Quando alguém pede para seguir seu perfil privado.",
     "newFollower": "Novos seguidores",
@@ -607,7 +607,7 @@
     "followAcceptedHint": "Quando alguém aceita o seu pedido para seguir.",
     "commentLike": "Curtidas nos seus comentários",
     "commentLikeHint": "Quando alguém curte um comentário seu.",
-    "fixedTitle": "Sempre ativas",
+    "fixedTitle": "Avisos que não podem ser desligados",
     "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligadas.",
     "alwaysOn": "Sempre ativa",
     "fixed": {
