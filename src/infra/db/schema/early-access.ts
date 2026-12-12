@@ -7,6 +7,7 @@ import {
   integer,
   pgPolicy,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -38,9 +39,11 @@ import { currentUserId } from "./rls";
 // Sempre como subquery, como `currentUserId`.
 export const isAdmin = sql`(select app.is_admin())`;
 
-// Quem modera: admin ou moderador (`app.is_moderator()`, migration 0070). Quem
-// administra tem todos os poderes de quem modera.
-export const isModerator = sql`(select app.is_moderator())`;
+// Quem tem a permissão de moderação `key` (`app.has_permission`, migration
+// 0070): `admin` sempre; `moderator` só se a recebeu. A chave é sempre um
+// literal do código, nunca entrada de usuário (por isso o `sql.raw` aqui).
+export const canModerate = (key: "reports") =>
+  sql`(select app.has_permission(${sql.raw(`'${key}'`)}))`;
 
 // Papéis de quem administra ou modera o Flomo (ADR-003, seção 8): `admin` e
 // `moderator` (#671), um papel por pessoa. Sem policy nem privilégio de escrita:
@@ -85,6 +88,8 @@ export const roleAudit = pgTable(
     action: text("action").notNull(),
     targetUserId: uuid("target_user_id").notNull(),
     role: text("role").notNull(),
+    // Permissão concedida ou revogada (ações `permission_*`); nulo nas demais.
+    detail: text("detail"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -351,5 +356,38 @@ export const earlyAccessLimits = pgTable(
   (t) => [
     check("early_access_limits_window_positive", sql`${t.windowSeconds} > 0`),
     check("early_access_limits_max_positive", sql`${t.maxCount} > 0`),
+  ],
+).enableRLS();
+
+// Permissões de quem é `moderator` (#671): cada pessoa tem as suas, sem
+// exclusão entre elas; `admin` vale como todas. Só o formato da chave é
+// checado no banco (letras minúsculas e sublinhado), para permissão nova não
+// exigir migration: a lista válida fica em `src/contracts/moderation.ts`. Sem
+// privilégio de escrita para o cliente: só `app.moderator_grant` e
+// `app.moderator_revoke` (só admin, auditadas). Sair do papel de moderador
+// apaga as permissões (cascata).
+export const moderatorPermissions = pgTable(
+  "moderator_permissions",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userRoles.userId, { onDelete: "cascade" }),
+    permission: text("permission").notNull(),
+    grantedBy: uuid("granted_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.permission] }),
+    check(
+      "moderator_permissions_format",
+      sql`${t.permission} ~ '^[a-z][a-z_]{1,39}$'`,
+    ),
+    pgPolicy("moderator_permissions_select_own_or_admin", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
+    }),
   ],
 ).enableRLS();

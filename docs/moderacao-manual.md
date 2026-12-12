@@ -52,7 +52,7 @@ Quem administra o banco concede `admin` por SQL, no ambiente certo (nunca no rep
 insert into public.user_roles (user_id, role) values ('<id do perfil>', 'admin');
 ```
 
-Quem é `admin` atribui e remove `moderator` pelo nome de usuário, com as funções `app.moderator_assign('<nome de usuário>')` e `app.moderator_remove('<id>')` (a tela de administração vem em issue própria). Cada mudança de papel é registrada em `public.role_audit` (quem fez, quando); mudanças feitas direto no banco aparecem sem autor. Moderador e admin leem todas as denúncias.
+Quem é `admin` atribui e remove `moderator` pelo nome de usuário, com as funções `app.moderator_assign('<nome de usuário>')` e `app.moderator_remove('<id>')` (a tela de administração vem em issue própria). `admin` tem tudo; `moderator` só tem o que `app.moderator_grant('<id>', '<permissão>')` der e `app.moderator_revoke` tirar (`reports`, `curation`, `sanctions`; lista em `src/contracts/moderation.ts`). Cada mudança de papel ou permissão é registrada em `public.role_audit` (quem fez, quando); mudanças feitas direto no banco aparecem sem autor. Lê as denúncias quem tem a permissão `reports` e quem é admin.
 
 ## O que ainda não existe (#89)
 

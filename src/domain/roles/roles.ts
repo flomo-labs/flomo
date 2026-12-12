@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  grantPermissionInputSchema,
+  MODERATOR_PERMISSIONS,
+  type ModeratorPermission,
+} from "@/contracts/moderation";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
 import type { Moderator, RolesDeps, StaffRole } from "./ports";
@@ -71,6 +76,47 @@ export async function removeModerator(
   }
   if (result === "not_found") {
     return fail("NOT_FOUND", "Moderador não encontrado.");
+  }
+  return ok({});
+}
+
+// Permissões de quem pergunta: admin tem todas; moderador, as que recebeu;
+// visitante e pessoa sem papel, nenhuma.
+export async function loadPermissions(
+  deps: RolesDeps,
+  user: AuthenticatedUser | null,
+): Promise<ModeratorPermission[]> {
+  if (!user) return [];
+  if (await deps.roles.isAdmin()) return [...MODERATOR_PERMISSIONS];
+  return deps.roles.myPermissions();
+}
+
+export async function grantPermission(
+  deps: RolesDeps,
+  input: unknown,
+): Promise<Result<Record<string, never>, RolesErrorCode>> {
+  const denied = await adminOnly(deps);
+  if (denied) return denied;
+  const parsed = grantPermissionInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Permissão inválida.");
+  const { userId, permission } = parsed.data;
+  if ((await deps.roles.grantPermission(userId, permission)) === "not_found") {
+    return fail("NOT_FOUND", "Moderador não encontrado.");
+  }
+  return ok({});
+}
+
+export async function revokePermission(
+  deps: RolesDeps,
+  input: unknown,
+): Promise<Result<Record<string, never>, RolesErrorCode>> {
+  const denied = await adminOnly(deps);
+  if (denied) return denied;
+  const parsed = grantPermissionInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Permissão inválida.");
+  const { userId, permission } = parsed.data;
+  if ((await deps.roles.revokePermission(userId, permission)) === "not_found") {
+    return fail("NOT_FOUND", "A pessoa não tinha essa permissão.");
   }
   return ok({});
 }

@@ -2,9 +2,12 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   assignModerator,
+  grantPermission,
   listModerators,
+  loadPermissions,
   loadStaffRoles,
   removeModerator,
+  revokePermission,
 } from "@/domain/roles/roles";
 import type { Tx } from "./client";
 import {
@@ -15,7 +18,13 @@ import {
   inRollback,
 } from "./integration-test-utils";
 import { createRoleRepository } from "./role-repository";
-import { profiles, reports, roleAudit, userRoles } from "./schema";
+import {
+  moderatorPermissions,
+  profiles,
+  reports,
+  roleAudit,
+  userRoles,
+} from "./schema";
 
 // Papel de moderador (migration 0070, #671): quem lê o quê, quem atribui,
 // auditoria e a policy de leitura das denúncias.
@@ -241,10 +250,155 @@ describe("papel de moderador: atribuir e remover", () => {
     }));
 });
 
-describe("papel de moderador: denúncias", () => {
-  it("moderador e admin leem todas as denúncias; pessoa comum, só as próprias", () =>
+describe("papel de moderador: permissões", () => {
+  const deps = (utx: Tx) => ({ roles: createRoleRepository(utx) });
+
+  it("admin dá e tira permissão a moderador; fica auditado; admin vale todas", () =>
+    inRollback(async (tx) => {
+      const adm = await person(tx, "admin");
+      const mod = await person(tx, "moderator");
+      const input = { userId: mod.id, permission: "reports" };
+      expect(
+        await asUser(tx, adm.id, (utx) => grantPermission(deps(utx), input)),
+      ).toEqual({ ok: true, value: {} });
+      // Repetir não duplica nem falha.
+      expect(
+        await asUser(tx, adm.id, (utx) => grantPermission(deps(utx), input)),
+      ).toEqual({ ok: true, value: {} });
+      expect(
+        await asUser(tx, mod.id, (utx) =>
+          loadPermissions(deps(utx), { id: mod.id }),
+        ),
+      ).toEqual(["reports"]);
+      expect(
+        await asUser(tx, adm.id, (utx) =>
+          loadPermissions(deps(utx), { id: adm.id }),
+        ),
+      ).toEqual(["reports", "curation", "sanctions"]);
+      const lista = await asUser(tx, adm.id, (utx) =>
+        listModerators(deps(utx)),
+      );
+      expect(
+        lista.ok &&
+          lista.value.moderators.find((m) => m.userId === mod.id)?.permissions,
+      ).toEqual(["reports"]);
+      expect(
+        await asUser(tx, adm.id, (utx) => revokePermission(deps(utx), input)),
+      ).toEqual({ ok: true, value: {} });
+      const log = await asUser(tx, adm.id, (utx) =>
+        utx
+          .select()
+          .from(roleAudit)
+          .where(eq(roleAudit.targetUserId, mod.id))
+          .orderBy(roleAudit.id),
+      );
+      expect(log.map((l) => [l.action, l.detail, l.actorId])).toEqual([
+        ["role_assigned", null, null],
+        ["permission_granted", "reports", adm.id],
+        ["permission_revoked", "reports", adm.id],
+      ]);
+    }));
+
+  it("moderador sem a permissão não lê as denúncias; com ela, lê", () =>
+    inRollback(async (tx) => {
+      const adm = await person(tx, "admin");
+      const mod = await person(tx, "moderator");
+      const a = await person(tx);
+      const alvo = await person(tx);
+      await denuncia(tx, a.id, alvo.id);
+      const leitura = (u: string) =>
+        asUser(tx, u, (utx) =>
+          utx
+            .select({ r: reports.reporterId })
+            .from(reports)
+            .where(eq(reports.targetId, alvo.id)),
+        );
+      expect(await leitura(mod.id)).toEqual([]);
+      await asUser(tx, adm.id, (utx) =>
+        grantPermission(deps(utx), { userId: mod.id, permission: "curation" }),
+      );
+      expect(await leitura(mod.id)).toEqual([]);
+      await asUser(tx, adm.id, (utx) =>
+        grantPermission(deps(utx), { userId: mod.id, permission: "reports" }),
+      );
+      expect(await leitura(mod.id)).toEqual([{ r: a.id }]);
+      expect(await leitura(adm.id)).toEqual([{ r: a.id }]);
+    }));
+
+  it("moderador, pessoa comum e o próprio moderador não dão permissão (42501); cliente não grava direto", () =>
     inRollback(async (tx) => {
       const mod = await person(tx, "moderator");
+      const comum = await person(tx);
+      for (const u of [mod.id, comum.id]) {
+        await expect(
+          falha(tx, () =>
+            asUser(tx, u, (utx) =>
+              utx.execute(
+                sql`select app.moderator_grant(${mod.id}::uuid, 'reports')`,
+              ),
+            ),
+          ),
+        ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+        await expect(
+          falha(tx, () =>
+            asUser(tx, u, (utx) =>
+              utx
+                .insert(moderatorPermissions)
+                .values({ userId: mod.id, permission: "reports" }),
+            ),
+          ),
+        ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+      }
+    }));
+
+  it("só moderador recebe permissão; chave fora do formato é recusada; sair do papel apaga as permissões", () =>
+    inRollback(async (tx) => {
+      const adm = await person(tx, "admin");
+      const comum = await person(tx);
+      const mod = await person(tx, "moderator");
+      expect(
+        await asUser(tx, adm.id, (utx) =>
+          grantPermission(deps(utx), {
+            userId: comum.id,
+            permission: "reports",
+          }),
+        ),
+      ).toMatchObject({ error: { code: "NOT_FOUND" } });
+      await asUser(tx, adm.id, (utx) =>
+        grantPermission(deps(utx), { userId: mod.id, permission: "curation" }),
+      );
+      const [r] = await asUser(tx, adm.id, (utx) =>
+        utx.execute<{ r: string }>(
+          sql`select app.moderator_grant(${mod.id}::uuid, 'Inválida!') as r`,
+        ),
+      );
+      expect(r.r).toBe("invalid");
+      await asUser(tx, adm.id, (utx) => removeModerator(deps(utx), mod.id));
+      const restantes = await tx
+        .select()
+        .from(moderatorPermissions)
+        .where(eq(moderatorPermissions.userId, mod.id));
+      expect(restantes).toEqual([]);
+      const log = await tx
+        .select()
+        .from(roleAudit)
+        .where(eq(roleAudit.targetUserId, mod.id))
+        .orderBy(roleAudit.id);
+      expect(log.map((l) => l.action)).toEqual([
+        "role_assigned",
+        "permission_granted",
+        "role_removed",
+      ]);
+    }));
+});
+
+describe("papel de moderador: denúncias", () => {
+  it("moderador com a permissão e admin leem todas as denúncias; pessoa comum, só as próprias", () =>
+    inRollback(async (tx) => {
+      const mod = await person(tx, "moderator");
+      await tx
+        .insert(moderatorPermissions)
+        .values({ userId: mod.id, permission: "reports" });
       const adm = await person(tx, "admin");
       const a = await person(tx);
       const b = await person(tx);

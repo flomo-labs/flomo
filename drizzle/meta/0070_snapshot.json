@@ -1,5 +1,5 @@
 {
-  "id": "e6727b3e-89c6-49ec-881f-5751a7c5fcb2",
+  "id": "bf11bf0a-86f6-4763-9d0c-71d781366ead",
   "prevId": "7807aaef-fefd-4ebb-b85c-fb4eb5c1d05e",
   "version": "7",
   "dialect": "postgresql",
@@ -3569,6 +3569,81 @@
       },
       "isRLSEnabled": false
     },
+    "public.moderator_permissions": {
+      "name": "moderator_permissions",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "permission": {
+          "name": "permission",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "granted_by": {
+          "name": "granted_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "moderator_permissions_user_id_user_roles_user_id_fk": {
+          "name": "moderator_permissions_user_id_user_roles_user_id_fk",
+          "tableFrom": "moderator_permissions",
+          "tableTo": "user_roles",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "moderator_permissions_user_id_permission_pk": {
+          "name": "moderator_permissions_user_id_permission_pk",
+          "columns": [
+            "user_id",
+            "permission"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "moderator_permissions_select_own_or_admin": {
+          "name": "moderator_permissions_select_own_or_admin",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"moderator_permissions\".\"user_id\" = (select app.current_user_id()) or (select app.is_admin())"
+        }
+      },
+      "checkConstraints": {
+        "moderator_permissions_format": {
+          "name": "moderator_permissions_format",
+          "value": "\"moderator_permissions\".\"permission\" ~ '^[a-z][a-z_]{1,39}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
     "public.role_audit": {
       "name": "role_audit",
       "schema": "",
@@ -3602,6 +3677,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "detail": {
+          "name": "detail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -5173,7 +5254,7 @@
           "to": [
             "authenticated"
           ],
-          "using": "\"reports\".\"reporter_id\" = (select app.current_user_id()) or (select app.is_moderator())"
+          "using": "\"reports\".\"reporter_id\" = (select app.current_user_id()) or (select app.has_permission('reports'))"
         }
       },
       "checkConstraints": {

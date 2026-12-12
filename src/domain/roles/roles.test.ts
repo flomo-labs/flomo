@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
+import type { ModeratorPermission } from "@/contracts/moderation";
 import type { Moderator, RoleRepository, RolesDeps } from "./ports";
 import {
   assignModerator,
   listModerators,
+  grantPermission,
+  loadPermissions,
   loadStaffRoles,
   removeModerator,
+  revokePermission,
 } from "./roles";
 
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -13,6 +17,7 @@ const OTHER = "22222222-2222-4222-8222-222222222222";
 function world(roles: Record<string, "admin" | "moderator">) {
   const handles: Record<string, string> = { ana: OTHER, eu: ME };
   const rows = new Map(Object.entries(roles));
+  const perms = new Map<string, Set<ModeratorPermission>>();
   const repo: RoleRepository = {
     async isAdmin() {
       return rows.get(ME) === "admin";
@@ -27,6 +32,7 @@ function world(roles: Record<string, "admin" | "moderator">) {
           ([userId]): Moderator => ({
             userId,
             profile: null,
+            permissions: [...(perms.get(userId) ?? [])],
             createdAt: new Date(0),
           }),
         );
@@ -41,13 +47,25 @@ function world(roles: Record<string, "admin" | "moderator">) {
     },
     async removeModerator(userId) {
       if (userId === ME) return "self";
+      perms.delete(userId);
       return rows.get(userId) === "moderator" && rows.delete(userId)
         ? "ok"
         : "not_found";
     },
+    async myPermissions() {
+      return [...(perms.get(ME) ?? [])];
+    },
+    async grantPermission(userId, permission) {
+      if (rows.get(userId) !== "moderator") return "not_found";
+      perms.set(userId, (perms.get(userId) ?? new Set()).add(permission));
+      return "ok";
+    },
+    async revokePermission(userId, permission) {
+      return perms.get(userId)?.delete(permission) ? "ok" : "not_found";
+    },
   };
   const deps: RolesDeps = { roles: repo };
-  return { deps, rows };
+  return { deps, rows, perms };
 }
 
 describe("cargos de moderação (#671)", () => {
@@ -114,5 +132,60 @@ describe("cargos de moderação (#671)", () => {
     expect(await removeModerator(deps, OTHER)).toMatchObject({
       error: { code: "NOT_FOUND" },
     });
+  });
+});
+
+describe("permissões de moderação (#671)", () => {
+  it("admin tem todas; moderador, as que recebeu; sem papel, nenhuma", async () => {
+    const adm = world({ [ME]: "admin" });
+    expect(await loadPermissions(adm.deps, { id: ME })).toEqual([
+      "reports",
+      "curation",
+      "sanctions",
+    ]);
+    const mod = world({ [ME]: "moderator" });
+    expect(await loadPermissions(mod.deps, { id: ME })).toEqual([]);
+    mod.perms.set(ME, new Set(["reports"]));
+    expect(await loadPermissions(mod.deps, { id: ME })).toEqual(["reports"]);
+    expect(await loadPermissions(world({}).deps, null)).toEqual([]);
+  });
+
+  it("só admin dá e tira; moderador não se dá permissão", async () => {
+    const mod = world({ [ME]: "moderator" });
+    const input = { userId: ME, permission: "reports" };
+    expect(await grantPermission(mod.deps, input)).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await revokePermission(mod.deps, input)).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+  });
+
+  it("admin dá a moderador, repete sem erro, tira e valida a entrada", async () => {
+    const { deps, perms } = world({ [ME]: "admin", [OTHER]: "moderator" });
+    const input = { userId: OTHER, permission: "curation" };
+    expect(await grantPermission(deps, input)).toEqual({ ok: true, value: {} });
+    expect(await grantPermission(deps, input)).toEqual({ ok: true, value: {} });
+    expect([...(perms.get(OTHER) ?? [])]).toEqual(["curation"]);
+    expect(await revokePermission(deps, input)).toEqual({
+      ok: true,
+      value: {},
+    });
+    expect(await revokePermission(deps, input)).toMatchObject({
+      error: { code: "NOT_FOUND" },
+    });
+    expect(
+      await grantPermission(deps, { userId: OTHER, permission: "tudo" }),
+    ).toMatchObject({ error: { code: "INVALID_INPUT" } });
+    expect(
+      await grantPermission(deps, { userId: "x", permission: "reports" }),
+    ).toMatchObject({ error: { code: "INVALID_INPUT" } });
+  });
+
+  it("quem não é moderador não recebe permissão", async () => {
+    const { deps } = world({ [ME]: "admin" });
+    expect(
+      await grantPermission(deps, { userId: OTHER, permission: "reports" }),
+    ).toMatchObject({ error: { code: "NOT_FOUND" } });
   });
 });

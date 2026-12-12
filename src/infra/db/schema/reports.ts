@@ -20,7 +20,7 @@ import {
 } from "@/contracts/report";
 import { profiles } from "./profiles";
 import { currentUserId } from "./rls";
-import { isModerator } from "./early-access";
+import { canModerate } from "./early-access";
 
 // Denúncias (#795, parte da moderação #89). Quem denuncia aponta um comentário
 // ou um perfil, escolhe um motivo de uma lista fixa e pode juntar um texto
@@ -77,7 +77,7 @@ export const reports = pgTable(
     pgPolicy("reports_select_own_or_moderator", {
       for: "select",
       to: authenticatedRole,
-      using: sql`${t.reporterId} = ${currentUserId} or ${isModerator}`,
+      using: sql`${t.reporterId} = ${currentUserId} or ${canModerate("reports")}`,
     }),
   ],
 ).enableRLS();
