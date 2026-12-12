@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
+import { loadStaffSections } from "@/app/_early-access/admin";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { loadNoticeSummary } from "@/app/_moderation/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
@@ -141,9 +142,10 @@ async function Account() {
   const t = await getTranslations("Landing");
   const tf = await getTranslations("seguidores");
   const tm = await getTranslations("moderacao.avisos");
-  const [profile, pending, notices] = await Promise.all([
+  const [profile, pending, staffSections, notices] = await Promise.all([
     getOwnProfile(user).catch(() => null),
     loadPendingRequestCount(user),
+    loadStaffSections().catch(() => []),
     loadNoticeSummary(user),
   ]);
   const handle =
@@ -155,6 +157,7 @@ async function Account() {
       initials={handle ? profileInitials(profile?.displayName, handle) : "?"}
       needsHandle={!handle}
       profileHref={handle ? profilePath(handle) : null}
+      adminHref={staffSections.length > 0 ? "/admin" : null}
       tmdbNotice={t("tmdbNotice")}
       signOut={signOut}
       pendingRequests={{
