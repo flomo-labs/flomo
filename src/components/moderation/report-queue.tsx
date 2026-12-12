@@ -7,15 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ModerationAction } from "@/contracts/moderation";
 import type { QueuedReport } from "@/domain/moderation/ports";
-import { actionsFor, fill, type QueueLabels } from "./labels";
+import { actionsFor, fill, formatDate, type QueueLabels } from "./labels";
 import { ModerationActionDialog } from "./moderation-action-dialog";
-
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-  }).format(date);
 
 // Fila de denúncias abertas (#798): cada linha mostra quem foi denunciado, o
 // motivo, o comentário e as ações que o alvo aceita. A ação abre o diálogo

@@ -1,5 +1,10 @@
 import { asc, eq, sql } from "drizzle-orm";
-import type { ModerationRepository } from "@/domain/moderation/ports";
+import type { ContestStatus } from "@/contracts/moderation";
+import type {
+  ContestReviewOutcome,
+  ContestSubmitOutcome,
+  ModerationRepository,
+} from "@/domain/moderation/ports";
 import type { ProfileSummary } from "@/domain/early-access/ports";
 import type { ReportReason, ReportTargetType } from "@/contracts/report";
 import type { Tx } from "./client";
@@ -26,6 +31,129 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
         const rows = await tx.transaction((sp) =>
           sp.execute<{ r: Outcome }>(
             sql`select app.moderation_act(${reportId}::uuid, ${action}, ${reason}) as r`,
+          ),
+        );
+        return rows[0]?.r ?? "not_found";
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async listMyNotices() {
+      const rows = await tx.execute<{
+        action_id: string;
+        action: "hide" | "remove" | "mark_spoiler";
+        reason: string;
+        created_at: Date;
+        comment_id: string | null;
+        title_id: string | null;
+        comment_body: string | null;
+        contest_id: string | null;
+        contest_status: ContestStatus | null;
+        contest_message: string | null;
+        contest_review_reason: string | null;
+        contest_created_at: Date | null;
+        contest_reviewed_at: Date | null;
+      }>(sql`select * from app.my_moderation_notices()`);
+      return rows.map((r) => ({
+        actionId: r.action_id,
+        action: r.action,
+        reason: r.reason,
+        createdAt: new Date(r.created_at),
+        comment:
+          r.comment_id && r.title_id && r.comment_body !== null
+            ? { id: r.comment_id, titleId: r.title_id, body: r.comment_body }
+            : null,
+        contest:
+          r.contest_id && r.contest_status && r.contest_message !== null
+            ? {
+                id: r.contest_id,
+                status: r.contest_status,
+                message: r.contest_message,
+                reviewReason: r.contest_review_reason,
+                createdAt: new Date(r.contest_created_at as Date),
+                reviewedAt: r.contest_reviewed_at
+                  ? new Date(r.contest_reviewed_at)
+                  : null,
+              }
+            : null,
+      }));
+    },
+
+    async noticeSummary() {
+      const [row] = await tx.execute<{ total: number; unseen: number }>(
+        sql`select * from app.moderation_notice_summary()`,
+      );
+      return { total: row?.total ?? 0, unseen: row?.unseen ?? 0 };
+    },
+
+    async markNoticesSeen() {
+      await tx.execute(sql`select app.moderation_notices_mark_seen()`);
+    },
+
+    async submitContest(actionId, message) {
+      const rows = await tx.execute<{ r: ContestSubmitOutcome }>(
+        sql`select app.moderation_contest_submit(${actionId}::uuid, ${message}) as r`,
+      );
+      return rows[0]?.r ?? "not_found";
+    },
+
+    async listOpenContests(limit) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{
+            contest_id: string;
+            message: string;
+            created_at: Date;
+            action: "hide" | "remove" | "mark_spoiler";
+            reason: string;
+            actor_id: string;
+            action_created_at: Date;
+            target_user_id: string;
+            comment_id: string | null;
+            title_id: string | null;
+            comment_body: string | null;
+            contains_spoilers: boolean | null;
+            moderation_status: "published" | "hidden" | "removed" | null;
+          }>(
+            sql`select * from app.moderation_open_contests(${limit}::integer)`,
+          ),
+        );
+        return rows.map((r) => ({
+          id: r.contest_id,
+          message: r.message,
+          createdAt: new Date(r.created_at),
+          action: r.action,
+          actionReason: r.reason,
+          actionAt: new Date(r.action_created_at),
+          actorId: r.actor_id,
+          targetUserId: r.target_user_id,
+          comment:
+            r.comment_id &&
+            r.title_id &&
+            r.comment_body !== null &&
+            r.moderation_status
+              ? {
+                  id: r.comment_id,
+                  titleId: r.title_id,
+                  body: r.comment_body,
+                  containsSpoilers: r.contains_spoilers === true,
+                  moderationStatus: r.moderation_status,
+                }
+              : null,
+        }));
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async reviewContest(contestId, decision, reason) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{ r: ContestReviewOutcome }>(
+            sql`select app.moderation_contest_review(${contestId}::uuid, ${decision}, ${reason}) as r`,
           ),
         );
         return rows[0]?.r ?? "not_found";

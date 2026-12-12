@@ -8,6 +8,7 @@ import {
   expectNoAccess,
   inRollback,
 } from "./integration-test-utils";
+import { createModerationRepository } from "./moderation-repository";
 import {
   comments,
   moderatorPermissions,
@@ -328,5 +329,63 @@ describe("decisão da contestação", () => {
       const k = await contestOf(tx, actionId);
       const outro = await person(tx, "moderator");
       expect(await review(tx, outro, k.id, "reverse")).toBe("protected");
+    }));
+});
+
+describe("repositório do aviso e da contestação", () => {
+  it("lista o aviso, contesta, decide e devolve a resposta à pessoa", () =>
+    inRollback(async (tx) => {
+      const { autor, actionId, c } = await cenario(tx);
+      const outro = await person(tx, "moderator");
+
+      const resumo = await asUser(tx, autor, (utx) =>
+        createModerationRepository(utx).noticeSummary(),
+      );
+      expect(resumo).toEqual({ total: 1, unseen: 1 });
+
+      const submitted = await asUser(tx, autor, (utx) =>
+        createModerationRepository(utx).submitContest(actionId, "Engano"),
+      );
+      expect(submitted).toBe("ok");
+
+      const abertas = await asUser(tx, outro, (utx) =>
+        createModerationRepository(utx).listOpenContests(100),
+      );
+      expect(abertas).not.toBe("forbidden");
+      const dela = (abertas as Exclude<typeof abertas, "forbidden">).find(
+        (k) => k.comment?.id === c,
+      );
+      expect(dela).toMatchObject({
+        message: "Engano",
+        action: "hide",
+        actionReason: "Motivo da moderação",
+        targetUserId: autor,
+      });
+
+      const semPermissao = await person(tx);
+      expect(
+        await asUser(tx, semPermissao, (utx) =>
+          createModerationRepository(utx).listOpenContests(100),
+        ),
+      ).toBe("forbidden");
+
+      expect(
+        await asUser(tx, outro, (utx) =>
+          createModerationRepository(utx).reviewContest(
+            dela!.id,
+            "reverse",
+            "Foi engano",
+          ),
+        ),
+      ).toBe("ok");
+
+      const [aviso] = await asUser(tx, autor, (utx) =>
+        createModerationRepository(utx).listMyNotices(),
+      );
+      expect(aviso.contest).toMatchObject({
+        status: "reversed",
+        reviewReason: "Foi engano",
+      });
+      expect(aviso.comment?.body).toBe("oi");
     }));
 });

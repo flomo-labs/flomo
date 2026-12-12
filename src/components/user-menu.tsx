@@ -29,6 +29,16 @@ export type PendingRequestsIndicator = {
   countLabel: string;
 };
 
+export type ModerationNoticesIndicator = {
+  // Avisos da moderação (#799): `total` decide se o item existe e `unseen` o
+  // ponto e o selo.
+  total: number;
+  unseen: number;
+  triggerAria: string;
+  itemLabel: string;
+  countLabel: string;
+};
+
 // Contagem curta no selo do item; o texto completo vai no `sr-only`.
 const MAX_BADGE = 99;
 
@@ -53,6 +63,7 @@ export function UserMenu({
   tmdbNotice,
   signOut,
   pendingRequests,
+  moderationNotices,
 }: {
   label: string;
   initials: string;
@@ -64,8 +75,11 @@ export function UserMenu({
   // Solicitações de seguir pendentes (#353): ponto na foto e item no menu,
   // que leva à seção de solicitações do próprio perfil.
   pendingRequests: PendingRequestsIndicator;
+  moderationNotices: ModerationNoticesIndicator;
 }) {
   const hasPending = pendingRequests.count > 0 && profileHref !== null;
+  const hasNewNotices = moderationNotices.unseen > 0;
+  const hasDot = hasPending || hasNewNotices;
   // Destaque de item ativo só na página do próprio perfil (sem as
   // Configurações, que a aba Perfil do celular também cobre).
   const pathname = usePathname();
@@ -78,7 +92,13 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={hasPending ? pendingRequests.triggerAria : "Menu da conta"}
+        aria-label={
+          hasPending
+            ? pendingRequests.triggerAria
+            : hasNewNotices
+              ? moderationNotices.triggerAria
+              : "Menu da conta"
+        }
         className={cn(
           "relative grid size-control-lg place-items-center rounded-full outline-none transition-colors duration-fast after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:flex md:h-control-lg md:w-auto md:items-center md:gap-2",
           profileHref && "lg:pl-3.5",
@@ -104,7 +124,7 @@ export function UserMenu({
             initials={initials}
             className="size-control-lg!"
           />
-          {hasPending ? <NotificationDot /> : null}
+          {hasDot ? <NotificationDot /> : null}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -138,6 +158,25 @@ export function UserMenu({
                 : pendingRequests.count}
               <span className="sr-only"> ({pendingRequests.countLabel})</span>
             </Badge>
+          </DropdownMenuItem>
+        ) : null}
+        {moderationNotices.total > 0 ? (
+          <DropdownMenuItem
+            render={<Link href="/avisos-da-moderacao" />}
+            className={ITEM}
+          >
+            {moderationNotices.itemLabel}
+            {hasNewNotices ? (
+              <Badge className="ml-auto">
+                {moderationNotices.unseen > MAX_BADGE
+                  ? `${MAX_BADGE}+`
+                  : moderationNotices.unseen}
+                <span className="sr-only">
+                  {" "}
+                  ({moderationNotices.countLabel})
+                </span>
+              </Badge>
+            ) : null}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem

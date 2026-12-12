@@ -8,6 +8,7 @@ import { isProvisionalHandle } from "@/contracts/profile";
 import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
+import { loadNoticeSummary } from "@/app/_moderation/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 import { ActivityDrawerHost } from "@/app/_activity/activity-drawer-host";
 import { Logo } from "./logo";
@@ -139,9 +140,11 @@ async function Account() {
 
   const t = await getTranslations("Landing");
   const tf = await getTranslations("seguidores");
-  const [profile, pending] = await Promise.all([
+  const tm = await getTranslations("moderacao.avisos");
+  const [profile, pending, notices] = await Promise.all([
     getOwnProfile(user).catch(() => null),
     loadPendingRequestCount(user),
+    loadNoticeSummary(user),
   ]);
   const handle =
     profile && !isProvisionalHandle(profile.handle) ? profile.handle : null;
@@ -159,6 +162,13 @@ async function Account() {
         triggerAria: tf("requestsMenuAria", { count: pending }),
         itemLabel: tf("requestsMenuItem"),
         countLabel: tf("requestsMenuCount", { count: pending }),
+      }}
+      moderationNotices={{
+        total: notices.total,
+        unseen: notices.unseen,
+        triggerAria: tm("menuAria", { count: notices.unseen }),
+        itemLabel: tm("menuItem"),
+        countLabel: tm("menuCount", { count: notices.unseen }),
       }}
     />
   );
