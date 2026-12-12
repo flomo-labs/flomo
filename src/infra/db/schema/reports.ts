@@ -9,10 +9,15 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole } from "drizzle-orm/supabase";
-import { MODERATION_ACTIONS } from "@/contracts/moderation";
+import {
+  MODERATION_ACTIONS,
+  SANCTION_KINDS,
+  SUSPENSION_DAYS,
+} from "@/contracts/moderation";
 import {
   REPORT_DETAILS_MAX_LENGTH,
   REPORT_REASONS,
@@ -123,7 +128,8 @@ export const moderationActions = pgTable(
   "moderation_actions",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    reportId: uuid("report_id").notNull(),
+    // Nulo na sanção aplicada direto ao perfil, sem denúncia (#801).
+    reportId: uuid("report_id"),
     actorId: uuid("actor_id").notNull(),
     actorRole: text("actor_role").notNull(),
     permission: text("permission").notNull(),
@@ -139,7 +145,7 @@ export const moderationActions = pgTable(
   (t) => [
     check(
       "moderation_actions_action",
-      sql`${t.action} in (${list(MODERATION_ACTIONS)})`,
+      sql`${t.action} in (${list([...MODERATION_ACTIONS, ...SANCTION_KINDS])})`,
     ),
     check(
       "moderation_actions_actor_role",
@@ -204,3 +210,52 @@ export const moderationNoticeViews = pgTable("moderation_notice_views", {
   userId: uuid("user_id").primaryKey(),
   seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
+
+// Sanções sobre a conta (#801, parte da moderação #89): advertência, suspensão
+// com prazo (1, 7 ou 30 dias) e banimento. Cada sanção nasce junto de uma linha
+// em `moderation_actions` (`action_id`), que é a base do aviso e da contestação
+// (#799). Só `app.moderation_sanction_*` e a decisão da contestação gravam; a
+// pessoa lê as próprias e quem tem `sanctions` lê todas. Sem chave estrangeira
+// (registro de moderação, ADR-003, seção 9). `lifted_at` é preenchido quando
+// uma contestação desfaz a sanção ou quem tem permissão a revoga.
+export const accountSanctions = pgTable(
+  "account_sanctions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actionId: uuid("action_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    kind: text("kind").notNull(),
+    days: integer("days"),
+    startsAt: timestamp("starts_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    liftedAt: timestamp("lifted_at", { withTimezone: true }),
+    liftedBy: uuid("lifted_by"),
+    liftReason: text("lift_reason"),
+  },
+  (t) => [
+    check(
+      "account_sanctions_kind",
+      sql`${t.kind} in (${list(SANCTION_KINDS)})`,
+    ),
+    check(
+      "account_sanctions_term",
+      sql`(${t.kind} = 'suspend' and ${t.days} in (${sql.raw(SUSPENSION_DAYS.join(", "))}) and ${t.endsAt} is not null) or (${t.kind} <> 'suspend' and ${t.days} is null and ${t.endsAt} is null)`,
+    ),
+    check(
+      "account_sanctions_lift_reason",
+      sql`${t.liftReason} is null or (char_length(${t.liftReason}) between 1 and 500 and ${t.liftReason} ~ '[^[:space:]]')`,
+    ),
+    unique("account_sanctions_action_unique").on(t.actionId),
+    index("account_sanctions_user_idx").on(t.userId, t.startsAt),
+    uniqueIndex("account_sanctions_one_active_ban")
+      .on(t.userId)
+      .where(sql`${t.kind} = 'ban' and ${t.liftedAt} is null`),
+    pgPolicy("account_sanctions_select_own_or_moderator", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${canModerate("sanctions")}`,
+    }),
+  ],
+).enableRLS();

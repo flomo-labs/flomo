@@ -512,6 +512,13 @@
       "when": 1797100270241,
       "tag": "0072_aviso_e_contestacao",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797102504163,
+      "tag": "0073_sancoes_da_conta",
+      "breakpoints": true
     }
   ]
 }
