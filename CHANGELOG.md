@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Fila de denúncias na administração (/admin/denuncias), para moderadores com a permissão de denúncias: mostra as denúncias abertas, as mais antigas primeiro, com o comentário e a pessoa denunciada, e permite ocultar, remover, marcar spoiler ou dispensar, sempre com motivo registrado (#798).
 - Denunciar dentro do app: o botão Denunciar do comentário e o item do menu do perfil agora abrem um diálogo para escolher o motivo e, se quiser, contar o que aconteceu, em vez de abrir o e-mail. A denúncia fica registrada e há um limite de denúncias por pessoa (#796).
 - Data de nascimento obrigatória, pedida logo depois do nome de usuário, numa tela que também confirma o nome de exibição: contas novas informam no cadastro e contas existentes na próxima entrada (só você vê). Quem tem 18 anos ou mais começa com a biblioteca e as notas abertas e a atividade ligada; menores e quem não informou começam com tudo fechado, e o que você escolher em Privacidade vale mais que o padrão (#731).
 - Biblioteca no perfil: a biblioteca de uma pessoa aparece no perfil dela (séries e filmes, por situação, em pôsteres ou em lista, com o filtro de tipo e situação), com a barra de andamento das séries e a nota dos filmes quando ela deixa as notas visíveis. Quem fecha a própria biblioteca também não vê a das outras pessoas. Em Configurações > Privacidade dá para fechar a biblioteca e esconder as notas (#758, #759, #119, #760, #761, #776, #780).

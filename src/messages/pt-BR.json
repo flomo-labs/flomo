@@ -679,6 +679,69 @@
     "failed": "Não foi possível enviar a denúncia. Tente de novo.",
     "loginRequired": "Entre na sua conta para denunciar."
   },
+  "moderacao": {
+    "fila": {
+      "pageTitle": "Denúncias",
+      "sectionTitle": "Fila de denúncias",
+      "sectionDescription": "As mais antigas primeiro. Agir resolve todas as denúncias abertas do mesmo conteúdo, e cada ação fica registrada com o motivo.",
+      "empty": "Nenhuma denúncia aberta.",
+      "reportedBy": "Denunciado por: {reason}",
+      "details": "Detalhes: {details}",
+      "reportedAt": "Denunciado em {date}",
+      "commentKind": "Comentário",
+      "profileKind": "Perfil",
+      "commentGone": "O comentário denunciado já não existe.",
+      "profileNote": "Perfil denunciado: por enquanto só dá para dispensar.",
+      "spoilerBadge": "Spoiler",
+      "hiddenBadge": "Oculto",
+      "removedBadge": "Removido",
+      "noHandle": "Conta sem perfil",
+      "reasons": {
+        "spam": "Spam ou propaganda",
+        "harassment": "Assédio ou ofensas",
+        "hate": "Discurso de ódio",
+        "sexual": "Conteúdo sexual",
+        "violence": "Violência ou ameaças",
+        "other": "Outro motivo"
+      },
+      "actions": {
+        "hide": "Ocultar",
+        "remove": "Remover",
+        "mark_spoiler": "Marcar spoiler",
+        "dismiss": "Dispensar"
+      },
+      "actionAria": "{action} denúncia sobre {name}",
+      "dialogTitle": {
+        "hide": "Ocultar comentário",
+        "remove": "Remover comentário",
+        "mark_spoiler": "Marcar comentário como spoiler",
+        "dismiss": "Dispensar denúncia"
+      },
+      "dialogDescription": {
+        "hide": "O comentário some para todos, menos para a equipe, e pode ser reexibido depois.",
+        "remove": "A remoção é definitiva: o comentário não volta.",
+        "mark_spoiler": "O comentário passa a aparecer com aviso de spoiler e o autor não consegue tirar.",
+        "dismiss": "A denúncia é encerrada sem mexer no conteúdo."
+      },
+      "reasonLabel": "Motivo",
+      "reasonHint": "Obrigatório, até 500 caracteres. Fica registrado.",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "done": "Denúncia tratada.",
+      "failed": "Não foi possível concluir agora. Tente de novo.",
+      "errors": {
+        "FORBIDDEN": "Você não tem permissão para isto.",
+        "NOT_FOUND": "Denúncia não encontrada.",
+        "ALREADY_HANDLED": "Esta denúncia já foi tratada por outra pessoa.",
+        "CANNOT_MODERATE_SELF": "Ninguém modera a si mesmo.",
+        "PROTECTED_TARGET": "Só quem administra age sobre quem administra.",
+        "NOT_APPLICABLE": "Esta ação não vale para este tipo de denúncia.",
+        "TARGET_GONE": "O conteúdo denunciado já não existe; dispense a denúncia.",
+        "CONFLICT": "O conteúdo já foi removido.",
+        "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
+      }
+    }
+  },
   "acessoAntecipado": {
     "me": {
       "memberTitle": "Você está no acesso antecipado",

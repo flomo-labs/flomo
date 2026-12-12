@@ -4,7 +4,7 @@ Procedimento provisório, até a moderação completa (#89: fila, papéis e aç�
 
 ## Como a denúncia chega
 
-Cada comentário de outra pessoa e cada perfil de outra pessoa têm o botão **Denunciar** (#796), que abre um diálogo com motivo e texto livre opcional. A denúncia é gravada na tabela `reports` (#795), aberta, com quem denunciou, o alvo e o dono do alvo. Quem administra lê as denúncias direto no banco do ambiente (por exemplo `select * from public.reports where status = 'open' order by created_at`); ainda não há fila nem tela de administração (#798). Quem denuncia recebe só a confirmação "Denúncia enviada" no app; qualquer retorno a essa pessoa é por e-mail, sem expor dados da outra.
+Cada comentário de outra pessoa e cada perfil de outra pessoa têm o botão **Denunciar** (#796), que abre um diálogo com motivo e texto livre opcional. A denúncia é gravada na tabela `reports` (#795), aberta, com quem denunciou, o alvo e o dono do alvo. Quem administra lê as denúncias direto no banco do ambiente (por exemplo `select * from public.reports where status = 'open' order by created_at`); a fila de denúncias está em `/admin/denuncias` (#798), para quem tem a permissão `reports`; o SQL abaixo serve só como alternativa. Quem denuncia recebe só a confirmação "Denúncia enviada" no app; qualquer retorno a essa pessoa é por e-mail, sem expor dados da outra.
 
 ## O que fazer ao receber uma denúncia
 
