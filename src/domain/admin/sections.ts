@@ -1,8 +1,9 @@
 // Seções da área de administração (/admin) e quem pode abrir cada uma. Cargo
-// novo (ex.: moderação, #89) vira uma linha aqui mais um valor na tabela de
+// novo vira uma linha aqui mais um valor na tabela de
 // cargos. A checagem final é sempre do servidor e do banco; este mapa só diz
-// qual cargo vê qual seção.
-export type AdminRole = "admin";
+// qual cargo vê qual seção. `admin` também tem o cargo de moderador (#671); a
+// seção de curadoria e a fila de denúncias (#798) entram com `moderator`.
+export type AdminRole = "admin" | "moderator";
 
 export type AdminSection = {
   key: "acesso-antecipado";

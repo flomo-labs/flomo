@@ -38,9 +38,16 @@ import { currentUserId } from "./rls";
 // Sempre como subquery, como `currentUserId`.
 export const isAdmin = sql`(select app.is_admin())`;
 
-// Papéis de quem administra o Flomo (ADR-003, seção 8). Sem policy de escrita:
-// o papel é concedido à mão, por SQL na produção (sem dado pessoal no
-// repositório). A #468 e a moderação (#89) reaproveitam a tabela.
+// Quem modera: admin ou moderador (`app.is_moderator()`, migration 0070). Quem
+// administra tem todos os poderes de quem modera.
+export const isModerator = sql`(select app.is_moderator())`;
+
+// Papéis de quem administra ou modera o Flomo (ADR-003, seção 8): `admin` e
+// `moderator` (#671), um papel por pessoa. Sem policy nem privilégio de escrita:
+// `admin` é concedido à mão, por SQL em cada ambiente (sem dado pessoal no
+// repositório); `moderator` é atribuído e removido por quem é `admin`, pelas
+// funções `app.moderator_assign` e `app.moderator_remove` (auditadas em
+// `role_audit`).
 export const userRoles = pgTable(
   "user_roles",
   {
@@ -53,14 +60,44 @@ export const userRoles = pgTable(
       .defaultNow(),
   },
   (t) => [
-    check("user_roles_role", sql`${t.role} in ('admin')`),
+    check("user_roles_role", sql`${t.role} in ('admin', 'moderator')`),
     pgPolicy("user_roles_select_own", {
       for: "select",
       to: authenticatedRole,
       using: sql`${t.userId} = ${currentUserId}`,
     }),
+    pgPolicy("user_roles_admin_select", {
+      for: "select",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
   ],
 );
+
+// Auditoria dos papéis (#671): quem atribuiu ou removeu qual papel de quem. Só
+// o gatilho de `user_roles` grava; só `admin` lê. Sem chave estrangeira, para
+// sobreviver à exclusão de conta. `actor_id` nulo = alteração direta no banco.
+export const roleAudit = pgTable(
+  "role_audit",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    actorId: uuid("actor_id"),
+    action: text("action").notNull(),
+    targetUserId: uuid("target_user_id").notNull(),
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("role_audit_created_idx").on(t.createdAt),
+    pgPolicy("role_audit_admin_select", {
+      for: "select",
+      to: authenticatedRole,
+      using: isAdmin,
+    }),
+  ],
+).enableRLS();
 
 // Funcionalidades com acesso antecipado. `key` é a chave usada no código.
 export const earlyAccessFeatures = pgTable(

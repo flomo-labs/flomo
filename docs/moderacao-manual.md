@@ -44,6 +44,16 @@ where handle = '<handle>';
 
 O mesmo vale para `display_name` e `avatar_url`. Para foto enviada, depois de limpar `avatar_url`, apague também o arquivo em Storage > `avatars` > pasta com o id do perfil (a foto continua acessível por quem tem o endereço até lá). Para um handle ofensivo, troque por um provisório (`u_` mais 12 letras e números minúsculos); a pessoa escolhe outro na próxima entrada.
 
+## Papéis de admin e moderador (#671)
+
+Quem administra o banco concede `admin` por SQL, no ambiente certo (nunca no repositório, sem dado pessoal):
+
+```sql
+insert into public.user_roles (user_id, role) values ('<id do perfil>', 'admin');
+```
+
+Quem é `admin` atribui e remove `moderator` pelo nome de usuário, com as funções `app.moderator_assign('<nome de usuário>')` e `app.moderator_remove('<id>')` (a tela de administração vem em issue própria). Cada mudança de papel é registrada em `public.role_audit` (quem fez, quando); mudanças feitas direto no banco aparecem sem autor. Moderador e admin leem todas as denúncias.
+
 ## O que ainda não existe (#89)
 
-Fila de denúncias no app, papel de moderador, ações pela tela, aviso a quem foi moderado, silenciar, e denunciar listas (#484).
+Fila de denúncias no app, ações pela tela, aviso a quem foi moderado, silenciar, e denunciar listas (#484).
