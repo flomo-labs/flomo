@@ -50,6 +50,7 @@ export function UserMenu({
   avatarUrl,
   needsHandle,
   profileHref,
+  adminHref,
   tmdbNotice,
   signOut,
   pendingRequests,
@@ -59,6 +60,8 @@ export function UserMenu({
   avatarUrl?: string | null;
   needsHandle: boolean;
   profileHref: string | null;
+  // Atalho para a administração, só para quem tem ao menos uma seção.
+  adminHref: string | null;
   tmdbNotice: string;
   signOut: () => Promise<void>;
   // Solicitações de seguir pendentes (#353): ponto na foto e item no menu,
@@ -146,6 +149,11 @@ export function UserMenu({
         >
           Configurações
         </DropdownMenuItem>
+        {adminHref ? (
+          <DropdownMenuItem render={<Link href={adminHref} />} className={ITEM}>
+            Administração
+          </DropdownMenuItem>
+        ) : null}
         <RoadmapMenuItem className={ITEM} />
         <form action={signOut}>
           <DropdownMenuItem

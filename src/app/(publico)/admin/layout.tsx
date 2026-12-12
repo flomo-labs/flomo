@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AdminNav } from "@/components/admin/admin-nav";
-import { sectionsForRoles } from "@/domain/admin/sections";
-import { loadRoles } from "@/app/_early-access/admin";
+import { loadStaffSections } from "@/app/_early-access/admin";
 
 // Área de administração: sem cache, fora dos buscadores e só para quem tem
 // cargo. Quem não tem vê a tela de "não encontrado" (o status HTTP pode ser 200, porque a checagem roda durante o streaming; nenhum dado de administração é enviado).
@@ -23,7 +22,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 }
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
-  const sections = sectionsForRoles(await loadRoles());
+  const sections = await loadStaffSections();
   if (sections.length === 0) notFound();
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 md:flex-row md:gap-8">

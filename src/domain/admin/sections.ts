@@ -1,3 +1,5 @@
+import type { ModeratorPermission } from "@/contracts/moderation";
+
 // Seções da área de administração (/admin) e quem pode abrir cada uma. Cargo
 // novo vira uma linha aqui mais um valor na tabela de
 // cargos. A checagem final é sempre do servidor e do banco; este mapa só diz
@@ -10,6 +12,8 @@ export type AdminSection = {
   href: string;
   label: string;
   roles: readonly AdminRole[];
+  // Permissão de moderação que o moderador precisa ter (`admin` vale todas).
+  permission?: ModeratorPermission;
 };
 
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
@@ -26,6 +30,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     href: "/admin/denuncias",
     label: "Denúncias",
     roles: ["moderator"],
+    permission: "reports",
   },
 ];
 
@@ -38,4 +43,17 @@ export function canAccessSection(
   key: AdminSection["key"],
 ): boolean {
   return sectionsForRoles(roles).some((s) => s.key === key);
+}
+
+// Seções que a pessoa realmente abre: o cargo basta para as do `admin`; as de
+// moderador também pedem a permissão da seção, a menos que seja `admin`. Só
+// organiza menus e atalhos: a decisão final é sempre do banco.
+export function sectionsForStaff(
+  roles: readonly AdminRole[],
+  permissions: readonly ModeratorPermission[],
+): AdminSection[] {
+  const isAdmin = roles.includes("admin");
+  return sectionsForRoles(roles).filter(
+    (s) => isAdmin || !s.permission || permissions.includes(s.permission),
+  );
 }

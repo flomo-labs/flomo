@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { canAccessSection, sectionsForRoles } from "./sections";
+import {
+  canAccessSection,
+  sectionsForRoles,
+  sectionsForStaff,
+} from "./sections";
 
 describe("seções de administração", () => {
   it("sem cargo não há seção; admin vê o acesso antecipado", () => {
@@ -15,5 +19,17 @@ describe("seções de administração", () => {
     expect(canAccessSection(["moderator"], "acesso-antecipado")).toBe(false);
     expect(canAccessSection(["moderator"], "denuncias")).toBe(true);
     expect(canAccessSection([], "denuncias")).toBe(false);
+  });
+
+  it("moderador só vê a seção das permissões que tem; admin vê todas", () => {
+    expect(sectionsForStaff(["moderator"], [])).toEqual([]);
+    expect(sectionsForStaff(["moderator"], ["curation"])).toEqual([]);
+    expect(
+      sectionsForStaff(["moderator"], ["reports"]).map((s) => s.key),
+    ).toEqual(["denuncias"]);
+    expect(
+      sectionsForStaff(["admin", "moderator"], []).map((s) => s.key),
+    ).toEqual(["acesso-antecipado", "denuncias"]);
+    expect(sectionsForStaff([], ["reports"])).toEqual([]);
   });
 });
