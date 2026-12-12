@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+// Notificações (#823, épica #87). O banco só confere o FORMATO do tipo (como as
+// permissões de moderador), então tipo novo entra só aqui, sem migration.
+// Primeira entrega, só no app; quem gera cada tipo é a #824.
+export const NOTIFICATION_TYPES = [
+  "follow_request",
+  "follow_accepted",
+  "new_follower",
+  "comment_like",
+  "moderation_notice",
+  "moderation_sanction",
+  "report_outcome",
+] as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+// Tipos que NUNCA guardam quem agiu (nem quem denunciou): o banco recusa
+// `actor_id` neles (constraint `notifications_no_actor_for_moderation`).
+export const ANONYMOUS_NOTIFICATION_TYPES = [
+  "moderation_notice",
+  "moderation_sanction",
+  "report_outcome",
+] as const;
+
+export const NOTIFICATIONS_PAGE_SIZE = 30;
+
+// A contagem de não lidas para em 100: a tela mostra "99+" (#826).
+export const UNREAD_COUNT_CAP = 100;
+export const UNREAD_COUNT_DISPLAY_MAX = 99;
+
+export const notificationCursorSchema = z.object({
+  createdAt: z.coerce.date(),
+  id: z.uuid(),
+});
+
+export type NotificationCursor = z.infer<typeof notificationCursorSchema>;
+
+export const markNotificationReadInputSchema = z.object({ id: z.uuid() });

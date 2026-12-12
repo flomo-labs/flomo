@@ -174,6 +174,12 @@ Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem est�
 - Há limite de publicações e denúncias por usuário (o valor não é público).
 - Papéis de moderador e admin. [ADR-003, seção 8](adr/ADR-003-rls-drizzle-conexoes-e-perfil.md)
 
+## Notificações (#87, épica `epic/notificacoes`)
+
+- **Tabela e criação (#823):** cada notificação é de uma pessoa (a que recebe), com tipo, quem agiu (quando há), o alvo para onde levar e se foi lida. Só a função interna do banco cria; o cliente não grava nem chama a criação. Não nasce notificação para a própria ação nem entre quem bloqueou e quem foi bloqueado (em qualquer sentido); bloquear depois tira a pessoa bloqueada das já criadas (a linha some se só ela agiu; num grupo, ela deixa de contar e de aparecer). Os tipos de moderação (aviso, sanção e retorno a quem denunciou) nunca guardam quem agiu, e nunca há quem denunciou nem quem moderou. Notificações do mesmo grupo (ex.: curtidas no mesmo comentário) reúnem-se numa linha não lida, que sobe para o topo e conta mais uma pessoa (até 100; quem repete a ação não conta de novo); depois de lida, uma nova começa outra linha. Se a conta de quem agiu por último é excluída, a linha some junto. A exclusão da conta apaga as notificações dela e as que ela causou. [`drizzle/0074_notificacoes.sql`](../drizzle/0074_notificacoes.sql), [`src/contracts/notification.ts`](../src/contracts/notification.ts)
+- **Leitura (#823):** só a dona lê e marca como lida (uma ou todas). A lista vem da mais recente para a mais antiga, de 30 em 30, por cursor. A contagem de não lidas tem teto de 100 (a tela mostra "99+"). A leitura não usa temporizador em segundo plano: a tela busca a contagem ao navegar (cache de cerca de 60 s) e ao voltar à aba (no mínimo a cada 60 s), e a lista só ao abrir a central (#826). [`src/infra/db/notification-repository.ts`](../src/infra/db/notification-repository.ts)
+- **Retenção:** notificações com mais de 90 dias deixam de aparecer na hora; o banco apaga as da própria pessoa aos poucos, quando chega uma nova (sem tarefa agendada). [`drizzle/0074_notificacoes.sql`](../drizzle/0074_notificacoes.sql)
+
 ## Privacidade e dados
 
 - **Páginas legais:** `/privacidade` e `/termos` descrevem o que o app faz hoje; mudou o tratamento de dados, atualize as páginas e a data no mesmo PR. [`src/app/(publico)/`](<../src/app/(publico)>)
