@@ -533,6 +533,13 @@
       "when": 1797115954149,
       "tag": "0075_notificacoes_eventos",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797118172795,
+      "tag": "0076_notificacoes_preferencias",
+      "breakpoints": true
     }
   ]
 }

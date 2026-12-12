@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
+  primaryKey,
   pgPolicy,
   pgTable,
   text,
@@ -84,6 +86,46 @@ export const notifications = pgTable(
       .on(t.userId, t.groupKey)
       .where(sql`${t.readAt} is null and ${t.groupKey} is not null`),
     pgPolicy("notifications_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+  ],
+).enableRLS();
+
+// Preferências de notificação (#825, épica #87): só as ESCOLHAS que fogem do
+// padrão. Sem linha = ligado, então tipo novo já nasce ligado sem migration. A
+// pessoa lê as próprias linhas (RLS) e grava pelas funções
+// `app.notification_preference_set`, que recusa os tipos fixos (moderação,
+// retorno da denúncia, contestação). `app.notification_create` não cria a
+// notificação de quem a desligou. `channel` deixa pronto o e-mail (#828).
+export const notificationPreferences = pgTable(
+  "notification_preferences",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    channel: text("channel").notNull().default("in_app"),
+    enabled: boolean("enabled").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({
+      name: "notification_preferences_pk",
+      columns: [t.userId, t.type, t.channel],
+    }),
+    check(
+      "notification_preferences_type_format",
+      sql`${t.type} ~ '^[a-z][a-z_]{0,39}$'`,
+    ),
+    check(
+      "notification_preferences_channel",
+      sql`${t.channel} in ('in_app', 'email')`,
+    ),
+    pgPolicy("notification_preferences_select_own", {
       for: "select",
       to: authenticatedRole,
       using: sql`${t.userId} = ${currentUserId}`,

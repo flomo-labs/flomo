@@ -1,6 +1,8 @@
 import type {
   NotificationCursor,
+  NotificationPreferences,
   NotificationType,
+  OptionalNotificationType,
 } from "@/contracts/notification";
 
 // Quem agiu, quando o tipo tem ator e a pessoa pode vê-lo (sem bloqueio).
@@ -42,4 +44,12 @@ export interface NotificationRepository {
   markRead(id: string): Promise<boolean>;
   // Quantas passaram de não lida a lida.
   markAllRead(): Promise<number>;
+  // Valor que vale hoje para cada tipo opcional (sem escolha gravada = ligado).
+  getPreferences(): Promise<NotificationPreferences>;
+  // Liga ou desliga um tipo opcional (só no app). Desligar não apaga as já
+  // criadas; só impede as próximas.
+  setPreference(
+    type: OptionalNotificationType,
+    enabled: boolean,
+  ): Promise<void>;
 }
