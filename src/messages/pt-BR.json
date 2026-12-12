@@ -691,7 +691,7 @@
       "commentKind": "Comentário",
       "profileKind": "Perfil",
       "commentGone": "O comentário denunciado já não existe.",
-      "profileNote": "Perfil denunciado: por enquanto só dá para dispensar.",
+      "profileNote": "Perfil denunciado: dá para dispensar ou aplicar uma sanção.",
       "spoilerBadge": "Spoiler",
       "hiddenBadge": "Oculto",
       "removedBadge": "Removido",
@@ -738,7 +738,8 @@
         "NOT_APPLICABLE": "Esta ação não vale para este tipo de denúncia.",
         "TARGET_GONE": "O conteúdo denunciado já não existe; dispense a denúncia.",
         "CONFLICT": "O conteúdo já foi removido.",
-        "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
+        "INVALID_INPUT": "Escreva o motivo (até 500 caracteres).",
+        "BAN_REQUIRES_ADMIN": "Só quem administra aplica ou desfaz banimento."
       }
     },
     "contestacoes": {
@@ -820,6 +821,113 @@
       "menuItem": "Avisos da moderação",
       "menuAria": "{count, plural, one {Menu da conta, # aviso novo da moderação} other {Menu da conta, # avisos novos da moderação}}",
       "menuCount": "{count, plural, one {# novo} other {# novos}}"
+    },
+    "sancoes": {
+      "kinds": {
+        "warn": "Advertência",
+        "suspend": "Suspensão",
+        "ban": "Banimento"
+      },
+      "kindsShort": {
+        "warn": "Advertir",
+        "suspend": "Suspender",
+        "ban": "Banir"
+      },
+      "button": "Sanção",
+      "buttonAria": "Aplicar sanção a {name}",
+      "dialogTitle": "Sanção para {name}",
+      "dialogDescription": "Advertência só avisa. Suspensão tira por um prazo o direito de comentar, seguir, denunciar e editar o perfil público. Banimento é permanente e só quem administra aplica.",
+      "kindLabel": "Tipo",
+      "daysLabel": "Prazo da suspensão",
+      "reasonLabel": "Motivo",
+      "reasonHint": "Obrigatório, até 500 caracteres. A pessoa lê este motivo: escreva para ela.",
+      "historyTitle": "Histórico desta pessoa",
+      "historyEmpty": "Nenhuma sanção anterior.",
+      "historyLoading": "Carregando o histórico…",
+      "historyFailed": "Não foi possível carregar o histórico.",
+      "historyLine": "{kind} em {date}. Motivo: {reason}",
+      "historyRepeat": "Conta como reincidência",
+      "historyLifted": "Desfeita",
+      "historyExpires": "Até {date}",
+      "lift": "Desfazer",
+      "liftAria": "Desfazer a sanção de {date}",
+      "liftReasonLabel": "Motivo para desfazer",
+      "liftDone": "Sanção desfeita.",
+      "confirm": "Aplicar sanção",
+      "cancel": "Cancelar",
+      "done": "Sanção aplicada.",
+      "failed": "Não foi possível concluir agora. Tente de novo.",
+      "errors": {
+        "FORBIDDEN": "Você não tem permissão para isto.",
+        "NOT_FOUND": "Pessoa ou sanção não encontrada.",
+        "CANNOT_MODERATE_SELF": "Ninguém sanciona a si mesmo.",
+        "PROTECTED_TARGET": "Só quem administra age sobre quem administra.",
+        "BAN_REQUIRES_ADMIN": "Só quem administra aplica ou desfaz banimento.",
+        "ALREADY_BANNED": "Esta pessoa já está banida.",
+        "REPORT_NOT_FOUND": "Denúncia não encontrada.",
+        "ALREADY_HANDLED": "Esta denúncia já foi tratada por outra pessoa.",
+        "REPORT_MISMATCH": "A denúncia não é sobre esta pessoa.",
+        "ALREADY_LIFTED": "Esta sanção já foi desfeita.",
+        "INVALID_INPUT": "Escolha o tipo e o prazo e escreva o motivo (até 500 caracteres)."
+      },
+      "restriction": {
+        "suspendedTitle": "Sua conta está suspensa",
+        "suspendedBody": "Até {date} você pode entrar e ler, mas não pode comentar, seguir, denunciar nem editar o perfil público.",
+        "bannedTitle": "Sua conta foi banida",
+        "bannedBody": "Você não pode mais usar o Flomo. Seus dados ficam guardados e você ainda pode pedir a exportação ou a exclusão da conta em Configurações.",
+        "settingsLink": "Ir para Configurações da conta"
+      },
+      "avisos": {
+        "sectionTitle": "Sanções na sua conta",
+        "sectionDescription": "Você pode contestar cada sanção uma vez. Outra pessoa da moderação analisa e responde aqui.",
+        "empty": "Nenhuma sanção.",
+        "kinds": {
+          "warn": "Você recebeu uma advertência",
+          "suspend": "Sua conta foi suspensa por {days}",
+          "ban": "Sua conta foi banida"
+        },
+        "lifted": "Sanção desfeita em {date}.",
+        "activeUntil": "Vale até {date}.",
+        "expired": "Prazo encerrado.",
+        "permanent": "Permanente."
+      },
+      "contestacoes": {
+        "sectionTitle": "Contestações de sanção",
+        "sectionDescription": "Quem aplicou a sanção não decide a contestação, e banimento só é decidido por quem administra. A sanção vale enquanto a contestação é analisada.",
+        "empty": "Nenhuma contestação de sanção aberta.",
+        "contestedAt": "Contestado em {date}",
+        "actionLine": "{kind} em {date}. Motivo registrado: {reason}",
+        "messageLine": "Mensagem da pessoa: {message}",
+        "ownAction": "Você aplicou esta sanção; outra pessoa decide.",
+        "uphold": "Manter sanção",
+        "reverse": "Desfazer sanção",
+        "dialogTitle": {
+          "uphold": "Manter a sanção",
+          "reverse": "Desfazer a sanção"
+        },
+        "dialogDescription": {
+          "uphold": "A sanção continua valendo. A pessoa não contesta de novo.",
+          "reverse": "A sanção é desfeita e a pessoa volta a usar a conta normalmente. Ela não contesta de novo."
+        },
+        "reasonLabel": "Motivo da decisão",
+        "reasonHint": "Obrigatório, até 500 caracteres. A pessoa lê este motivo.",
+        "confirm": "Confirmar",
+        "cancel": "Cancelar",
+        "done": "Contestação decidida.",
+        "failed": "Não foi possível concluir agora. Tente de novo.",
+        "errors": {
+          "FORBIDDEN": "Você não tem permissão para isto.",
+          "NOT_FOUND": "Contestação não encontrada.",
+          "ALREADY_REVIEWED": "Esta contestação já foi decidida por outra pessoa.",
+          "SAME_ACTOR": "Quem agiu na ação original não decide a contestação.",
+          "CANNOT_MODERATE_SELF": "Ninguém decide a própria contestação.",
+          "PROTECTED_TARGET": "Só quem administra decide sobre quem administra.",
+          "BAN_REQUIRES_ADMIN": "Só quem administra decide sobre banimento.",
+          "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
+        }
+      },
+      "daysOne": "{days} dia",
+      "daysOther": "{days} dias"
     }
   },
   "acessoAntecipado": {

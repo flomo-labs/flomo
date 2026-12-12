@@ -2,11 +2,21 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
-import { loadMyNotices, loadNoticeSummary } from "@/app/_moderation/queries";
+import {
+  loadMyNotices,
+  loadMyRestriction,
+  loadMySanctionNotices,
+  loadNoticeSummary,
+} from "@/app/_moderation/queries";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import type { NoticeLabels } from "@/components/moderation/labels";
+import type {
+  NoticeLabels,
+  SanctionLabels,
+} from "@/components/moderation/labels";
 import { NoticeList } from "@/components/moderation/notice-list";
+import { RestrictionBanner } from "@/components/moderation/restriction-banner";
+import { SanctionNoticeList } from "@/components/moderation/sanction-notice-list";
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
 
@@ -28,15 +38,36 @@ export default function ModerationNoticesPage() {
 
 async function ModerationNotices() {
   const user = await requireUser("/avisos-da-moderacao");
-  const [notices, summary, t] = await Promise.all([
+  const [notices, sanctions, restriction, summary, t] = await Promise.all([
     loadMyNotices(user),
+    loadMySanctionNotices(user),
+    loadMyRestriction(user),
     loadNoticeSummary(user),
     getTranslations("moderacao"),
   ]);
   const labels = t.raw("avisos") as NoticeLabels;
+  const sanctionLabels = t.raw("sancoes") as SanctionLabels;
   return (
     <>
       <PageHeader title={labels.pageTitle} />
+      <RestrictionBanner
+        restriction={restriction}
+        labels={sanctionLabels.restriction}
+      />
+      {sanctions.length > 0 ? (
+        <SettingsSection
+          title={sanctionLabels.avisos.sectionTitle}
+          description={sanctionLabels.avisos.sectionDescription}
+        >
+          <SanctionNoticeList
+            notices={sanctions}
+            labels={sanctionLabels.avisos}
+            contestLabels={labels}
+            daysLabels={sanctionLabels}
+            hasUnseen={summary.unseen > 0 && notices.length === 0}
+          />
+        </SettingsSection>
+      ) : null}
       <SettingsSection
         title={labels.sectionTitle}
         description={labels.sectionDescription}

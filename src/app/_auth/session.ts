@@ -6,6 +6,7 @@ import { cache } from "react";
 import type { AuthenticatedUser } from "@/domain/user";
 import { createCookieAuth, verifyAccessToken } from "@/infra/auth/supabase";
 import type { JwtClaims } from "@/infra/db/client";
+import { loadMyRestriction } from "../_moderation/queries";
 import { parseBearerToken } from "./bearer";
 
 export type CurrentUser = AuthenticatedUser & {
@@ -53,11 +54,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   return toCurrentUser(await auth.getClaims());
 });
 
+// Páginas que a pessoa banida (#801) ainda abre: o aviso da sanção, com a
+// contestação, e as Configurações, para pedir exportação e exclusão da conta.
+const BANNED_ALLOWED_PREFIXES = ["/avisos-da-moderacao", "/configuracoes"];
+
 // Para páginas que exigem login: sem usuário, vai para /entrar e volta depois.
+// Quem está banido só abre as páginas de `BANNED_ALLOWED_PREFIXES`; as outras
+// levam ao aviso da sanção.
 export async function requireUser(nextPath: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
     redirect(`/entrar?next=${encodeURIComponent(nextPath)}`);
+  }
+  if (!BANNED_ALLOWED_PREFIXES.some((p) => nextPath.startsWith(p))) {
+    const restriction = await loadMyRestriction(user);
+    if (restriction?.kind === "banned") redirect("/avisos-da-moderacao");
   }
   return user;
 }

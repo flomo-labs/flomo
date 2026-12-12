@@ -13,6 +13,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Sanções da moderação: quem modera pode advertir, suspender (1, 7 ou 30 dias) ou banir uma pessoa a partir de uma denúncia, vendo o histórico dela. A pessoa vê a sanção e o motivo em "Avisos da moderação", com o prazo, e pode contestar uma vez; outra pessoa da moderação decide (banimento, só quem administra). Suspenso não comenta, não segue, não denuncia nem edita o perfil público; quem está banido só abre os avisos e as Configurações (para pedir exportação ou exclusão da conta) (#801).
 - Avisos da moderação: quem teve um comentário ocultado, removido ou marcado como spoiler vê o motivo e o próprio comentário em "Avisos da moderação" (item do menu da conta, com ponto quando há novidade) e pode contestar cada ação uma vez; outra pessoa da moderação decide e a resposta aparece na mesma tela. Na administração, a página de denúncias ganhou a fila de contestações (#799).
 - Item "Administração" no menu da conta, só para quem tem cargo de admin ou moderador; o menu lateral da administração mostra apenas as seções que a pessoa pode abrir (moderador sem a permissão de denúncias não vê "Denúncias") (#798).
 - Fila de denúncias na administração (/admin/denuncias), para moderadores com a permissão de denúncias: mostra as denúncias abertas, as mais antigas primeiro, com o comentário e a pessoa denunciada, e permite ocultar, remover, marcar spoiler ou dispensar, sempre com motivo registrado (#798).

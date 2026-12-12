@@ -20,7 +20,7 @@ import {
   MODERATION_REASON_MAX_LENGTH,
   type ContestDecision,
 } from "@/contracts/moderation";
-import type { ContestLabels } from "./labels";
+import type { ReviewDialogLabels } from "./labels";
 
 // Decisão de uma contestação (#799): manter ou desfazer a ação, com motivo
 // obrigatório que a pessoa moderada lê.
@@ -33,7 +33,7 @@ export function ContestReviewDialog({
   contestId: string;
   decision: ContestDecision | null;
   onClose: () => void;
-  labels: ContestLabels;
+  labels: ReviewDialogLabels;
 }) {
   const baseId = useId();
   const [reason, setReason] = useState("");
