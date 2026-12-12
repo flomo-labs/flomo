@@ -37,3 +37,40 @@ export const notificationCursorSchema = z.object({
 export type NotificationCursor = z.infer<typeof notificationCursorSchema>;
 
 export const markNotificationReadInputSchema = z.object({ id: z.uuid() });
+
+// Preferências (#825). Os tipos que a pessoa pode desligar ficam aqui, um
+// interruptor por tipo; os demais são fixos (importantes ou necessários) e o
+// banco recusa gravar preferência neles. Tipo novo opcional entra só aqui (e
+// na lista da tela, #827); sem linha de preferência o tipo vale como ligado.
+export const OPTIONAL_NOTIFICATION_TYPES = [
+  "follow_request",
+  "new_follower",
+  "follow_accepted",
+  "comment_like",
+] as const satisfies readonly NotificationType[];
+
+export type OptionalNotificationType =
+  (typeof OPTIONAL_NOTIFICATION_TYPES)[number];
+
+// Fixos: não podem ser desligados. `contest_outcome` (resultado da contestação,
+// #835) ainda não é gerado, mas já é recusado como preferência.
+export const FIXED_NOTIFICATION_TYPES = [
+  "moderation_notice",
+  "moderation_sanction",
+  "report_outcome",
+  "contest_outcome",
+] as const;
+
+export const NOTIFICATION_CHANNELS = ["in_app"] as const;
+
+export const setNotificationPreferenceInputSchema = z.object({
+  type: z.enum(OPTIONAL_NOTIFICATION_TYPES),
+  enabled: z.boolean(),
+});
+
+export type SetNotificationPreferenceInput = z.infer<
+  typeof setNotificationPreferenceInputSchema
+>;
+
+// Todos os tipos opcionais, na ordem da lista, com o valor que vale hoje.
+export type NotificationPreferences = Record<OptionalNotificationType, boolean>;

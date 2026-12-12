@@ -38,6 +38,7 @@ import {
   importUnmatched,
   watchEvents,
   notifications,
+  notificationPreferences,
 } from "./schema";
 
 // Exclusão de conta (ADR-003, seção 9): apagar o usuário em auth.users, como
@@ -181,6 +182,10 @@ async function seedEverything(tx: Tx, userId: string) {
   // função de criação). O caso dela como quem agiu fica no teste, que precisa
   // de uma segunda pessoa.
   await tx.insert(notifications).values({ userId, type: "moderation_notice" });
+  // Preferências de notificação (#825).
+  await tx
+    .insert(notificationPreferences)
+    .values({ userId, type: "comment_like", enabled: false });
   await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
   const [code] = await tx
     .insert(earlyAccessCodes)

@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import {
   NOTIFICATIONS_PAGE_SIZE,
   NOTIFICATION_TYPES,
+  OPTIONAL_NOTIFICATION_TYPES,
+  type NotificationPreferences,
   type NotificationType,
 } from "@/contracts/notification";
 import type { NotificationRepository } from "@/domain/notification/ports";
@@ -85,6 +87,26 @@ export function createNotificationRepository(tx: Tx): NotificationRepository {
         sql`select app.notifications_mark_all_read() as n`,
       );
       return rows[0]?.n ?? 0;
+    },
+
+    async getPreferences() {
+      const rows = await tx.execute<{ type: string; enabled: boolean }>(
+        sql`select * from app.notification_preferences_get()`,
+      );
+      const prefs = Object.fromEntries(
+        OPTIONAL_NOTIFICATION_TYPES.map((t) => [t, true]),
+      ) as NotificationPreferences;
+      for (const r of rows) {
+        if ((OPTIONAL_NOTIFICATION_TYPES as readonly string[]).includes(r.type))
+          prefs[r.type as keyof NotificationPreferences] = r.enabled;
+      }
+      return prefs;
+    },
+
+    async setPreference(type, enabled) {
+      await tx.execute(
+        sql`select app.notification_preference_set(${type}, ${enabled}::boolean)`,
+      );
     },
   };
 }
