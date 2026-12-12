@@ -498,6 +498,13 @@
       "when": 1797058646269,
       "tag": "0070_papel_moderador",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797059770125,
+      "tag": "0071_acoes_do_moderador",
+      "breakpoints": true
     }
   ]
 }
