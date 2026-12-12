@@ -505,6 +505,13 @@
       "when": 1797059770125,
       "tag": "0071_acoes_do_moderador",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797100270241,
+      "tag": "0072_aviso_e_contestacao",
+      "breakpoints": true
     }
   ]
 }

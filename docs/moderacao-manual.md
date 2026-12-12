@@ -56,4 +56,4 @@ Quem é `admin` atribui e remove `moderator` pelo nome de usuário, com as funç
 
 ## O que ainda não existe (#89)
 
-Fila de denúncias no app, ações pela tela, aviso a quem foi moderado, silenciar, e denunciar listas (#484).
+Telas do aviso e da contestação (o banco já está pronto, #799), silenciar, e denunciar listas (#484).
