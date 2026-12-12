@@ -680,6 +680,28 @@
     "loginRequired": "Entre na sua conta para denunciar."
   },
   "moderacao": {
+    "moderadores": {
+      "pageTitle": "Moderadores",
+      "sectionTitle": "Equipe de moderação",
+      "sectionDescription": "Dê o cargo de moderador pelo nome de usuário e escolha o que cada pessoa pode fazer. Ninguém muda o próprio cargo, e cada mudança fica registrada.",
+      "assignLabel": "Nome de usuário",
+      "assignPlaceholder": "nome de usuário",
+      "assignButton": "Tornar moderador",
+      "assigned": "Cargo de moderador atribuído.",
+      "empty": "Nenhum moderador ainda.",
+      "noHandle": "Conta sem perfil",
+      "remove": "Remover",
+      "removeAria": "Remover o cargo de moderador de {name}",
+      "removed": "{name} não é mais moderador.",
+      "permissionAria": "{permission} para {name}",
+      "permissionSaved": "Permissão atualizada.",
+      "failed": "Não foi possível concluir. Tente de novo.",
+      "permissions": {
+        "reports": "Denúncias",
+        "curation": "Curadoria",
+        "sanctions": "Sanções"
+      }
+    },
     "fila": {
       "pageTitle": "Denúncias",
       "sectionTitle": "Fila de denúncias",
