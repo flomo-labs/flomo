@@ -37,6 +37,7 @@ import {
   importMetrics,
   importUnmatched,
   watchEvents,
+  notifications,
 } from "./schema";
 
 // Exclusão de conta (ADR-003, seção 9): apagar o usuário em auth.users, como
@@ -176,6 +177,11 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(earlyAccessAttempts).values({ userId });
   // Tentativas de denúncia (#795); as denúncias em si não têm FK (retenção).
   await tx.insert(reportAttempts).values({ userId });
+  // Notificações (#823): a pessoa como dona e como quem agiu (inserção direta,
+  // sem passar pela função de criação).
+  await tx
+    .insert(notifications)
+    .values({ userId, actorId: userId, type: "new_follower" });
   await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
   const [code] = await tx
     .insert(earlyAccessCodes)

@@ -7,3 +7,4 @@ export * from "./import";
 export * from "./reactions";
 export * from "./privacy";
 export * from "./reports";
+export * from "./notifications";
