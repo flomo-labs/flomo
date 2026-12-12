@@ -29,9 +29,6 @@ export const NOTIFICATIONS_PAGE_SIZE = 30;
 export const UNREAD_COUNT_CAP = 100;
 export const UNREAD_COUNT_DISPLAY_MAX = 99;
 
-// Notificações com mais de 90 dias deixam de aparecer e são apagadas aos poucos.
-export const NOTIFICATION_RETENTION_DAYS = 90;
-
 export const notificationCursorSchema = z.object({
   createdAt: z.coerce.date(),
   id: z.uuid(),

@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import {
   check,
   index,
-  integer,
   pgPolicy,
   pgTable,
   text,
@@ -25,7 +24,8 @@ import { currentUserId } from "./rls";
 // - `target_type`/`target_id` apontam para onde levar a pessoa; sem chave
 //   estrangeira, porque o alvo pode ser comentário, perfil ou ação.
 // - `group_key`: notificações agrupadas ("4 pessoas curtiram seu comentário")
-//   reúnem-se numa linha não lida por (`user_id`, `group_key`).
+//   reúnem-se numa linha não lida por (`user_id`, `group_key`); `actor_ids`
+//   guarda as pessoas do grupo, sem repetir.
 // - Tipo: o banco confere só o formato; a lista fica em `contracts/`.
 export const notifications = pgTable(
   "notifications",
@@ -38,7 +38,13 @@ export const notifications = pgTable(
     actorId: uuid("actor_id").references(() => profiles.id, {
       onDelete: "cascade",
     }),
-    actorCount: integer("actor_count").notNull().default(1),
+    // Todas as pessoas do grupo, na ordem em que chegaram (até 100). Sem
+    // duplicata: quem repete a ação não conta de novo. `actor_id` é a mais
+    // recente.
+    actorIds: uuid("actor_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     targetType: text("target_type"),
     targetId: uuid("target_id"),
     groupKey: text("group_key"),
@@ -57,7 +63,10 @@ export const notifications = pgTable(
       "notifications_group_key_length",
       sql`${t.groupKey} is null or char_length(${t.groupKey}) between 1 and 120`,
     ),
-    check("notifications_actor_count_positive", sql`${t.actorCount} >= 1`),
+    check(
+      "notifications_actor_ids_max",
+      sql`cardinality(${t.actorIds}) <= 100`,
+    ),
     check(
       "notifications_no_actor_for_moderation",
       sql`${t.type} not in ('moderation_notice', 'moderation_sanction', 'report_outcome') or ${t.actorId} is null`,

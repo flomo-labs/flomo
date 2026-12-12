@@ -14,9 +14,11 @@ export type NotificationActor = {
 export type Notification = {
   id: string;
   type: NotificationType;
-  // Nulo nos tipos de moderação e quando o ator está bloqueado num grupo.
+  // Nulo nos tipos de moderação. Num grupo, a pessoa mais recente que não
+  // esteja bloqueada.
   actor: NotificationActor | null;
-  // Quantas pessoas o grupo reúne ("4 pessoas curtiram"); 1 fora de grupo.
+  // Quantas pessoas (sem as bloqueadas) o grupo reúne ("4 pessoas curtiram"); 1
+  // fora de grupo.
   actorCount: number;
   targetType: string | null;
   targetId: string | null;

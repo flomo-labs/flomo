@@ -7,7 +7,7 @@ CREATE TABLE "notifications" (
 	"user_id" uuid NOT NULL,
 	"type" text NOT NULL,
 	"actor_id" uuid,
-	"actor_count" integer DEFAULT 1 NOT NULL,
+	"actor_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
 	"target_type" text,
 	"target_id" uuid,
 	"group_key" text,
@@ -16,7 +16,7 @@ CREATE TABLE "notifications" (
 	CONSTRAINT "notifications_type_format" CHECK ("notifications"."type" ~ '^[a-z][a-z_]{0,39}$'),
 	CONSTRAINT "notifications_target_type_format" CHECK ("notifications"."target_type" is null or "notifications"."target_type" ~ '^[a-z][a-z_]{0,39}$'),
 	CONSTRAINT "notifications_group_key_length" CHECK ("notifications"."group_key" is null or char_length("notifications"."group_key") between 1 and 120),
-	CONSTRAINT "notifications_actor_count_positive" CHECK ("notifications"."actor_count" >= 1),
+	CONSTRAINT "notifications_actor_ids_max" CHECK (cardinality("notifications"."actor_ids") <= 100),
 	CONSTRAINT "notifications_no_actor_for_moderation" CHECK ("notifications"."type" not in ('moderation_notice', 'moderation_sanction', 'report_outcome') or "notifications"."actor_id" is null)
 );
 --> statement-breakpoint
@@ -70,15 +70,26 @@ begin
   end if;
   delete from public.notifications n
     where n.user_id = p_user and n.created_at < now() - interval '90 days';
+  -- No grupo, quem repete a ação (curtir, descurtir e curtir de novo) não conta
+  -- de novo nem sobe a linha: nesse caso a função devolve null.
   insert into public.notifications as n
-    (user_id, type, actor_id, target_type, target_id, group_key)
-  values (p_user, p_type, p_actor, p_target_type, p_target_id, p_group_key)
+    (user_id, type, actor_id, actor_ids, target_type, target_id, group_key)
+  values (
+    p_user, p_type, p_actor,
+    case when p_actor is null then '{}'::uuid[] else array[p_actor] end,
+    p_target_type, p_target_id, p_group_key
+  )
   on conflict (user_id, group_key)
     where read_at is null and group_key is not null
   do update set
-    actor_count = n.actor_count + 1,
+    actor_ids = case
+      when cardinality(n.actor_ids) >= 100 then n.actor_ids
+      else n.actor_ids || excluded.actor_id
+    end,
     actor_id = excluded.actor_id,
     created_at = now()
+  where excluded.actor_id is not null
+    and not (excluded.actor_id = any (n.actor_ids))
   returning n.id into v_id;
   return v_id;
 end;
@@ -87,8 +98,9 @@ $$;
 revoke execute on function app.notification_create(uuid, text, uuid, text, uuid, text) from public, anon, authenticated;
 --> statement-breakpoint
 -- app.notifications_visible: o que a pessoa logada pode ver (de 90 dias para
--- cá; sem as de ator bloqueado, em qualquer sentido, quando a linha é de uma
--- só pessoa). Apoio da lista e da contagem; sem EXECUTE para o cliente.
+-- cá; sem as linhas em que todas as pessoas que agiram estão bloqueadas, em
+-- qualquer sentido). Apoio da lista, da contagem e de marcar como lida; sem
+-- EXECUTE para o cliente.
 create function app.notifications_visible()
 returns setof public.notifications
 language sql
@@ -100,20 +112,24 @@ as $$
   from public.notifications n
   where n.user_id = app.current_user_id()
     and n.created_at >= now() - interval '90 days'
-    and not (
-      n.actor_id is not null
-      and n.actor_count = 1
-      and app.blocked_between(n.user_id, n.actor_id)
+    and (
+      n.actor_id is null
+      or exists (
+        select 1 from unnest(n.actor_ids) a
+        where not app.blocked_between(n.user_id, a)
+      )
     )
 $$;
 --> statement-breakpoint
 revoke execute on function app.notifications_visible() from public, anon, authenticated;
 --> statement-breakpoint
+--> statement-breakpoint
 -- app.notifications_list: página de notificações, da mais recente para a mais
--- antiga, com cursor (`p_before_created_at`, `p_before_id` da última linha da
--- página anterior). Devolve só nome, handle e foto de quem agiu; num grupo
--- cujo ator mais recente está bloqueado, o ator vem nulo. Ordena e compara o
--- cursor em milissegundos: o cursor passa por Date do JavaScript, que perde os
+-- antiga, com cursor (`p_before_created_at` e `p_before_id` da última linha da
+-- página anterior; um sem o outro é erro 22023). Devolve só nome, handle e foto
+-- de quem agiu (a pessoa mais recente do grupo que não esteja bloqueada) e
+-- quantas pessoas do grupo não estão bloqueadas. Ordena e compara o cursor em
+-- milissegundos: o cursor passa por Date do JavaScript, que perde os
 -- microssegundos do banco.
 create function app.notifications_list(
   p_limit integer default 30,
@@ -142,19 +158,21 @@ begin
   if app.current_user_id() is null then
     raise exception 'authentication required' using errcode = '42501';
   end if;
+  if (p_before_created_at is null) is distinct from (p_before_id is null) then
+    raise exception 'cursor incomplete' using errcode = '22023';
+  end if;
   return query
-    select n.id, n.type,
-           case when blk.hidden then null else n.actor_id end,
-           case when blk.hidden then null else p.handle end,
-           case when blk.hidden then null else p.display_name end,
-           case when blk.hidden then null else p.avatar_url end,
-           n.actor_count, n.target_type, n.target_id, n.created_at, n.read_at
+    select n.id, n.type, p.id, p.handle, p.display_name, p.avatar_url,
+           coalesce(g.cnt, 1)::integer,
+           n.target_type, n.target_id, n.created_at, n.read_at
     from app.notifications_visible() n
-    left join public.profiles p on p.id = n.actor_id
     left join lateral (
-      select n.actor_id is not null
-             and app.blocked_between(n.user_id, n.actor_id) as hidden
-    ) blk on true
+      select count(*) as cnt,
+             (array_agg(a.actor order by a.pos desc))[1] as latest
+      from unnest(n.actor_ids) with ordinality a(actor, pos)
+      where not app.blocked_between(n.user_id, a.actor)
+    ) g on n.actor_id is not null
+    left join public.profiles p on p.id = g.latest
     where p_before_created_at is null
        or (date_trunc('milliseconds', n.created_at), n.id)
             < (date_trunc('milliseconds', p_before_created_at), p_before_id)
@@ -195,7 +213,7 @@ revoke execute on function app.notifications_unread_count() from public, anon;
 grant execute on function app.notifications_unread_count() to authenticated;
 --> statement-breakpoint
 -- app.notification_mark_read: marca uma como lida. Devolve false se não existe,
--- é de outra pessoa ou já estava lida (sem distinguir, para não revelar nada).
+-- é de outra pessoa, não está visível ou já estava lida (sem distinguir, para não revelar nada).
 create function app.notification_mark_read(p_id uuid)
 returns boolean
 language plpgsql
@@ -210,7 +228,8 @@ begin
     raise exception 'authentication required' using errcode = '42501';
   end if;
   update public.notifications n set read_at = now()
-    where n.id = p_id and n.user_id = v_user and n.read_at is null;
+    where n.id = p_id and n.user_id = v_user and n.read_at is null
+      and n.id in (select v.id from app.notifications_visible() v);
   get diagnostics v_done = row_count;
   return v_done > 0;
 end;
@@ -220,8 +239,8 @@ revoke execute on function app.notification_mark_read(uuid) from public, anon;
 --> statement-breakpoint
 grant execute on function app.notification_mark_read(uuid) to authenticated;
 --> statement-breakpoint
--- app.notifications_mark_all_read: marca todas as não lidas da pessoa; devolve
--- quantas.
+-- app.notifications_mark_all_read: marca as não lidas visíveis da pessoa;
+-- devolve quantas.
 create function app.notifications_mark_all_read()
 returns integer
 language plpgsql
@@ -236,7 +255,8 @@ begin
     raise exception 'authentication required' using errcode = '42501';
   end if;
   update public.notifications n set read_at = now()
-    where n.user_id = v_user and n.read_at is null;
+    where n.user_id = v_user and n.read_at is null
+      and n.id in (select v.id from app.notifications_visible() v);
   get diagnostics v_done = row_count;
   return v_done;
 end;

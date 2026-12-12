@@ -141,6 +141,65 @@ describe("notificações", () => {
     });
   });
 
+  it("no grupo, quem repete a ação não conta de novo nem sobe a linha", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx);
+      const b = await createUser(tx);
+      const k = "comment_like:y";
+      expect(
+        await create(tx, a, "comment_like", { actor: b, group: k }),
+      ).not.toBeNull();
+      expect(
+        await create(tx, a, "comment_like", { actor: b, group: k }),
+      ).toBeNull();
+      const { list } = await repo(tx, a);
+      expect(list.items).toHaveLength(1);
+      expect(list.items[0].actorCount).toBe(1);
+    });
+  });
+
+  it("bloquear um do grupo tira só ele da conta; bloquear todos esconde a linha", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx);
+      const b = await createUser(tx);
+      const c = await createUser(tx);
+      const k = "comment_like:z";
+      await create(tx, a, "comment_like", { actor: b, group: k });
+      await create(tx, a, "comment_like", { actor: c, group: k });
+      await tx.insert(blocks).values({ blockerId: a, blockedId: c });
+      let r = await repo(tx, a);
+      expect(r.count).toBe(1);
+      expect(r.list.items[0].actorCount).toBe(1);
+      expect(r.list.items[0].actor?.id).toBe(b);
+      await tx.insert(blocks).values({ blockerId: b, blockedId: a });
+      r = await repo(tx, a);
+      expect(r.count).toBe(0);
+      expect(r.list.items).toHaveLength(0);
+    });
+  });
+
+  it("marcar como lida ignora o que a pessoa não vê; cursor incompleto é erro", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx);
+      const b = await createUser(tx);
+      await create(tx, a, "new_follower", { actor: b });
+      await create(tx, a, "moderation_notice");
+      await tx.insert(blocks).values({ blockerId: a, blockedId: b });
+      await asUser(tx, a, async (utx) => {
+        expect(await createNotificationRepository(utx).markAllRead()).toBe(1);
+      });
+      await expect(
+        tx.transaction((sp) =>
+          asUser(sp, a, (utx) =>
+            utx.execute(
+              sql`select * from app.notifications_list(30, now(), null)`,
+            ),
+          ),
+        ),
+      ).rejects.toThrow();
+    });
+  });
+
   it("recusa ator em tipo de moderação", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx);

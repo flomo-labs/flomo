@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   NOTIFICATIONS_PAGE_SIZE,
+  NOTIFICATION_TYPES,
   type NotificationType,
 } from "@/contracts/notification";
 import type { NotificationRepository } from "@/domain/notification/ports";
@@ -35,24 +36,29 @@ export function createNotificationRepository(tx: Tx): NotificationRepository {
       const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
       const last = page.at(-1);
       return {
-        items: page.map((r) => ({
-          id: r.id,
-          type: r.type,
-          actor:
-            r.actor_id && r.actor_handle
-              ? {
-                  id: r.actor_id,
-                  handle: r.actor_handle,
-                  displayName: r.actor_display_name,
-                  avatarUrl: r.actor_avatar_url,
-                }
-              : null,
-          actorCount: r.actor_count,
-          targetType: r.target_type,
-          targetId: r.target_id,
-          createdAt: new Date(r.created_at),
-          readAt: r.read_at ? new Date(r.read_at) : null,
-        })),
+        // Tipo que o contrato ainda não conhece não é mostrado.
+        items: page
+          .filter((r) =>
+            (NOTIFICATION_TYPES as readonly string[]).includes(r.type),
+          )
+          .map((r) => ({
+            id: r.id,
+            type: r.type,
+            actor:
+              r.actor_id && r.actor_handle
+                ? {
+                    id: r.actor_id,
+                    handle: r.actor_handle,
+                    displayName: r.actor_display_name,
+                    avatarUrl: r.actor_avatar_url,
+                  }
+                : null,
+            actorCount: r.actor_count,
+            targetType: r.target_type,
+            targetId: r.target_id,
+            createdAt: new Date(r.created_at),
+            readAt: r.read_at ? new Date(r.read_at) : null,
+          })),
         nextCursor:
           rows.length > NOTIFICATIONS_PAGE_SIZE && last
             ? { createdAt: new Date(last.created_at), id: last.id }

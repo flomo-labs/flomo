@@ -1,5 +1,5 @@
 {
-  "id": "f78223cd-b082-4cf5-8994-e40d21bb25ed",
+  "id": "caa7bfbb-7a18-48f4-bee4-099454cc7882",
   "prevId": "dca96806-c564-4428-bb3c-33abf36860be",
   "version": "7",
   "dialect": "postgresql",
@@ -5749,12 +5749,12 @@
           "primaryKey": false,
           "notNull": false
         },
-        "actor_count": {
-          "name": "actor_count",
-          "type": "integer",
+        "actor_ids": {
+          "name": "actor_ids",
+          "type": "uuid[]",
           "primaryKey": false,
           "notNull": true,
-          "default": 1
+          "default": "'{}'::uuid[]"
         },
         "target_type": {
           "name": "target_type",
@@ -5915,9 +5915,9 @@
           "name": "notifications_group_key_length",
           "value": "\"notifications\".\"group_key\" is null or char_length(\"notifications\".\"group_key\") between 1 and 120"
         },
-        "notifications_actor_count_positive": {
-          "name": "notifications_actor_count_positive",
-          "value": "\"notifications\".\"actor_count\" >= 1"
+        "notifications_actor_ids_max": {
+          "name": "notifications_actor_ids_max",
+          "value": "cardinality(\"notifications\".\"actor_ids\") <= 100"
         },
         "notifications_no_actor_for_moderation": {
           "name": "notifications_no_actor_for_moderation",

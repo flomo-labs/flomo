@@ -177,11 +177,10 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(earlyAccessAttempts).values({ userId });
   // Tentativas de denúncia (#795); as denúncias em si não têm FK (retenção).
   await tx.insert(reportAttempts).values({ userId });
-  // Notificações (#823): a pessoa como dona e como quem agiu (inserção direta,
-  // sem passar pela função de criação).
-  await tx
-    .insert(notifications)
-    .values({ userId, actorId: userId, type: "new_follower" });
+  // Notificações (#823): a pessoa como dona (inserção direta, sem passar pela
+  // função de criação). O caso dela como quem agiu fica no teste, que precisa
+  // de uma segunda pessoa.
+  await tx.insert(notifications).values({ userId, type: "moderation_notice" });
   await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
   const [code] = await tx
     .insert(earlyAccessCodes)
@@ -260,6 +259,14 @@ describe("exclusão de conta", () => {
         const bystander = await createUser(tx);
         await followEachOther(tx, owner, other);
         await followEachOther(tx, other, bystander);
+        // Cada cascata separada: uma notificação em que a pessoa só recebe e
+        // outra em que só agiu (na conta de quem fica).
+        await tx
+          .insert(notifications)
+          .values({ userId: other, actorId: owner, type: "new_follower" });
+        await tx
+          .insert(notifications)
+          .values({ userId: bystander, actorId: other, type: "new_follower" });
         const blocked = await createUser(tx);
         await blockEachOther(tx, owner, blocked);
         await blockEachOther(tx, other, blocked);
