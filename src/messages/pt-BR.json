@@ -657,11 +657,27 @@
   "Report": {
     "label": "Denunciar",
     "commentAria": "Denunciar comentário de {name}",
-    "commentSubject": "Denúncia de comentário no Flomo",
-    "commentBody": "Olá! Quero denunciar um comentário no Flomo.\n\nPágina: {url}\nAutor: {author}\nComentário: {id}\n\nMotivo (conte o que aconteceu):\n",
     "profileAria": "Denunciar o perfil de {name}",
-    "profileSubject": "Denúncia de perfil no Flomo",
-    "profileBody": "Olá! Quero denunciar um perfil no Flomo.\n\nPerfil: {url}\nNome de usuário: {handle}\n\nMotivo (conte o que aconteceu):\n"
+    "commentTitle": "Denunciar comentário de {name}",
+    "profileTitle": "Denunciar o perfil de {name}",
+    "description": "Escolha o motivo. A equipe do Flomo analisa a denúncia e a pessoa denunciada não é avisada de quem denunciou.",
+    "reasonsLabel": "Motivo da denúncia",
+    "reasons": {
+      "spam": "Spam ou propaganda",
+      "harassment": "Assédio ou ofensas",
+      "hate": "Discurso de ódio",
+      "sexual": "Conteúdo sexual",
+      "violence": "Violência ou ameaças",
+      "other": "Outro motivo"
+    },
+    "detailsLabel": "Conte o que aconteceu (opcional)",
+    "detailsHint": "Até 500 caracteres.",
+    "submit": "Enviar denúncia",
+    "cancel": "Cancelar",
+    "sent": "Denúncia enviada. Obrigado por avisar.",
+    "rateLimited": "Você fez muitas denúncias em pouco tempo. Tente de novo mais tarde.",
+    "failed": "Não foi possível enviar a denúncia. Tente de novo.",
+    "loginRequired": "Entre na sua conta para denunciar."
   },
   "acessoAntecipado": {
     "me": {

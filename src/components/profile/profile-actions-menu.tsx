@@ -23,9 +23,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { Spinner } from "@/components/ui/spinner";
-import type { ReportLabels } from "@/components/report/report-link";
-import { contactEmail } from "@/content/legal";
-import { buildReportMailto, fillReportTemplate } from "@/lib/report-mailto";
+import {
+  ReportDialog,
+  type ReportLabels,
+} from "@/components/report/report-dialog";
 
 export type ProfileActionsMenuLabels = {
   // Nome acessível do botão "…" ({name}).
@@ -50,25 +51,23 @@ const fill = (text: string, name: string) =>
 // Botão "…" no canto do cartão do perfil de outra pessoa, com Bloquear (ou
 // Desbloquear) e Denunciar. Bloquear pede confirmação num diálogo (fora do
 // menu, que desmonta ao fechar); desbloquear age direto, porque não tira nada
-// de ninguém. Denunciar abre o e-mail de contato já preenchido (#483), com o
-// endereço da página lido no clique. Depois de bloquear ou desbloquear a tela
+// de ninguém. Denunciar abre o diálogo de denúncia (#796). Depois de bloquear ou desbloquear a tela
 // é atualizada pelo servidor. Nunca aparece no perfil próprio.
 export function ProfileActionsMenu({
   profileId,
   name,
-  handle,
   blocked,
   labels,
 }: {
   profileId: string;
   // Nome para os avisos e nomes acessíveis.
   name: string;
-  handle: string;
   blocked: boolean;
   labels: ProfileActionsMenuLabels;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function run(action: typeof block | typeof unblock, success: string) {
@@ -91,16 +90,6 @@ export function ProfileActionsMenu({
         toast.error(labels.failed);
       }
     });
-  }
-
-  function report() {
-    const body = fillReportTemplate(labels.report.body, {
-      handle,
-      url: window.location.href,
-    });
-    window.location.assign(
-      buildReportMailto(contactEmail, labels.report.subject, body),
-    );
   }
 
   return (
@@ -127,13 +116,21 @@ export function ProfileActionsMenu({
             {blocked ? labels.unblock : labels.block}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={report}
+            onClick={() => setReportOpen(true)}
             className="pointer-coarse:min-h-touch"
           >
-            {fillReportTemplate(labels.report.label, { name })}
+            {labels.report.label}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        targetType="profile"
+        targetId={profileId}
+        name={name}
+        labels={labels.report}
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>

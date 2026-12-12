@@ -216,10 +216,14 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - `InfinitePersonList` é a lista dessas duas telas, com rolagem infinita: 30 pessoas por vez, o primeiro trecho vindo do servidor e os seguintes pedidos quando o fim da lista chega a 400px da tela (`IntersectionObserver`); `Spinner` centralizado enquanto carrega e, se falhar, aviso `text-sm text-destructive` com botão `outline` `sm` "Tentar de novo"; sem paginação por links.
   - Também é a lista da aba **Pessoas** da busca (#357): `source={{ type: "search", query }}` troca de onde vêm os trechos (20 por vez) e o cursor, o resto é igual; no resultado o menu "⋮" tem só as ações de seguir
 
-### `ReportLink` (`report/`, #483)
+### `ReportButton` e `ReportDialog` (`report/`, #483, #796)
 
-- **Para quê:** cada comentário de outra pessoa (à direita das curtidas) e o perfil de outra pessoa (abaixo de Seguir e Bloquear)
-- **Detalhes:** link `<a>` com `buttonVariants` `ghost` `sm` (`text-muted-foreground`, 44px no toque) e ícone `flag`, rótulo "Denunciar"; abre `mailto:` ao contato do Flomo com assunto e corpo preenchidos (o `{url}` é lido no clique). É `<a>` e não `Button render`, para o leitor de tela anunciar link. Sem confirmação nem aviso: a ação é o e-mail. Provisório até a #89
+- **Para quê:** cada comentário de outra pessoa (à direita das curtidas, `ReportButton`) e o perfil de outra pessoa (item Denunciar do menu "…" do cartão, que usa `ReportDialog` direto)
+- **Detalhes:**
+  - `ReportButton`: `Button` `ghost` `sm` (`text-muted-foreground`) com ícone `flag` e rótulo "Denunciar", que abre o diálogo.
+  - `ReportDialog` (controlado por `open`/`onOpenChange`, fora do menu, que desmonta ao fechar): `Dialog` com título "Denunciar comentário de {nome}" ou "Denunciar o perfil de {nome}", `RadioGroup` com os seis motivos da lista fixa (nenhum marcado de início), `FormField` com `Textarea` opcional (500 caracteres) e rodapé com **Cancelar** `outline` e **Enviar denúncia** (desabilitado sem motivo, com `Spinner` enquanto envia).
+  - Resultado por `toast`: sucesso, limite excedido e falha genérica (a mesma para alvo inexistente, bloqueio e perfil privado); sem login leva a `/entrar`.
+  - Textos em `Report` (`messages/pt-BR.json`), montados por `reportLabels` (`app/_report/labels.ts`)
 
 ### `SearchKindTabs` (`catalog/`, #357)
 

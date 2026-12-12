@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { reportLabelsFixture } from "@/components/report/report-labels.fixture";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,8 @@ const { loadTitleComments } = vi.hoisted(() => ({
   loadTitleComments: vi.fn(),
 }));
 vi.mock("@/app/_comments/actions", () => ({ loadTitleComments }));
+vi.mock("@/app/_report/actions", () => ({ reportContent: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const labels: CommentListLabels = {
   card: {
@@ -24,12 +27,7 @@ const labels: CommentListLabels = {
       unlike: "Remover curtida",
       failed: "Não foi possível curtir este comentário.",
     },
-    report: {
-      label: "Denunciar",
-      aria: "Denunciar comentário de {name}",
-      subject: "Denúncia",
-      body: "{url}",
-    },
+    report: reportLabelsFixture,
   },
   empty: "Ninguém comentou ainda.",
   loadMore: "Carregar mais",
