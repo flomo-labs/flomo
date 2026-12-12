@@ -1,8 +1,12 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { canAccessSection, type AdminRole } from "@/domain/admin/sections";
-import type { AdminSection } from "@/domain/admin/sections";
+import {
+  canAccessSection,
+  sectionsForStaff,
+  type AdminRole,
+  type AdminSection,
+} from "@/domain/admin/sections";
 import { loadStaffRoles } from "@/domain/roles/roles";
 import { createRoleRepository } from "@/infra/db/role-repository";
 import { withUser } from "@/infra/db/client";
@@ -30,3 +34,18 @@ export async function requireAdminSection(
   if (!user || !canAccessSection(roles, key)) notFound();
   return user;
 }
+
+// Seções que a pessoa pode abrir (cargo mais permissões de moderação), para o
+// menu lateral, o atalho no menu da conta e o redirecionamento de /admin.
+// Visitante e conta sem cargo dão lista vazia. Não é a trava: cada página e
+// ação conferem de novo e o banco decide.
+export const loadStaffSections = cache(async (): Promise<AdminSection[]> => {
+  const [user, roles] = await Promise.all([getCurrentUser(), loadRoles()]);
+  if (!user || roles.length === 0) return [];
+  const permissions = roles.includes("admin")
+    ? []
+    : await withUser(user.claims, (tx) =>
+        createRoleRepository(tx).myPermissions(),
+      );
+  return sectionsForStaff(roles, permissions);
+});
