@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- O Descobrir deixou de registrar um erro no servidor ao ler a data atual (o ano máximo do filtro), que aparecia desde 30 de novembro.
 - Nas faixas que deslizam para o lado no celular (como os números do perfil), a seta também aparece na borda esquerda depois de deslizar (#774).
 
 ### Adicionado
