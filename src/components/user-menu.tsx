@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { isNavItemActive, profileItem } from "@/components/shell/nav-items";
 import { ROADMAP_PATH } from "@/content/roadmap-link";
-import { NotificationDot } from "@/components/notification-dot";
 import { RoadmapMenuItem } from "@/components/roadmap-menu-item";
 import { SiteInfoMenuItems } from "@/components/site-info-menu-items";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -23,8 +22,7 @@ const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
 
 export type PendingRequestsIndicator = {
   count: number;
-  // Nome acessível do botão da foto (já com a contagem) e rótulos do item.
-  triggerAria: string;
+  // Rótulos do item.
   itemLabel: string;
   countLabel: string;
 };
@@ -34,7 +32,6 @@ export type ModerationNoticesIndicator = {
   // ponto e o selo.
   total: number;
   unseen: number;
-  triggerAria: string;
   itemLabel: string;
   countLabel: string;
 };
@@ -82,7 +79,6 @@ export function UserMenu({
 }) {
   const hasPending = pendingRequests.count > 0 && profileHref !== null;
   const hasNewNotices = moderationNotices.unseen > 0;
-  const hasDot = hasPending || hasNewNotices;
   // Destaque de item ativo só na página do próprio perfil (sem as
   // Configurações, que a aba Perfil do celular também cobre).
   const pathname = usePathname();
@@ -95,13 +91,7 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={
-          hasPending
-            ? pendingRequests.triggerAria
-            : hasNewNotices
-              ? moderationNotices.triggerAria
-              : "Menu da conta"
-        }
+        aria-label="Menu da conta"
         className={cn(
           "relative grid size-control-lg place-items-center rounded-full outline-none transition-colors duration-fast after:absolute after:-inset-1 after:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 md:flex md:h-control-lg md:w-auto md:items-center md:gap-2",
           profileHref && "lg:pl-3.5",
@@ -127,7 +117,6 @@ export function UserMenu({
             initials={initials}
             className="size-control-lg!"
           />
-          {hasDot ? <NotificationDot /> : null}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent

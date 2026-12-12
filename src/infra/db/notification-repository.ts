@@ -103,6 +103,28 @@ export function createNotificationRepository(tx: Tx): NotificationRepository {
       return prefs;
     },
 
+    async commentTargets(ids) {
+      const map = new Map<
+        string,
+        { titleId: string; episodeId: string | null }
+      >();
+      if (ids.length === 0) return map;
+      const list = sql.join(
+        ids.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      );
+      const rows = await tx.execute<{
+        id: string;
+        title_id: string;
+        episode_id: string | null;
+      }>(
+        sql`select id, title_id, episode_id from public.comments where id in (${list})`,
+      );
+      for (const r of rows)
+        map.set(r.id, { titleId: r.title_id, episodeId: r.episode_id });
+      return map;
+    },
+
     async setPreference(type, enabled) {
       await tx.execute(
         sql`select app.notification_preference_set(${type}, ${enabled}::boolean)`,
