@@ -3,19 +3,20 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { canAccessSection, type AdminRole } from "@/domain/admin/sections";
 import type { AdminSection } from "@/domain/admin/sections";
-import { createEarlyAccessRepository } from "@/infra/db/early-access-repository";
+import { loadStaffRoles } from "@/domain/roles/roles";
+import { createRoleRepository } from "@/infra/db/role-repository";
 import { withUser } from "@/infra/db/client";
 import { getCurrentUser, type CurrentUser } from "../_auth/session";
 
 // Cargos de quem está logado, lidos no servidor a cada requisição (o banco é
-// quem sabe: `app.is_admin()`). Visitante e conta sem cargo dão lista vazia.
+// quem sabe: `app.is_admin()` e `app.is_moderator()`). Admin também modera.
+// Visitante e conta sem cargo dão lista vazia.
 export const loadRoles = cache(async (): Promise<AdminRole[]> => {
   const user = await getCurrentUser();
   if (!user) return [];
-  const isAdmin = await withUser(user.claims, (tx) =>
-    createEarlyAccessRepository(tx).isAdmin(),
+  return withUser(user.claims, (tx) =>
+    loadStaffRoles({ roles: createRoleRepository(tx) }, user),
   );
-  return isAdmin ? ["admin"] : [];
 });
 
 // Porta de toda página e ação de /admin. Quem não tem cargo para a seção

@@ -88,7 +88,8 @@ describe("acesso antecipado: papéis e decisão", () => {
       const lidoAdm = await asUser(tx, adm, (utx) =>
         utx.select().from(userRoles),
       );
-      expect(lidoAdm).toHaveLength(1);
+      // Quem administra lê todos os papéis (0070); o ambiente pode ter outros.
+      expect(lidoAdm.map((r) => r.userId)).toContain(adm);
       await expect(
         falha(tx, () =>
           asUser(tx, comum, (utx) =>

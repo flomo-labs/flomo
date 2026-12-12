@@ -7,4 +7,9 @@ describe("seções de administração", () => {
     expect(canAccessSection([], "acesso-antecipado")).toBe(false);
     expect(canAccessSection(["admin"], "acesso-antecipado")).toBe(true);
   });
+
+  it("moderador sozinho não vê o acesso antecipado", () => {
+    expect(sectionsForRoles(["moderator"])).toEqual([]);
+    expect(canAccessSection(["moderator"], "acesso-antecipado")).toBe(false);
+  });
 });

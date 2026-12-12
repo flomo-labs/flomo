@@ -20,7 +20,7 @@ import {
 } from "@/contracts/report";
 import { profiles } from "./profiles";
 import { currentUserId } from "./rls";
-import { isAdmin } from "./early-access";
+import { canModerate } from "./early-access";
 
 // Denúncias (#795, parte da moderação #89). Quem denuncia aponta um comentário
 // ou um perfil, escolhe um motivo de uma lista fixa e pode juntar um texto
@@ -34,7 +34,7 @@ import { isAdmin } from "./early-access";
 // - Gravar só pela função `app.report_submit` (security definer): o cliente não
 //   tem INSERT, UPDATE nem DELETE. A função confere se quem denuncia pode ver o
 //   alvo, aplica o limite e não revela bloqueio nem perfil privado.
-// - RLS: cada pessoa lê as próprias denúncias; quem administra lê todas.
+// - RLS: cada pessoa lê as próprias denúncias; quem modera (admin ou moderador) lê todas.
 // - Uma denúncia por pessoa e alvo (a repetição não cria linha nem gasta
 //   limite).
 const list = (values: readonly string[]) =>
@@ -74,10 +74,10 @@ export const reports = pgTable(
     // Fila do moderador: abertas primeiro, mais antigas antes (#798).
     index("reports_status_created_idx").on(t.status, t.createdAt),
     index("reports_target_idx").on(t.targetType, t.targetId),
-    pgPolicy("reports_select_own_or_admin", {
+    pgPolicy("reports_select_own_or_moderator", {
       for: "select",
       to: authenticatedRole,
-      using: sql`${t.reporterId} = ${currentUserId} or ${isAdmin}`,
+      using: sql`${t.reporterId} = ${currentUserId} or ${canModerate("reports")}`,
     }),
   ],
 ).enableRLS();
