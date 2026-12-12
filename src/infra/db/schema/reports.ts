@@ -158,3 +158,49 @@ export const moderationActions = pgTable(
     }),
   ],
 ).enableRLS();
+
+// Contestação de uma ação do moderador (#799, parte da moderação #89): a pessoa
+// moderada contesta uma vez cada ação sobre o próprio comentário e outra
+// pessoa com a permissão `reports` decide. Só as funções `app.moderation_contest_*`
+// gravam; a pessoa lê as próprias contestações e quem tem `reports` lê todas.
+// Sem chave estrangeira (registro de moderação, ADR-003, seção 9).
+export const moderationContests = pgTable(
+  "moderation_contests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actionId: uuid("action_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    message: text("message").notNull(),
+    status: text("status").notNull().default("open"),
+    reviewerId: uuid("reviewer_id"),
+    reviewerRole: text("reviewer_role"),
+    reviewReason: text("review_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "moderation_contests_status",
+      sql`${t.status} in ('open', 'upheld', 'reversed')`,
+    ),
+    check(
+      "moderation_contests_message",
+      sql`char_length(${t.message}) between 1 and 500 and ${t.message} ~ '[^[:space:]]'`,
+    ),
+    unique("moderation_contests_action_unique").on(t.actionId),
+    index("moderation_contests_status_idx").on(t.status, t.createdAt),
+    pgPolicy("moderation_contests_select_own_or_moderator", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${canModerate("reports")}`,
+    }),
+  ],
+).enableRLS();
+
+// Última vez em que a pessoa abriu os avisos da moderação (ponto no menu).
+export const moderationNoticeViews = pgTable("moderation_notice_views", {
+  userId: uuid("user_id").primaryKey(),
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
