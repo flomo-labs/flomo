@@ -1,21 +1,16 @@
 # Moderação manual (canal mínimo de denúncia)
 
-Procedimento provisório da #483, até a moderação completa (#89: fila, papéis e ações no app). Vale para quem administra o banco do Flomo.
+Procedimento provisório, até a moderação completa (#89: fila, papéis e ações no app). Vale para quem administra o banco do Flomo.
 
 ## Como a denúncia chega
 
-Cada comentário de outra pessoa e cada perfil de outra pessoa têm o botão **Denunciar**, que abre o e-mail do aplicativo de e-mail da pessoa, já endereçado ao contato do Flomo (`contactEmail` em [`src/content/legal.ts`](../src/content/legal.ts)), com assunto e o texto abaixo preenchidos. A pessoa só escreve o motivo e envia.
-
-- **Comentário:** o e-mail traz o endereço da página, o nome de usuário (handle) do autor e o `id` do comentário.
-- **Perfil:** o e-mail traz o endereço do perfil e o nome de usuário (handle).
-
-Não há tabela de denúncias nem tela de administração. Quem denuncia não recebe confirmação dentro do app; a resposta vem por e-mail.
+Cada comentário de outra pessoa e cada perfil de outra pessoa têm o botão **Denunciar** (#796), que abre um diálogo com motivo e texto livre opcional. A denúncia é gravada na tabela `reports` (#795), aberta, com quem denunciou, o alvo e o dono do alvo. Quem administra lê as denúncias direto no banco do ambiente (por exemplo `select * from public.reports where status = 'open' order by created_at`); ainda não há fila nem tela de administração (#798). Quem denuncia recebe só a confirmação "Denúncia enviada" no app; qualquer retorno a essa pessoa é por e-mail, sem expor dados da outra.
 
 ## O que fazer ao receber uma denúncia
 
 1. Abrir o conteúdo denunciado (usuário logado) e confirmar se infringe os Termos de uso.
 2. Se infringe, agir como abaixo, no banco do ambiente certo (produção só com cuidado e conferindo o `id` antes).
-3. Responder a quem denunciou, sem expor dados da outra pessoa.
+3. Marcar a denúncia como resolvida ou descartada no banco e, se couber, responder a quem denunciou, sem expor dados da outra pessoa.
 
 ## Remover um comentário
 

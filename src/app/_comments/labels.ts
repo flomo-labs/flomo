@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { reportLabels } from "../_report/labels";
 import type { CommentListLabels } from "@/components/comments/comment-list";
 import type { CommentFormLabels } from "./comment-form";
 import type { CommentItemLabels } from "./comment-item";
@@ -50,12 +51,7 @@ export async function getCommentLabels(): Promise<CommentLabels> {
         hideSpoiler: t("hideSpoiler"),
         edited: t("edited"),
         likes,
-        report: {
-          label: tr("label"),
-          aria: tr.raw("commentAria") as string,
-          subject: tr("commentSubject"),
-          body: tr.raw("commentBody") as string,
-        },
+        report: reportLabels(tr, "comment"),
       },
       empty: t("othersEmpty"),
       loadMore: t("loadMore"),

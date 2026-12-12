@@ -5,7 +5,8 @@ import { useState } from "react";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ReportLink, type ReportLabels } from "@/components/report/report-link";
+import { ReportButton } from "@/components/report/report-button";
+import type { ReportLabels } from "@/components/report/report-dialog";
 import {
   CommentLikeButton,
   type CommentLikeLabels,
@@ -130,13 +131,11 @@ export function CommentCard({
           }}
           labels={labels.likes}
         />
-        <ReportLink
+        <ReportButton
           labels={labels.report}
           name={name}
-          values={{
-            id: comment.id,
-            author: author ? author.handle : labels.anonymousAuthor,
-          }}
+          targetType="comment"
+          targetId={comment.id}
         />
       </div>
     </Card>

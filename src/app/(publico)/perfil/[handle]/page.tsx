@@ -23,6 +23,7 @@ import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { reportLabels } from "@/app/_report/labels";
 import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
 import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -120,12 +121,7 @@ async function ProfileContent({
     blocked: tb("blocked", { name: "{name}" }),
     unblocked: tb("unblocked", { name: "{name}" }),
     failed: tb("failed"),
-    report: {
-      label: tr("label"),
-      aria: tr.raw("profileAria") as string,
-      subject: tr("profileSubject"),
-      body: tr.raw("profileBody") as string,
-    },
+    report: reportLabels(tr, "profile"),
   };
 
   return (
@@ -239,7 +235,6 @@ async function ProfileContent({
               <ProfileActionsMenu
                 profileId={profile.id}
                 name={name}
-                handle={profile.handle}
                 blocked={isBlocked}
                 labels={menuLabels}
               />

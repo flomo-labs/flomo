@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { reportLabelsFixture } from "@/components/report/report-labels.fixture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CommentCard,
@@ -12,6 +13,8 @@ vi.mock("@/app/_comments/actions", () => ({
   addCommentLike: vi.fn(),
   removeCommentLike: vi.fn(),
 }));
+vi.mock("@/app/_report/actions", () => ({ reportContent: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const labels: CommentCardLabels = {
   anonymousAuthor: "Pessoa do Flomo",
@@ -25,12 +28,7 @@ const labels: CommentCardLabels = {
     unlike: "Remover curtida",
     failed: "Não foi possível curtir este comentário.",
   },
-  report: {
-    label: "Denunciar",
-    aria: "Denunciar comentário de {name}",
-    subject: "Denúncia de comentário no Flomo",
-    body: "Página: {url}\nAutor: {author}\nComentário: {id}",
-  },
+  report: reportLabelsFixture,
 };
 
 const base: CommentCardData = {
@@ -47,16 +45,15 @@ const base: CommentCardData = {
 afterEach(cleanup);
 
 describe("CommentCard: denunciar", () => {
-  it("abre o e-mail de contato com o comentário e o autor", () => {
+  it("o botão abre o diálogo de denúncia", async () => {
+    const user = userEvent.setup();
     render(<CommentCard comment={base} labels={labels} />);
-    const link = screen.getByRole("link", {
-      name: "Denunciar comentário de Maria Souza",
-    });
-    const href = link.getAttribute("href") ?? "";
-    expect(href.startsWith("mailto:contato@flomo.com.br?")).toBe(true);
-    const body = decodeURIComponent(href.split("body=")[1]);
-    expect(body).toContain("Autor: maria");
-    expect(body).toContain("Comentário: c1");
+    await user.click(
+      screen.getByRole("button", {
+        name: "Denunciar comentário de Maria Souza",
+      }),
+    );
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });
 
@@ -89,9 +86,7 @@ describe("CommentCard", () => {
   it("autor sem perfil legível aparece como rótulo neutro, sem link", () => {
     render(<CommentCard comment={{ ...base, author: null }} labels={labels} />);
     expect(screen.getByText("Pessoa do Flomo")).toBeTruthy();
-    const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toMatch(/^mailto:/);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   it("esconde o texto com spoiler até a pessoa pedir", async () => {
