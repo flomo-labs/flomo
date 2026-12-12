@@ -724,7 +724,7 @@
         "dismiss": "A denúncia é encerrada sem mexer no conteúdo."
       },
       "reasonLabel": "Motivo",
-      "reasonHint": "Obrigatório, até 500 caracteres. Fica registrado.",
+      "reasonHint": "Obrigatório, até 500 caracteres. Fica registrado e, em ocultar, remover e spoiler, a pessoa moderada lê este motivo: escreva para ela.",
       "confirm": "Confirmar",
       "cancel": "Cancelar",
       "done": "Denúncia tratada.",
@@ -740,6 +740,86 @@
         "CONFLICT": "O conteúdo já foi removido.",
         "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
       }
+    },
+    "contestacoes": {
+      "sectionTitle": "Contestações",
+      "sectionDescription": "Quem teve uma ação contestada não decide a contestação. Manter ou desfazer pede um motivo, que a pessoa lê.",
+      "empty": "Nenhuma contestação aberta.",
+      "contestedAt": "Contestado em {date}",
+      "actionLine": "Ação: {action} em {date}. Motivo registrado: {reason}",
+      "messageLine": "Mensagem da pessoa: {message}",
+      "actions": {
+        "hide": "Ocultar",
+        "remove": "Remover",
+        "mark_spoiler": "Marcar spoiler"
+      },
+      "commentGone": "O comentário já não existe.",
+      "ownAction": "Você agiu nesta ação; outra pessoa decide.",
+      "uphold": "Manter ação",
+      "reverse": "Desfazer ação",
+      "dialogTitle": {
+        "uphold": "Manter a ação",
+        "reverse": "Desfazer a ação"
+      },
+      "dialogDescription": {
+        "uphold": "A ação continua valendo. A pessoa não contesta de novo.",
+        "reverse": "O comentário volta ao que era antes da ação (se ainda estiver como a ação o deixou). A pessoa não contesta de novo."
+      },
+      "reasonLabel": "Motivo da decisão",
+      "reasonHint": "Obrigatório, até 500 caracteres. A pessoa lê este motivo.",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "done": "Contestação decidida.",
+      "failed": "Não foi possível concluir agora. Tente de novo.",
+      "errors": {
+        "FORBIDDEN": "Você não tem permissão para isto.",
+        "NOT_FOUND": "Contestação não encontrada.",
+        "ALREADY_REVIEWED": "Esta contestação já foi decidida por outra pessoa.",
+        "SAME_ACTOR": "Quem agiu na ação original não decide a contestação.",
+        "CANNOT_MODERATE_SELF": "Ninguém decide a própria contestação.",
+        "PROTECTED_TARGET": "Só quem administra decide sobre quem administra.",
+        "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
+      }
+    },
+    "avisos": {
+      "pageTitle": "Avisos da moderação",
+      "sectionTitle": "O que a moderação fez no seu conteúdo",
+      "sectionDescription": "Você pode contestar cada ação uma vez. Outra pessoa da moderação analisa e responde aqui.",
+      "empty": "Nenhum aviso. Quando a moderação agir em algo seu, você vê aqui.",
+      "when": "Em {date}",
+      "actions": {
+        "hide": "Seu comentário foi ocultado",
+        "remove": "Seu comentário foi removido",
+        "mark_spoiler": "Seu comentário foi marcado como spoiler"
+      },
+      "reasonLine": "Motivo: {reason}",
+      "commentLabel": "Seu comentário",
+      "commentGone": "O comentário já não existe.",
+      "contest": "Contestar",
+      "contestAria": "Contestar: {action}",
+      "yourMessage": "Sua contestação: {message}",
+      "status": {
+        "open": "Contestação em análise.",
+        "upheld": "Contestação analisada: a ação foi mantida.",
+        "reversed": "Contestação analisada: a ação foi desfeita."
+      },
+      "reviewLine": "Resposta da moderação: {reason}",
+      "dialogTitle": "Contestar a ação",
+      "dialogDescription": "Explique por que a ação não se aplica. Você contesta uma vez; a resposta aparece nesta tela.",
+      "messageLabel": "Sua mensagem",
+      "messageHint": "Obrigatória, até 500 caracteres.",
+      "send": "Enviar contestação",
+      "cancel": "Cancelar",
+      "sent": "Contestação enviada.",
+      "failed": "Não foi possível enviar agora. Tente de novo.",
+      "errors": {
+        "ALREADY_CONTESTED": "Você já contestou esta ação.",
+        "NOT_FOUND": "Aviso não encontrado.",
+        "INVALID_INPUT": "Escreva a sua mensagem (até 500 caracteres)."
+      },
+      "menuItem": "Avisos da moderação",
+      "menuAria": "{count, plural, one {Menu da conta, # aviso novo da moderação} other {Menu da conta, # avisos novos da moderação}}",
+      "menuCount": "{count, plural, one {# novo} other {# novos}}"
     }
   },
   "acessoAntecipado": {

@@ -49,3 +49,29 @@ export const moderateReportInputSchema = z.object({
 });
 
 export type ModerateReportInput = z.infer<typeof moderateReportInputSchema>;
+
+// Contestação de uma ação do moderador (#799). A pessoa moderada contesta cada
+// ação uma vez, com uma mensagem; outra pessoa com a permissão `reports`
+// decide: manter (`uphold`) ou desfazer (`reverse`), com motivo.
+export const CONTEST_MESSAGE_MAX_LENGTH = 500;
+
+export const contestSubmitInputSchema = z.object({
+  actionId: z.uuid(),
+  message: z.string().trim().min(1).max(CONTEST_MESSAGE_MAX_LENGTH),
+});
+
+export type ContestSubmitInput = z.infer<typeof contestSubmitInputSchema>;
+
+export const CONTEST_DECISIONS = ["uphold", "reverse"] as const;
+
+export type ContestDecision = (typeof CONTEST_DECISIONS)[number];
+
+export const contestReviewInputSchema = z.object({
+  contestId: z.uuid(),
+  decision: z.enum(CONTEST_DECISIONS),
+  reason: z.string().trim().min(1).max(MODERATION_REASON_MAX_LENGTH),
+});
+
+export type ContestReviewInput = z.infer<typeof contestReviewInputSchema>;
+
+export type ContestStatus = "open" | "upheld" | "reversed";

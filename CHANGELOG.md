@@ -13,6 +13,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Avisos da moderação: quem teve um comentário ocultado, removido ou marcado como spoiler vê o motivo e o próprio comentário em "Avisos da moderação" (item do menu da conta, com ponto quando há novidade) e pode contestar cada ação uma vez; outra pessoa da moderação decide e a resposta aparece na mesma tela. Na administração, a página de denúncias ganhou a fila de contestações (#799).
 - Item "Administração" no menu da conta, só para quem tem cargo de admin ou moderador; o menu lateral da administração mostra apenas as seções que a pessoa pode abrir (moderador sem a permissão de denúncias não vê "Denúncias") (#798).
 - Fila de denúncias na administração (/admin/denuncias), para moderadores com a permissão de denúncias: mostra as denúncias abertas, as mais antigas primeiro, com o comentário e a pessoa denunciada, e permite ocultar, remover, marcar spoiler ou dispensar, sempre com motivo registrado (#798).
 - Denunciar dentro do app: o botão Denunciar do comentário e o item do menu do perfil agora abrem um diálogo para escolher o motivo e, se quiser, contar o que aconteceu, em vez de abrir o e-mail. A denúncia fica registrada e há um limite de denúncias por pessoa (#796).

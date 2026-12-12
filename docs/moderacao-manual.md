@@ -56,4 +56,4 @@ Quem é `admin` atribui e remove `moderator` pelo nome de usuário, com as funç
 
 ## O que ainda não existe (#89)
 
-Telas do aviso e da contestação (o banco já está pronto, #799), silenciar, e denunciar listas (#484).
+Silenciar, e denunciar listas (#484).
