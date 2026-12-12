@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Em Configurações, o grupo Notificações deixa você ligar ou desligar cada tipo de aviso (pedidos para seguir, novos seguidores, pedidos aceitos e curtidas nos seus comentários); os avisos da moderação ficam sempre ativos, com a explicação (#827).
+
 ### Corrigido
 
 - O Descobrir deixou de registrar um erro no servidor ao ler a data atual (o ano máximo do filtro), que aparecia desde 30 de novembro.

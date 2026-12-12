@@ -596,6 +596,30 @@
     "removeFollowerCancel": "Cancelar",
     "followerRemoved": "{name} não segue mais você."
   },
+  "notificacoesPreferencias": {
+    "optionalTitle": "Avisos que você pode desligar",
+    "optionalDescription": "Escolha o que avisa você no Flomo. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu e só impede as próximas.",
+    "followRequest": "Pedidos para seguir você",
+    "followRequestHint": "Quando alguém pede para seguir seu perfil privado.",
+    "newFollower": "Novos seguidores",
+    "newFollowerHint": "Quando alguém começa a seguir você.",
+    "followAccepted": "Pedidos aceitos",
+    "followAcceptedHint": "Quando alguém aceita o seu pedido para seguir.",
+    "commentLike": "Curtidas nos seus comentários",
+    "commentLikeHint": "Quando alguém curte um comentário seu.",
+    "fixedTitle": "Avisos que não podem ser desligados",
+    "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligadas.",
+    "alwaysOn": "Sempre ativa",
+    "fixed": {
+      "moderation": "Avisos e sanções da moderação",
+      "moderationHint": "Quando uma ação da moderação afeta sua conta ou o que você publicou.",
+      "report": "Retorno de denúncias",
+      "reportHint": "O resultado das denúncias que você fez.",
+      "contest": "Resultado de contestações",
+      "contestHint": "A resposta a uma decisão da moderação que você contestou."
+    },
+    "failed": "Não foi possível salvar agora. Tente de novo."
+  },
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",
     "sectionDescription": "Escolha o que as pessoas que seguem você podem ver da sua atividade no Flomo. Só vale para o que você marcar ao vivo; o que veio de importação ou de registro retroativo nunca aparece. Desligar vale também para o que já foi registrado. A mudança é salva na hora.",
