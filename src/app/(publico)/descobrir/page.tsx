@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -58,7 +59,11 @@ async function DiscoverBody({
 }) {
   const t = await getTranslations("Discover");
   const params = await searchParams;
-  const state = parseDiscoverParams(params);
+  // Lê o relógio só na requisição: sem isto o Next acusa `new Date()` ao
+  // pré-renderizar (inclusive no prefetch) o corpo do Descobrir.
+  await connection();
+  const now = new Date();
+  const state = parseDiscoverParams(params, now);
   const grid = hasGridFilters(state);
 
   const labels: DiscoverFilterLabels = {
@@ -112,7 +117,7 @@ async function DiscoverBody({
       <DiscoverFilterBar
         state={state}
         labels={labels}
-        maxYear={currentYearLimit()}
+        maxYear={currentYearLimit(now)}
       />
       {grid ? (
         <DiscoverGrid state={state} />
