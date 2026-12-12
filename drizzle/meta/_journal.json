@@ -484,6 +484,13 @@
       "when": 1797036602280,
       "tag": "0068_notas_biblioteca_padrao_por_idade",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797041115088,
+      "tag": "0069_denuncias",
+      "breakpoints": true
     }
   ]
 }

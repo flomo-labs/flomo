@@ -25,6 +25,7 @@ import {
   follows,
   itemReactions,
   ratings,
+  reportAttempts,
   recentSearches,
   seasons,
   titles,
@@ -173,6 +174,8 @@ async function seedEverything(tx: Tx, userId: string) {
   // por quem administra ou pelo sistema, então entram direto na transação.
   await tx.insert(userRoles).values({ userId, role: "admin" });
   await tx.insert(earlyAccessAttempts).values({ userId });
+  // Tentativas de denúncia (#795); as denúncias em si não têm FK (retenção).
+  await tx.insert(reportAttempts).values({ userId });
   await tx.insert(earlyAccessMembers).values({ userId, source: "manual" });
   const [code] = await tx
     .insert(earlyAccessCodes)
