@@ -11,7 +11,19 @@ import {
   type ContestErrorCode,
   type ModerationErrorCode,
 } from "@/domain/moderation/moderation";
-import type { OpenContest, QueuedReport } from "@/domain/moderation/ports";
+import type {
+  OpenContest,
+  OpenSanctionContest,
+  QueuedReport,
+  SanctionHistoryItem,
+} from "@/domain/moderation/ports";
+import {
+  applySanction,
+  liftSanction,
+  loadOpenSanctionContests,
+  loadSanctionHistory,
+  type SanctionErrorCode,
+} from "@/domain/moderation/sanctions";
 import { fail, type Result } from "@/domain/result";
 import { withUser } from "@/infra/db/client";
 import { createModerationRepository } from "@/infra/db/moderation-repository";
@@ -121,4 +133,84 @@ export async function markModerationNoticesSeen(): Promise<void> {
     markNoticesSeen({ moderation: createModerationRepository(tx) }),
   );
   revalidatePath("/", "layout");
+}
+
+// Sanções (#801). O banco confere a permissão `sanctions`, banimento só por
+// admin, autoajuda e proteção de admin; aqui só o login e o cargo.
+
+export type SanctionActionResult = Result<
+  Record<string, never>,
+  SanctionErrorCode | "UNAUTHENTICATED"
+>;
+
+async function sanctionActor() {
+  const user = await getCurrentUser();
+  if (!user) return { error: "UNAUTHENTICATED" as const };
+  if (!(await loadRoles()).includes("moderator")) {
+    return { error: "FORBIDDEN" as const };
+  }
+  return { user };
+}
+
+function denied(error: "UNAUTHENTICATED" | "FORBIDDEN") {
+  return error === "UNAUTHENTICATED"
+    ? fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.")
+    : fail("FORBIDDEN", "Você não tem permissão para isto.");
+}
+
+export async function sanctionUser(
+  input: unknown,
+): Promise<SanctionActionResult> {
+  const actor = await sanctionActor();
+  if (!actor.user) return denied(actor.error);
+  const { user } = actor;
+  const result = await withUser(user.claims, (tx) =>
+    applySanction({ moderation: createModerationRepository(tx) }, input),
+  );
+  if (result.ok) revalidatePath("/admin/denuncias");
+  return result;
+}
+
+export async function liftUserSanction(
+  input: unknown,
+): Promise<SanctionActionResult> {
+  const actor = await sanctionActor();
+  if (!actor.user) return denied(actor.error);
+  const { user } = actor;
+  const result = await withUser(user.claims, (tx) =>
+    liftSanction({ moderation: createModerationRepository(tx) }, input),
+  );
+  if (result.ok) revalidatePath("/admin/denuncias");
+  return result;
+}
+
+// Histórico de sanções de uma pessoa, para quem aplica decidir a próxima;
+// `null` sem a permissão `sanctions`.
+export async function loadUserSanctionHistory(
+  userId: string,
+): Promise<SanctionHistoryItem[] | null> {
+  const actor = await sanctionActor();
+  if (!actor.user) return null;
+  const { user } = actor;
+  const result = await withUser(user.claims, (tx) =>
+    loadSanctionHistory({ moderation: createModerationRepository(tx) }, userId),
+  );
+  return result.ok ? result.value.history : null;
+}
+
+// Contestações de sanção abertas; `null` sem a permissão `sanctions` (a seção
+// some da tela de denúncias).
+export async function loadSanctionContestQueue(): Promise<{
+  contests: OpenSanctionContest[];
+  currentUserId: string;
+} | null> {
+  const actor = await sanctionActor();
+  if (!actor.user) return null;
+  const { user } = actor;
+  const result = await withUser(user.claims, (tx) =>
+    loadOpenSanctionContests({ moderation: createModerationRepository(tx) }),
+  );
+  return result.ok
+    ? { contests: result.value.contests, currentUserId: user.id }
+    : null;
 }

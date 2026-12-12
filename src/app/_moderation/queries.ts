@@ -6,8 +6,14 @@ import {
 } from "@/domain/moderation/moderation";
 import type {
   ModerationNotice,
+  MyRestriction,
   NoticeSummary,
+  SanctionNotice,
 } from "@/domain/moderation/ports";
+import {
+  getMyRestriction,
+  listMySanctionNotices,
+} from "@/domain/moderation/sanctions";
 import { withUser } from "@/infra/db/client";
 import { createModerationRepository } from "@/infra/db/moderation-repository";
 import type { CurrentUser } from "../_auth/session";
@@ -30,6 +36,30 @@ export const loadNoticeSummary = cache(
       );
     } catch {
       return { total: 0, unseen: 0 };
+    }
+  },
+);
+
+// Sanções da própria pessoa (#801), com a contestação de cada uma.
+export function loadMySanctionNotices(
+  user: CurrentUser,
+): Promise<SanctionNotice[]> {
+  return withUser(user.claims, (tx) =>
+    listMySanctionNotices({ moderation: createModerationRepository(tx) }),
+  );
+}
+
+// Restrição ativa (suspensão ou banimento), uma leitura por requisição. Se a
+// leitura falhar, a pessoa segue sem restrição na tela: quem barra a escrita é
+// o banco (SN001), não a interface.
+export const loadMyRestriction = cache(
+  async (user: CurrentUser): Promise<MyRestriction> => {
+    try {
+      return await withUser(user.claims, (tx) =>
+        getMyRestriction({ moderation: createModerationRepository(tx) }),
+      );
+    } catch {
+      return null;
     }
   },
 );

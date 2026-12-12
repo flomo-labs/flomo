@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionsFor, fill } from "./labels";
+import { actionsFor, daysText, fill } from "./labels";
 
 describe("fila de denúncias", () => {
   it("comentário existente aceita as quatro ações", () => {
@@ -22,5 +22,14 @@ describe("fila de denúncias", () => {
 
   it("fill troca as chaves", () => {
     expect(fill("{a} e {b}", { a: "x" })).toBe("x e ");
+  });
+});
+
+describe("daysText", () => {
+  const labels = { daysOne: "{days} dia", daysOther: "{days} dias" };
+  it("usa o singular só para 1 dia", () => {
+    expect(daysText(labels, 1)).toBe("1 dia");
+    expect(daysText(labels, 7)).toBe("7 dias");
+    expect(daysText(labels, 30)).toBe("30 dias");
   });
 });
