@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { actOnReport, loadReportQueue } from "@/domain/moderation/moderation";
 import type { Tx } from "./client";
@@ -117,14 +117,16 @@ describe("ações do moderador", () => {
       });
       expect((await statusDe(tx, c)).moderationStatus).toBe("hidden");
       // Todas as denúncias abertas do mesmo alvo foram resolvidas.
-      const rs = await tx.select().from(reports);
-      expect(rs.filter((r) => r.id === rid || r.id === outra)).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ status: "resolved" }),
-        ]),
-      );
+      const rs = await tx
+        .select()
+        .from(reports)
+        .where(inArray(reports.id, [rid, outra]));
+      expect(rs).toHaveLength(2);
       expect(rs.every((r) => r.status === "resolved")).toBe(true);
-      const [acao] = await tx.select().from(moderationActions);
+      const [acao] = await tx
+        .select()
+        .from(moderationActions)
+        .where(eq(moderationActions.reportId, rid));
       expect(acao).toMatchObject({
         reportId: rid,
         actorId: mod,
@@ -210,7 +212,9 @@ describe("ações do moderador", () => {
       const { mod, c, rid } = await cenario(tx);
       expect(await agir(tx, mod, rid, "dismiss")).toMatchObject({ ok: true });
       expect((await statusDe(tx, c)).moderationStatus).toBe("published");
-      expect((await tx.select().from(reports))[0].status).toBe("dismissed");
+      expect(
+        (await tx.select().from(reports).where(eq(reports.id, rid)))[0].status,
+      ).toBe("dismissed");
     }));
 
   it("perfil só aceita dispensar", () =>
@@ -244,7 +248,12 @@ describe("ações do moderador", () => {
         ).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
       }
       expect((await statusDe(tx, c)).moderationStatus).toBe("published");
-      expect(await tx.select().from(moderationActions)).toHaveLength(0);
+      expect(
+        await tx
+          .select()
+          .from(moderationActions)
+          .where(eq(moderationActions.reportId, rid)),
+      ).toHaveLength(0);
     }));
 
   it("ninguém modera a si mesmo, e moderador não age sobre admin", () =>
@@ -281,7 +290,10 @@ describe("ações do moderador", () => {
       expect(await agir(tx, outroAdm, rAdm, "hide")).toMatchObject({
         ok: true,
       });
-      const [acao] = await tx.select().from(moderationActions);
+      const [acao] = await tx
+        .select()
+        .from(moderationActions)
+        .where(eq(moderationActions.reportId, rAdm));
       expect(acao).toMatchObject({ actorRole: "admin", permission: "reports" });
     }));
 
@@ -341,7 +353,12 @@ describe("ações do moderador", () => {
         await asUser(tx, comum, (utx) => utx.select().from(moderationActions)),
       ).toHaveLength(0);
       expect(
-        await asUser(tx, mod, (utx) => utx.select().from(moderationActions)),
+        await asUser(tx, mod, (utx) =>
+          utx
+            .select()
+            .from(moderationActions)
+            .where(eq(moderationActions.reportId, rid)),
+        ),
       ).toHaveLength(1);
       await expectNoAccess(() =>
         tx.transaction((sp) =>
@@ -369,11 +386,16 @@ describe("fila de denúncias", () => {
       await tx.execute(
         sql`update public.reports set created_at = now() - interval '1 hour' where id = ${rPerfil}`,
       );
-      const res = await asUser(tx, mod, (utx) => loadReportQueue(deps(utx)));
+      const res = await asUser(tx, mod, (utx) =>
+        loadReportQueue(deps(utx), 100),
+      );
       expect(res.ok).toBe(true);
       if (!res.ok) return;
-      expect(res.value.reports.map((r) => r.id)).toEqual([rPerfil, rid]);
-      const [perfil, comentario] = res.value.reports;
+      const meus = res.value.reports.filter((r) =>
+        [rPerfil, rid].includes(r.id),
+      );
+      expect(meus.map((r) => r.id)).toEqual([rPerfil, rid]);
+      const [perfil, comentario] = meus;
       expect(perfil.comment).toBeNull();
       expect(perfil.targetProfile?.handle).toMatch(/^t/);
       expect(comentario.comment).toMatchObject({
@@ -384,9 +406,14 @@ describe("fila de denúncias", () => {
       expect(comentario.targetUserId).toBe(autor);
       // Resolvida sai da fila.
       await agir(tx, mod, rid, "dismiss");
-      const depois = await asUser(tx, mod, (utx) => loadReportQueue(deps(utx)));
-      expect(depois.ok && depois.value.reports.map((r) => r.id)).toEqual([
-        rPerfil,
-      ]);
+      const depois = await asUser(tx, mod, (utx) =>
+        loadReportQueue(deps(utx), 100),
+      );
+      expect(
+        depois.ok &&
+          depois.value.reports
+            .map((r) => r.id)
+            .filter((id) => [rPerfil, rid].includes(id)),
+      ).toEqual([rPerfil]);
     }));
 });
