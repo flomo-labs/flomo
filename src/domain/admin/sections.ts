@@ -2,11 +2,11 @@
 // novo vira uma linha aqui mais um valor na tabela de
 // cargos. A checagem final é sempre do servidor e do banco; este mapa só diz
 // qual cargo vê qual seção. `admin` também tem o cargo de moderador (#671); a
-// seção de curadoria e a fila de denúncias (#798) entram com `moderator`.
+// seção de curadoria entra com `moderator`.
 export type AdminRole = "admin" | "moderator";
 
 export type AdminSection = {
-  key: "acesso-antecipado";
+  key: "acesso-antecipado" | "denuncias";
   href: string;
   label: string;
   roles: readonly AdminRole[];
@@ -18,6 +18,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     href: "/admin/acesso-antecipado",
     label: "Acesso antecipado",
     roles: ["admin"],
+  },
+  // Fila de denúncias (#798). `admin` também tem o cargo de moderador; a
+  // permissão `reports` é conferida pelo banco a cada leitura e ação.
+  {
+    key: "denuncias",
+    href: "/admin/denuncias",
+    label: "Denúncias",
+    roles: ["moderator"],
   },
 ];
 
