@@ -197,7 +197,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 | Tema | Situação |
 |---|---|
 | Acento | variante **G** aplicada; B e F continuam registradas e a escolha final acontece antes de a #462 fechar. Trocar é editar `primary` e `accent-text` em `globals.css` (B: `0.56 0.215 358` / `0.72 0.19 356`; F: `0.565 0.215 12` / `0.72 0.19 10`; no claro o texto de acento acompanha o matiz com `0.48 0.2`) e rodar o teste de contraste |
-| Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado; segue em validação em telas reais antes de fechar a #462 |
+| Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado e validado em telas reais (#462 fechada) |
 | Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
 | Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`) |
 | Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
