@@ -278,8 +278,12 @@ function MobileCard<T>({
         <div className="min-w-0 text-base font-medium">
           {rowButton(row, primary.cell(row))}
         </div>
-        <div className="flex shrink-0 items-center gap-2 [&>*]:min-h-touch">
-          {actions && actionsInTitle ? actions(row) : null}
+        <div className="flex shrink-0 items-center gap-2">
+          {actions && actionsInTitle ? (
+            <div className="flex items-center gap-2 [&>*]:min-h-touch">
+              {actions(row)}
+            </div>
+          ) : null}
           {collapsible ? (
             <IconButton
               size="sm"
