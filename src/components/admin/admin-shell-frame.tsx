@@ -33,7 +33,7 @@ export function AdminShellFrame({
   }, [isIndex, firstHref, router]);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <PageHeader
         back={
           <>
@@ -56,7 +56,7 @@ export function AdminShellFrame({
         />
         <div
           className={cn(
-            "flex min-w-0 max-w-xl flex-col gap-8",
+            "flex min-w-0 max-w-4xl flex-col gap-8",
             isIndex && "max-md:hidden",
           )}
         >

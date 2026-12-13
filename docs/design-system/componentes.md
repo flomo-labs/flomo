@@ -128,7 +128,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - cartão `rounded-card bg-surface shadow-card p-5`, `gap-4`, título `h2` `text-lg font-semibold` + frase de apoio `text-sm muted`; cartões separados por `gap-8` (bem mais que o `gap-3` de dentro).
   - Subtítulos dentro do cartão são `h3` `text-base`, separados por `Separator`.
   - `destructive` põe um anel `ring-1 ring-destructive/50` (Conta, ação sem volta).
-  - Coluna de Configurações em `max-w-xl` (mais larga que os formulários de `max-w-sm`, para não ficar estreita no desktop).
+  - Coluna de Configurações em `max-w-4xl` dentro de uma moldura `max-w-6xl` (mais larga que os formulários de `max-w-sm`; a administração usa a mesma moldura e as tabelas precisam dessa largura).
   - Versão "beta" fica fora, no rodapé
 
 ### `SettingsShell` + `SettingsNav` (`settings/`, #320)
@@ -136,7 +136,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** moldura de Configurações
 - **Detalhes:**
   - `/configuracoes` tem um grupo por rota (`/configuracoes/perfil`: cartão, nome, bio, perfil privado e nome de usuário; `/configuracoes/conta`: formas de entrar, troca de senha e excluir conta; `/configuracoes/privacidade`: pessoas bloqueadas com Desbloquear; `/configuracoes/notificacoes`: um interruptor por tipo opcional (`ShareSwitches`, salvo na hora) e os tipos fixos de moderação listados com o texto "Sempre ativa" no lugar do interruptor, sem controle desabilitado (#827); `/configuracoes/acesso-antecipado`: pedir acesso e usar código de convite, #450), listados em `settings-groups.ts`.
-  - Desktop: coluna `14rem` à esquerda com os grupos (item atual `bg-muted font-medium`, trocar de grupo usa `router.replace`) e conteúdo `max-w-xl` à direita, sob Voltar e `h1`; `/configuracoes` salta para o primeiro grupo.
+  - Desktop: coluna `14rem` à esquerda com os grupos (item atual `bg-muted font-medium`, trocar de grupo usa `router.replace`) e conteúdo `max-w-4xl` à direita, sob Voltar e `h1`; `/configuracoes` salta para o primeiro grupo.
   - Celular (`< md`): `/configuracoes` mostra só a lista (linhas `rounded-card bg-surface shadow-card p-4`, nome + frase `text-xs muted` + seta); cada grupo é uma tela, com Voltar para a lista.
   - Grupo novo = uma entrada em `settings-groups.ts` e uma `page.tsx`
 
