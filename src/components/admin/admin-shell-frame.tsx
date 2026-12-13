@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 
 // Moldura da administração, no mesmo molde de `SettingsShell`: no desktop,
@@ -32,21 +33,35 @@ export function AdminShellFrame({
   }, [isIndex, firstHref, router]);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 md:flex-row md:gap-8">
-      <AdminNav
-        sections={sections}
-        className={cn("md:w-56 md:shrink-0", !isIndex && "max-md:hidden")}
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+      <PageHeader
+        back={
+          <>
+            <div className={cn(!isIndex && "max-md:hidden")}>
+              <BackLink fallbackHref="/" />
+            </div>
+            {isIndex ? null : (
+              <div className="md:hidden">
+                <BackLink fallbackHref="/admin" />
+              </div>
+            )}
+          </>
+        }
+        title="Administração"
       />
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col gap-6",
-          isIndex && "max-md:hidden",
-        )}
-      >
-        <div className="md:hidden">
-          <BackLink fallbackHref="/admin" />
+      <div className="flex flex-col gap-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
+        <AdminNav
+          sections={sections}
+          className={cn(!isIndex && "max-md:hidden")}
+        />
+        <div
+          className={cn(
+            "flex min-w-0 max-w-xl flex-col gap-8",
+            isIndex && "max-md:hidden",
+          )}
+        >
+          {children}
         </div>
-        {children}
       </div>
     </div>
   );

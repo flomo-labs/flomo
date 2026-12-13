@@ -186,7 +186,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `AdminNav` (`admin/`, #450)
 
 - **Para quê:** menu de `/admin`
-- **Detalhes:** Mesmo molde do `SettingsNav` (#850): lateral (`md:w-56`) com item atual `bg-muted font-medium`; no celular, lista de linhas com seta (`ListGroup`/`ListRow`), sem rolagem lateral, que só aparece em `/admin`; cada seção é uma tela com Voltar (`AdminShellFrame`, `admin/`), e no desktop `/admin` abre na primeira seção. Só lista seções que o cargo permite (`domain/admin/sections.ts`)
+- **Detalhes:** Mesmo molde do `SettingsNav` (#850): lateral (`md:w-56`) com item atual `bg-muted font-medium`; no celular, lista de linhas com seta (`ListGroup`/`ListRow`), sem rolagem lateral, que só aparece em `/admin`; a moldura (`AdminShellFrame`, `admin/`) tem o título "Administração" com Voltar (`PageHeader`, igual a Configurações; as páginas das seções não repetem o título), cada seção é uma tela com Voltar para a lista, e no desktop `/admin` abre na primeira seção. Só lista seções que o cargo permite (`domain/admin/sections.ts`)
 
 ### `NotificationBell`, `NotificationList`, `NotificationRow` (`notifications/`, #826)
 

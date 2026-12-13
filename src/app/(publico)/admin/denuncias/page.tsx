@@ -17,7 +17,6 @@ import type {
 } from "@/components/moderation/labels";
 import { ReportQueue } from "@/components/moderation/report-queue";
 import { SanctionContestQueue } from "@/components/moderation/sanction-contest-queue";
-import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
 
 export default function ReportsAdminPage() {
@@ -50,7 +49,6 @@ async function ReportsAdmin() {
   const sanctionLabels = t.raw("sancoes") as SanctionLabels;
   return (
     <>
-      <PageHeader title={labels.pageTitle} />
       <SettingsSection
         title={labels.sectionTitle}
         description={labels.sectionDescription}
