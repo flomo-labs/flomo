@@ -542,6 +542,20 @@
       "breakpoints": true
     },
     {
+      "idx": 77,
+      "version": "7",
+      "when": 1797143735966,
+      "tag": "0077_horas_perfil_somam_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797147335966,
+      "tag": "0078_estatisticas_consultas",
+      "breakpoints": true
+    },
+    {
       "idx": 79,
       "version": "7",
       "when": 1797182649036,
