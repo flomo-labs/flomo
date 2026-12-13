@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatsOverview } from "./get-stats";
-import { buildSummaryView, toDuration } from "./summary-view";
+import { buildSummaryView } from "./summary-view";
 import { EMPTY_TOTALS, type StatsTotals } from "./values";
 import { buildWindow } from "./window";
 
@@ -42,17 +42,6 @@ function overview(over: Partial<StatsOverview> = {}): StatsOverview {
     ...over,
   };
 }
-
-describe("toDuration", () => {
-  it("separa dias, horas e minutos", () => {
-    expect(toDuration(1440 * 2 + 60 * 5 + 7)).toEqual({
-      days: 2,
-      hours: 5,
-      minutes: 7,
-    });
-    expect(toDuration(-3)).toEqual({ days: 0, hours: 0, minutes: 0 });
-  });
-});
 
 describe("buildSummaryView", () => {
   it("com importados soma as duas origens", () => {

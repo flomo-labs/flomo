@@ -15,8 +15,6 @@ export type StatsDelta = {
   direction: "up" | "down" | "flat";
 };
 
-export type StatsDuration = { days: number; hours: number; minutes: number };
-
 export type StatsCountCard = {
   count: number;
   delta: StatsDelta | null;
@@ -29,7 +27,6 @@ export type StatsSummaryView = {
   includeImported: boolean;
   time: {
     minutes: number;
-    duration: StatsDuration;
     delta: StatsDelta | null;
     buckets: { start: string; value: number }[];
   };
@@ -48,15 +45,6 @@ export type StatsSummaryView = {
   // Sem nada para mostrar (nem visualização, nem título na biblioteca).
   isEmpty: boolean;
 };
-
-export function toDuration(totalMinutes: number): StatsDuration {
-  const m = Math.max(0, Math.round(totalMinutes));
-  return {
-    days: Math.floor(m / 1440),
-    hours: Math.floor((m % 1440) / 60),
-    minutes: m % 60,
-  };
-}
 
 function delta(current: number, previous: number | null): StatsDelta | null {
   if (previous === null || previous <= 0 || current <= 0) return null;
@@ -146,7 +134,6 @@ export function buildSummaryView(
     includeImported,
     time: {
       minutes,
-      duration: toDuration(minutes),
       delta: delta(
         minutesOf(overview.current),
         overview.previous && minutesOf(overview.previous),

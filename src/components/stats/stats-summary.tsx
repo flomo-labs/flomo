@@ -1,4 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import {
+  watchedTime,
+  type WatchedTimePart,
+} from "@/domain/profile/profile-page";
 import type { LibraryStatus } from "@/domain/library/values";
 import type {
   StatsCountCard,
@@ -11,8 +15,6 @@ import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
 import { Sparkline } from "./sparkline";
 import { StackedBar } from "./stacked-bar";
-
-type T = Awaited<ReturnType<typeof getTranslations<"Stats">>>;
 
 // Verde só em "Concluído" (design system).
 const LIBRARY_TONES: Record<LibraryStatus, ChartTone> = {
@@ -54,7 +56,21 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
     };
   };
 
-  const time = durationParts(view.time.duration, t);
+  // Mesma notação do cartão do perfil: maior unidade que cabe mais a de baixo
+  // ("6 meses 23 dias"), subindo para mês e ano quando há dias e meses
+  // suficientes.
+  const tp = await getTranslations("Profile");
+  const watched = watchedTime(view.time.minutes);
+  const part = (p: WatchedTimePart) => tp("timeUnit", p);
+  const time = {
+    value: nf.format(watched.primary.value),
+    unit: [
+      part(watched.primary),
+      ...(watched.secondary
+        ? [nf.format(watched.secondary.value), part(watched.secondary)]
+        : []),
+    ].join(" "),
+  };
   const countSeries = (card: StatsCountCard): BarSeries[] => [
     { key: "app", label: t("app"), tone: "primary" },
     ...(card.buckets.some((b) => b.imported > 0)
@@ -187,29 +203,4 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
       ) : null}
     </div>
   );
-}
-
-// "3 d 4 h", "5 h 20 min" ou "40 min": o número maior fica grande e o resto
-// pequeno, como no perfil.
-function durationParts(
-  d: StatsSummaryView["time"]["duration"],
-  t: T,
-): { value: string; unit: string } {
-  const parts =
-    d.days > 0
-      ? [
-          [d.days, t("unitDays")],
-          [d.hours, t("unitHours")],
-        ]
-      : d.hours > 0
-        ? [
-            [d.hours, t("unitHours")],
-            [d.minutes, t("unitMinutes")],
-          ]
-        : [[d.minutes, t("unitMinutes")]];
-  const [[first, firstUnit], second] = parts as [number, string][];
-  return {
-    value: String(first),
-    unit: second ? `${firstUnit} ${second[0]} ${second[1]}` : firstUnit,
-  };
 }

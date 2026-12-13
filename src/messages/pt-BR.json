@@ -1263,9 +1263,6 @@
     "emptyDescription": "Marque episódios e filmes como assistidos para ver o seu tempo, o seu ritmo e as suas notas.",
     "emptyAction": "Descobrir títulos",
     "loadError": "Não foi possível carregar as estatísticas agora.",
-    "unitDays": "d",
-    "unitHours": "h",
-    "unitMinutes": "min",
     "countSeriesLabel": "{name} por {bucket}",
     "seeAll": "Ver tudo"
   }
