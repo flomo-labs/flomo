@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { Card } from "@/components/ui/card";
@@ -24,6 +25,8 @@ export function MetricCard({
   delta,
   children,
   footer,
+  href,
+  linkLabel,
   className,
 }: {
   label: string;
@@ -32,15 +35,35 @@ export function MetricCard({
   delta?: MetricDelta;
   children?: ReactNode;
   footer?: ReactNode;
+  // Abre o detalhe do bloco: o rótulo vira o link e a área do cartão inteira
+  // é o alvo de toque (um só foco), com chevron.
+  href?: string;
+  // Nome acessível do link, ex.: "Ver detalhes de Episódios".
+  linkLabel?: string;
   className?: string;
 }) {
   return (
     <Card
       padding="lg"
-      className={cn("row-span-3 grid grid-rows-subgrid gap-y-2", className)}
+      interactive={Boolean(href)}
+      className={cn(
+        "relative row-span-3 grid grid-rows-subgrid gap-y-2",
+        className,
+      )}
     >
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        {href ? (
+          <Link
+            href={href}
+            aria-label={linkLabel}
+            className="flex items-center justify-between gap-2 text-sm text-muted-foreground outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          >
+            {label}
+            <Icon name="chevronForward" className="size-4" />
+          </Link>
+        ) : (
+          <p className="text-sm text-muted-foreground">{label}</p>
+        )}
         <p className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-3xl font-bold tabular-nums">{value}</span>
           {unit ? (

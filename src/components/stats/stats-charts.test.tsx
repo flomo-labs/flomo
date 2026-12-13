@@ -130,3 +130,22 @@ describe("BarChart compacto (#564)", () => {
     expect(container.querySelector("ul.h-16")).not.toBeNull();
   });
 });
+
+describe("MetricCard com detalhe (#860)", () => {
+  it("o rótulo vira link com nome acessível próprio", () => {
+    render(
+      <MetricCard
+        label="Episódios"
+        value="4"
+        href="/estatisticas/episodios?periodo=month"
+        linkLabel="Ver detalhes de Episódios"
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: "Ver detalhes de Episódios",
+    });
+    expect(link.getAttribute("href")).toBe(
+      "/estatisticas/episodios?periodo=month",
+    );
+  });
+});

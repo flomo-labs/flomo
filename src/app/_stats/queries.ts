@@ -1,4 +1,5 @@
 import type { CurrentUser } from "@/app/_auth/session";
+import { getStatsDetail, type StatsDetail } from "@/domain/stats/get-detail";
 import { getStatsOverview } from "@/domain/stats/get-stats";
 import type { StatsOverview } from "@/domain/stats/get-stats";
 import type { StatsRange } from "@/domain/stats/values";
@@ -38,6 +39,26 @@ export async function loadStatsOverview(
     );
   } catch (error) {
     console.error("Falha ao carregar as estatísticas:", error);
+    return null;
+  }
+}
+
+// Resumo e detalhe da mesma janela numa só transação; `null` quando a leitura
+// falha, como no resumo.
+export async function loadStatsDetail(
+  user: CurrentUser,
+  range: StatsRange,
+  back = 0,
+): Promise<{ overview: StatsOverview; detail: StatsDetail } | null> {
+  try {
+    return await withUser(user.claims, async (tx) => {
+      const repo = createStatsRepository(tx);
+      const overview = await getStatsOverview(repo, { range, offset: -back });
+      const detail = await getStatsDetail(repo, { range, offset: -back });
+      return { overview, detail };
+    });
+  } catch (error) {
+    console.error("Falha ao carregar o detalhe das estatísticas:", error);
     return null;
   }
 }

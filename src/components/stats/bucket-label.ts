@@ -35,13 +35,15 @@ export const bucketShortLabel = (start: string, bucket: StatsBucket) =>
 
 // Nome da janela no navegador de períodos: "13 a 19 de dez. de 2026" (semana),
 // "dezembro de 2026" (mês) ou "2026" (ano).
-export function windowLabel(range: "week" | "month" | "year", from: string, to: string) {
+export function windowLabel(
+  range: "week" | "month" | "year",
+  from: string,
+  to: string,
+) {
   if (range === "year") return bucketFullLabel(from, "year");
   if (range === "month") return bucketFullLabel(from, "month");
   const short: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
   const sameMonth = from.slice(0, 7) === to.slice(0, 7);
-  const start = sameMonth
-    ? String(Number(from.slice(8)))
-    : format(from, short);
+  const start = sameMonth ? String(Number(from.slice(8))) : format(from, short);
   return `${start} a ${format(to, short)} de ${to.slice(0, 4)}`;
 }
