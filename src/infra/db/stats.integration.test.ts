@@ -7,9 +7,17 @@ import {
   inRollback,
 } from "./integration-test-utils";
 import type { Tx } from "./client";
-import { episodes, seasons, titles, userTitles, watchEvents } from "./schema";
+import {
+  episodes,
+  genres,
+  seasons,
+  titleGenres,
+  titles,
+  userTitles,
+  watchEvents,
+} from "./schema";
 
-// Exercita a migration 0078: funções app.stats_* (resumo, série, notas e
+// Exercita a migration 0078 e 0080: funções app.stats_* (resumo, série, notas e
 // biblioteca), só do próprio usuário, no fuso America/Sao_Paulo.
 afterAll(closeTestDb);
 
@@ -258,5 +266,47 @@ describe("app.stats_*", () => {
           }),
         ),
       ).rejects.toBeTruthy();
+    }));
+
+  it("notas por tipo e gêneros: títulos distintos, por origem, sem ocultos", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      await seed(tx, user, c);
+      const [drama, comedia] = await tx
+        .insert(genres)
+        .values([{ name: "Drama" }, { name: "Comédia" }])
+        .returning({ id: genres.id });
+      await tx.insert(titleGenres).values([
+        { titleId: c.seriesId, genreId: drama.id },
+        { titleId: c.seriesId, genreId: comedia.id },
+        { titleId: c.movieId, genreId: drama.id },
+        { titleId: c.hiddenId, genreId: comedia.id },
+      ]);
+      const [ratings, genreRows] = await asUser(tx, user, async (utx) => {
+        const r = createStatsRepository(utx);
+        const q = { bucket: "month", from: null, to: null } as const;
+        return [await r.ratingsByType(q), await r.genres(q)];
+      });
+      expect(ratings).toEqual([
+        { source: "app", isMovie: false, halfStars: 8, total: 1 },
+        { source: "app", isMovie: true, halfStars: 9, total: 1 },
+      ]);
+      const pick = (source: string, isMovie: boolean) =>
+        genreRows
+          .filter((g) => g.source === source && g.isMovie === isMovie)
+          .map((g) => [g.genreName, g.total])
+          .sort();
+      // Série vista duas vezes no app (ep 1) conta uma vez por gênero.
+      expect(pick("app", false)).toEqual([
+        ["Comédia", 1],
+        ["Drama", 1],
+      ]);
+      expect(pick("imported", false)).toEqual([
+        ["Comédia", 1],
+        ["Drama", 1],
+      ]);
+      // Filme só com o mês entra no balde mês; oculto nunca.
+      expect(pick("app", true)).toEqual([["Drama", 1]]);
     }));
 });

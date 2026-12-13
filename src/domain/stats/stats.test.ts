@@ -114,6 +114,8 @@ describe("getStatsOverview", () => {
     ],
     series: async () => [],
     ratings: async () => [],
+    ratingsByType: async () => [],
+    genres: async () => [],
     library: async () => [{ status: "watched", total: 4 }],
     firstDay: async () => "2026-12-01",
   };

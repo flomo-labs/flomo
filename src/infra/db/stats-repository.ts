@@ -3,7 +3,7 @@ import type { StatsRepository } from "@/domain/stats/ports";
 import type { StatsSource } from "@/domain/stats/values";
 import type { Tx } from "./client";
 
-// Funções app.stats_* (migration 0078): só o histórico do próprio usuário.
+// Funções app.stats_* (migrations 0078 e 0080): só o histórico do próprio usuário.
 // Recebe a transação do `withUser`, nunca o cliente direto (ADR-003).
 // `bigint` chega como texto do driver.
 export function createStatsRepository(tx: Tx): StatsRepository {
@@ -61,6 +61,42 @@ export function createStatsRepository(tx: Tx): StatsRepository {
       return [...rows].map((r) => ({
         source: r.source_group,
         halfStars: r.half_stars,
+        total: r.total,
+      }));
+    },
+
+    async ratingsByType(q) {
+      const rows = await tx.execute<{
+        source_group: StatsSource;
+        is_movie: boolean;
+        half_stars: number;
+        total: number;
+      }>(
+        sql`select * from app.stats_ratings_by_type(${q.bucket}, ${q.from}::date, ${q.to}::date)`,
+      );
+      return [...rows].map((r) => ({
+        source: r.source_group,
+        isMovie: r.is_movie,
+        halfStars: r.half_stars,
+        total: r.total,
+      }));
+    },
+
+    async genres(q) {
+      const rows = await tx.execute<{
+        source_group: StatsSource;
+        is_movie: boolean;
+        genre_id: string;
+        genre_name: string;
+        total: number;
+      }>(
+        sql`select * from app.stats_genres(${q.bucket}, ${q.from}::date, ${q.to}::date)`,
+      );
+      return [...rows].map((r) => ({
+        source: r.source_group,
+        isMovie: r.is_movie,
+        genreId: r.genre_id,
+        genreName: r.genre_name,
         total: r.total,
       }));
     },
