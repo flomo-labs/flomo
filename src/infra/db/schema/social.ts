@@ -97,7 +97,7 @@ export const ratings = pgTable(
 // continua obrigatório e o trigger o acerta pela temporada ou episódio, e os
 // comentários antigos seguem valendo como do título.
 //
-// RLS: o autor lê e escreve os próprios (`comments_all_own`); outras pessoas
+// RLS: o autor lê e escreve os próprios (`comments_select`, `comments_*_own`); outras pessoas
 // só leem comentário `published` de autor visível a elas (perfil público, ou
 // privado com seguidor aceito; sem bloqueio do autor), pela função
 // app.comment_author_visible (migration 0032).
@@ -169,14 +169,30 @@ export const comments = pgTable(
       t.createdAt.desc().nullsFirst(),
       t.id.desc().nullsFirst(),
     ),
-    ownRowsOnly("comments", t.userId),
-    // Soma-se (OR) à policy do dono: outras pessoas leem só o publicado. O
-    // conjunto de autores ocultos é calculado uma vez por consulta (0034), não
-    // por linha.
-    pgPolicy("comments_select_published_visible_author", {
+    // Uma única policy de leitura (0077): o autor lê os próprios, em qualquer
+    // estado de moderação, e outras pessoas leem só o publicado de autor
+    // visível. O conjunto de autores ocultos é calculado uma vez por consulta
+    // (0034), não por linha. Escrita só nos próprios.
+    pgPolicy("comments_select", {
       for: "select",
       to: authenticatedRole,
-      using: sql`${t.moderationStatus} = 'published' and app.current_user_id() is not null and not exists (select 1 from app.comment_hidden_author_ids() h(id) where h.id = ${t.userId})`,
+      using: sql`${t.userId} = ${currentUserId} or (${t.moderationStatus} = 'published' and app.current_user_id() is not null and not exists (select 1 from app.comment_hidden_author_ids() h(id) where h.id = ${t.userId}))`,
+    }),
+    pgPolicy("comments_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("comments_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+      withCheck: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("comments_delete_own", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
     }),
   ],
 );

@@ -540,6 +540,13 @@
       "when": 1797118172795,
       "tag": "0076_notificacoes_preferencias",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797182649036,
+      "tag": "0077_consolidar_politicas_permissivas",
+      "breakpoints": true
     }
   ]
 }
