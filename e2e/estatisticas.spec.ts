@@ -37,8 +37,12 @@ test("resumo das estatísticas, vazio e com histórico", async ({
   await expect(page.getByText(/^Assistido · /)).toBeVisible();
 
   await page.goto("/estatisticas");
-  await expect(page.getByText("Tempo assistido")).toBeVisible();
-  await expect(page.getByText("Biblioteca", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("figure", { name: /^Tempo assistido por/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("figure", { name: "Biblioteca por situação" }),
+  ).toBeVisible();
   await page.getByRole("tab", { name: "Tudo" }).click();
   await expect(page).toHaveURL(/periodo=all/);
   await expect(
