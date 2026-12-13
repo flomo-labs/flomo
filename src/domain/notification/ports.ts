@@ -28,6 +28,8 @@ export type Notification = {
   readAt: Date | null;
 };
 
+export type CommentTarget = { titleId: string; episodeId: string | null };
+
 export type NotificationPage = {
   items: Notification[];
   nextCursor: NotificationCursor | null;
@@ -48,6 +50,9 @@ export interface NotificationRepository {
   getPreferences(): Promise<NotificationPreferences>;
   // Liga ou desliga um tipo opcional (só no app). Desligar não apaga as já
   // criadas; só impede as próximas.
+  // Título (e episódio) de cada comentário curtido, para o destino da
+  // notificação (#826). Só os que a pessoa pode ler; os demais ficam de fora.
+  commentTargets(ids: string[]): Promise<Map<string, CommentTarget>>;
   setPreference(
     type: OptionalNotificationType,
     enabled: boolean,

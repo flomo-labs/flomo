@@ -179,16 +179,19 @@ test("cancelar solicitação pendente tira o pedido e o indicador do dono", asyn
     x.page.getByRole("button", { name: /^Cancelar solicitação / }),
   ).toBeVisible({ timeout: SLOW });
 
-  // O dono vê o pedido e o indicador no menu da conta (#353).
+  // O dono vê o pedido e o item no menu da conta (#353). O aviso no sino
+  // (#826) tem cache de servidor de cerca de 60 s e não entra neste teste.
   await owner.page.goto(`/@${owner.handle}`);
   await expect(
     owner.page.getByRole("heading", { name: /Solicitações para seguir \(1\)/ }),
   ).toBeVisible();
+  await owner.page
+    .getByRole("button", { name: "Menu da conta", exact: true })
+    .click();
   await expect(
-    owner.page.getByRole("button", {
-      name: /1 solicitação para seguir pendente/,
-    }),
+    owner.page.getByRole("menuitem", { name: /Solicitações para seguir/ }),
   ).toBeVisible();
+  await owner.page.keyboard.press("Escape");
 
   await x.page.getByRole("button", { name: /^Cancelar solicitação / }).click();
   await expect(x.page.getByRole("button", { name: /^Seguir / })).toBeVisible({
