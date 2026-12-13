@@ -367,7 +367,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** tela `/estatisticas` (entrada pelo Perfil, só do próprio usuário): resumo em cartões `MetricCard`, um por assunto.
 - **Visual:** `PageHeader` com `BackLink` e o botão de filtro à direita, `SegmentedControl` Semana, Mês, Ano e Tudo, o navegador de períodos `StatsPeriodNav` (setas `IconButton sm` em links `?deslocamento=N` com o nome da janela, "dezembro de 2026", seta de avançar desligada no período atual, sem navegador em Tudo) e a grade de cartões (uma coluna no celular, duas a partir de `md`, com Tempo assistido ocupando a linha toda): Tempo assistido (`Sparkline`), Episódios e Filmes (`BarChart compact`), Notas (distribuição de meia estrela a cinco) e Biblioteca (`StackedBar`, verde só em Concluído).
-- **Filtro:** `StatsFilterMenu` usa o ícone do `FilterMenu` com um `DropdownMenuCheckboxItem` "Incluir importados" (ligado por padrão, ponto no botão quando desligado). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
+- **Filtro:** `StatsFilterMenu` usa o ícone do `FilterMenu` e abre um `Popover` com uma linha "Incluir importados" e um `Switch` (ajuste binário que vale na hora, HIG; ligado por padrão, ponto no botão quando desligado). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
 - **Estados:** vazio (`EmptyState` com "Descobrir títulos"), erro de leitura e esqueleto. Variação com seta e texto, só com dados nos dois períodos.
 - **Reaproveitado:** `PageHeader`, `BackLink`, `SegmentedControl`, `MetricCard`, gráficos da #563, `EmptyState`, `ListGroup` e `ListRow` (link no perfil). Fora: o detalhe por bloco (#860).
 

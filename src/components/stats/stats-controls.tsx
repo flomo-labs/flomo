@@ -6,13 +6,13 @@ import { useOptimistic, useTransition } from "react";
 import { setIncludeImported } from "@/app/_stats/actions";
 import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import { STATS_RANGES, type StatsRange } from "@/domain/stats/values";
 
 export type StatsControlsLabels = {
@@ -51,9 +51,11 @@ export function StatsRangeSelect({
   );
 }
 
-// Botão de filtro do cabeçalho (mesmo ícone do `FilterMenu`) com o interruptor
-// "Incluir importados". Ligado por padrão, o ponto no botão avisa quando está
-// desligado. A escolha vai para um cookie deste aparelho.
+// Botão de filtro do cabeçalho (mesmo ícone do `FilterMenu`) que abre um
+// popover com o interruptor "Incluir importados": um ajuste binário que vale
+// na hora, então interruptor (HIG) e não item de menu com marca. Ligado por
+// padrão, o ponto no botão avisa quando está desligado. A escolha vai para um
+// cookie deste aparelho.
 export function StatsFilterMenu({
   includeImported,
   labels,
@@ -64,8 +66,8 @@ export function StatsFilterMenu({
   const [, startTransition] = useTransition();
   const [checked, setChecked] = useOptimistic(includeImported);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Popover>
+      <PopoverTrigger
         render={<IconButton aria-label={labels.filter} className="relative" />}
       >
         <Icon name="filterOutline" />
@@ -75,25 +77,26 @@ export function StatsFilterMenu({
             className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-background bg-primary"
           />
         )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
+      </PopoverTrigger>
+      <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-64 max-w-[calc(100vw-1rem)] md:w-auto md:min-w-56"
+        className="w-72 max-w-[calc(100vw-1rem)] p-0"
       >
-        <DropdownMenuCheckboxItem
-          checked={checked}
-          onCheckedChange={(next) =>
-            startTransition(async () => {
-              setChecked(next);
-              await setIncludeImported(next);
-            })
-          }
-        >
+        <label className="flex min-h-touch cursor-pointer items-center justify-between gap-4 px-4 py-3 text-sm">
           {labels.includeImported}
-        </DropdownMenuCheckboxItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <Switch
+            checked={checked}
+            onCheckedChange={(next) =>
+              startTransition(async () => {
+                setChecked(next);
+                await setIncludeImported(next);
+              })
+            }
+          />
+        </label>
+      </PopoverContent>
+    </Popover>
   );
 }
 
