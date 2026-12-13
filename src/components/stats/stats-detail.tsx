@@ -96,7 +96,6 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
                 values: { app: b.app, imported: b.imported },
               }))}
               series={series}
-              formatValue={(v) => nf.format(v)}
               ariaLabel={t("countSeriesLabel", {
                 name: blockLabel,
                 bucket: t(`bucket.${bucket}`),
