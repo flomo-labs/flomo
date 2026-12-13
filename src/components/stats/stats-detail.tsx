@@ -50,17 +50,17 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
     block === "tempo" && view.total !== null
       ? watchedTimeLabel(view.total, nf, (p) => tp("timeUnit", p))
       : null;
-  const perDayLabel =
+  const perDayText =
     view.perDay === null
       ? null
       : block === "tempo"
-        ? watchedTimeLabel(Math.round(view.perDay), nf, (p) =>
-            tp("timeUnit", p),
-          )
-        : {
-            value: nf1.format(view.perDay),
-            unit: t("perDayUnit"),
-          };
+        ? (() => {
+            const l = watchedTimeLabel(Math.round(view.perDay), nf, (p) =>
+              tp("timeUnit", p),
+            );
+            return `${l.value} ${l.unit}`;
+          })()
+        : nf1.format(view.perDay);
   const blockLabel = t(
     block === "tempo" ? "time" : block === "filmes" ? "movies" : "episodes",
   );
@@ -79,7 +79,16 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
             value={heroTime ? heroTime.value : nf.format(view.total)}
             unit={heroTime ? heroTime.unit : unitLabel}
             delta={toDelta(view.delta)}
-            footer={series.length > 1 ? <ChartLegend items={series} /> : null}
+            footer={
+              <div className="flex flex-col gap-2">
+                {series.length > 1 ? <ChartLegend items={series} /> : null}
+                {perDayText ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("perDay")}: {perDayText}
+                  </p>
+                ) : null}
+              </div>
+            }
           >
             <BarChart
               showLegend={false}
@@ -104,13 +113,6 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
             />
           </MetricCard>
         ) : null}
-        {perDayLabel ? (
-          <MetricCard
-            label={t("perDay")}
-            value={perDayLabel.value}
-            unit={perDayLabel.unit}
-          />
-        ) : null}
         {view.genres.map((g) => (
           <Card
             key={String(g.isMovie)}
@@ -132,6 +134,7 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
         {view.ratings.map((r) => (
           <MetricCard
             key={String(r.isMovie)}
+            className="row-span-1 grid-rows-[auto_1fr_auto]"
             label={t(r.isMovie ? "ratingsMovies" : "ratingsEpisodes")}
             value={
               r.average === null
