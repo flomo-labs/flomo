@@ -11,8 +11,12 @@ export type ChartTone =
   | "muted"
   | "imported";
 
+// Listras em ladrilho de 8px: o ladrilho tem diagonais que emendam, então as
+// listras ficam regulares em qualquer posição, tamanho de barra e densidade de
+// tela. Um degradê repetido com período fracionário em 135° cai em pixels
+// diferentes a cada listra e fica irregular.
 const STRIPES =
-  "bg-[repeating-linear-gradient(135deg,transparent_0_3px,var(--surface)_3px_5px)]";
+  "bg-[linear-gradient(135deg,var(--surface)_25%,transparent_25%,transparent_50%,var(--surface)_50%,var(--surface)_75%,transparent_75%)] bg-[length:8px_8px]";
 
 export const TONE_FILL: Record<ChartTone, string> = {
   primary: "bg-primary",
