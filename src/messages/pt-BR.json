@@ -789,7 +789,19 @@
         "CONFLICT": "O conteúdo já foi removido.",
         "INVALID_INPUT": "Escreva o motivo (até 500 caracteres).",
         "BAN_REQUIRES_ADMIN": "Só quem administra aplica ou desfaz banimento."
-      }
+      },
+      "dateColumn": "Data",
+      "statusColumn": "Status",
+      "viewDetails": "Ver detalhes",
+      "showDetails": "Mostrar detalhes de {name}",
+      "hideDetails": "Ocultar detalhes de {name}",
+      "openAria": "Abrir detalhes de {name}",
+      "detailTitle": "Detalhes",
+      "close": "Fechar",
+      "statusOpen": "Aberta",
+      "targetColumn": "Denunciado",
+      "typeColumn": "Tipo",
+      "reasonColumn": "Motivo"
     },
     "contestacoes": {
       "sectionTitle": "Contestações",
@@ -829,7 +841,18 @@
         "CANNOT_MODERATE_SELF": "Ninguém decide a própria contestação.",
         "PROTECTED_TARGET": "Só quem administra decide sobre quem administra.",
         "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
-      }
+      },
+      "dateColumn": "Data",
+      "statusColumn": "Status",
+      "viewDetails": "Ver detalhes",
+      "showDetails": "Mostrar detalhes de {name}",
+      "hideDetails": "Ocultar detalhes de {name}",
+      "openAria": "Abrir detalhes de {name}",
+      "detailTitle": "Detalhes",
+      "close": "Fechar",
+      "statusOpen": "Aguardando decisão",
+      "actionColumn": "Ação contestada",
+      "statusOwn": "Sua ação"
     },
     "avisos": {
       "pageTitle": "Avisos da moderação",
@@ -972,7 +995,18 @@
           "PROTECTED_TARGET": "Só quem administra decide sobre quem administra.",
           "BAN_REQUIRES_ADMIN": "Só quem administra decide sobre banimento.",
           "INVALID_INPUT": "Escreva o motivo (até 500 caracteres)."
-        }
+        },
+        "dateColumn": "Data",
+        "statusColumn": "Status",
+        "viewDetails": "Ver detalhes",
+        "showDetails": "Mostrar detalhes de {name}",
+        "hideDetails": "Ocultar detalhes de {name}",
+        "openAria": "Abrir detalhes de {name}",
+        "detailTitle": "Detalhes",
+        "close": "Fechar",
+        "statusOpen": "Aguardando decisão",
+        "kindColumn": "Sanção",
+        "statusOwn": "Sua sanção"
       },
       "daysOne": "{days} dia",
       "daysOther": "{days} dias"
