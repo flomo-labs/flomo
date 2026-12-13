@@ -21,7 +21,7 @@ export const TONE_FILL: Record<ChartTone, string> = {
   warning: "bg-warning",
   destructive: "bg-destructive",
   muted: "bg-muted-foreground",
-  imported: `bg-info ${STRIPES}`,
+  imported: `bg-muted-foreground ${STRIPES}`,
 };
 
 export const TONE_STROKE: Record<ChartTone, string> = {
@@ -31,7 +31,7 @@ export const TONE_STROKE: Record<ChartTone, string> = {
   warning: "stroke-warning",
   destructive: "stroke-destructive",
   muted: "stroke-muted-foreground",
-  imported: "stroke-info",
+  imported: "stroke-muted-foreground",
 };
 
 // Quadradinho da legenda: o mesmo preenchimento (e o mesmo padrão) da barra.
