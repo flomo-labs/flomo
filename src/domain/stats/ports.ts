@@ -40,7 +40,7 @@ export interface StatsRepository {
   ): Promise<StatsSummaryRow[]>;
   series(query: StatsQuery): Promise<StatsSeriesRow[]>;
   ratings(query: StatsQuery): Promise<StatsRatingRow[]>;
-  // Detalhe (migration 0079): notas por tipo e gêneros mais vistos.
+  // Detalhe (migration 0080): notas por tipo e gêneros mais vistos.
   ratingsByType(query: StatsQuery): Promise<StatsRatingByTypeRow[]>;
   genres(query: StatsQuery): Promise<StatsGenreRow[]>;
   // Primeiro dia com data (AAAA-MM-DD), nulo sem registro com data.

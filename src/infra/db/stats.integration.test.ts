@@ -17,7 +17,7 @@ import {
   watchEvents,
 } from "./schema";
 
-// Exercita a migration 0078 e 0079: funções app.stats_* (resumo, série, notas e
+// Exercita a migration 0078 e 0080: funções app.stats_* (resumo, série, notas e
 // biblioteca), só do próprio usuário, no fuso America/Sao_Paulo.
 afterAll(closeTestDb);
 

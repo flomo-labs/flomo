@@ -556,10 +556,10 @@
       "breakpoints": true
     },
     {
-      "idx": 79,
+      "idx": 80,
       "version": "7",
       "when": 1797187411870,
-      "tag": "0079_estatisticas_detalhe",
+      "tag": "0080_estatisticas_detalhe",
       "breakpoints": true
     }
   ]

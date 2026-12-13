@@ -3,7 +3,7 @@ import type { StatsRepository } from "@/domain/stats/ports";
 import type { StatsSource } from "@/domain/stats/values";
 import type { Tx } from "./client";
 
-// Funções app.stats_* (migrations 0078 e 0079): só o histórico do próprio usuário.
+// Funções app.stats_* (migrations 0078 e 0080): só o histórico do próprio usuário.
 // Recebe a transação do `withUser`, nunca o cliente direto (ADR-003).
 // `bigint` chega como texto do driver.
 export function createStatsRepository(tx: Tx): StatsRepository {
