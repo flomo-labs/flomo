@@ -97,7 +97,7 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
           >
             <BarChart
               showLegend={false}
-              bars={view.buckets.map((b) => ({
+              bars={view.buckets.map((b, i, all) => ({
                 id: b.start,
                 label: bucketFullLabel(b.start, bucket),
                 // Rótulo curto só quando cabe: dias de 5 em 5, o resto todos.
@@ -111,7 +111,10 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
                         bucketShortLabel(b.start, bucket)
                           .charAt(0)
                           .toLocaleUpperCase("pt-BR")
-                      : bucketShortLabel(b.start, bucket),
+                      : // Anos: no máximo 6 rótulos, contando do mais recente.
+                        (all.length - 1 - i) % Math.ceil(all.length / 6) === 0
+                        ? bucketShortLabel(b.start, bucket)
+                        : undefined,
                 values: { app: b.app, imported: b.imported },
               }))}
               series={series}
