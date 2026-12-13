@@ -353,6 +353,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** título que é link para a lista completa, com chevron `muted` depois (`src/components/section-title-link.tsx`). Substitui o antigo `SeeAllLink` ("Ver tudo ›" magenta, removido). Usado pelo `SectionHeader` (`href`) e pelo cartão do roadmap
 - **Detalhes:** herda o papel tipográfico de quem o envolve; chevron `chevronForward` `size-5`, vira `foreground` no hover; foco com anel; `ariaLabel` diz aonde leva ("Ver tudo em Séries"); 44px de alvo no toque (`pointer-coarse`, área ampliada sem mudar o layout)
 
+### `MetricCard`, `Sparkline`, `BarChart`, `StackedBar` (`stats/`, #563)
+
+- **Para quê:** blocos das Estatísticas (#88), também para o perfil e o Resumo do ano. Sem biblioteca de gráficos: SVG e CSS, sem peso extra no bundle.
+- **Visual:** `MetricCard` é um `Card` `padding="lg"` com rótulo (`text-sm muted`), número grande (`text-3xl` negrito, `tabular-nums`) com unidade pequena, variação opcional (seta ou "–" + texto + frase para leitor de tela) e o gráfico em `children`. `Sparkline` é uma linha de 32px de altura (`stroke-primary`, base `stroke-border`). `BarChart` são barras empilhadas em CSS (altura de 9rem), com legenda só quando há mais de uma série. `StackedBar` é uma barra de `h-3` em pílula com legenda de nome e número em duas colunas.
+- **Cores:** só tokens (`chart-tones.tsx`): `primary`, `success`, `info`, `warning`, `destructive`, `muted` e `imported`. `imported` é `info` com listras diagonais (cor do `surface`) e legenda "Importados"; verde fica só para "Concluído" e o rosa para os dados do app. Nada depende só da cor (legenda com nome e número, listras, setas).
+- **Acessibilidade:** o desenho é `aria-hidden`; cada gráfico é um `figure` com `aria-label` e uma tabela equivalente `sr-only` (`ChartDataTable`) com os mesmos números. Sem animação, então `prefers-reduced-motion` já está atendido.
+- **Comportamento:** `BarChart` com `onSelect` vira uma fila de botões (`aria-pressed` na barra escolhida, `selectLabel` como nome acessível, foco visível); no toque cada coluna tem 44px de largura mínima e o gráfico rola na horizontal quando há muitas barras. Sem `onSelect`, é só leitura.
+- **Fora (de propósito):** eixos com valores, tooltip e animação de entrada; a tela de teste em `/design` não existe no repositório.
+
 ### `EmptyState`
 
 - **Para quê:** lista vazia
