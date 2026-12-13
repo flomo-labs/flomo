@@ -93,6 +93,7 @@ export function ModeratorList({
       getRowKey={(m) => m.userId}
       caption={labels.tableCaption}
       actionsHeader={labels.remove}
+      mobileActionsInTitle
       empty={labels.empty}
       actions={(m) => {
         const name = displayName(m, labels);

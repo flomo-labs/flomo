@@ -95,6 +95,7 @@ export function DataTable<T>({
   caption,
   actions,
   actionsHeader = "Ações",
+  mobileActionsInTitle = false,
   onRowClick,
   rowLabel,
   empty = "Nada por aqui ainda.",
@@ -108,6 +109,9 @@ export function DataTable<T>({
   // Célula de ações (botões, menu) no fim da linha e do cartão.
   actions?: (row: T) => React.ReactNode;
   actionsHeader?: string;
+  // No celular, as ações ficam na linha do título do cartão (ao lado do nome),
+  // em vez de no rodapé. Para ação única e curta (ex.: Remover).
+  mobileActionsInTitle?: boolean;
   // Linha clicável (abre diálogo/painel de detalhe). O acesso por teclado é
   // um botão no título da linha; as ações não disparam o clique da linha.
   onRowClick?: (row: T) => void;
@@ -226,8 +230,15 @@ export function DataTable<T>({
         {sorted.map((row) => (
           <li key={getRowKey(row)}>
             <Card padding="lg" className="flex flex-col gap-3">
-              <div className="text-base font-medium">
-                {rowButton(row, primary.cell(row))}
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 text-base font-medium">
+                  {rowButton(row, primary.cell(row))}
+                </div>
+                {actions && mobileActionsInTitle ? (
+                  <div className="flex shrink-0 items-center gap-2 [&>*]:min-h-touch">
+                    {actions(row)}
+                  </div>
+                ) : null}
               </div>
               {details.length > 0 ? (
                 <dl className="flex flex-col gap-2 text-sm">
@@ -242,7 +253,7 @@ export function DataTable<T>({
                   ))}
                 </dl>
               ) : null}
-              {actions ? (
+              {actions && !mobileActionsInTitle ? (
                 <div className="flex flex-wrap items-center justify-end gap-2 [&>*]:min-h-touch">
                   {actions(row)}
                 </div>
