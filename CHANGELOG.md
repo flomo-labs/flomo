@@ -6,19 +6,13 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.15.0] - 2026-12-13
+
 ### Adicionado
 
 - Central de notificações: um sino no cabeçalho mostra quantos avisos você ainda não leu e abre um painel com os mais recentes. Há também a página Notificações com a lista completa. Você é avisado de pedidos para seguir (e aceita ou recusa na própria linha), novos seguidores, pedidos aceitos, curtidas nos seus comentários (agrupadas) e avisos da moderação. Tocar num aviso marca como lido, e "Marcar todas como lidas" limpa a contagem. Os avisos ficam por 90 dias (#826, #824, #823).
 - Em Configurações, o grupo Notificações deixa você ligar ou desligar cada tipo de aviso (pedidos para seguir, novos seguidores, pedidos aceitos e curtidas nos seus comentários). Os avisos da moderação ficam sempre ativos, com a explicação (#827, #825).
 - A política de privacidade passou a explicar as notificações e a retenção de 90 dias (#836).
-
-### Corrigido
-
-- O Descobrir deixou de registrar um erro no servidor ao ler a data atual (o ano máximo do filtro), que aparecia desde 30 de novembro.
-- Nas faixas que deslizam para o lado no celular (como os números do perfil), a seta também aparece na borda esquerda depois de deslizar (#774).
-
-### Adicionado
-
 - Sanções da moderação: quem modera pode advertir, suspender (1, 7 ou 30 dias) ou banir uma pessoa a partir de uma denúncia, vendo o histórico dela. A pessoa vê a sanção e o motivo em "Avisos da moderação", com o prazo, e pode contestar uma vez; outra pessoa da moderação decide (banimento, só quem administra). Suspenso não comenta, não segue, não denuncia nem edita o perfil público; quem está banido só abre os avisos e as Configurações (para pedir exportação ou exclusão da conta) (#801).
 - Avisos da moderação: quem teve um comentário ocultado, removido ou marcado como spoiler vê o motivo e o próprio comentário em "Avisos da moderação" (item do menu da conta, com ponto quando há novidade) e pode contestar cada ação uma vez; outra pessoa da moderação decide e a resposta aparece na mesma tela. Na administração, a página de denúncias ganhou a fila de contestações (#799).
 - Item "Administração" no menu da conta, só para quem tem cargo de admin ou moderador; o menu lateral da administração mostra apenas as seções que a pessoa pode abrir (moderador sem a permissão de denúncias não vê "Denúncias") (#798).
@@ -33,6 +27,11 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Foto de perfil também nas buscas recentes de pessoas (#753).
 - Foto de perfil: a foto do Google (ou a que você enviar) aparece no seu perfil, no menu da conta, nas listas de seguidores e de bloqueados, nos comentários, na atividade dos amigos e nos amigos do título. Em Configurações > Perfil dá para escolher uma foto, enquadrá-la (arrastar e ampliar), trocá-la e removê-la; sem foto, aparecem as iniciais. A foto fica pequena (256 px) e sem dados de localização (#340, #744, #745).
 - Atividade dos amigos (em acesso antecipado, só para quem recebeu a funcionalidade): um painel de atividade com o que quem você segue assistiu (com a nota e o voto no personagem, "#TeamTed"), comentou e curtiu, que fica fixo ao lado no desktop e se atualiza a cada 10 minutos, e vira uma folha ajustável no celular; prateleiras de amigos no Descobrir (assistidos, em alta e bem avaliados, com a foto dos amigos sobre o pôster); e "N amigos assistiram" na página do título. Em Configurações, a data de nascimento (Conta) e quatro interruptores (o que assisti, notas, curtidas e comentários) controlam o que você compartilha; sem data de nascimento nada é compartilhado até você ligar (#85, #719 a #724, #729).
+
+### Corrigido
+
+- O Descobrir deixou de registrar um erro no servidor ao ler a data atual (o ano máximo do filtro), que aparecia desde 30 de novembro.
+- Nas faixas que deslizam para o lado no celular (como os números do perfil), a seta também aparece na borda esquerda depois de deslizar (#774).
 
 ## [0.14.0] - 2026-12-09
 
@@ -303,7 +302,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.14.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.15.0...HEAD
+[0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/flomo-labs/flomo/compare/v0.12.4...0.13.0
 [0.12.4]: https://github.com/flomo-labs/flomo/compare/v0.12.3...v0.12.4

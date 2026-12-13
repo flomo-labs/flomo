@@ -124,6 +124,39 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.15.0",
+    items: [
+      {
+        id: "notificacoes",
+        kind: "new",
+        title: "Notificações",
+        description:
+          "Um sino no cabeçalho avisa de pedidos para seguir, novos seguidores e curtidas nos seus comentários. Em Configurações você escolhe quais avisos quer receber.",
+      },
+      {
+        id: "perfil-biblioteca",
+        kind: "new",
+        title: "Biblioteca e redes no perfil",
+        description:
+          "Veja a biblioteca de quem você segue direto no perfil, com pôsteres ou lista. O perfil também mostra links de redes sociais e a foto. Em Privacidade você decide o que mostrar da sua.",
+      },
+      {
+        id: "atividade-amigos",
+        kind: "new",
+        title: "Atividade dos amigos",
+        description:
+          "Um painel mostra o que quem você segue assistiu, comentou e curtiu, e a página do título diz quantos amigos já assistiram. Disponível em acesso antecipado.",
+      },
+      {
+        id: "moderacao",
+        kind: "new",
+        title: "Denúncias e avisos da moderação",
+        description:
+          "Dá para denunciar comentários e perfis dentro do app. Se a moderação agir sobre algo seu, você vê o motivo em Avisos da moderação e pode contestar.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
