@@ -408,10 +408,14 @@ async function StatsList({
               <Card
                 interactive
                 render={<Link href={href} />}
-                className="flex min-w-32 shrink-0 items-center justify-between gap-1 text-sm font-medium md:min-w-0 w-full"
+                className={cn(cardClass, "w-full")}
               >
-                {tStats("seeAll")}
-                <Icon name="chevronForward" className="size-4" />
+                <span className="text-sm whitespace-nowrap text-muted-foreground">
+                  {tStats("seeAll")}
+                </span>
+                <span className="flex h-8 items-center text-2xl font-semibold">
+                  <Icon name="chevronForward" className="size-6" />
+                </span>
               </Card>
             </li>
           </ul>
