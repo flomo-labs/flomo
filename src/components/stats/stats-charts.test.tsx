@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BarChart } from "./bar-chart";
+import { HorizontalBarChart } from "./horizontal-bar-chart";
 import { MetricCard } from "./metric-card";
 import { Sparkline } from "./sparkline";
 import { StackedBar } from "./stacked-bar";
@@ -147,5 +148,26 @@ describe("MetricCard com detalhe (#860)", () => {
     expect(link.getAttribute("href")).toBe(
       "/estatisticas/episodios?periodo=month",
     );
+  });
+});
+
+describe("HorizontalBarChart (#860)", () => {
+  it("lista o período mais recente primeiro e traz a tabela equivalente", () => {
+    render(
+      <HorizontalBarChart
+        ariaLabel="Episódios por ano"
+        labelHeader="Período"
+        series={[{ key: "app", label: "No Flomo", tone: "primary" }]}
+        bars={[
+          { id: "2025", label: "2025", values: { app: 2 } },
+          { id: "2026", label: "2026", values: { app: 5 } },
+        ]}
+      />,
+    );
+    // Tabela para leitor de tela: cabeçalho e uma linha por ano.
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+    const years = document.querySelectorAll("ul > li > span:first-child");
+    expect(years[0].textContent).toBe("2026");
+    expect(years[1].textContent).toBe("2025");
   });
 });

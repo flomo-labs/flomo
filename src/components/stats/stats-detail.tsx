@@ -3,6 +3,7 @@ import type { StatsDelta } from "@/domain/stats/summary-view";
 import type { StatsDetailView } from "@/domain/stats/detail-view";
 import { Card } from "@/components/ui/card";
 import { BarChart, type BarSeries } from "./bar-chart";
+import { HorizontalBarChart } from "./horizontal-bar-chart";
 import { bucketFullLabel, bucketShortLabel } from "./bucket-label";
 import { ChartLegend } from "./chart-legend";
 import { GenreList } from "./genre-list";
@@ -64,6 +65,23 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
   const blockLabel = t(
     block === "tempo" ? "time" : block === "filmes" ? "movies" : "episodes",
   );
+  const periodBars = view.buckets.map((b) => ({
+    id: b.start,
+    label: bucketFullLabel(b.start, bucket),
+    // Rótulo curto só quando cabe: dias de 5 em 5, o resto todos.
+    axisLabel:
+      bucket === "day" && view.buckets.length > 8
+        ? Number(b.start.slice(8)) % 5 === 1
+          ? bucketShortLabel(b.start, bucket)
+          : undefined
+        : bucket === "month"
+          ? // Só a inicial: 12 nomes não cabem em 320 px.
+            bucketShortLabel(b.start, bucket)
+              .charAt(0)
+              .toLocaleUpperCase("pt-BR")
+          : bucketShortLabel(b.start, bucket),
+    values: { app: b.app, imported: b.imported },
+  }));
   const stars = (halfStars: number) => halfStars / 2;
 
   return (
@@ -95,36 +113,33 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
               </div>
             }
           >
-            <BarChart
-              showLegend={false}
-              bars={view.buckets.map((b, i, all) => ({
-                id: b.start,
-                label: bucketFullLabel(b.start, bucket),
-                // Rótulo curto só quando cabe: dias de 5 em 5, o resto todos.
-                axisLabel:
-                  bucket === "day" && view.buckets.length > 8
-                    ? Number(b.start.slice(8)) % 5 === 1
-                      ? bucketShortLabel(b.start, bucket)
-                      : undefined
-                    : bucket === "month"
-                      ? // Só a inicial: 12 nomes não cabem em 320 px.
-                        bucketShortLabel(b.start, bucket)
-                          .charAt(0)
-                          .toLocaleUpperCase("pt-BR")
-                      : // Anos: no máximo 6 rótulos, contando do mais recente.
-                        bucket !== "year" ||
-                          (all.length - 1 - i) % Math.ceil(all.length / 6) === 0
-                        ? bucketShortLabel(b.start, bucket)
-                        : undefined,
-                values: { app: b.app, imported: b.imported },
-              }))}
-              series={series}
-              ariaLabel={t("countSeriesLabel", {
-                name: blockLabel,
-                bucket: t(`bucket.${bucket}`),
-              })}
-              labelHeader={t("bucketColumn")}
-            />
+            {range === "all" ? (
+              <HorizontalBarChart
+                bars={periodBars}
+                series={series}
+                formatValue={(v) =>
+                  block === "tempo"
+                    ? `${nf.format(Math.round(v / 60))} h`
+                    : nf.format(v)
+                }
+                ariaLabel={t("countSeriesLabel", {
+                  name: blockLabel,
+                  bucket: t(`bucket.${bucket}`),
+                })}
+                labelHeader={t("bucketColumn")}
+              />
+            ) : (
+              <BarChart
+                showLegend={false}
+                bars={periodBars}
+                series={series}
+                ariaLabel={t("countSeriesLabel", {
+                  name: blockLabel,
+                  bucket: t(`bucket.${bucket}`),
+                })}
+                labelHeader={t("bucketColumn")}
+              />
+            )}
           </MetricCard>
         ) : null}
         {view.genres.map((g) => (
