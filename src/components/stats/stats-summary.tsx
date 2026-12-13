@@ -10,11 +10,12 @@ import type {
   StatsSummaryView,
 } from "@/domain/stats/summary-view";
 import { BarChart, type BarSeries } from "./bar-chart";
+import { ChartLegend } from "./chart-legend";
 import { bucketFullLabel } from "./bucket-label";
 import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
 import { Sparkline } from "./sparkline";
-import { StackedBar } from "./stacked-bar";
+import { StackedBar, StackedBarLegend } from "./stacked-bar";
 
 // Verde só em "Concluído" (design system).
 const LIBRARY_TONES: Record<LibraryStatus, ChartTone> = {
@@ -91,9 +92,15 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
       value={nf.format(card.count)}
       unit={unit}
       delta={toDelta(card.delta)}
+      footer={
+        countSeries(card).length > 1 ? (
+          <ChartLegend items={countSeries(card)} />
+        ) : null
+      }
     >
       <BarChart
         compact
+        showLegend={false}
         bars={countBars(card)}
         series={countSeries(card)}
         ariaLabel={t("countSeriesLabel", {
@@ -106,6 +113,12 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
   );
 
   const { ratings, library } = view;
+  const librarySegments = LIBRARY_ORDER.map((status) => ({
+    key: status,
+    label: t(`libraryStatus.${status}`),
+    value: library.byStatus[status],
+    tone: LIBRARY_TONES[status],
+  }));
   const stars = (halfStars: number) => halfStars / 2;
   return (
     <div className="flex flex-col gap-3">
@@ -177,14 +190,16 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
           label={t("library")}
           value={nf.format(library.total)}
           unit={t("libraryUnit", { count: library.total })}
+          footer={
+            <StackedBarLegend
+              segments={librarySegments}
+              formatValue={(v) => nf.format(v)}
+            />
+          }
         >
           <StackedBar
-            segments={LIBRARY_ORDER.map((status) => ({
-              key: status,
-              label: t(`libraryStatus.${status}`),
-              value: library.byStatus[status],
-              tone: LIBRARY_TONES[status],
-            }))}
+            showLegend={false}
+            segments={librarySegments}
             ariaLabel={t("libraryChart")}
             labelHeader={t("libraryLabelColumn")}
             valueHeader={t("libraryValueColumn")}

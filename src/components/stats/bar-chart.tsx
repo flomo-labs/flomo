@@ -30,6 +30,7 @@ export function BarChart({
   onSelect,
   selectLabel,
   compact = false,
+  showLegend = true,
   className,
 }: {
   bars: Bar[];
@@ -43,6 +44,8 @@ export function BarChart({
   selectLabel?: (bar: Bar) => string;
   // Versão baixa para cartões do resumo (4rem em vez de 9rem).
   compact?: boolean;
+  // Falso quando a legenda vai no rodapé do cartão (`ChartLegend`).
+  showLegend?: boolean;
   className?: string;
 }) {
   const total = (b: Bar) =>
@@ -118,7 +121,7 @@ export function BarChart({
           })}
         </ul>
       </div>
-      {series.length > 1 ? (
+      {showLegend && series.length > 1 ? (
         <ul
           aria-hidden
           className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"
