@@ -33,8 +33,8 @@ export default function PrivacidadePage() {
           <li>Guardamos só o que o serviço precisa para funcionar.</li>
           <li>Não vendemos seus dados nem os usamos para publicidade.</li>
           <li>
-            Não usamos cookies de rastreamento nem ferramentas de estatística de
-            uso.
+            Não usamos cookies de rastreamento. Medimos apenas visitas ao site,
+            de forma agregada e sem identificar você.
           </li>
           <li>Você escolhe se o seu perfil é público ou privado.</li>
           <li>
@@ -196,8 +196,9 @@ export default function PrivacidadePage() {
       <ProseSection title="Cookies e armazenamento no aparelho">
         <p>
           O único cookie que usamos é o de sessão, necessário para manter você
-          conectado. Não usamos cookies de rastreamento, publicidade nem
-          estatísticas de uso, por isso não exibimos aviso de cookies.
+          conectado. Não usamos cookies de rastreamento nem de publicidade. A
+          medição de visitas (Vercel Web Analytics) não usa cookies nem guarda
+          informação no seu aparelho, por isso não exibimos aviso de cookies.
         </p>
         <p>
           Guardamos no próprio aparelho, sem enviar a ninguém, o tema escolhido
@@ -232,7 +233,12 @@ export default function PrivacidadePage() {
           <li>
             Sentry (servidores na União Europeia), para registrar erros do
             servidor (mensagem do erro e o caminho da página, sem endereço IP,
-            sem cookies e sem o que foi digitado na busca).
+            sem cookies e sem o que foi digitado na busca);
+          </li>
+          <li>
+            Vercel Web Analytics, para contar visitas e páginas mais acessadas
+            de forma agregada, sem cookies e sem identificar você entre uma
+            visita e outra.
           </li>
         </ul>
         <p>
