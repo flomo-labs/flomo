@@ -1264,6 +1264,16 @@
     "emptyAction": "Descobrir títulos",
     "loadError": "Não foi possível carregar as estatísticas agora.",
     "countSeriesLabel": "{name} por {bucket}",
-    "seeAll": "Ver tudo"
+    "seeAll": "Ver tudo",
+    "previousAria": {
+      "week": "Ver a semana anterior",
+      "month": "Ver o mês anterior",
+      "year": "Ver o ano anterior"
+    },
+    "nextAria": {
+      "week": "Ver a próxima semana",
+      "month": "Ver o próximo mês",
+      "year": "Ver o próximo ano"
+    }
   }
 }

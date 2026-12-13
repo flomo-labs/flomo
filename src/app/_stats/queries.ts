@@ -17,15 +17,24 @@ export function parseRange(value: string | string[] | undefined): StatsRange {
   return STATS_RANGES.find((r) => r === v) ?? DEFAULT_RANGE;
 }
 
+// Quantos períodos para trás (0 = atual). Entrada inválida volta ao atual.
+export const MAX_OFFSET = 1200;
+export function parseOffset(value: string | string[] | undefined): number {
+  const v = Array.isArray(value) ? value[0] : value;
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? Math.min(n, MAX_OFFSET) : 0;
+}
+
 // Resumo do próprio usuário (RLS pelo `withUser`); `null` quando a leitura
 // falha, para a tela dizer isso em vez de quebrar.
 export async function loadStatsOverview(
   user: CurrentUser,
   range: StatsRange,
+  back = 0,
 ): Promise<StatsOverview | null> {
   try {
     return await withUser(user.claims, (tx) =>
-      getStatsOverview(createStatsRepository(tx), { range }),
+      getStatsOverview(createStatsRepository(tx), { range, offset: -back }),
     );
   } catch (error) {
     console.error("Falha ao carregar as estatísticas:", error);

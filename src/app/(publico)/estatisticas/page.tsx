@@ -7,6 +7,7 @@ import { requireUser } from "@/app/_auth/session";
 import {
   IMPORTED_COOKIE,
   loadStatsOverview,
+  parseOffset,
   parseRange,
 } from "@/app/_stats/queries";
 import { BackLink } from "@/components/back-link";
@@ -16,9 +17,11 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { PageHeader } from "@/components/page-header";
 import {
   StatsFilterMenu,
+  StatsPeriodNav,
   StatsRangeSelect,
   type StatsControlsLabels,
 } from "@/components/stats/stats-controls";
+import { windowLabel } from "@/components/stats/bucket-label";
 import { StatsSummary } from "@/components/stats/stats-summary";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,6 +65,7 @@ async function Stats({
   const user = await requireUser("/estatisticas");
   const params = await searchParams;
   const range = parseRange(params.periodo);
+  const back = range === "all" ? 0 : parseOffset(params.deslocamento);
   const store = await cookies();
   const includeImported = store.get(IMPORTED_COOKIE)?.value !== "0";
   const t = await getTranslations("Stats");
@@ -76,11 +80,11 @@ async function Stats({
     filter: t("filter"),
     includeImported: t("includeImported"),
   };
-  const overview = await loadStatsOverview(user, range);
+  const overview = await loadStatsOverview(user, range, back);
   const view = overview ? buildSummaryView(overview, includeImported) : null;
   // Chega-se pelo perfil: sem tela anterior, Voltar leva ao perfil próprio.
   const profile = await getOwnProfile(user);
-  const back = (
+  const backLink = (
     <BackLink
       fallbackHref={
         profile && !isProvisionalHandle(profile.handle)
@@ -92,7 +96,7 @@ async function Stats({
   if (!view) {
     return (
       <>
-        <PageHeader title={t("title")} back={back} />
+        <PageHeader title={t("title")} back={backLink} />
         <p role="alert" className="text-destructive">
           {t("loadError")}
         </p>
@@ -102,7 +106,7 @@ async function Stats({
   if (view.isEmpty) {
     return (
       <>
-        <PageHeader title={t("title")} back={back} />
+        <PageHeader title={t("title")} back={backLink} />
         <EmptyState
           title={t("emptyTitle")}
           description={t("emptyDescription")}
@@ -116,16 +120,33 @@ async function Stats({
       </>
     );
   }
+  const href = (offset: number) =>
+    `/estatisticas?${new URLSearchParams({
+      periodo: range,
+      ...(offset > 0 ? { deslocamento: String(offset) } : {}),
+    })}`;
+  const { window } = view;
   return (
     <>
       <PageHeader
         title={t("title")}
-        back={back}
+        back={backLink}
         action={
           <StatsFilterMenu includeImported={includeImported} labels={labels} />
         }
       />
-      <StatsRangeSelect value={range} labels={labels} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <StatsRangeSelect value={range} labels={labels} />
+        {range !== "all" && window.from && window.to ? (
+          <StatsPeriodNav
+            label={windowLabel(range, window.from, window.to)}
+            previousHref={href(back + 1)}
+            nextHref={back > 0 ? href(back - 1) : null}
+            previousAria={t(`previousAria.${range}`)}
+            nextAria={t(`nextAria.${range}`)}
+          />
+        ) : null}
+      </div>
       <StatsSummary view={view} />
     </>
   );

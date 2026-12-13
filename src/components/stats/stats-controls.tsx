@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { setIncludeImported } from "@/app/_stats/actions";
@@ -42,6 +43,8 @@ export function StatsRangeSelect({
       onChange={(next) => {
         const query = new URLSearchParams(params);
         query.set("periodo", next);
+        // Trocar de período volta ao atual.
+        query.delete("deslocamento");
         startTransition(() => router.replace(`${pathname}?${query}`));
       }}
     />
@@ -91,5 +94,53 @@ export function StatsFilterMenu({
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// Navegador de períodos ("< dezembro de 2026 >"): setas para o anterior e o
+// seguinte, esta desligada no período atual. São links (`?deslocamento=N`, N
+// períodos para trás), então funcionam sem JavaScript e dão para compartilhar.
+export function StatsPeriodNav({
+  label,
+  previousHref,
+  nextHref,
+  previousAria,
+  nextAria,
+}: {
+  label: string;
+  previousHref: string;
+  // Nulo no período atual (não há futuro).
+  nextHref: string | null;
+  previousAria: string;
+  nextAria: string;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <IconButton
+        size="sm"
+        aria-label={previousAria}
+        render={<Link href={previousHref} replace />}
+        nativeButton={false}
+      >
+        <Icon name="chevronBack" />
+      </IconButton>
+      <p className="min-w-0 px-1 text-sm font-medium" aria-live="polite">
+        {label}
+      </p>
+      {nextHref ? (
+        <IconButton
+          size="sm"
+          aria-label={nextAria}
+          render={<Link href={nextHref} replace />}
+          nativeButton={false}
+        >
+          <Icon name="chevronForward" />
+        </IconButton>
+      ) : (
+        <IconButton size="sm" aria-label={nextAria} disabled>
+          <Icon name="chevronForward" />
+        </IconButton>
+      )}
+    </div>
   );
 }
