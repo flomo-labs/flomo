@@ -59,7 +59,7 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
           )
         : {
             value: nf1.format(view.perDay),
-            unit: t("perDayUnit", { count: view.perDay }),
+            unit: t("perDayUnit"),
           };
   const blockLabel = t(
     block === "tempo" ? "time" : block === "filmes" ? "movies" : "episodes",

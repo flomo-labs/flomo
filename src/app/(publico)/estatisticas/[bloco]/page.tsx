@@ -79,7 +79,14 @@ async function Detail({
           ? "ratings"
           : "episodes",
   );
-  const backLink = <BackLink fallbackHref="/estatisticas" />;
+  const backLink = (
+    <BackLink
+      fallbackHref={`/estatisticas?${new URLSearchParams({
+        periodo: range,
+        ...(back > 0 ? { deslocamento: String(back) } : {}),
+      })}`}
+    />
+  );
   const loaded = await loadStatsDetail(user, range, back);
   if (!loaded) {
     return (

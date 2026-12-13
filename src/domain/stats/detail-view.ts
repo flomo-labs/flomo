@@ -125,7 +125,7 @@ export function buildDetailView(
   const isEmpty =
     block === "notas"
       ? ratings.every((r) => r.count === 0)
-      : (total ?? 0) === 0 && windowTotal === 0;
+      : (total ?? 0) === 0 && windowTotal === 0 && summary.undated === 0;
   return {
     block,
     window,
