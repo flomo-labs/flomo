@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist_Mono, Inter, Roboto } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter />
         <Toaster />
+        <Analytics />
       </body>
     </html>
   );

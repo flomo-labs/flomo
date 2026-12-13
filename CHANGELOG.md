@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Alterado
+
+- Passamos a medir visitas ao site de forma agregada, com o Vercel Web Analytics, sem cookies e sem identificar você. A página de privacidade foi atualizada (#847).
+
 ## [0.15.0] - 2026-12-13
 
 ### Adicionado
