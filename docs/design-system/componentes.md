@@ -346,7 +346,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### Números do perfil (`StatsList`, na tela do perfil)
 
 - **Para quê:** cinco cartões `rounded-card` (séries, filmes, episódios, tempo assistido, notas)
-- **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
+- **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. No perfil próprio os cartões são links `interactive` para `/estatisticas` (lista `ul`, 6 colunas em `md`) e um sexto cartão "Ver tudo" com seta fecha a linha (#564). "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
 
 ### `SectionTitleLink` (#546)
 
