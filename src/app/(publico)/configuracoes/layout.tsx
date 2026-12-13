@@ -11,7 +11,7 @@ export default function ConfiguracoesLayout({
   children,
 }: LayoutProps<"/configuracoes">) {
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <SettingsShell
         groups={visibleGroups()}
         backToProfile={
