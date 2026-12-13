@@ -8,7 +8,9 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Em Configurações, o grupo Notificações deixa você ligar ou desligar cada tipo de aviso (pedidos para seguir, novos seguidores, pedidos aceitos e curtidas nos seus comentários); os avisos da moderação ficam sempre ativos, com a explicação (#827).
+- Central de notificações: um sino no cabeçalho mostra quantos avisos você ainda não leu e abre um painel com os mais recentes. Há também a página Notificações com a lista completa. Você é avisado de pedidos para seguir (e aceita ou recusa na própria linha), novos seguidores, pedidos aceitos, curtidas nos seus comentários (agrupadas) e avisos da moderação. Tocar num aviso marca como lido, e "Marcar todas como lidas" limpa a contagem. Os avisos ficam por 90 dias (#826, #824, #823).
+- Em Configurações, o grupo Notificações deixa você ligar ou desligar cada tipo de aviso (pedidos para seguir, novos seguidores, pedidos aceitos e curtidas nos seus comentários). Os avisos da moderação ficam sempre ativos, com a explicação (#827, #825).
+- A política de privacidade passou a explicar as notificações e a retenção de 90 dias (#836).
 
 ### Corrigido
 

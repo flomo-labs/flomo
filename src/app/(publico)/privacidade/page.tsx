@@ -77,6 +77,12 @@ export default function PrivacidadePage() {
             você, pessoas que você bloqueou e as suas buscas recentes.
           </li>
           <li>
+            <strong>Das suas notificações</strong>: os avisos que o Flomo cria
+            para você, com o tipo, quem os causou (quando há), se você já leu e
+            as suas escolhas de quais avisos receber. Veja a seção sobre
+            notificações, mais abaixo.
+          </li>
+          <li>
             <strong>Do que você importa</strong> de outros serviços (TV Time,
             Letterboxd, Suite TV e Bingers): veja a seção sobre importação, mais
             abaixo.
@@ -140,6 +146,32 @@ export default function PrivacidadePage() {
           identificar ninguém. Você pode bloquear alguém para deixar de ver e de
           ser visto por essa pessoa. O histórico importado não gera atividade
           para os seus amigos.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Notificações">
+        <p>
+          Dentro do app, o Flomo avisa você de coisas como um novo seguidor, um
+          pedido para seguir o seu perfil, um pedido aceito, uma curtida num
+          comentário seu e avisos ou decisões da moderação. Cada aviso fica
+          ligado só à sua conta, e quem o causou aparece apenas com o nome de
+          exibição, o nome de usuário e a foto que já são visíveis a quem tem
+          conta. Avisos da moderação nunca mostram quem moderou nem quem
+          denunciou.
+        </p>
+        <p>
+          Em Configurações, no grupo Notificações, você desliga cada tipo de
+          aviso opcional. Os avisos da moderação não se desligam, porque tratam
+          de decisões sobre a sua conta. Desligar um tipo impede que novos
+          avisos dele sejam criados, e os que já existem continuam na sua
+          lista.
+        </p>
+        <p>
+          Guardamos as notificações por 90 dias. Depois disso elas deixam de
+          aparecer e são apagadas aos poucos, quando chega um aviso novo para
+          você. Ao excluir a conta, as suas notificações e as que a sua conta
+          causou para outras pessoas são apagadas. Por enquanto, as
+          notificações só existem dentro do app e não enviamos e-mail por elas.
         </p>
       </ProseSection>
 
@@ -247,8 +279,8 @@ export default function PrivacidadePage() {
       <ProseSection title="Por quanto tempo guardamos">
         <p>
           Enquanto a sua conta existir. Ao excluir a conta, o perfil, a
-          biblioteca, o progresso, o histórico, as notas, os comentários e o
-          registro das importações são apagados, sem volta. Podemos guardar por
+          biblioteca, o progresso, o histórico, as notas, os comentários, as
+          notificações e o registro das importações são apagados, sem volta. Podemos guardar por
           mais tempo apenas o que a lei exigir, como registros de acesso (6
           meses, conforme o Marco Civil da Internet) e registros de moderação.
         </p>
