@@ -713,6 +713,8 @@
       "assigned": "Cargo de moderador atribuído.",
       "empty": "Nenhum moderador ainda.",
       "noHandle": "Conta sem perfil",
+      "personColumn": "Pessoa",
+      "tableCaption": "Moderadores e o que cada um pode fazer",
       "remove": "Remover",
       "removeAria": "Remover o cargo de moderador de {name}",
       "removed": "{name} não é mais moderador.",
