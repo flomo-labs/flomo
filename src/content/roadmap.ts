@@ -51,13 +51,6 @@ export const roadmap: readonly RoadmapItem[] = [
     status: "in-progress",
   },
   {
-    id: "estatisticas",
-    title: "Estatísticas",
-    description:
-      "Veja o seu tempo assistido, o seu ritmo, as suas notas e a sua biblioteca por semana, mês e ano.",
-    status: "in-progress",
-  },
-  {
     id: "wrapped",
     title: "Resumo do ano",
     description: "Um retrospecto do que você assistiu e avaliou em cada ano.",

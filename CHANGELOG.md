@@ -10,9 +10,11 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Nova tela de Estatísticas, aberta pelo seu perfil: tempo assistido, episódios, filmes, notas e biblioteca por semana, mês, ano ou no total, com a variação em relação ao período anterior. Setas permitem voltar e avançar entre semanas, meses e anos. O botão de filtro permite incluir ou não o que você importou de outros apps (#564).
 - Nas Estatísticas, tocar no nome de um cartão abre o detalhe: barras por dia, mês ou ano com a variação e a média por dia, gêneros mais vistos, distribuição das notas e a divisão entre episódios e filmes. As setas de período, o seletor e o interruptor de importados valem também no detalhe, e cada gráfico tem uma tabela equivalente para leitor de tela (#860).
+- Nas Estatísticas, o que você importou de outros apps aparece em cinza com listras e tem legenda própria nos gráficos (#564).
 
 ### Alterado
 
+- Por dentro, as regras de leitura do banco foram consolidadas para evitar avaliações repetidas e deixar as consultas mais rápidas, sem mudar o que cada pessoa pode ver (#866).
 - No perfil, as horas assistidas passam a somar toda visualização, inclusive quando você revê um episódio ou filme. Séries, filmes e episódios vistos continuam contando cada item uma vez (#861).
 - Na administração, a fila de denúncias, as contestações de ações e as contestações de sanções viraram tabelas, com colunas ordenáveis (alvo, tipo, motivo, data e status). O detalhe completo (motivo, comentário citado, mensagem da pessoa) e as ações abrem em um diálogo ao tocar na linha. No celular, cada item é um cartão com o botão Ver detalhes ao lado do título e um chevron para mostrar ou ocultar os dados (#852).
 - Na administração do acesso antecipado, funcionalidades, pedidos de acesso, pessoas no programa e códigos de convite viraram tabelas, com colunas ordenáveis. As funcionalidades mostram a chave, o estado (editável na própria linha) e quantas pessoas veem. No celular, cada item é um cartão, com a ação ao lado do nome e um chevron para mostrar ou ocultar os detalhes (#851).
