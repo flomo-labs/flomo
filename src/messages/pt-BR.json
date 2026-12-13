@@ -1220,7 +1220,7 @@
     },
     "deltaMore": "{percent}% a mais que {previous}",
     "deltaLess": "{percent}% a menos que {previous}",
-    "deltaSame": "Igual a {previous}",
+    "deltaSame": "Igual {previous}",
     "time": "Tempo assistido",
     "timeSeries": "Tempo assistido por {bucket}",
     "episodes": "Episódios",
@@ -1274,6 +1274,11 @@
       "week": "Ver a próxima semana",
       "month": "Ver o próximo mês",
       "year": "Ver o próximo ano"
+    },
+    "previousSame": {
+      "week": "à semana anterior",
+      "month": "ao mês anterior",
+      "year": "ao ano anterior"
     }
   }
 }

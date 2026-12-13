@@ -41,20 +41,20 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
   const nf = new Intl.NumberFormat("pt-BR");
   const { range, bucket } = view.window;
   const previous = range === "all" ? null : t(`previousLabel.${range}`);
+  // A frase diz com o que se compara ("42% a menos que o ano anterior"), tanto
+  // na tela quanto para o leitor de tela.
   const toDelta = (d: StatsDelta | null): MetricDelta | undefined => {
     if (!d || !previous) return undefined;
-    const text = `${nf.format(d.percent)}%`;
-    return {
-      text: d.direction === "flat" ? t("deltaSame", { previous }) : text,
-      direction: d.direction,
-      srText:
-        d.direction === "flat"
-          ? t("deltaSame", { previous })
-          : t(d.direction === "up" ? "deltaMore" : "deltaLess", {
-              percent: nf.format(d.percent),
-              previous,
-            }),
-    };
+    const sentence =
+      d.direction === "flat"
+        ? t("deltaSame", {
+            previous: t(`previousSame.${range as "week" | "month" | "year"}`),
+          })
+        : t(d.direction === "up" ? "deltaMore" : "deltaLess", {
+            percent: nf.format(d.percent),
+            previous,
+          });
+    return { text: sentence, direction: d.direction, srText: sentence };
   };
 
   // Mesma notação do cartão do perfil (maior unidade, subindo para mês e ano
