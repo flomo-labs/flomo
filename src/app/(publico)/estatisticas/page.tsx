@@ -135,7 +135,7 @@ async function Stats({
           <StatsFilterMenu includeImported={includeImported} labels={labels} />
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-col items-center gap-2 md:flex-row md:justify-between md:gap-x-4">
         <StatsRangeSelect value={range} labels={labels} />
         {range !== "all" && window.from && window.to ? (
           <StatsPeriodNav
