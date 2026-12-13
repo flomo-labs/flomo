@@ -62,7 +62,7 @@ export function SettingsShell({
         />
         <div
           className={cn(
-            "flex min-w-0 max-w-xl flex-col gap-8",
+            "flex min-w-0 max-w-4xl flex-col gap-8",
             isIndex && "max-md:hidden",
           )}
         >

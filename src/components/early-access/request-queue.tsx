@@ -3,10 +3,10 @@
 import { toast } from "sonner";
 import { decideRequest } from "@/app/_early-access/actions";
 import type { ProfileSummary } from "@/domain/early-access/ports";
-import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { PersonIdentity } from "./person-identity";
-import { fill, personName, type AdminLabels } from "./labels";
+import { fill, formatShortDate, personName, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type RequestItem = {
@@ -15,7 +15,10 @@ export type RequestItem = {
   createdAt: Date;
 };
 
-// Fila de pedidos pendentes: Aprovar (coloca a pessoa no programa) e Recusar.
+// Fila de pedidos pendentes em tabela (#851): pessoa, data do pedido, Aprovar
+// (coloca a pessoa no programa) e Recusar. A ordem original é do mais antigo
+// ao mais novo. Os dois botões têm o mesmo tamanho e, no celular, ficam no
+// rodapé do cartão (são duas ações).
 export function RequestQueue({
   requests,
   labels,
@@ -25,11 +28,6 @@ export function RequestQueue({
 }) {
   const { pending, run } = useEarlyAccessAction(labels.failed);
 
-  if (requests.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">{labels.requestsEmpty}</p>
-    );
-  }
   function decide(item: RequestItem, decision: "approved" | "denied") {
     const name = personName(item, labels);
     run(
@@ -42,35 +40,60 @@ export function RequestQueue({
         ),
     );
   }
+
+  const columns: DataTableColumn<RequestItem>[] = [
+    {
+      id: "person",
+      header: labels.personColumn,
+      primary: true,
+      sortValue: (r) => personName(r, labels),
+      cell: (r) => (
+        <PersonIdentity
+          profile={r.profile}
+          fallbackName={personName(r, labels)}
+        />
+      ),
+    },
+    {
+      id: "date",
+      header: labels.requestedAtColumn,
+      sortValue: (r) => r.createdAt.getTime(),
+      cell: (r) => formatShortDate(r.createdAt),
+    },
+  ];
+
   return (
-    <SettingsRows>
-      {requests.map((item) => {
+    <DataTable
+      columns={columns}
+      rows={requests}
+      getRowKey={(r) => r.userId}
+      caption={labels.requestsTitle}
+      actionsHeader={labels.actionsColumn}
+      empty={labels.requestsEmpty}
+      actions={(item) => {
         const name = personName(item, labels);
         return (
-          <SettingsRow key={item.userId}>
-            <PersonIdentity profile={item.profile} fallbackName={name} />
-            <span className="flex gap-2">
-              <Button
-                size="sm"
-                disabled={pending}
-                aria-label={fill(labels.approveAria, { name })}
-                onClick={() => decide(item, "approved")}
-              >
-                {labels.approve}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={pending}
-                aria-label={fill(labels.denyAria, { name })}
-                onClick={() => decide(item, "denied")}
-              >
-                {labels.deny}
-              </Button>
-            </span>
-          </SettingsRow>
+          <>
+            <Button
+              size="sm"
+              disabled={pending}
+              aria-label={fill(labels.approveAria, { name })}
+              onClick={() => decide(item, "approved")}
+            >
+              {labels.approve}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              aria-label={fill(labels.denyAria, { name })}
+              onClick={() => decide(item, "denied")}
+            >
+              {labels.deny}
+            </Button>
+          </>
         );
-      })}
-    </SettingsRows>
+      }}
+    />
   );
 }

@@ -8,7 +8,6 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { AssignModeratorForm } from "@/components/moderation/assign-moderator-form";
 import type { ModeratorLabels } from "@/components/moderation/labels";
 import { ModeratorList } from "@/components/moderation/moderator-list";
-import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
 
 export default function ModeratorsAdminPage() {
@@ -35,7 +34,6 @@ async function ModeratorsAdmin() {
   const labels = t.raw("moderadores") as ModeratorLabels;
   return (
     <>
-      <PageHeader title={labels.pageTitle} />
       <SettingsSection
         title={labels.sectionTitle}
         description={labels.sectionDescription}

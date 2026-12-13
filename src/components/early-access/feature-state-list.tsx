@@ -2,7 +2,7 @@
 
 import { toast } from "sonner";
 import { setFeatureState } from "@/app/_early-access/actions";
-import { SettingsRow, SettingsRows } from "@/components/settings-rows";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import {
   Select,
   SelectContent,
@@ -21,13 +21,17 @@ export type FeatureItem = {
   state: FeatureState;
 };
 
-// Uma linha por funcionalidade com o interruptor de três posições (desligada,
-// acesso antecipado, para todos). Vale na próxima requisição, sem deploy.
+// Funcionalidades em tabela (#851): nome, chave, estado editável na própria
+// célula (desligada, acesso antecipado, para todos) e quantas pessoas veem.
+// Vale na próxima requisição, sem deploy. "Quem vê": ninguém (desligada), as
+// pessoas do programa (acesso antecipado, `memberCount`) ou todo mundo.
 export function FeatureStateList({
   features,
+  memberCount,
   labels,
 }: {
   features: FeatureItem[];
+  memberCount: number;
   labels: AdminLabels;
 }) {
   const { pending, run } = useEarlyAccessAction(labels.failed);
@@ -36,52 +40,78 @@ export function FeatureStateList({
     early_access: labels.stateEarlyAccess,
     all: labels.stateAll,
   };
+  const audience = (state: FeatureState) =>
+    state === "off"
+      ? labels.audienceNobody
+      : state === "all"
+        ? labels.audienceEveryone
+        : fill(labels.audienceMembers, { count: memberCount });
 
-  if (features.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">{labels.featuresEmpty}</p>
-    );
-  }
+  const columns: DataTableColumn<FeatureItem>[] = [
+    {
+      id: "name",
+      header: labels.featureColumn,
+      primary: true,
+      sortValue: (f) => f.name,
+      cell: (f) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium break-words">{f.name}</span>
+          {f.description ? (
+            <span className="text-sm font-normal text-muted-foreground break-words">
+              {f.description}
+            </span>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      id: "key",
+      header: labels.keyColumn,
+      sortValue: (f) => f.key,
+      cell: (f) => <code className="text-xs break-all">{f.key}</code>,
+    },
+    {
+      id: "state",
+      header: labels.stateColumn,
+      sortValue: (f) => stateLabel[f.state],
+      cell: (f) => (
+        <Select
+          value={f.state}
+          disabled={pending}
+          onValueChange={(next) =>
+            run(
+              () => setFeatureState({ key: f.key, state: next }),
+              () => toast.success(fill(labels.stateChanged, { name: f.name })),
+            )
+          }
+        >
+          <SelectTrigger aria-label={fill(labels.stateAria, { name: f.name })}>
+            <SelectValue>{stateLabel[f.state]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent align="end">
+            {FEATURE_STATES.map((state) => (
+              <SelectItem key={state} value={state}>
+                {stateLabel[state]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
+    },
+    {
+      id: "audience",
+      header: labels.audienceColumn,
+      cell: (f) => audience(f.state),
+    },
+  ];
+
   return (
-    <SettingsRows>
-      {features.map((feature) => (
-        <SettingsRow key={feature.key}>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-medium break-words">{feature.name}</span>
-            {feature.description ? (
-              <span className="text-sm text-muted-foreground break-words">
-                {feature.description}
-              </span>
-            ) : null}
-          </span>
-          <Select
-            value={feature.state}
-            disabled={pending}
-            onValueChange={(next) =>
-              run(
-                () => setFeatureState({ key: feature.key, state: next }),
-                () =>
-                  toast.success(
-                    fill(labels.stateChanged, { name: feature.name }),
-                  ),
-              )
-            }
-          >
-            <SelectTrigger
-              aria-label={fill(labels.stateAria, { name: feature.name })}
-            >
-              <SelectValue>{stateLabel[feature.state]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {FEATURE_STATES.map((state) => (
-                <SelectItem key={state} value={state}>
-                  {stateLabel[state]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </SettingsRow>
-      ))}
-    </SettingsRows>
+    <DataTable
+      columns={columns}
+      rows={features}
+      getRowKey={(f) => f.key}
+      caption={labels.featuresTitle}
+      empty={labels.featuresEmpty}
+    />
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminShellFrame } from "@/components/admin/admin-shell-frame";
 import { loadStaffSections } from "@/app/_early-access/admin";
 
 // Área de administração: sem cache, fora dos buscadores e só para quem tem
@@ -25,12 +25,10 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const sections = await loadStaffSections();
   if (sections.length === 0) notFound();
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 md:flex-row md:gap-8">
-      <AdminNav
-        sections={sections.map(({ href, label }) => ({ href, label }))}
-        className="md:w-56 md:shrink-0"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-6">{children}</div>
-    </div>
+    <AdminShellFrame
+      sections={sections.map(({ href, label }) => ({ href, label }))}
+    >
+      {children}
+    </AdminShellFrame>
   );
 }

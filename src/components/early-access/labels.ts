@@ -21,3 +21,10 @@ export function personName(
   if (profile) return profile.displayName ?? profile.handle;
   return `${labels.noHandle} (${person.userId.slice(0, 8)})`;
 }
+
+// Data curta (dd/mm/aaaa) no horário de Brasília, igual em todas as tabelas.
+export const formatShortDate = (date: Date) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(date);

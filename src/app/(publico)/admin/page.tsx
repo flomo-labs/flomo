@@ -1,9 +1,6 @@
-import { notFound, redirect } from "next/navigation";
-import { loadStaffSections } from "@/app/_early-access/admin";
-
-// /admin leva à primeira seção que o cargo permite.
-export default async function AdminIndexPage() {
-  const [first] = await loadStaffSections();
-  if (!first) notFound();
-  redirect(first.href);
+// /admin: no celular, a lista de seções (o menu da moldura, em
+// `AdminShellFrame`); no desktop, a moldura leva à primeira seção que o cargo
+// permite. O layout já devolve "não encontrado" para quem não tem cargo.
+export default function AdminIndexPage() {
+  return null;
 }
