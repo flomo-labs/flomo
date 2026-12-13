@@ -13,6 +13,18 @@ export type StatsRatingRow = {
   total: number;
 };
 
+// Nota por meia estrela, tipo (filme ou episódio) e origem.
+export type StatsRatingByTypeRow = StatsRatingRow & { isMovie: boolean };
+
+// Títulos distintos vistos na janela por gênero, tipo e origem.
+export type StatsGenreRow = {
+  source: StatsSource;
+  isMovie: boolean;
+  genreId: string;
+  genreName: string;
+  total: number;
+};
+
 export type StatsQuery = {
   bucket: StatsBucket;
   from: string | null;
@@ -28,6 +40,9 @@ export interface StatsRepository {
   ): Promise<StatsSummaryRow[]>;
   series(query: StatsQuery): Promise<StatsSeriesRow[]>;
   ratings(query: StatsQuery): Promise<StatsRatingRow[]>;
+  // Detalhe (migration 0079): notas por tipo e gêneros mais vistos.
+  ratingsByType(query: StatsQuery): Promise<StatsRatingByTypeRow[]>;
+  genres(query: StatsQuery): Promise<StatsGenreRow[]>;
   // Primeiro dia com data (AAAA-MM-DD), nulo sem registro com data.
   firstDay(): Promise<string | null>;
   library(): Promise<{ status: LibraryStatus; total: number }[]>;
