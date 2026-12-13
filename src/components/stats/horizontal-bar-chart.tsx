@@ -26,7 +26,10 @@ export function HorizontalBarChart({
   const rows = [...bars].reverse();
   return (
     <figure aria-label={ariaLabel} className="m-0 flex flex-col gap-3">
-      <ul aria-hidden className="m-0 flex list-none flex-col gap-1.5 p-0 md:gap-2">
+      <ul
+        aria-hidden
+        className="m-0 flex list-none flex-col gap-1.5 p-0 md:gap-2"
+      >
         {rows.map((b) => (
           <li
             key={b.id}
