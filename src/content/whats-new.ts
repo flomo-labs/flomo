@@ -149,13 +149,6 @@ export const whatsNew: readonly WhatsNewEntry[] = [
           "Um painel mostra o que quem você segue assistiu, comentou e curtiu, e a página do título diz quantos amigos já assistiram. Disponível em acesso antecipado.",
       },
       {
-        id: "data-nascimento",
-        kind: "new",
-        title: "Data de nascimento",
-        description:
-          "O cadastro agora pede a data de nascimento. Só você a vê, e ela define o que começa aberto ou fechado na sua conta. O que você escolher em Privacidade vale mais.",
-      },
-      {
         id: "moderacao",
         kind: "new",
         title: "Denúncias e avisos da moderação",
