@@ -361,6 +361,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Acessibilidade:** o desenho é `aria-hidden`; cada gráfico é um `figure` com `aria-label` e uma tabela equivalente `sr-only` (`ChartDataTable`) com os mesmos números. Sem animação, então `prefers-reduced-motion` já está atendido.
 - **Comportamento:** `BarChart` com `onSelect` vira uma fila de botões (`aria-pressed` na barra escolhida, `selectLabel` como nome acessível, foco visível); no toque cada coluna tem 44px de largura mínima e o gráfico rola na horizontal quando há muitas barras. Sem `onSelect`, é só leitura.
 - **Fora (de propósito):** eixos com valores, tooltip e animação de entrada; a tela de teste em `/design` não existe no repositório.
+- **`compact` (#564):** `BarChart` com 4rem de altura, para os cartões do resumo.
+
+### `StatsSummary`, `StatsRangeSelect`, `StatsFilterMenu` (`stats/`, `app/_stats/`, #564)
+
+- **Para quê:** tela `/estatisticas` (entrada pelo Perfil, só do próprio usuário): resumo em cartões `MetricCard`, um por assunto.
+- **Visual:** `PageHeader` com `BackLink` e o botão de filtro à direita, `SegmentedControl` Semana, Mês, Ano e Tudo, e a grade de cartões (uma coluna no celular, duas a partir de `md`, com Tempo assistido ocupando a linha toda): Tempo assistido (`Sparkline`), Episódios e Filmes (`BarChart compact`), Notas (distribuição de meia estrela a cinco) e Biblioteca (`StackedBar`, verde só em Concluído).
+- **Filtro:** `StatsFilterMenu` usa o ícone do `FilterMenu` com um `DropdownMenuCheckboxItem` "Incluir importados" (ligado por padrão, ponto no botão quando desligado). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
+- **Estados:** vazio (`EmptyState` com "Descobrir títulos"), erro de leitura e esqueleto. Variação com seta e texto, só com dados nos dois períodos.
+- **Reaproveitado:** `PageHeader`, `BackLink`, `SegmentedControl`, `MetricCard`, gráficos da #563, `EmptyState`, `ListGroup` e `ListRow` (link no perfil). Fora: o detalhe por bloco (#860).
 
 ### `EmptyState`
 

@@ -37,6 +37,8 @@ import {
   type WatchedTimePart,
 } from "@/domain/profile/profile-page";
 import { Card } from "@/components/ui/card";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 
 // O título não cita o nome: o perfil pode ser privado, e o metadata sai antes
 // da checagem de visibilidade.
@@ -78,6 +80,7 @@ async function ProfileContent({
   const { profile, stats, socialLinks, isOwn } = result.value;
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
+  const tStats = await getTranslations("Stats");
   const tb = await getTranslations("bloqueios");
   const tr = await getTranslations("Report");
   const name = profile.displayName ?? `@${profile.handle}`;
@@ -279,6 +282,17 @@ async function ProfileContent({
               : t("privateNotice", { name })}
         </p>
       )}
+      {isOwn && stats ? (
+        <ListGroup>
+          <ListRow
+            render={<Link href="/estatisticas" />}
+            icon="calendar"
+            title={tStats("profileLink")}
+            description={tStats("profileLinkHint")}
+            chevron
+          />
+        </ListGroup>
+      ) : null}
       {isOwn ? (
         <Suspense
           fallback={

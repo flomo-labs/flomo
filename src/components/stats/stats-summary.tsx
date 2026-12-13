@@ -1,0 +1,215 @@
+import { getTranslations } from "next-intl/server";
+import type { LibraryStatus } from "@/domain/library/values";
+import type {
+  StatsCountCard,
+  StatsDelta,
+  StatsSummaryView,
+} from "@/domain/stats/summary-view";
+import { BarChart, type BarSeries } from "./bar-chart";
+import { bucketFullLabel } from "./bucket-label";
+import type { ChartTone } from "./chart-tones";
+import { MetricCard, type MetricDelta } from "./metric-card";
+import { Sparkline } from "./sparkline";
+import { StackedBar } from "./stacked-bar";
+
+type T = Awaited<ReturnType<typeof getTranslations<"Stats">>>;
+
+// Verde só em "Concluído" (design system).
+const LIBRARY_TONES: Record<LibraryStatus, ChartTone> = {
+  watching: "primary",
+  watchlist: "info",
+  paused: "warning",
+  watched: "success",
+  dropped: "muted",
+};
+const LIBRARY_ORDER: readonly LibraryStatus[] = [
+  "watching",
+  "watchlist",
+  "paused",
+  "watched",
+  "dropped",
+];
+
+// Resumo das Estatísticas (#564): um cartão por assunto, com a janela e o
+// interruptor de importados já aplicados em `view`. Cada cartão é só leitura
+// (o detalhe vem na #860). Cartões de Episódios e Filmes são separados.
+export async function StatsSummary({ view }: { view: StatsSummaryView }) {
+  const t = await getTranslations("Stats");
+  const nf = new Intl.NumberFormat("pt-BR");
+  const { range, bucket } = view.window;
+  const previous = range === "all" ? null : t(`previousLabel.${range}`);
+  const toDelta = (d: StatsDelta | null): MetricDelta | undefined => {
+    if (!d || !previous) return undefined;
+    const text = `${nf.format(d.percent)}%`;
+    return {
+      text: d.direction === "flat" ? t("deltaSame", { previous }) : text,
+      direction: d.direction,
+      srText:
+        d.direction === "flat"
+          ? t("deltaSame", { previous })
+          : t(d.direction === "up" ? "deltaMore" : "deltaLess", {
+              percent: nf.format(d.percent),
+              previous,
+            }),
+    };
+  };
+
+  const time = durationParts(view.time.duration, t);
+  const countSeries = (card: StatsCountCard): BarSeries[] => [
+    { key: "app", label: t("app"), tone: "primary" },
+    ...(card.buckets.some((b) => b.imported > 0)
+      ? [{ key: "imported", label: t("imported"), tone: "imported" as const }]
+      : []),
+  ];
+  const countBars = (card: StatsCountCard) =>
+    card.buckets.map((b) => ({
+      id: b.start,
+      label: bucketFullLabel(b.start, bucket),
+      values: { app: b.app, imported: b.imported },
+    }));
+  const countCard = (
+    key: "episodes" | "movies",
+    card: StatsCountCard,
+    unit: string,
+  ) => (
+    <MetricCard
+      label={t(key)}
+      value={nf.format(card.count)}
+      unit={unit}
+      delta={toDelta(card.delta)}
+    >
+      <BarChart
+        compact
+        bars={countBars(card)}
+        series={countSeries(card)}
+        ariaLabel={t("countSeriesLabel", {
+          name: t(key),
+          bucket: t(`bucket.${bucket}`),
+        })}
+        labelHeader={t("bucketColumn")}
+      />
+    </MetricCard>
+  );
+
+  const { ratings, library } = view;
+  const stars = (halfStars: number) => halfStars / 2;
+  return (
+    <div className="flex flex-col gap-3">
+      {view.includeImported ? null : (
+        <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
+      )}
+      <div className="grid gap-3 md:grid-cols-2">
+        <MetricCard
+          label={t("time")}
+          value={time.value}
+          unit={time.unit}
+          delta={toDelta(view.time.delta)}
+          className="md:col-span-2"
+        >
+          <Sparkline
+            points={view.time.buckets.map((b) => ({
+              label: bucketFullLabel(b.start, bucket),
+              value: b.value,
+            }))}
+            ariaLabel={t("timeSeries", { bucket: t(`bucket.${bucket}`) })}
+            labelHeader={t("bucketColumn")}
+            valueHeader={t("minutesColumn")}
+            formatValue={(v) => nf.format(v)}
+          />
+        </MetricCard>
+        {countCard(
+          "episodes",
+          view.episodes,
+          t("episodesUnit", { count: view.episodes.count }),
+        )}
+        {countCard(
+          "movies",
+          view.movies,
+          t("moviesUnit", { count: view.movies.count }),
+        )}
+        <MetricCard
+          label={t("ratings")}
+          value={
+            ratings.average === null
+              ? "–"
+              : new Intl.NumberFormat("pt-BR", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }).format(ratings.average)
+          }
+          unit={
+            ratings.average === null
+              ? t("ratingsEmpty")
+              : `★ · ${t("ratingsAverage", { count: ratings.count })}`
+          }
+        >
+          <BarChart
+            compact
+            bars={ratings.distribution.map((total, i) => ({
+              id: String(i + 1),
+              label: t("ratingsStars", { stars: stars(i + 1) }),
+              // Rótulo só nas estrelas inteiras, para caber em 320 px.
+              axisLabel: (i + 1) % 2 === 0 ? String(stars(i + 1)) : undefined,
+              values: { total },
+            }))}
+            series={[
+              { key: "total", label: t("ratingsValueColumn"), tone: "primary" },
+            ]}
+            ariaLabel={t("ratingsChart")}
+            labelHeader={t("ratingsLabelColumn")}
+          />
+        </MetricCard>
+        <MetricCard
+          label={t("library")}
+          value={nf.format(library.total)}
+          unit={t("libraryUnit", { count: library.total })}
+        >
+          <StackedBar
+            segments={LIBRARY_ORDER.map((status) => ({
+              key: status,
+              label: t(`libraryStatus.${status}`),
+              value: library.byStatus[status],
+              tone: LIBRARY_TONES[status],
+            }))}
+            ariaLabel={t("libraryChart")}
+            labelHeader={t("libraryLabelColumn")}
+            valueHeader={t("libraryValueColumn")}
+            formatValue={(v) => nf.format(v)}
+          />
+        </MetricCard>
+      </div>
+      {view.undated > 0 || range === "all" ? (
+        <p className="text-sm text-muted-foreground">
+          {range === "all"
+            ? t("undatedAllNote")
+            : t("undatedNote", { count: view.undated })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+// "3 d 4 h", "5 h 20 min" ou "40 min": o número maior fica grande e o resto
+// pequeno, como no perfil.
+function durationParts(
+  d: StatsSummaryView["time"]["duration"],
+  t: T,
+): { value: string; unit: string } {
+  const parts =
+    d.days > 0
+      ? [
+          [d.days, t("unitDays")],
+          [d.hours, t("unitHours")],
+        ]
+      : d.hours > 0
+        ? [
+            [d.hours, t("unitHours")],
+            [d.minutes, t("unitMinutes")],
+          ]
+        : [[d.minutes, t("unitMinutes")]];
+  const [[first, firstUnit], second] = parts as [number, string][];
+  return {
+    value: String(first),
+    unit: second ? `${firstUnit} ${second[0]} ${second[1]}` : firstUnit,
+  };
+}

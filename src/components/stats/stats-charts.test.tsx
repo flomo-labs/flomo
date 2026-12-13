@@ -115,3 +115,18 @@ describe("gráficos das Estatísticas (#563)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
+
+describe("BarChart compacto (#564)", () => {
+  it("usa a altura baixa nos cartões do resumo", () => {
+    const { container } = render(
+      <BarChart
+        compact
+        bars={[{ id: "a", label: "A", values: { v: 1 } }]}
+        series={[{ key: "v", label: "Total", tone: "primary" }]}
+        ariaLabel="Teste"
+        labelHeader="Período"
+      />,
+    );
+    expect(container.querySelector("ul.h-16")).not.toBeNull();
+  });
+});
