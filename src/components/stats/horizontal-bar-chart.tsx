@@ -26,7 +26,7 @@ export function HorizontalBarChart({
   const rows = [...bars].reverse();
   return (
     <figure aria-label={ariaLabel} className="m-0 flex flex-col gap-3">
-      <ul aria-hidden className="m-0 flex list-none flex-col gap-1.5 p-0">
+      <ul aria-hidden className="m-0 flex list-none flex-col gap-1.5 p-0 md:gap-2">
         {rows.map((b) => (
           <li
             key={b.id}
@@ -35,7 +35,7 @@ export function HorizontalBarChart({
             <span className="text-muted-foreground tabular-nums">
               {b.axisLabel ?? b.label}
             </span>
-            <span className="flex h-4">
+            <span className="flex h-4 md:h-6">
               {/* A barra tem a largura do total do período, então a ponta
                   arredondada fica em todas e não só na maior. */}
               <span
