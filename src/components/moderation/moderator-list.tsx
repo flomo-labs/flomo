@@ -9,16 +9,27 @@ import {
 import { fill } from "@/components/early-access/labels";
 import { PersonIdentity } from "@/components/early-access/person-identity";
 import { useEarlyAccessAction } from "@/components/early-access/use-early-access-action";
-import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Switch } from "@/components/ui/switch";
 import { MODERATOR_PERMISSIONS } from "@/contracts/moderation";
 import type { Moderator } from "@/domain/roles/ports";
 import type { ModeratorLabels } from "./labels";
 
-// Moderadores atuais, com um interruptor por permissão (a lista vem de
-// `MODERATOR_PERMISSIONS`: permissão nova aparece sem mudar a tela) e Remover.
-// Quem decide é o banco; a tela só mostra a resposta.
+function displayName(moderator: Moderator, labels: ModeratorLabels) {
+  const profile = moderator.profile;
+  return (
+    profile?.displayName ??
+    profile?.handle ??
+    `${labels.noHandle} (${moderator.userId.slice(0, 8)})`
+  );
+}
+
+// Moderadores atuais em tabela (#850, piloto do DataTable): uma pessoa por
+// linha, uma coluna com interruptor por permissão (a lista vem de
+// `MODERATOR_PERMISSIONS`: permissão nova vira coluna sem mudar a tela) e
+// Remover. No celular cada pessoa vira um cartão. Quem decide é o banco; a
+// tela só mostra a resposta.
 export function ModeratorList({
   moderators,
   labels,
@@ -29,71 +40,84 @@ export function ModeratorList({
   const { pending, run } = useEarlyAccessAction(labels.failed);
   const permissionLabels: Record<string, string> = labels.permissions;
 
-  if (moderators.length === 0) {
-    return <p className="text-sm text-muted-foreground">{labels.empty}</p>;
-  }
+  const columns: DataTableColumn<Moderator>[] = [
+    {
+      id: "person",
+      header: labels.personColumn,
+      primary: true,
+      sortValue: (m) => displayName(m, labels),
+      cell: (m) => (
+        <PersonIdentity
+          profile={m.profile}
+          fallbackName={displayName(m, labels)}
+        />
+      ),
+    },
+    ...MODERATOR_PERMISSIONS.map((permission): DataTableColumn<Moderator> => {
+      const label = permissionLabels[permission] ?? permission;
+      return {
+        id: permission,
+        header: label,
+        cell: (m) => (
+          <Switch
+            checked={m.permissions.includes(permission)}
+            disabled={pending}
+            aria-label={fill(labels.permissionAria, {
+              name: displayName(m, labels),
+              permission: label,
+            })}
+            onCheckedChange={(next) =>
+              run(
+                () =>
+                  (next ? grantModeratorPermission : revokeModeratorPermission)(
+                    {
+                      userId: m.userId,
+                      permission,
+                    },
+                  ),
+                () => toast.success(labels.permissionSaved),
+              )
+            }
+          />
+        ),
+      };
+    }),
+  ];
+
   return (
-    <SettingsRows>
-      {moderators.map((moderator) => {
-        const profile = moderator.profile;
-        const name =
-          profile?.displayName ??
-          profile?.handle ??
-          `${labels.noHandle} (${moderator.userId.slice(0, 8)})`;
+    <DataTable
+      columns={columns}
+      rows={moderators}
+      getRowKey={(m) => m.userId}
+      caption={labels.tableCaption}
+      actionsHeader={labels.remove}
+      mobileActionsInTitle
+      collapsibleDetails={{
+        show: (m) =>
+          fill(labels.showPermissions, { name: displayName(m, labels) }),
+        hide: (m) =>
+          fill(labels.hidePermissions, { name: displayName(m, labels) }),
+      }}
+      empty={labels.empty}
+      actions={(m) => {
+        const name = displayName(m, labels);
         return (
-          <SettingsRow key={moderator.userId} className="items-start">
-            <PersonIdentity profile={profile} fallbackName={name} />
-            <ul className="flex w-full flex-col gap-2 sm:w-auto">
-              {MODERATOR_PERMISSIONS.map((permission) => {
-                const label = permissionLabels[permission] ?? permission;
-                const checked = moderator.permissions.includes(permission);
-                return (
-                  <li
-                    key={permission}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="text-sm">{label}</span>
-                    <Switch
-                      checked={checked}
-                      disabled={pending}
-                      aria-label={fill(labels.permissionAria, {
-                        name,
-                        permission: label,
-                      })}
-                      onCheckedChange={(next) =>
-                        run(
-                          () =>
-                            (next
-                              ? grantModeratorPermission
-                              : revokeModeratorPermission)({
-                              userId: moderator.userId,
-                              permission,
-                            }),
-                          () => toast.success(labels.permissionSaved),
-                        )
-                      }
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={pending}
-              aria-label={fill(labels.removeAria, { name })}
-              onClick={() =>
-                run(
-                  () => removeModerator(moderator.userId),
-                  () => toast.success(fill(labels.removed, { name })),
-                )
-              }
-            >
-              {labels.remove}
-            </Button>
-          </SettingsRow>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            aria-label={fill(labels.removeAria, { name })}
+            onClick={() =>
+              run(
+                () => removeModerator(m.userId),
+                () => toast.success(fill(labels.removed, { name })),
+              )
+            }
+          >
+            {labels.remove}
+          </Button>
         );
-      })}
-    </SettingsRows>
+      }}
+    />
   );
 }
