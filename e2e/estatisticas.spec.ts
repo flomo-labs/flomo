@@ -29,6 +29,10 @@ test("resumo das estatísticas, vazio e com histórico", async ({
     .first()
     .click();
   await page.getByRole("link", { name: "Episódio 1", exact: true }).click();
+  await expect(page).toHaveURL(/\/episodio\//);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Episódio 1" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Marcar como assistido" }).click();
   await expect(page.getByText(/^Assistido · /)).toBeVisible();
 
