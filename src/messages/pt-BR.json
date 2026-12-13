@@ -1192,5 +1192,105 @@
     },
     "openUnreadOne": "Notificações, 1 não lida",
     "openUnreadMany": "Notificações, {count} não lidas"
+  },
+  "Stats": {
+    "title": "Estatísticas",
+    "metaTitle": "Estatísticas",
+    "back": "Voltar ao perfil",
+    "period": "Período",
+    "range": {
+      "week": "Semana",
+      "month": "Mês",
+      "year": "Ano",
+      "all": "Tudo"
+    },
+    "filter": "Filtros das estatísticas",
+    "includeImported": "Incluir importados",
+    "withoutImported": "sem importados",
+    "viewLabel": {
+      "week": "nesta semana",
+      "month": "neste mês",
+      "year": "neste ano",
+      "all": "no total"
+    },
+    "previousLabel": {
+      "week": "a semana anterior",
+      "month": "o mês anterior",
+      "year": "o ano anterior"
+    },
+    "deltaMore": "{percent}% a mais que {previous}",
+    "deltaLess": "{percent}% a menos que {previous}",
+    "deltaSame": "Igual {previous}",
+    "time": "Tempo assistido",
+    "timeSeries": "Tempo assistido por {bucket}",
+    "episodes": "Episódios",
+    "episodesUnit": "{count, plural, one {episódio} other {episódios}}",
+    "movies": "Filmes",
+    "moviesUnit": "{count, plural, one {filme} other {filmes}}",
+    "ratings": "Notas",
+    "ratingsAverage": "{count, plural, =0 {sem notas} one {1 nota} other {# notas}}",
+    "ratingsEmpty": "Nenhuma nota dada no período.",
+    "ratingsChart": "Notas dadas por quantidade de estrelas",
+    "ratingsStars": "{stars} {stars, plural, one {estrela} other {estrelas}}",
+    "ratingsLabelColumn": "Nota",
+    "ratingsValueColumn": "Notas dadas",
+    "library": "Biblioteca",
+    "libraryUnit": "{count, plural, one {título} other {títulos}}",
+    "libraryChart": "Biblioteca por situação",
+    "libraryLabelColumn": "Situação",
+    "libraryValueColumn": "Títulos",
+    "libraryStatus": {
+      "watching": "Assistindo",
+      "watchlist": "Quero ver",
+      "paused": "Pausado",
+      "watched": "Concluído",
+      "dropped": "Abandonado"
+    },
+    "bucket": {
+      "day": "dia",
+      "month": "mês",
+      "year": "ano"
+    },
+    "bucketColumn": "Período",
+    "minutesColumn": "Minutos",
+    "countColumn": "Visualizações",
+    "app": "No Flomo",
+    "imported": "Importados",
+    "noImportedNote": "Sem importados.",
+    "undatedNote": "{count, plural, one {1 registro sem data não entra} other {# registros sem data não entram}} nos gráficos por período.",
+    "undatedAllNote": "Itens sem data entram no total, mas não nos gráficos por período.",
+    "emptyTitle": "Suas estatísticas aparecem aqui",
+    "emptyDescription": "Marque episódios e filmes como assistidos para ver o seu tempo, o seu ritmo e as suas notas.",
+    "emptyAction": "Descobrir títulos",
+    "loadError": "Não foi possível carregar as estatísticas agora.",
+    "countSeriesLabel": "{name} por {bucket}",
+    "seeAll": "Ver tudo",
+    "previousAria": {
+      "week": "Ver a semana anterior",
+      "month": "Ver o mês anterior",
+      "year": "Ver o ano anterior"
+    },
+    "nextAria": {
+      "week": "Ver a próxima semana",
+      "month": "Ver o próximo mês",
+      "year": "Ver o próximo ano"
+    },
+    "previousSame": {
+      "week": "à semana anterior",
+      "month": "ao mês anterior",
+      "year": "ao ano anterior"
+    },
+    "detailLink": "Ver detalhes de {name}",
+    "perDay": "Média por dia",
+      "genresEpisodes": "Gêneros mais vistos em episódios",
+    "genresMovies": "Gêneros mais vistos em filmes",
+    "genresEmpty": "Nenhum gênero no período.",
+    "ratingsEpisodes": "Notas dos episódios",
+    "ratingsMovies": "Notas dos filmes",
+    "ratingsChartEpisodes": "Notas dadas aos episódios por quantidade de estrelas",
+    "ratingsChartMovies": "Notas dadas aos filmes por quantidade de estrelas",
+    "undatedMore": "{count, plural, one {Mais 1 registro sem data} other {Mais # registros sem data}} fora das barras por período.",
+    "detailEmptyTitle": "Nada neste período",
+    "detailEmptyDescription": "Não há visualizações aqui. Troque o período ou marque o que você assistiu."
   }
 }

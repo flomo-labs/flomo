@@ -139,9 +139,12 @@ export default function PrivacidadePage() {
         <p>
           Quem tem conta no Flomo vê o seu nome de exibição, o nome de usuário e
           a foto, e as contagens de seguidores e de seguindo. Num perfil
-          público, a biblioteca, as estatísticas e os comentários também ficam
+          público, a biblioteca, os cinco números do perfil (séries, filmes,
+          episódios, horas e notas dadas) e os comentários também ficam
           visíveis a outros usuários. Num perfil privado, isso só aparece para
-          quem você aceitou como seguidor. As suas notas são só suas: outras
+          quem você aceitou como seguidor. A tela de Estatísticas, com os
+          gráficos e o detalhe por período, é só sua e não aparece para mais
+          ninguém. As suas notas são só suas: outras
           pessoas veem apenas médias que somam todos os usuários, sem
           identificar ninguém. Você pode bloquear alguém para deixar de ver e de
           ser visto por essa pessoa. O histórico importado não gera atividade

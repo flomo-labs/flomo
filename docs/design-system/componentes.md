@@ -346,12 +346,37 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### Números do perfil (`StatsList`, na tela do perfil)
 
 - **Para quê:** cinco cartões `rounded-card` (séries, filmes, episódios, tempo assistido, notas)
-- **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
+- **Detalhes:** celular: linha rolável dentro de `ScrollHintRow`, cartões `min-w-32`; `md`: grade de 5 colunas. No perfil próprio os cartões são links `interactive` para `/estatisticas` (lista `ul`, 6 colunas em `md`) e um sexto cartão fecha a linha, com a seta no lugar do número e "Ver tudo" no rótulo (#564). "Tempo assistido" mostra o número grande e a unidade pequena e `muted` ao lado, na maior unidade que cabe mais a de baixo se sobrar algo ("45" + "min", "12" + "h 30 min", "45" + "dias 20 h", "1" + "mês 15 dias", "1" + "ano 2 meses"; mês = 30 dias, ano = 365), para totais enormes não vazarem do cartão
 
 ### `SectionTitleLink` (#546)
 
 - **Para quê:** título que é link para a lista completa, com chevron `muted` depois (`src/components/section-title-link.tsx`). Substitui o antigo `SeeAllLink` ("Ver tudo ›" magenta, removido). Usado pelo `SectionHeader` (`href`) e pelo cartão do roadmap
 - **Detalhes:** herda o papel tipográfico de quem o envolve; chevron `chevronForward` `size-5`, vira `foreground` no hover; foco com anel; `ariaLabel` diz aonde leva ("Ver tudo em Séries"); 44px de alvo no toque (`pointer-coarse`, área ampliada sem mudar o layout)
+
+### `MetricCard`, `Sparkline`, `BarChart`, `StackedBar` (`stats/`, #563)
+
+- **Para quê:** blocos das Estatísticas (#88), também para o perfil e o Resumo do ano. Sem biblioteca de gráficos: SVG e CSS, sem peso extra no bundle.
+- **Visual:** `MetricCard` é um `Card` `padding="lg"` em três faixas (cabeçalho, corpo com o gráfico e rodapé com a legenda via `footer`, `ChartLegend` ou `StackedBarLegend`), com subgrade (`grid-rows-subgrid`) para cartões lado a lado alinharem as faixas; o cabeçalho tem rótulo (`text-sm muted`), número grande (`text-3xl` negrito, `tabular-nums`) com unidade pequena, variação opcional (seta ou "–" + texto + frase para leitor de tela) e o gráfico em `children`. `Sparkline` é uma linha de 32px de altura (`stroke-primary`, base `stroke-border`). `BarChart` são barras empilhadas em CSS (altura de 9rem), com legenda só quando há mais de uma série. `StackedBar` é uma barra de `h-3` em pílula com legenda de nome e número em duas colunas.
+- **Cores:** só tokens (`chart-tones.tsx`): `primary`, `success`, `info`, `warning`, `destructive`, `muted` e `imported`. `imported` é `muted-foreground` (cinza neutro, para não competir com o rosa) com listras diagonais (cor do `surface`) e legenda "Importados"; verde fica só para "Concluído" e o rosa para os dados do app. Nada depende só da cor (legenda com nome e número, listras, setas).
+- **Acessibilidade:** o desenho é `aria-hidden`; cada gráfico é um `figure` com `aria-label` e uma tabela equivalente `sr-only` (`ChartDataTable`) com os mesmos números. Sem animação, então `prefers-reduced-motion` já está atendido.
+- **Comportamento:** `BarChart` com `onSelect` vira uma fila de botões (`aria-pressed` na barra escolhida, `selectLabel` como nome acessível, foco visível); no toque cada coluna tem 44px de largura mínima e o gráfico rola na horizontal quando há muitas barras. Sem `onSelect`, é só leitura.
+- **Fora (de propósito):** eixos com valores, tooltip e animação de entrada; a tela de teste em `/design` não existe no repositório.
+- **`compact` (#564):** `BarChart` com 4rem de altura, para os cartões do resumo.
+
+### `StatsSummary`, `StatsRangeSelect`, `StatsFilterMenu` (`stats/`, `app/_stats/`, #564)
+
+- **Para quê:** tela `/estatisticas` (entrada pelo Perfil, só do próprio usuário): resumo em cartões `MetricCard`, um por assunto.
+- **Visual:** `PageHeader` com `BackLink` e o botão de filtro à direita, `SegmentedControl` Semana, Mês, Ano e Tudo, o navegador de períodos `StatsPeriodNav` (setas `IconButton sm` em links `?deslocamento=N` com o nome da janela, "dezembro de 2026", seta de avançar desligada no período atual, sem navegador em Tudo) e a grade de cartões (uma coluna no celular, duas a partir de `md`, com Tempo assistido ocupando a linha toda): Tempo assistido (`Sparkline`), Episódios e Filmes (`BarChart compact`), Notas (distribuição de meia estrela a cinco) e Biblioteca (`StackedBar`, verde só em Concluído).
+- **Filtro:** `StatsFilterMenu` usa o ícone do `FilterMenu` e abre um `Popover` com uma linha "Incluir importados" e um `Switch` (ajuste binário que vale na hora, HIG; ligado por padrão, ponto no botão quando desligado). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
+- **Estados:** vazio (`EmptyState` com "Descobrir títulos"), erro de leitura e esqueleto. Variação com seta e texto, só com dados nos dois períodos.
+- **Reaproveitado:** `PageHeader`, `BackLink`, `SegmentedControl`, `MetricCard`, gráficos da #563, `EmptyState`, `ListGroup` e `ListRow` (link no perfil). O detalhe por bloco está na seção seguinte.
+
+### `StatsDetail`, `StatsToolbar`, `GenreList` (`stats/`, `/estatisticas/[bloco]`, #860)
+
+- **Para quê:** detalhe de Tempo assistido, Episódios, Filmes e Notas, aberto pelo rótulo do cartão do resumo (`MetricCard` com `href`: o rótulo vira link com chevron, o cartão inteiro é o alvo de toque e tem um só foco, com `linkLabel` "Ver detalhes de …"). Só do próprio usuário, na mesma janela e com o mesmo interruptor de importados do resumo.
+- **Visual:** mesma barra de período do resumo (`StatsToolbar` com `SegmentedControl` e setas) e filtro no cabeçalho. Cartão grande com `BarChart` de 9rem (dias na semana e no mês, meses no ano, anos em Tudo), variação com a frase de comparação, cartão "Média por dia" (dias já decorridos), `GenreList` (nome, número e barra rosa proporcional, até 6 gêneros por tipo) e `BarChart` da distribuição das notas por tipo. Importados mantêm cinza com listras e legenda do resumo. A média por dia fica em destaque no canto do cabeçalho do cartão principal (desce para baixo do número no celular). Em Tudo (um ano por barra, que só cresce com o tempo) o gráfico vira `HorizontalBarChart`: uma linha por ano, o mais recente em cima, rótulo à esquerda, barra proporcional e total à direita (tempo em horas). Barras sem `onSelect` não rolam na horizontal: sempre cabem na largura, e no ano o eixo mostra só a inicial do mês (a tabela traz o nome completo). "Mais N registros sem data" fica sob os gráficos. Sem histórico no período usa `EmptyState`.
+- **Escolhas de HIG:** detalhe por navegação (push) com Voltar, em vez de painel, porque o bloco tem URL e dá para compartilhar a janela; alvo de toque de 44px e um só foco por cartão; tabela equivalente do gráfico para leitor de tela (`ChartDataTable`); sem animação nas barras (`prefers-reduced-motion`).
+- **Reaproveitado:** `MetricCard`, `BarChart`, `ChartLegend`, `PageHeader`, `BackLink`, `StatsFilterMenu`, `EmptyState`, `Card`. Novos: `StatsToolbar` (tirado da página do resumo, usado nas duas), `GenreList`, `watchedTimeLabel` (formatação do tempo, antes inline no resumo). Fora: o gráfico da #670 (linha das médias por episódio da temporada), que não mostra distribuição.
 
 ### `EmptyState`
 
