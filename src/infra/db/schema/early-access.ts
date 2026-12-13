@@ -64,15 +64,12 @@ export const userRoles = pgTable(
   },
   (t) => [
     check("user_roles_role", sql`${t.role} in ('admin', 'moderator')`),
-    pgPolicy("user_roles_select_own", {
+    // Uma única policy de leitura (0079): a própria linha ou qualquer uma para
+    // quem é admin.
+    pgPolicy("user_roles_select", {
       for: "select",
       to: authenticatedRole,
-      using: sql`${t.userId} = ${currentUserId}`,
-    }),
-    pgPolicy("user_roles_admin_select", {
-      for: "select",
-      to: authenticatedRole,
-      using: isAdmin,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
     }),
   ],
 );
