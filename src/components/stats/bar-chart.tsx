@@ -59,7 +59,13 @@ export function BarChart({
       aria-label={ariaLabel}
       className={cn("m-0 flex flex-col gap-3", className)}
     >
-      <div className={cn("overflow-x-auto", hasAxis && "px-3")}>
+      <div
+        className={cn(
+          // Só o gráfico tocável rola; o ilustrativo sempre cabe e corta o excesso.
+          interactive ? "overflow-x-auto" : "overflow-x-clip",
+          hasAxis && "px-4",
+        )}
+      >
         <ul
           className={cn(
             "flex min-w-full items-stretch gap-1",
