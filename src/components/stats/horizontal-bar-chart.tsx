@@ -39,7 +39,7 @@ export function HorizontalBarChart({
               {/* A barra tem a largura do total do período, então a ponta
                   arredondada fica em todas e não só na maior. */}
               <span
-                className="flex h-full overflow-hidden rounded-r-sm"
+                className="flex h-full overflow-hidden rounded-sm"
                 style={{ width: `${max === 0 ? 0 : (total(b) / max) * 100}%` }}
               >
                 {series.map((s) => {
