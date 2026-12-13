@@ -12,4 +12,11 @@ describe("visibleSettingsGroups", () => {
     const hrefs = visibleSettingsGroups(["importacao"]).map((g) => g.href);
     expect(hrefs).toContain("/configuracoes/importar");
   });
+
+  it("lista Notificações para todos, depois de Privacidade", () => {
+    const hrefs = visibleSettingsGroups([]).map((g) => g.href);
+    expect(hrefs.indexOf("/configuracoes/notificacoes")).toBe(
+      hrefs.indexOf("/configuracoes/privacidade") + 1,
+    );
+  });
 });

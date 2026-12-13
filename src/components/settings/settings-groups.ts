@@ -27,6 +27,11 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
     description: "Pessoas bloqueadas",
   },
   {
+    href: "/configuracoes/notificacoes",
+    label: "Notificações",
+    description: "O que avisa você e o que é sempre ativo",
+  },
+  {
     href: "/configuracoes/aparencia",
     label: "Aparência",
     description: "Tema claro, escuro ou automático",

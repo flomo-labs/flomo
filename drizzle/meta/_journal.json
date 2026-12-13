@@ -519,6 +519,27 @@
       "when": 1797102504163,
       "tag": "0073_sancoes_da_conta",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797112658407,
+      "tag": "0074_notificacoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797115954149,
+      "tag": "0075_notificacoes_eventos",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797118172795,
+      "tag": "0076_notificacoes_preferencias",
+      "breakpoints": true
     }
   ]
 }

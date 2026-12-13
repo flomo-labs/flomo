@@ -12,6 +12,7 @@ import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { loadNoticeSummary } from "@/app/_moderation/queries";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 import { ActivityDrawerHost } from "@/app/_activity/activity-drawer-host";
+import { NotificationBellHost } from "@/app/_notifications/notification-bell-host";
 import { Logo } from "./logo";
 import { FloatingNav } from "./shell/floating-nav";
 import { HeaderSearch } from "./shell/header-search";
@@ -61,6 +62,9 @@ export function SiteHeader() {
           </Suspense>
           <Suspense fallback={null}>
             <ActivityDrawerHost placement="inline" />
+          </Suspense>
+          <Suspense fallback={null}>
+            <NotificationBellHost />
           </Suspense>
           <Suspense fallback={<div className="size-control-lg" />}>
             <Account />
@@ -162,14 +166,12 @@ async function Account() {
       signOut={signOut}
       pendingRequests={{
         count: pending,
-        triggerAria: tf("requestsMenuAria", { count: pending }),
         itemLabel: tf("requestsMenuItem"),
         countLabel: tf("requestsMenuCount", { count: pending }),
       }}
       moderationNotices={{
         total: notices.total,
         unseen: notices.unseen,
-        triggerAria: tm("menuAria", { count: notices.unseen }),
         itemLabel: tm("menuItem"),
         countLabel: tm("menuCount", { count: notices.unseen }),
       }}

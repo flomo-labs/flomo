@@ -566,7 +566,6 @@
     "blockedFollow": "Você bloqueou esta pessoa. Desbloqueie para seguir.",
     "requestsTitle": "Solicitações para seguir",
     "requestsMenuItem": "Solicitações para seguir",
-    "requestsMenuAria": "{count, plural, one {Menu da conta, # solicitação para seguir pendente} other {Menu da conta, # solicitações para seguir pendentes}}",
     "requestsMenuCount": "{count, plural, one {# pendente} other {# pendentes}}",
     "accept": "Aceitar",
     "decline": "Recusar",
@@ -595,6 +594,30 @@
     "removeFollowerConfirm": "Remover seguidor",
     "removeFollowerCancel": "Cancelar",
     "followerRemoved": "{name} não segue mais você."
+  },
+  "notificacoesPreferencias": {
+    "optionalTitle": "Avisos que você pode desligar",
+    "optionalDescription": "Escolha o que avisa você no Flomo. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu e só impede as próximas.",
+    "followRequest": "Pedidos para seguir você",
+    "followRequestHint": "Quando alguém pede para seguir seu perfil privado.",
+    "newFollower": "Novos seguidores",
+    "newFollowerHint": "Quando alguém começa a seguir você.",
+    "followAccepted": "Pedidos aceitos",
+    "followAcceptedHint": "Quando alguém aceita o seu pedido para seguir.",
+    "commentLike": "Curtidas nos seus comentários",
+    "commentLikeHint": "Quando alguém curte um comentário seu.",
+    "fixedTitle": "Avisos que não podem ser desligados",
+    "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligadas.",
+    "alwaysOn": "Sempre ativa",
+    "fixed": {
+      "moderation": "Avisos e sanções da moderação",
+      "moderationHint": "Quando uma ação da moderação afeta sua conta ou o que você publicou.",
+      "report": "Retorno de denúncias",
+      "reportHint": "O resultado das denúncias que você fez.",
+      "contest": "Resultado de contestações",
+      "contestHint": "A resposta a uma decisão da moderação que você contestou."
+    },
+    "failed": "Não foi possível salvar agora. Tente de novo."
   },
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",
@@ -841,7 +864,6 @@
         "INVALID_INPUT": "Escreva a sua mensagem (até 500 caracteres)."
       },
       "menuItem": "Avisos da moderação",
-      "menuAria": "{count, plural, one {Menu da conta, # aviso novo da moderação} other {Menu da conta, # avisos novos da moderação}}",
       "menuCount": "{count, plural, one {# novo} other {# novos}}"
     },
     "sancoes": {
@@ -1076,5 +1098,42 @@
     "prevSeason": "Temporada {number}",
     "nextSeason": "Temporada {number}",
     "seasonLinks": "Outras temporadas"
+  },
+  "Notificacoes": {
+    "title": "Notificações",
+    "open": "Notificações",
+    "close": "Fechar",
+    "markAll": "Marcar todas como lidas",
+    "viewAll": "Ver todas",
+    "empty": "Nada por aqui ainda",
+    "emptyHint": "Avisos de seguidores, curtidas e da moderação aparecem aqui.",
+    "loading": "Carregando notificações",
+    "error": "Não foi possível carregar as notificações.",
+    "retry": "Tentar de novo",
+    "loadMore": "Ver mais",
+    "unread": "Não lida",
+    "markAllFailed": "Não foi possível marcar como lidas.",
+    "pageDescription": "Seus avisos mais recentes.",
+    "request": {
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "acceptAria": "Aceitar o pedido de {name}",
+      "declineAria": "Recusar o pedido de {name}",
+      "accepted": "Você aceitou o pedido de {name}",
+      "declined": "Você recusou o pedido de {name}",
+      "failed": "Não foi possível responder ao pedido."
+    },
+    "types": {
+      "followRequest": "pediu para seguir você",
+      "newFollower": "começou a seguir você",
+      "followAccepted": "aceitou seu pedido para seguir",
+      "commentLike": "curtiu seu comentário",
+      "commentLikeMany": "e mais {count, plural, one {# pessoa curtiu} other {# pessoas curtiram}} seu comentário",
+      "moderationNotice": "A moderação alterou um conteúdo seu",
+      "moderationSanction": "Sua conta recebeu uma medida da moderação",
+      "reportOutcome": "Sua denúncia foi analisada"
+    },
+    "openUnreadOne": "Notificações, 1 não lida",
+    "openUnreadMany": "Notificações, {count} não lidas"
   }
 }
