@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.16.0] - 2026-12-13
+
 ### Adicionado
 
 - Nova tela de Estatísticas, aberta pelo seu perfil: tempo assistido, episódios, filmes, notas e biblioteca por semana, mês, ano ou no total, com a variação em relação ao período anterior. Setas permitem voltar e avançar entre semanas, meses e anos. O botão de filtro permite incluir ou não o que você importou de outros apps (#564).
@@ -317,7 +319,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.15.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.16.0...HEAD
+[0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/flomo-labs/flomo/compare/v0.12.4...0.13.0
