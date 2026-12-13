@@ -59,7 +59,7 @@ export function BarChart({
       aria-label={ariaLabel}
       className={cn("m-0 flex flex-col gap-3", className)}
     >
-      <div className="overflow-x-auto">
+      <div className={cn("overflow-x-auto", hasAxis && "px-3")}>
         <ul
           className={cn(
             "flex min-w-full items-stretch gap-1",
@@ -88,8 +88,11 @@ export function BarChart({
                 </span>
                 <span className="mt-1 h-0.5 rounded-full bg-border" />
                 {hasAxis ? (
-                  <span className="mt-1 h-4 text-center text-caption leading-4 text-muted-foreground">
-                    {b.axisLabel}
+                  <span className="relative mt-1 h-4 text-caption leading-4 text-muted-foreground">
+                    {/* Fora do fluxo: o texto largo não alarga a barra nem cria rolagem. */}
+                    <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+                      {b.axisLabel}
+                    </span>
                   </span>
                 ) : null}
               </>
@@ -98,7 +101,7 @@ export function BarChart({
               <li
                 key={b.id}
                 className={cn(
-                  "flex min-w-1 flex-1 flex-col",
+                  "flex min-w-0 flex-1 flex-col",
                   interactive && "pointer-coarse:min-w-11",
                 )}
               >
