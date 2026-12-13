@@ -93,6 +93,14 @@ async function seed(
         titleId: c.seriesId,
         watchedAt: new Date(),
       });
+      await utx.insert(watchEvents).values({
+        userId,
+        titleId: c.seriesId,
+        episodeId,
+        watchedAt: new Date(),
+        watchedAtPrecision: "exact",
+        source: "live",
+      });
     }
     for (let i = 0; i < 2; i++) {
       await utx.insert(watchEvents).values({
@@ -121,8 +129,57 @@ describe("app.profile_stats", () => {
           series_count: 1,
           movies_count: 1,
           episodes_count: 2,
-          // 50 + 40 (sem duração: a da série) + 120 (filme revisto conta uma vez)
-          minutes_watched: "210",
+          // 50 + 40 (sem duração: a da série) + 120 + 120 (filme revisto soma
+          // o tempo de novo, mas conta um filme só)
+          minutes_watched: "330",
+          ratings_count: 1,
+        },
+      ]);
+    }));
+
+  it("rever soma horas, mas não aumenta as contagens (#861)", () =>
+    inRollback(async (tx) => {
+      const owner = await createUser(tx);
+      const c = await createCatalog(tx);
+      await seed(tx, owner, c);
+      // Episódio revisto, filme revisto (importado, sem data) e um episódio
+      // revisto de importação com dia exato.
+      await asUser(tx, owner, async (utx) => {
+        await utx.insert(watchEvents).values([
+          {
+            userId: owner,
+            titleId: c.seriesId,
+            episodeId: c.ep1,
+            watchedAt: new Date(),
+            watchedAtPrecision: "exact",
+            source: "live",
+          },
+          {
+            userId: owner,
+            titleId: c.movieId,
+            watchedAt: null,
+            watchedAtPrecision: "unknown",
+            source: "import_tvtime",
+          },
+          {
+            userId: owner,
+            titleId: c.seriesId,
+            episodeId: c.ep2,
+            watchedAt: new Date(),
+            watchedAtPrecision: "day",
+            source: "import_letterboxd",
+          },
+        ]);
+      });
+
+      const rows = await asUser(tx, owner, (utx) => statsOf(utx, owner));
+      expect([...rows]).toEqual([
+        {
+          series_count: 1,
+          movies_count: 1,
+          episodes_count: 2,
+          // 330 + 50 + 120 + 40
+          minutes_watched: "540",
           ratings_count: 1,
         },
       ]);

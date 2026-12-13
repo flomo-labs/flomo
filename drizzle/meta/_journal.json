@@ -540,6 +540,13 @@
       "when": 1797118172795,
       "tag": "0076_notificacoes_preferencias",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797143735966,
+      "tag": "0077_horas_perfil_somam_reviews",
+      "breakpoints": true
     }
   ]
 }
