@@ -56,7 +56,7 @@ export function MetricCard({
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-2">
           {href ? (
             <Link
               href={href}

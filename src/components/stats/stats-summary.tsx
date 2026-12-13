@@ -127,7 +127,7 @@ export async function StatsSummary({
       {view.includeImported ? null : (
         <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <MetricCard
           label={t("time")}
           value={time.value}

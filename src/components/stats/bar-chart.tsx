@@ -18,7 +18,8 @@ export type Bar = {
 // Gráfico de barras empilhadas, só com CSS: altura proporcional ao maior total.
 // Com `onSelect` cada barra vira botão (a barra tocada define o número do
 // detalhe); a coluna toda é o alvo, com 44px de largura no toque e rolagem
-// lateral quando há muitas barras. Sem animação. A tabela para leitor de tela
+// lateral quando há muitas barras (sem `onSelect` as barras só ilustram e
+// sempre cabem na largura, sem rolagem). Sem animação. A tabela para leitor de tela
 // traz os mesmos números, e a legenda só aparece com mais de uma série.
 export function BarChart({
   bars,
@@ -96,7 +97,10 @@ export function BarChart({
             return (
               <li
                 key={b.id}
-                className="flex min-w-1 flex-1 flex-col pointer-coarse:min-w-11"
+                className={cn(
+                  "flex min-w-1 flex-1 flex-col",
+                  interactive && "pointer-coarse:min-w-11",
+                )}
               >
                 {interactive ? (
                   <button

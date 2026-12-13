@@ -71,7 +71,7 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
       {view.includeImported ? null : (
         <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {view.total !== null ? (
           <MetricCard
             className="md:col-span-2"
@@ -106,7 +106,12 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
                     ? Number(b.start.slice(8)) % 5 === 1
                       ? bucketShortLabel(b.start, bucket)
                       : undefined
-                    : bucketShortLabel(b.start, bucket),
+                    : bucket === "month"
+                      ? // Só a inicial: 12 nomes não cabem em 320 px.
+                        bucketShortLabel(b.start, bucket)
+                          .charAt(0)
+                          .toLocaleUpperCase("pt-BR")
+                      : bucketShortLabel(b.start, bucket),
                 values: { app: b.app, imported: b.imported },
               }))}
               series={series}
