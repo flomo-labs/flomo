@@ -169,7 +169,7 @@ export const comments = pgTable(
       t.createdAt.desc().nullsFirst(),
       t.id.desc().nullsFirst(),
     ),
-    // Uma única policy de leitura (0077): o autor lê os próprios, em qualquer
+    // Uma única policy de leitura (0079): o autor lê os próprios, em qualquer
     // estado de moderação, e outras pessoas leem só o publicado de autor
     // visível. O conjunto de autores ocultos é calculado uma vez por consulta
     // (0034), não por linha. Escrita só nos próprios.

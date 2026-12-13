@@ -10,7 +10,7 @@ import {
 } from "./integration-test-utils";
 import { blocks, comments, profiles, titles, userRoles } from "./schema";
 
-// Migration 0077: junta as policies permissivas de leitura de `comments` e
+// Migration 0079: junta as policies permissivas de leitura de `comments` e
 // `user_roles` (aviso multiple_permissive_policies do verificador do Supabase)
 // sem mudar quem lê o quê. A leitura de comentários de outras pessoas segue
 // coberta em comments-read.integration.test.ts e a de papéis em
@@ -35,7 +35,7 @@ async function title(tx: Tx) {
   return row.id;
 }
 
-describe("policies consolidadas (migration 0077)", () => {
+describe("policies consolidadas (migration 0079)", () => {
   it("há uma única policy permissiva de leitura para authenticated em comments e user_roles", () =>
     inRollback(async (tx) => {
       const rows = (await tx.execute(sql`
