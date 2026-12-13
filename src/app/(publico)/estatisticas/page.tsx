@@ -15,13 +15,11 @@ import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PageHeader } from "@/components/page-header";
+import { StatsFilterMenu } from "@/components/stats/stats-controls";
 import {
-  StatsFilterMenu,
-  StatsPeriodNav,
-  StatsRangeSelect,
-  type StatsControlsLabels,
-} from "@/components/stats/stats-controls";
-import { windowLabel } from "@/components/stats/bucket-label";
+  StatsToolbar,
+  statsControlsLabels,
+} from "@/components/stats/stats-toolbar";
 import { StatsSummary } from "@/components/stats/stats-summary";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,17 +67,7 @@ async function Stats({
   const store = await cookies();
   const includeImported = store.get(IMPORTED_COOKIE)?.value !== "0";
   const t = await getTranslations("Stats");
-  const labels: StatsControlsLabels = {
-    period: t("period"),
-    ranges: {
-      week: t("range.week"),
-      month: t("range.month"),
-      year: t("range.year"),
-      all: t("range.all"),
-    },
-    filter: t("filter"),
-    includeImported: t("includeImported"),
-  };
+  const labels = await statsControlsLabels();
   const overview = await loadStatsOverview(user, range, back);
   const view = overview ? buildSummaryView(overview, includeImported) : null;
   // Chega-se pelo perfil: sem tela anterior, Voltar leva ao perfil próprio.
@@ -120,11 +108,6 @@ async function Stats({
       </>
     );
   }
-  const href = (offset: number) =>
-    `/estatisticas?${new URLSearchParams({
-      periodo: range,
-      ...(offset > 0 ? { deslocamento: String(offset) } : {}),
-    })}`;
   const { window } = view;
   return (
     <>
@@ -135,19 +118,14 @@ async function Stats({
           <StatsFilterMenu includeImported={includeImported} labels={labels} />
         }
       />
-      <div className="flex flex-col items-center gap-2 md:flex-row md:justify-between md:gap-x-4">
-        <StatsRangeSelect value={range} labels={labels} />
-        {range !== "all" && window.from && window.to ? (
-          <StatsPeriodNav
-            label={windowLabel(range, window.from, window.to)}
-            previousHref={href(back + 1)}
-            nextHref={back > 0 ? href(back - 1) : null}
-            previousAria={t(`previousAria.${range}`)}
-            nextAria={t(`nextAria.${range}`)}
-          />
-        ) : null}
-      </div>
-      <StatsSummary view={view} />
+      <StatsToolbar path="/estatisticas" window={window} back={back} />
+      <StatsSummary
+        view={view}
+        query={new URLSearchParams({
+          periodo: range,
+          ...(back > 0 ? { deslocamento: String(back) } : {}),
+        }).toString()}
+      />
     </>
   );
 }

@@ -1,8 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import {
-  watchedTimeFull,
-  type WatchedTimePart,
-} from "@/domain/profile/profile-page";
 import type { LibraryStatus } from "@/domain/library/values";
 import type {
   StatsCountCard,
@@ -15,6 +11,7 @@ import { bucketFullLabel } from "./bucket-label";
 import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
 import { Sparkline } from "./sparkline";
+import { watchedTimeLabel } from "./watched-time-label";
 import { StackedBar, StackedBarLegend } from "./stacked-bar";
 
 // Verde só em "Concluído" (design system).
@@ -35,10 +32,22 @@ const LIBRARY_ORDER: readonly LibraryStatus[] = [
 
 // Resumo das Estatísticas (#564): um cartão por assunto, com a janela e o
 // interruptor de importados já aplicados em `view`. Cada cartão é só leitura
-// (o detalhe vem na #860). Cartões de Episódios e Filmes são separados.
-export async function StatsSummary({ view }: { view: StatsSummaryView }) {
+// (o rótulo abre o detalhe, #860). Cartões de Episódios e Filmes são separados.
+export async function StatsSummary({
+  view,
+  query,
+}: {
+  view: StatsSummaryView;
+  // Período e deslocamento atuais ("periodo=month&deslocamento=1"), levados
+  // ao detalhe para abrir na mesma janela.
+  query: string;
+}) {
   const t = await getTranslations("Stats");
   const nf = new Intl.NumberFormat("pt-BR");
+  const detail = (block: string, name: string) => ({
+    href: `/estatisticas/${block}?${query}`,
+    linkLabel: t("detailLink", { name }),
+  });
   const { range, bucket } = view.window;
   const previous = range === "all" ? null : t(`previousLabel.${range}`);
   // A frase diz com o que se compara ("42% a menos que o ano anterior"), tanto
@@ -57,19 +66,10 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
     return { text: sentence, direction: d.direction, srText: sentence };
   };
 
-  // Mesma notação do cartão do perfil (maior unidade, subindo para mês e ano
-  // quando cabe), mas completa: com espaço, mostra todas as unidades até os
-  // minutos ("6 meses 23 dias 4 h 12 min").
   const tp = await getTranslations("Profile");
-  const [head, ...tail] = watchedTimeFull(view.time.minutes);
-  const part = (p: WatchedTimePart) => tp("timeUnit", p);
-  const time = {
-    value: nf.format(head.value),
-    unit: [
-      part(head),
-      ...tail.flatMap((p) => [nf.format(p.value), part(p)]),
-    ].join(" "),
-  };
+  const time = watchedTimeLabel(view.time.minutes, nf, (p) =>
+    tp("timeUnit", p),
+  );
   const countSeries = (card: StatsCountCard): BarSeries[] => [
     { key: "app", label: t("app"), tone: "primary" },
     ...(card.buckets.some((b) => b.imported > 0)
@@ -84,6 +84,7 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
     }));
   const countCard = (
     key: "episodes" | "movies",
+    block: string,
     card: StatsCountCard,
     unit: string,
   ) => (
@@ -92,6 +93,7 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
       value={nf.format(card.count)}
       unit={unit}
       delta={toDelta(card.delta)}
+      {...detail(block, t(key))}
       footer={
         countSeries(card).length > 1 ? (
           <ChartLegend items={countSeries(card)} />
@@ -125,12 +127,13 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
       {view.includeImported ? null : (
         <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <MetricCard
           label={t("time")}
           value={time.value}
           unit={time.unit}
           delta={toDelta(view.time.delta)}
+          {...detail("tempo", t("time"))}
           className="md:col-span-2"
         >
           <Sparkline
@@ -146,11 +149,13 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
         </MetricCard>
         {countCard(
           "episodes",
+          "episodios",
           view.episodes,
           t("episodesUnit", { count: view.episodes.count }),
         )}
         {countCard(
           "movies",
+          "filmes",
           view.movies,
           t("moviesUnit", { count: view.movies.count }),
         )}
@@ -169,6 +174,7 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
               ? t("ratingsEmpty")
               : `★ · ${t("ratingsAverage", { count: ratings.count })}`
           }
+          {...detail("notas", t("ratings"))}
         >
           <BarChart
             compact

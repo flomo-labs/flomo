@@ -9,6 +9,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Adicionado
 
 - Nova tela de Estatísticas, aberta pelo seu perfil: tempo assistido, episódios, filmes, notas e biblioteca por semana, mês, ano ou no total, com a variação em relação ao período anterior. Setas permitem voltar e avançar entre semanas, meses e anos. O botão de filtro permite incluir ou não o que você importou de outros apps (#564).
+- Nas Estatísticas, tocar no nome de um cartão abre o detalhe: barras por dia, mês ou ano com a variação e a média por dia, gêneros mais vistos, distribuição das notas e a divisão entre episódios e filmes. As setas de período, o seletor e o interruptor de importados valem também no detalhe, e cada gráfico tem uma tabela equivalente para leitor de tela (#860).
 
 ### Alterado
 

@@ -1279,6 +1279,18 @@
       "week": "à semana anterior",
       "month": "ao mês anterior",
       "year": "ao ano anterior"
-    }
+    },
+    "detailLink": "Ver detalhes de {name}",
+    "perDay": "Média por dia",
+      "genresEpisodes": "Gêneros mais vistos em episódios",
+    "genresMovies": "Gêneros mais vistos em filmes",
+    "genresEmpty": "Nenhum gênero no período.",
+    "ratingsEpisodes": "Notas dos episódios",
+    "ratingsMovies": "Notas dos filmes",
+    "ratingsChartEpisodes": "Notas dadas aos episódios por quantidade de estrelas",
+    "ratingsChartMovies": "Notas dadas aos filmes por quantidade de estrelas",
+    "undatedMore": "{count, plural, one {Mais 1 registro sem data} other {Mais # registros sem data}} fora das barras por período.",
+    "detailEmptyTitle": "Nada neste período",
+    "detailEmptyDescription": "Não há visualizações aqui. Troque o período ou marque o que você assistiu."
   }
 }

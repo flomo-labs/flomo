@@ -51,7 +51,9 @@ export function StackedBar({
           />
         ))}
       </div>
-      {showLegend ? <StackedBarLegend segments={segments} formatValue={formatValue} /> : null}
+      {showLegend ? (
+        <StackedBarLegend segments={segments} formatValue={formatValue} />
+      ) : null}
       <ChartDataTable
         caption={ariaLabel}
         headers={[labelHeader, valueHeader]}

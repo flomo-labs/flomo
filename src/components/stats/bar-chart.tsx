@@ -18,7 +18,8 @@ export type Bar = {
 // Gráfico de barras empilhadas, só com CSS: altura proporcional ao maior total.
 // Com `onSelect` cada barra vira botão (a barra tocada define o número do
 // detalhe); a coluna toda é o alvo, com 44px de largura no toque e rolagem
-// lateral quando há muitas barras. Sem animação. A tabela para leitor de tela
+// lateral quando há muitas barras (sem `onSelect` as barras só ilustram e
+// sempre cabem na largura, sem rolagem). Sem animação. A tabela para leitor de tela
 // traz os mesmos números, e a legenda só aparece com mais de uma série.
 export function BarChart({
   bars,
@@ -58,7 +59,13 @@ export function BarChart({
       aria-label={ariaLabel}
       className={cn("m-0 flex flex-col gap-3", className)}
     >
-      <div className="overflow-x-auto">
+      <div
+        className={cn(
+          // Só o gráfico tocável rola; o ilustrativo sempre cabe e corta o excesso.
+          interactive ? "overflow-x-auto" : "overflow-x-clip",
+          hasAxis && "px-4",
+        )}
+      >
         <ul
           className={cn(
             "flex min-w-full items-stretch gap-1",
@@ -87,8 +94,11 @@ export function BarChart({
                 </span>
                 <span className="mt-1 h-0.5 rounded-full bg-border" />
                 {hasAxis ? (
-                  <span className="mt-1 h-4 text-center text-caption leading-4 text-muted-foreground">
-                    {b.axisLabel}
+                  <span className="relative mt-1 h-4 text-caption leading-4 text-muted-foreground">
+                    {/* Fora do fluxo: o texto largo não alarga a barra nem cria rolagem. */}
+                    <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+                      {b.axisLabel}
+                    </span>
                   </span>
                 ) : null}
               </>
@@ -96,7 +106,10 @@ export function BarChart({
             return (
               <li
                 key={b.id}
-                className="flex min-w-1 flex-1 flex-col pointer-coarse:min-w-11"
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col",
+                  interactive && "pointer-coarse:min-w-11",
+                )}
               >
                 {interactive ? (
                   <button
