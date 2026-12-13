@@ -79,14 +79,19 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
             value={heroTime ? heroTime.value : nf.format(view.total)}
             unit={heroTime ? heroTime.unit : unitLabel}
             delta={toDelta(view.delta)}
+            aside={
+              perDayText ? (
+                <>
+                  <p className="text-sm text-muted-foreground">{t("perDay")}</p>
+                  <p className="text-3xl font-bold tabular-nums">
+                    {perDayText}
+                  </p>
+                </>
+              ) : undefined
+            }
             footer={
               <div className="flex flex-col gap-2">
                 {series.length > 1 ? <ChartLegend items={series} /> : null}
-                {perDayText ? (
-                  <p className="text-sm text-muted-foreground">
-                    {t("perDay")}: {perDayText}
-                  </p>
-                ) : null}
               </div>
             }
           >
