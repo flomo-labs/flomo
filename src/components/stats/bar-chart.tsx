@@ -29,6 +29,8 @@ export function BarChart({
   selectedId,
   onSelect,
   selectLabel,
+  compact = false,
+  showLegend = true,
   className,
 }: {
   bars: Bar[];
@@ -40,6 +42,10 @@ export function BarChart({
   onSelect?: (id: string) => void;
   // Nome acessível do botão da barra, ex.: (bar) => `Ver ${bar.label}`.
   selectLabel?: (bar: Bar) => string;
+  // Versão baixa para cartões do resumo (4rem em vez de 9rem).
+  compact?: boolean;
+  // Falso quando a legenda vai no rodapé do cartão (`ChartLegend`).
+  showLegend?: boolean;
   className?: string;
 }) {
   const total = (b: Bar) =>
@@ -53,7 +59,12 @@ export function BarChart({
       className={cn("m-0 flex flex-col gap-3", className)}
     >
       <div className="overflow-x-auto">
-        <ul className="flex h-36 min-w-full items-stretch gap-1">
+        <ul
+          className={cn(
+            "flex min-w-full items-stretch gap-1",
+            compact ? "h-16" : "h-36",
+          )}
+        >
           {bars.map((b) => {
             const selected = selectedId === b.id;
             const column = (
@@ -110,7 +121,7 @@ export function BarChart({
           })}
         </ul>
       </div>
-      {series.length > 1 ? (
+      {showLegend && series.length > 1 ? (
         <ul
           aria-hidden
           className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"

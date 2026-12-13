@@ -37,6 +37,7 @@ import {
   type WatchedTimePart,
 } from "@/domain/profile/profile-page";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 // O título não cita o nome: o perfil pode ser privado, e o metadata sai antes
 // da checagem de visibilidade.
@@ -269,7 +270,11 @@ async function ProfileContent({
         />
       ) : null}
       {stats ? (
-        <StatsList stats={stats} label={t("stats")} />
+        <StatsList
+          stats={stats}
+          label={t("stats")}
+          href={isOwn ? "/estatisticas" : undefined}
+        />
       ) : (
         <p className="text-muted-foreground">
           {isBlocked
@@ -319,9 +324,12 @@ async function ProfileContent({
 async function StatsList({
   stats,
   label,
+  href,
 }: {
   stats: ProfileStats;
   label: string;
+  // Só no perfil próprio: cada cartão leva às Estatísticas (#564).
+  href?: string;
 }) {
   const t = await getTranslations("Profile");
   const format = new Intl.NumberFormat("pt-BR");
@@ -366,7 +374,55 @@ async function StatsList({
     },
   ];
   // No celular os números rolam para o lado (com a dica de rolagem das
-  // temporadas); a partir de md ocupam a linha toda em 5 colunas.
+  // temporadas); a partir de md ocupam a linha toda em 5 colunas (6 no perfil
+  // próprio, com o cartão "Ver tudo").
+  const cardClass = "flex min-w-32 shrink-0 flex-col-reverse md:min-w-0";
+  if (href) {
+    const tStats = await getTranslations("Stats");
+    return (
+      <section aria-label={label}>
+        <ScrollHintRow bleed>
+          <ul className="flex w-max gap-3 md:grid md:w-auto md:grid-cols-6">
+            {items.map(({ key, name, value }) => (
+              <li key={key} className="flex">
+                <Card
+                  interactive
+                  render={<Link href={href} />}
+                  className={cn(cardClass, "w-full")}
+                >
+                  <span className="text-sm whitespace-nowrap text-muted-foreground">
+                    {name}
+                  </span>
+                  <span className="text-2xl font-semibold whitespace-nowrap tabular-nums">
+                    {value.number}
+                    {value.unit && (
+                      <span className="ml-1 text-sm font-normal text-muted-foreground">
+                        {value.unit}
+                      </span>
+                    )}
+                  </span>
+                </Card>
+              </li>
+            ))}
+            <li className="flex">
+              <Card
+                interactive
+                render={<Link href={href} />}
+                className={cn(cardClass, "w-full")}
+              >
+                <span className="text-sm whitespace-nowrap text-muted-foreground">
+                  {tStats("seeAll")}
+                </span>
+                <span className="flex items-center text-2xl leading-8 font-semibold">
+                  <Icon name="chevronForward" className="size-6" />
+                </span>
+              </Card>
+            </li>
+          </ul>
+        </ScrollHintRow>
+      </section>
+    );
+  }
   return (
     <section aria-label={label}>
       <ScrollHintRow bleed>

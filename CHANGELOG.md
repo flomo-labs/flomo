@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Nova tela de Estatísticas, aberta pelo seu perfil: tempo assistido, episódios, filmes, notas e biblioteca por semana, mês, ano ou no total, com a variação em relação ao período anterior. Setas permitem voltar e avançar entre semanas, meses e anos. O botão de filtro permite incluir ou não o que você importou de outros apps (#564).
+
 ### Alterado
 
 - No perfil, as horas assistidas passam a somar toda visualização, inclusive quando você revê um episódio ou filme. Séries, filmes e episódios vistos continuam contando cada item uma vez (#861).

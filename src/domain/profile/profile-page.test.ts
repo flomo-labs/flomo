@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getProfilePage, updateProfile, watchedTime } from "./profile-page";
+import {
+  getProfilePage,
+  updateProfile,
+  watchedTime,
+  watchedTimeFull,
+} from "./profile-page";
 import type { ProfileRepository, ProfileStats, ProfileView } from "./ports";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
@@ -225,5 +230,25 @@ describe("watchedTime", () => {
       primary: p("days", 23),
       secondary: p("hours", 5),
     });
+  });
+});
+
+describe("watchedTimeFull", () => {
+  it("lista todas as unidades não zeradas, da maior para a menor", () => {
+    const m = 30 * 1440 * 6 + 23 * 1440 + 4 * 60 + 12;
+    expect(watchedTimeFull(m)).toEqual([
+      { unit: "months", value: 6 },
+      { unit: "days", value: 23 },
+      { unit: "hours", value: 4 },
+      { unit: "minutes", value: 12 },
+    ]);
+  });
+
+  it("pula unidades zeradas e aceita zero", () => {
+    expect(watchedTimeFull(1440 + 5)).toEqual([
+      { unit: "days", value: 1 },
+      { unit: "minutes", value: 5 },
+    ]);
+    expect(watchedTimeFull(0)).toEqual([{ unit: "minutes", value: 0 }]);
   });
 });
