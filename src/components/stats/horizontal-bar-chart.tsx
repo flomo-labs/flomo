@@ -35,18 +35,25 @@ export function HorizontalBarChart({
             <span className="text-muted-foreground tabular-nums">
               {b.axisLabel ?? b.label}
             </span>
-            <span className="flex h-4 overflow-hidden rounded-r-sm">
-              {series.map((s) => {
-                const v = b.values[s.key] ?? 0;
-                if (v <= 0 || max === 0) return null;
-                return (
-                  <span
-                    key={s.key}
-                    className={TONE_FILL[s.tone]}
-                    style={{ width: `${(v / max) * 100}%` }}
-                  />
-                );
-              })}
+            <span className="flex h-4">
+              {/* A barra tem a largura do total do período, então a ponta
+                  arredondada fica em todas e não só na maior. */}
+              <span
+                className="flex h-full overflow-hidden rounded-r-sm"
+                style={{ width: `${max === 0 ? 0 : (total(b) / max) * 100}%` }}
+              >
+                {series.map((s) => {
+                  const v = b.values[s.key] ?? 0;
+                  if (v <= 0) return null;
+                  return (
+                    <span
+                      key={s.key}
+                      className={TONE_FILL[s.tone]}
+                      style={{ width: `${(v / total(b)) * 100}%` }}
+                    />
+                  );
+                })}
+              </span>
             </span>
             <span className="min-w-12 text-right font-medium tabular-nums">
               {formatValue(total(b))}
