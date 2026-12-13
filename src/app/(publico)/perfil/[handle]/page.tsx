@@ -413,7 +413,7 @@ async function StatsList({
                 <span className="text-sm whitespace-nowrap text-muted-foreground">
                   {tStats("seeAll")}
                 </span>
-                <span className="flex h-8 items-center text-2xl font-semibold">
+                <span className="flex items-center text-2xl leading-8 font-semibold">
                   <Icon name="chevronForward" className="size-6" />
                 </span>
               </Card>
