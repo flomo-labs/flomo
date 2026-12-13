@@ -6,11 +6,15 @@ import {
   createInviteCode,
   deactivateInviteCode,
 } from "@/app/_early-access/actions";
-import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { fill, type AdminLabels } from "./labels";
+import {
+  fill,
+  formatShortDate as formatDate,
+  type AdminLabels,
+} from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type InviteCodeItem = {
@@ -23,12 +27,6 @@ export type InviteCodeItem = {
   expired: boolean;
   createdAt: Date;
 };
-
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeZone: "America/Sao_Paulo",
-  }).format(date);
 
 // "AAAA BBBB CCCC": o código aparece em grupos de 4.
 const groupCode = (code: string) => code.match(/.{1,4}/g)?.join(" ") ?? code;
@@ -46,6 +44,45 @@ export function InviteCodeManager({
   const [expires, setExpires] = useState("");
   const [newCode, setNewCode] = useState<string | null>(null);
   const { pending, run } = useEarlyAccessAction(labels.failed);
+
+  const statusOf = (code: InviteCodeItem) =>
+    !code.active
+      ? labels.inactive
+      : code.expired
+        ? labels.expired
+        : labels.active;
+  const codeTitle = (code: InviteCodeItem) =>
+    fill(labels.codeTitle, { date: formatDate(code.createdAt) });
+
+  const columns: DataTableColumn<InviteCodeItem>[] = [
+    {
+      id: "status",
+      header: labels.statusColumn,
+      primary: true,
+      sortValue: (code) => statusOf(code),
+      cell: (code) => <span className="font-medium">{statusOf(code)}</span>,
+    },
+    {
+      id: "uses",
+      header: labels.usesColumn,
+      sortValue: (code) => code.usedCount,
+      cell: (code) =>
+        fill(labels.uses, { used: code.usedCount, max: code.maxUses }),
+    },
+    {
+      id: "expires",
+      header: labels.expiresColumn,
+      sortValue: (code) => code.expiresAt?.getTime(),
+      cell: (code) =>
+        code.expiresAt ? formatDate(code.expiresAt) : labels.noExpiry,
+    },
+    {
+      id: "created",
+      header: labels.createdColumn,
+      sortValue: (code) => code.createdAt.getTime(),
+      cell: (code) => formatDate(code.createdAt),
+    },
+  ];
 
   function create() {
     const uses = Number(maxUses);
@@ -141,57 +178,39 @@ export function InviteCodeManager({
         </div>
       ) : null}
 
-      {codes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{labels.codesEmpty}</p>
-      ) : (
-        <SettingsRows>
-          {codes.map((code) => {
-            const status = !code.active
-              ? labels.inactive
-              : code.expired
-                ? labels.expired
-                : labels.active;
-            return (
-              <SettingsRow key={code.id}>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-medium">
-                    {status} ·{" "}
-                    {fill(labels.uses, {
-                      used: code.usedCount,
-                      max: code.maxUses,
-                    })}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {code.expiresAt
-                      ? fill(labels.expiresAt, {
-                          date: formatDate(code.expiresAt),
-                        })
-                      : labels.noExpiry}
-                  </span>
-                </span>
-                {code.active ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={pending}
-                    aria-label={fill(labels.deactivateAria, {
-                      date: formatDate(code.createdAt),
-                    })}
-                    onClick={() =>
-                      run(
-                        () => deactivateInviteCode({ codeId: code.id }),
-                        () => toast.success(labels.deactivated),
-                      )
-                    }
-                  >
-                    {labels.deactivate}
-                  </Button>
-                ) : null}
-              </SettingsRow>
-            );
-          })}
-        </SettingsRows>
-      )}
+      <DataTable
+        columns={columns}
+        rows={codes}
+        getRowKey={(code) => code.id}
+        caption={labels.codesTitle}
+        actionsHeader={labels.deactivate}
+        mobileActionsInTitle
+        collapsibleDetails={{
+          show: (code) => fill(labels.showDetails, { name: codeTitle(code) }),
+          hide: (code) => fill(labels.hideDetails, { name: codeTitle(code) }),
+        }}
+        empty={labels.codesEmpty}
+        actions={(code) =>
+          code.active ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              aria-label={fill(labels.deactivateAria, {
+                date: formatDate(code.createdAt),
+              })}
+              onClick={() =>
+                run(
+                  () => deactivateInviteCode({ codeId: code.id }),
+                  () => toast.success(labels.deactivated),
+                )
+              }
+            >
+              {labels.deactivate}
+            </Button>
+          ) : null
+        }
+      />
     </div>
   );
 }

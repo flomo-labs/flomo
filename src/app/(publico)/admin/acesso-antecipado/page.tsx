@@ -41,7 +41,11 @@ async function EarlyAccessAdmin() {
         title={labels.featuresTitle}
         description={labels.featuresDescription}
       >
-        <FeatureStateList features={data.features} labels={labels} />
+        <FeatureStateList
+          features={data.features}
+          memberCount={data.members.length}
+          labels={labels}
+        />
       </SettingsSection>
       <SettingsSection
         title={labels.requestsTitle}

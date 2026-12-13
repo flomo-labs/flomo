@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Na administração do acesso antecipado, funcionalidades, pedidos de acesso, pessoas no programa e códigos de convite viraram tabelas, com colunas ordenáveis. As funcionalidades mostram a chave, o estado (editável na própria linha) e quantas pessoas veem. No celular, cada item é um cartão, com a ação ao lado do nome e um chevron para mostrar ou ocultar os detalhes (#851).
 - Na administração, a lista de moderadores virou uma tabela: uma pessoa por linha, uma coluna com interruptor para cada permissão e o botão Remover. No celular, cada pessoa aparece em um cartão, com o Remover ao lado do nome e um chevron para mostrar ou ocultar as permissões. O menu da administração no celular virou uma lista de seções, como em Configurações, sem rolagem lateral (#850).
 - Passamos a medir visitas ao site de forma agregada, com o Vercel Web Analytics, sem cookies e sem identificar você. A página de privacidade foi atualizada (#847).
 
