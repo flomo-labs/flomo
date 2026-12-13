@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import {
-  watchedTime,
+  watchedTimeFull,
   type WatchedTimePart,
 } from "@/domain/profile/profile-page";
 import type { LibraryStatus } from "@/domain/library/values";
@@ -56,19 +56,17 @@ export async function StatsSummary({ view }: { view: StatsSummaryView }) {
     };
   };
 
-  // Mesma notação do cartão do perfil: maior unidade que cabe mais a de baixo
-  // ("6 meses 23 dias"), subindo para mês e ano quando há dias e meses
-  // suficientes.
+  // Mesma notação do cartão do perfil (maior unidade, subindo para mês e ano
+  // quando cabe), mas completa: com espaço, mostra todas as unidades até os
+  // minutos ("6 meses 23 dias 4 h 12 min").
   const tp = await getTranslations("Profile");
-  const watched = watchedTime(view.time.minutes);
+  const [head, ...tail] = watchedTimeFull(view.time.minutes);
   const part = (p: WatchedTimePart) => tp("timeUnit", p);
   const time = {
-    value: nf.format(watched.primary.value),
+    value: nf.format(head.value),
     unit: [
-      part(watched.primary),
-      ...(watched.secondary
-        ? [nf.format(watched.secondary.value), part(watched.secondary)]
-        : []),
+      part(head),
+      ...tail.flatMap((p) => [nf.format(p.value), part(p)]),
     ].join(" "),
   };
   const countSeries = (card: StatsCountCard): BarSeries[] => [

@@ -95,3 +95,17 @@ export function watchedTime(minutes: number): {
     ? { primary, secondary: { unit: next[0], value: rest } }
     : { primary };
 }
+
+// Tempo assistido completo, da maior unidade à menor, sem as unidades zeradas
+// ("6 meses 23 dias 4 h 12 min"). Mesmas unidades de `watchedTime`; usado onde
+// há espaço (Estatísticas, #564).
+export function watchedTimeFull(minutes: number): WatchedTimePart[] {
+  let rest = Math.floor(Math.max(0, minutes));
+  const parts: WatchedTimePart[] = [];
+  for (const [unit, size] of UNIT_MINUTES) {
+    const value = Math.floor(rest / size);
+    rest -= value * size;
+    if (value > 0) parts.push({ unit, value });
+  }
+  return parts.length > 0 ? parts : [{ unit: "minutes", value: 0 }];
+}
