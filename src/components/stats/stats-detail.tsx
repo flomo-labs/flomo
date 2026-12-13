@@ -112,7 +112,8 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
                           .charAt(0)
                           .toLocaleUpperCase("pt-BR")
                       : // Anos: no máximo 6 rótulos, contando do mais recente.
-                        (all.length - 1 - i) % Math.ceil(all.length / 6) === 0
+                        bucket !== "year" ||
+                          (all.length - 1 - i) % Math.ceil(all.length / 6) === 0
                         ? bucketShortLabel(b.start, bucket)
                         : undefined,
                 values: { app: b.app, imported: b.imported },
