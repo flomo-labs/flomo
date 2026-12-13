@@ -1,9 +1,10 @@
 "use client";
 
 import { cn } from "cn";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Card } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
 
 // Tabela de dados do Flomo (#849), para as listas da administração. Em `md`
 // para cima é um `table` semântico dentro de um cartão; abaixo disso cada
@@ -96,6 +97,7 @@ export function DataTable<T>({
   actions,
   actionsHeader = "Ações",
   mobileActionsInTitle = false,
+  collapsibleDetails,
   onRowClick,
   rowLabel,
   empty = "Nada por aqui ainda.",
@@ -112,6 +114,12 @@ export function DataTable<T>({
   // No celular, as ações ficam na linha do título do cartão (ao lado do nome),
   // em vez de no rodapé. Para ação única e curta (ex.: Remover).
   mobileActionsInTitle?: boolean;
+  // No celular, as colunas de detalhe ficam atrás de um chevron no cartão
+  // (recolhidas de início). Passe o texto do botão ("Mostrar/Ocultar" + nome).
+  collapsibleDetails?: {
+    show: (row: T) => string;
+    hide: (row: T) => string;
+  };
   // Linha clicável (abre diálogo/painel de detalhe). O acesso por teclado é
   // um botão no título da linha; as ações não disparam o clique da linha.
   onRowClick?: (row: T) => void;
@@ -229,39 +237,87 @@ export function DataTable<T>({
       <ul aria-label={caption} className="flex flex-col gap-3 md:hidden">
         {sorted.map((row) => (
           <li key={getRowKey(row)}>
-            <Card padding="lg" className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0 text-base font-medium">
-                  {rowButton(row, primary.cell(row))}
-                </div>
-                {actions && mobileActionsInTitle ? (
-                  <div className="flex shrink-0 items-center gap-2 [&>*]:min-h-touch">
-                    {actions(row)}
-                  </div>
-                ) : null}
-              </div>
-              {details.length > 0 ? (
-                <dl className="flex flex-col gap-2 text-sm">
-                  {details.map((column) => (
-                    <div
-                      key={column.id}
-                      className="flex items-baseline justify-between gap-3"
-                    >
-                      <dt className="text-muted-foreground">{column.header}</dt>
-                      <dd className="min-w-0 text-right">{column.cell(row)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-              {actions && !mobileActionsInTitle ? (
-                <div className="flex flex-wrap items-center justify-end gap-2 [&>*]:min-h-touch">
-                  {actions(row)}
-                </div>
-              ) : null}
-            </Card>
+            <MobileCard
+              row={row}
+              primary={primary}
+              details={details}
+              actions={actions}
+              actionsInTitle={mobileActionsInTitle}
+              collapsible={collapsibleDetails}
+              rowButton={rowButton}
+            />
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+function MobileCard<T>({
+  row,
+  primary,
+  details,
+  actions,
+  actionsInTitle,
+  collapsible,
+  rowButton,
+}: {
+  row: T;
+  primary: DataTableColumn<T>;
+  details: DataTableColumn<T>[];
+  actions?: (row: T) => React.ReactNode;
+  actionsInTitle: boolean;
+  collapsible?: { show: (row: T) => string; hide: (row: T) => string };
+  rowButton: (row: T, content: React.ReactNode) => React.ReactNode;
+}) {
+  const [open, setOpen] = useState(!collapsible);
+  const detailsId = useId();
+  return (
+    <Card padding="lg" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 text-base font-medium">
+          {rowButton(row, primary.cell(row))}
+        </div>
+        <div className="flex shrink-0 items-center gap-2 [&>*]:min-h-touch">
+          {actions && actionsInTitle ? actions(row) : null}
+          {collapsible ? (
+            <IconButton
+              size="sm"
+              aria-expanded={open}
+              aria-controls={detailsId}
+              aria-label={open ? collapsible.hide(row) : collapsible.show(row)}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <Icon
+                name="chevronDown"
+                aria-hidden
+                className={cn(
+                  "transition-transform duration-fast",
+                  open && "rotate-180",
+                )}
+              />
+            </IconButton>
+          ) : null}
+        </div>
+      </div>
+      {details.length > 0 && open ? (
+        <dl id={detailsId} className="flex flex-col gap-2 text-sm">
+          {details.map((column) => (
+            <div
+              key={column.id}
+              className="flex items-baseline justify-between gap-3"
+            >
+              <dt className="text-muted-foreground">{column.header}</dt>
+              <dd className="min-w-0 text-right">{column.cell(row)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {actions && !actionsInTitle ? (
+        <div className="flex flex-wrap items-center justify-end gap-2 [&>*]:min-h-touch">
+          {actions(row)}
+        </div>
+      ) : null}
+    </Card>
   );
 }

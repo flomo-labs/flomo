@@ -714,6 +714,8 @@
       "empty": "Nenhum moderador ainda.",
       "noHandle": "Conta sem perfil",
       "personColumn": "Pessoa",
+      "showPermissions": "Mostrar as permissões de {name}",
+      "hidePermissions": "Ocultar as permissões de {name}",
       "tableCaption": "Moderadores e o que cada um pode fazer",
       "remove": "Remover",
       "removeAria": "Remover o cargo de moderador de {name}",

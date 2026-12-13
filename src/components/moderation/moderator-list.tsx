@@ -53,37 +53,35 @@ export function ModeratorList({
         />
       ),
     },
-    ...MODERATOR_PERMISSIONS.map(
-      (permission): DataTableColumn<Moderator> => {
-        const label = permissionLabels[permission] ?? permission;
-        return {
-          id: permission,
-          header: label,
-          cell: (m) => (
-            <Switch
-              checked={m.permissions.includes(permission)}
-              disabled={pending}
-              aria-label={fill(labels.permissionAria, {
-                name: displayName(m, labels),
-                permission: label,
-              })}
-              onCheckedChange={(next) =>
-                run(
-                  () =>
-                    (next
-                      ? grantModeratorPermission
-                      : revokeModeratorPermission)({
+    ...MODERATOR_PERMISSIONS.map((permission): DataTableColumn<Moderator> => {
+      const label = permissionLabels[permission] ?? permission;
+      return {
+        id: permission,
+        header: label,
+        cell: (m) => (
+          <Switch
+            checked={m.permissions.includes(permission)}
+            disabled={pending}
+            aria-label={fill(labels.permissionAria, {
+              name: displayName(m, labels),
+              permission: label,
+            })}
+            onCheckedChange={(next) =>
+              run(
+                () =>
+                  (next ? grantModeratorPermission : revokeModeratorPermission)(
+                    {
                       userId: m.userId,
                       permission,
-                    }),
-                  () => toast.success(labels.permissionSaved),
-                )
-              }
-            />
-          ),
-        };
-      },
-    ),
+                    },
+                  ),
+                () => toast.success(labels.permissionSaved),
+              )
+            }
+          />
+        ),
+      };
+    }),
   ];
 
   return (
@@ -94,6 +92,12 @@ export function ModeratorList({
       caption={labels.tableCaption}
       actionsHeader={labels.remove}
       mobileActionsInTitle
+      collapsibleDetails={{
+        show: (m) =>
+          fill(labels.showPermissions, { name: displayName(m, labels) }),
+        hide: (m) =>
+          fill(labels.hidePermissions, { name: displayName(m, labels) }),
+      }}
       empty={labels.empty}
       actions={(m) => {
         const name = displayName(m, labels);
