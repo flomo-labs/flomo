@@ -65,6 +65,13 @@ export function createStatsRepository(tx: Tx): StatsRepository {
       }));
     },
 
+    async firstDay() {
+      const [row] = await tx.execute<{ day: string | null }>(
+        sql`select app.stats_first_day()::text as day`,
+      );
+      return row?.day ?? null;
+    },
+
     async library() {
       const rows = await tx.execute<{
         status: "watchlist" | "watching" | "paused" | "watched" | "dropped";

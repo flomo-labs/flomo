@@ -115,6 +115,7 @@ describe("getStatsOverview", () => {
     series: async () => [],
     ratings: async () => [],
     library: async () => [{ status: "watched", total: 4 }],
+    firstDay: async () => "2026-12-01",
   };
 
   it("separa períodos, zera o que falta e completa a biblioteca", async () => {
@@ -140,5 +141,16 @@ describe("getStatsOverview", () => {
   it("em Tudo não há período anterior", async () => {
     const o = await getStatsOverview(repo, { range: "all" });
     expect(o.previous).toBeNull();
+    // Da primeira data real (1/12) até hoje, não do início do ano.
+    expect(o.elapsedDays).toBeGreaterThan(0);
+  });
+
+  it("deslocamento inválido volta ao período atual", () => {
+    expect(buildWindow("week", TODAY, Number.NaN)).toEqual(
+      buildWindow("week", TODAY, 0),
+    );
+    expect(buildWindow("week", TODAY, -0.5)).toEqual(
+      buildWindow("week", TODAY),
+    );
   });
 });

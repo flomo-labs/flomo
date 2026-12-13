@@ -204,6 +204,17 @@ describe("app.stats_*", () => {
       expect(get("undated", "app")).toMatchObject({ movies: 1, minutes: 200 });
     }));
 
+  it("primeiro dia com data, em qualquer precisão", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      await seed(tx, user, await createCatalog(tx));
+      const first = await asUser(tx, user, (utx) =>
+        createStatsRepository(utx).firstDay(),
+      );
+      // O filme com mês foi gravado em 1/11 às 12:00 UTC.
+      expect(first).toBe("2026-11-01");
+    }));
+
   it("notas por meia estrela e biblioteca sem ocultos", () =>
     inRollback(async (tx) => {
       const user = await createUser(tx);

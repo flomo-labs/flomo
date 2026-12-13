@@ -46,16 +46,18 @@ export async function getStatsOverview(
   const window = buildWindow(input.range, today, input.offset ?? 0);
   const query = { bucket: window.bucket, from: window.from, to: window.to };
 
-  const [summary, seriesRows, ratings, libraryRows] = await Promise.all([
-    repo.summary({
-      ...query,
-      prevFrom: window.prevFrom,
-      prevTo: window.prevTo,
-    }),
-    repo.series(query),
-    repo.ratings(query),
-    repo.library(),
-  ]);
+  const [summary, seriesRows, ratings, libraryRows, firstDay] =
+    await Promise.all([
+      repo.summary({
+        ...query,
+        prevFrom: window.prevFrom,
+        prevTo: window.prevTo,
+      }),
+      repo.series(query),
+      repo.ratings(query),
+      repo.library(),
+      window.range === "all" ? repo.firstDay() : Promise.resolve(null),
+    ]);
 
   const current = emptyBySource();
   const undated = emptyBySource();
@@ -71,10 +73,6 @@ export async function getStatsOverview(
     if (target) target[source] = totals;
   }
 
-  const first = seriesRows.reduce<string | null>(
-    (min, r) => (min === null || r.bucketStart < min ? r.bucketStart : min),
-    null,
-  );
   const library = Object.fromEntries(
     LIBRARY_STATUSES.map((s) => [s, 0]),
   ) as Record<LibraryStatus, number>;
@@ -85,7 +83,7 @@ export async function getStatsOverview(
     current,
     previous,
     undated,
-    elapsedDays: elapsedDays(window, today, first),
+    elapsedDays: elapsedDays(window, today, firstDay),
     series: fillBuckets(window, today, seriesRows),
     ratings,
     library,

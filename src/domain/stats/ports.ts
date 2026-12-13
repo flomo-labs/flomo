@@ -1,7 +1,6 @@
 import type { LibraryStatus } from "../library/values";
 import type { StatsSeriesRow } from "./fill-buckets";
-import type { StatsTotals, StatsSource } from "./values";
-import type { StatsBucket } from "./values";
+import type { StatsBucket, StatsSource, StatsTotals } from "./values";
 
 export type StatsSummaryRow = {
   period: "current" | "previous" | "undated";
@@ -29,5 +28,7 @@ export interface StatsRepository {
   ): Promise<StatsSummaryRow[]>;
   series(query: StatsQuery): Promise<StatsSeriesRow[]>;
   ratings(query: StatsQuery): Promise<StatsRatingRow[]>;
+  // Primeiro dia com data (AAAA-MM-DD), nulo sem registro com data.
+  firstDay(): Promise<string | null>;
   library(): Promise<{ status: LibraryStatus; total: number }[]>;
 }

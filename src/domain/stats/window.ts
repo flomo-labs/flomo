@@ -51,7 +51,10 @@ export function buildWindow(
   today: string,
   offset = 0,
 ): StatsWindow {
-  const steps = Math.min(offset, 0);
+  // Entrada inválida (NaN, fração) volta ao período atual.
+  const steps = Number.isInteger(offset)
+    ? Math.max(Math.min(offset, 0), -1200)
+    : 0;
   switch (range) {
     case "week": {
       const sunday = addDays(today, -parse(today).getUTCDay() + steps * 7);

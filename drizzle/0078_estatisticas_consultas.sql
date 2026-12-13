@@ -59,6 +59,7 @@ begin
       end as fits
   ) f
   where we.user_id = app.current_user_id()
+    and (we.source in ('live', 'backfill') or we.source like 'import\_%')
     and (we.episode_id is not null or t.media_type = 'movie');
 end
 $$;
@@ -210,3 +211,24 @@ $$;
 revoke execute on function app.stats_library() from public, anon;
 --> statement-breakpoint
 grant execute on function app.stats_library() to authenticated;
+--> statement-breakpoint
+
+-- Primeiro dia com data (qualquer precisao) no fuso do usuario: base da media
+-- por dia em "Tudo". Nulo sem registro com data.
+create or replace function app.stats_first_day()
+returns date
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select min((we.watched_at at time zone 'America/Sao_Paulo')::date)
+  from public.watch_events we
+  join public.user_titles ut
+    on ut.user_id = we.user_id and ut.title_id = we.title_id and not ut.hidden
+  where we.user_id = app.current_user_id() and we.watched_at is not null
+$$;
+--> statement-breakpoint
+revoke execute on function app.stats_first_day() from public, anon;
+--> statement-breakpoint
+grant execute on function app.stats_first_day() to authenticated;
