@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Corrigido
+
+- Episódios sem tradução em português passam a mostrar o nome em inglês, em vez de "Episódio 1", "Episódio 2" etc., como no TMDB (ex.: temporada 7 de Dragula).
+
 ## [0.16.0] - 2026-12-13
 
 ### Adicionado

@@ -778,16 +778,57 @@ function seasonNumbersOf(details: unknown): number[] {
   return parse(tvSchema, details, "tv").seasons.map((s) => s.season_number);
 }
 
-export function createTmdbProvider(client: TmdbClient): CatalogProvider {
-  async function fetchTv(ref: CatalogRef, locale: string) {
-    const details = await client.get(`tv/${ref.externalId}`, {
-      language: locale,
-    });
-    if (details === null) return null;
+// Idioma de reserva para o nome de episódio sem tradução.
+const EPISODE_NAME_FALLBACK_LOCALE = "en-US";
 
-    // Episódios vêm por temporada: até 20 temporadas por chamada, em
-    // paralelo, sob o limite de concorrência do cliente.
-    const numbers = seasonNumbersOf(details);
+// Sem tradução, o TMDB devolve um nome genérico ("Episódio 3", "Episode 3")
+// no lugar do nome real; o site do TMDB mostra então o nome do idioma de
+// reserva, e o Flomo faz o mesmo.
+const PLACEHOLDER_EPISODE_NAME = /^(epis[óo]dio|episode)\s+\d+$/i;
+
+function isPlaceholderEpisodeName(name: string | null): boolean {
+  return name !== null && PLACEHOLDER_EPISODE_NAME.test(name.trim());
+}
+
+// Troca o nome genérico dos episódios pelo do idioma de reserva, quando
+// este tem um nome de verdade. Só temporadas com nome genérico são buscadas
+// de novo.
+export function applyEpisodeNameFallback(
+  title: ProviderTitle,
+  fallbackSeasons: ProviderSeason[],
+): ProviderTitle {
+  const bySeason = new Map(fallbackSeasons.map((s) => [s.seasonNumber, s]));
+  return {
+    ...title,
+    seasons: title.seasons.map((season) => {
+      const fallback = bySeason.get(season.seasonNumber);
+      if (!fallback) return season;
+      const names = new Map(
+        fallback.episodes.map((e) => [e.episodeNumber, e.name]),
+      );
+      return {
+        ...season,
+        episodes: season.episodes.map((episode) => {
+          const name = names.get(episode.episodeNumber);
+          return isPlaceholderEpisodeName(episode.name) &&
+            name &&
+            !isPlaceholderEpisodeName(name)
+            ? { ...episode, name }
+            : episode;
+        }),
+      };
+    }),
+  };
+}
+
+export function createTmdbProvider(client: TmdbClient): CatalogProvider {
+  // Temporadas (com episódios) em lotes de até 20 por chamada, em paralelo,
+  // sob o limite de concorrência do cliente.
+  async function fetchSeasons(
+    ref: CatalogRef,
+    numbers: number[],
+    locale: string,
+  ): Promise<Record<string, unknown>> {
     const batches: number[][] = [];
     for (let i = 0; i < numbers.length; i += SEASONS_PER_REQUEST) {
       batches.push(numbers.slice(i, i + SEASONS_PER_REQUEST));
@@ -806,7 +847,32 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         Object.assign(appended, response);
       }
     }
-    return mapTv(details, appended, locale);
+    return appended;
+  }
+
+  async function fetchTv(ref: CatalogRef, locale: string) {
+    const details = await client.get(`tv/${ref.externalId}`, {
+      language: locale,
+    });
+    if (details === null) return null;
+
+    const appended = await fetchSeasons(ref, seasonNumbersOf(details), locale);
+    const title = mapTv(details, appended, locale);
+    if (locale === EPISODE_NAME_FALLBACK_LOCALE) return title;
+
+    const untranslated = title.seasons
+      .filter((s) => s.episodes.some((e) => isPlaceholderEpisodeName(e.name)))
+      .map((s) => s.seasonNumber);
+    if (untranslated.length === 0) return title;
+    const fallback = await fetchSeasons(
+      ref,
+      untranslated,
+      EPISODE_NAME_FALLBACK_LOCALE,
+    );
+    const fallbackSeasons = untranslated
+      .map((n) => mapSeason(fallback[`season/${n}`]))
+      .filter((season) => season !== null);
+    return applyEpisodeNameFallback(title, fallbackSeasons);
   }
 
   return {
