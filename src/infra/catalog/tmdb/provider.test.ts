@@ -89,7 +89,7 @@ function season(n: number) {
     episodes: [
       {
         episode_number: 1,
-        name: "Episódio 1",
+        name: "Piloto",
         overview: "",
         air_date: "2011-04-17",
         runtime: 62,
@@ -592,7 +592,7 @@ describe("createTmdbProvider", () => {
       episodes: [
         {
           episodeNumber: 1,
-          name: "Episódio 1",
+          name: "Piloto",
           overview: null,
           airDate: "2011-04-17",
           runtime: 62,
@@ -624,6 +624,62 @@ describe("createTmdbProvider", () => {
     expect(title?.seasons[0].episodes).toEqual([
       expect.objectContaining({ episodeNumber: 1, name: "Repetido" }),
     ]);
+  });
+
+  it("série: nome genérico do idioma vira o nome do idioma de reserva", async () => {
+    const get = vi.fn<TmdbClient["get"]>(async (_path, params = {}) => {
+      if (!params.append_to_response) return tvDetails([1, 2]);
+      const en = params.language === "en-US";
+      const build = (n: number, names: string[]) => ({
+        ...season(n),
+        episodes: names.map((name, i) => ({
+          ...season(n).episodes[0],
+          episode_number: i + 1,
+          name,
+        })),
+      });
+      return {
+        ...tvDetails([1, 2]),
+        "season/1": build(
+          1,
+          en ? ["Real", "Outro"] : ["Episódio 1", "Já certo"],
+        ),
+        "season/2": build(2, ["Traduzido"]),
+      };
+    });
+    const title = await createTmdbProvider({ get }).fetchTitle(
+      { mediaType: "tv", externalId: "1" },
+      "pt-BR",
+    );
+    expect(title?.seasons[0].episodes.map((e) => e.name)).toEqual([
+      "Real",
+      "Já certo",
+    ]);
+    expect(title?.seasons[1].episodes[0].name).toBe("Traduzido");
+    // Só a temporada com nome genérico é buscada de novo.
+    const fallbackCall = get.mock.calls.find(
+      ([, p]) => p?.language === "en-US",
+    );
+    expect(fallbackCall?.[1]?.append_to_response).toBe("season/1");
+  });
+
+  it("série: sem nome real no idioma de reserva, mantém o genérico", async () => {
+    const get = vi.fn<TmdbClient["get"]>(async (_path, params = {}) =>
+      params.append_to_response
+        ? {
+            ...tvDetails([1]),
+            "season/1": {
+              ...season(1),
+              episodes: [{ ...season(1).episodes[0], name: "Episódio 1" }],
+            },
+          }
+        : tvDetails([1]),
+    );
+    const title = await createTmdbProvider({ get }).fetchTitle(
+      { mediaType: "tv", externalId: "1" },
+      "pt-BR",
+    );
+    expect(title?.seasons[0].episodes[0].name).toBe("Episódio 1");
   });
 
   it("série inexistente: null, sem buscar temporadas", async () => {
