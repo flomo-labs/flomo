@@ -14,3 +14,19 @@ export interface SignInMethodsRepository {
   list(): Promise<SignInMethod[]>;
   unlink(method: SignInMethod): Promise<void>;
 }
+
+// O que saiu da conta em "Apagar meu histórico", por grupo.
+export type ClearedHistory = {
+  titles: number;
+  watched: number;
+  ratings: number;
+  reactions: number;
+  characterVotes: number;
+  imports: number;
+};
+
+// Porta de "Apagar meu histórico" (#877), implementada em infra/ dentro do
+// `withUser`: tudo ou nada, e só da pessoa logada.
+export interface HistoryRepository {
+  clearAll(): Promise<ClearedHistory>;
+}
