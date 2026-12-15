@@ -114,7 +114,7 @@ export function ReauthPanel({
       ) : null}
       {/* Um rodapé só: os botões ficam fora dos formulários e os acionam
           pelo atributo `form`. */}
-      <DialogFooter>
+      <DialogFooter className="sm:flex-wrap">
         {hasPassword ? (
           <Button
             type="submit"

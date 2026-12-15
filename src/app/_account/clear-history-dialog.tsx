@@ -82,7 +82,8 @@ export function ClearHistoryDialog({
   const [pending, startTransition] = useTransition();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const needsReauth = state.error?.code === "REAUTH_REQUIRED";
-  // Só a tela com as listas precisa de largura; senha e resultado são curtos.
+  // A tela das listas é larga; a nova entrada precisa de md para os dois
+  // botões do rodapé; o resultado cabe na largura padrão.
   const wide = !state.cleared && !needsReauth;
 
   function onOpenChange(next: boolean) {
@@ -120,7 +121,9 @@ export function ClearHistoryDialog({
       </DialogTrigger>
       <DialogContent
         initialFocus={cancelRef}
-        className={wide ? "sm:max-w-2xl!" : undefined}
+        className={
+          wide ? "sm:max-w-2xl!" : needsReauth ? "sm:max-w-md!" : undefined
+        }
       >
         {state.cleared ? (
           <>

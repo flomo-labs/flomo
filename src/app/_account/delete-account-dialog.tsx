@@ -67,7 +67,7 @@ export function DeleteAccountDialog({
       <DialogTrigger render={<Button variant="destructive" />}>
         Excluir conta
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className={needsReauth ? "sm:max-w-md!" : undefined}>
         {needsReauth ? (
           <ReauthPanel
             methods={methods}
