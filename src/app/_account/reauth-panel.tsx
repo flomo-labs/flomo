@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import type { SignInMethod } from "@/domain/account/ports";
 import {
   reauthenticateWithGoogle,
@@ -87,6 +86,7 @@ export function ReauthPanel({
       </DialogHeader>
       {hasPassword ? (
         <form
+          id={`${fieldId}-form`}
           className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault();
@@ -105,32 +105,32 @@ export function ReauthPanel({
               />
             )}
           </FormField>
-          <DialogFooter>
-            <Button
-              type="submit"
-              variant="destructive"
-              disabled={password.length === 0 || pending}
-            >
-              {pending ? "Confirmando…" : "Confirmar e continuar"}
-            </Button>
-          </DialogFooter>
         </form>
-      ) : null}
-      {hasPassword && hasGoogle ? (
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <Separator className="flex-1" />
-          ou
-          <Separator className="flex-1" />
-        </div>
       ) : null}
       {hasGoogle ? (
-        <form action={reauthenticateWithGoogle}>
+        <form id={`${fieldId}-google`} action={reauthenticateWithGoogle}>
           <input type="hidden" name="next" value={returnPath} />
-          <DialogFooter>
-            <GoogleButton>Continuar com o Google</GoogleButton>
-          </DialogFooter>
         </form>
       ) : null}
+      {/* Um rodapé só: os botões ficam fora dos formulários e os acionam
+          pelo atributo `form`. */}
+      <DialogFooter>
+        {hasPassword ? (
+          <Button
+            type="submit"
+            form={`${fieldId}-form`}
+            variant="destructive"
+            disabled={password.length === 0 || pending}
+          >
+            {pending ? "Confirmando…" : "Confirmar e continuar"}
+          </Button>
+        ) : null}
+        {hasGoogle ? (
+          <GoogleButton form={`${fieldId}-google`}>
+            Continuar com o Google
+          </GoogleButton>
+        ) : null}
+      </DialogFooter>
     </>
   );
 }
