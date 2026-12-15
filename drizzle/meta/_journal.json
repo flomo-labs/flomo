@@ -568,6 +568,13 @@
       "when": 1797187411870,
       "tag": "0080_estatisticas_detalhe",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1797353588452,
+      "tag": "0081_apagar_historico",
+      "breakpoints": true
     }
   ]
 }
