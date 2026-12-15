@@ -36,7 +36,8 @@ const KEPT = [
   "Suas pesquisas recentes",
 ];
 
-const GENERIC_ERROR = "Não foi possível apagar agora. Tente de novo.";
+const GENERIC_ERROR =
+  "Não conseguimos confirmar se o histórico foi apagado. Feche, confira sua biblioteca e tente de novo se precisar.";
 
 function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
@@ -75,6 +76,8 @@ export function ClearHistoryDialog({
 }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const [state, setState] = useState<ClearHistoryState>({});
+  // Vale também na nova entrada, onde a transição é a do ReauthPanel.
+  const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -82,7 +85,7 @@ export function ClearHistoryDialog({
 
   function onOpenChange(next: boolean) {
     // Não fecha no meio da operação.
-    if (pending) return;
+    if (pending || busy) return;
     setOpen(next);
     if (!next) {
       setState({});
@@ -92,12 +95,15 @@ export function ClearHistoryDialog({
 
   // A ação não trata falha do banco: uma exceção vira mensagem na tela.
   async function run() {
+    setBusy(true);
     try {
       setFailure(null);
       setState(await clearOwnHistory());
     } catch {
       setState({});
       setFailure(GENERIC_ERROR);
+    } finally {
+      setBusy(false);
     }
   }
 
