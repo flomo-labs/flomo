@@ -37,7 +37,9 @@ afterAll(closeTestDb);
 
 // Tabelas ligadas ao usuário que a função apaga. Toda tabela nova ligada ao
 // usuário (FK para auth.users ou profiles) precisa entrar numa das duas
-// listas: o teste falha até a decisão ser tomada (apagar ou manter).
+// listas: o teste falha até a decisão ser tomada (apagar ou manter). A
+// guarda só enxerga tabelas com chave estrangeira para o usuário; uma tabela
+// só com coluna `user_id` sem chave fica fora e precisa ser lembrada à mão.
 const CLEARED = new Set([
   "user_titles",
   "user_episode_progress",
@@ -64,7 +66,7 @@ async function userTables(tx: Tx) {
   return rows.map((r) => r.table);
 }
 
-// Tabelas que a conta mantém ao apagar o histórico (decisão do Renato).
+// Tabelas que a conta mantém ao apagar o histórico (decisão da #877).
 const KEPT = new Set([
   "account_privacy",
   "app_version_seen",
