@@ -82,6 +82,8 @@ export function ClearHistoryDialog({
   const [pending, startTransition] = useTransition();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const needsReauth = state.error?.code === "REAUTH_REQUIRED";
+  // Só a tela com as listas precisa de largura; senha e resultado são curtos.
+  const wide = !state.cleared && !needsReauth;
 
   function onOpenChange(next: boolean) {
     // Não fecha no meio da operação.
@@ -116,7 +118,10 @@ export function ClearHistoryDialog({
       <DialogTrigger render={<Button variant="destructive" />}>
         Apagar meu histórico
       </DialogTrigger>
-      <DialogContent initialFocus={cancelRef} className="sm:max-w-2xl!">
+      <DialogContent
+        initialFocus={cancelRef}
+        className={wide ? "sm:max-w-2xl!" : undefined}
+      >
         {state.cleared ? (
           <>
             <DialogHeader>
