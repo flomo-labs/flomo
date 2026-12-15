@@ -1,0 +1,136 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { GoogleButton } from "@/components/google-button";
+import { Button } from "@/components/ui/button";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import type { SignInMethod } from "@/domain/account/ports";
+import {
+  reauthenticateWithGoogle,
+  reauthenticateWithPassword,
+  type PasswordReauthState,
+} from "../_auth/actions";
+
+const PASSWORD_ERRORS: Record<
+  NonNullable<PasswordReauthState["error"]>,
+  string
+> = {
+  INVALID_PASSWORD: "Senha incorreta. Tente de novo.",
+  RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",
+  UNKNOWN: "Não foi possível confirmar. Tente de novo.",
+};
+
+type Props = {
+  methods: SignInMethod[];
+  // O que exige a entrada recente, em uma frase que cabe em "… exige uma
+  // entrada recente": "a exclusão", "apagar o histórico".
+  subject: string;
+  // Id do campo de senha (único na página).
+  fieldId: string;
+  // Para onde o Google devolve a pessoa (a página volta já pedindo a
+  // confirmação de novo).
+  returnPath: string;
+  // Chamado com a senha confirmada: repete a ação que pediu a nova entrada.
+  onReauthenticated: () => Promise<void>;
+};
+
+// Nova entrada dentro de um diálogo destrutivo (REAUTH_REQUIRED): senha para
+// quem tem e-mail e Google para quem tem Google (#200). Usada na exclusão da
+// conta e em "Apagar meu histórico" (#878).
+export function ReauthPanel({
+  methods,
+  subject,
+  fieldId,
+  returnPath,
+  onReauthenticated,
+}: Props) {
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const hasPassword = methods.includes("email");
+  const hasGoogle = methods.includes("google") || !hasPassword;
+
+  // Senha confirmada: a sessão foi renovada, então repete a ação.
+  function confirmWithPassword() {
+    startTransition(async () => {
+      const reauth = await reauthenticateWithPassword(password);
+      if (reauth.error) {
+        setPasswordError(PASSWORD_ERRORS[reauth.error]);
+        return;
+      }
+      setPasswordError(null);
+      setPassword("");
+      await onReauthenticated();
+    });
+  }
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>
+          {hasPassword ? "Confirme sua senha" : "Entre de novo para confirmar"}
+        </DialogTitle>
+        <DialogDescription>
+          {hasPassword
+            ? `Por segurança, ${subject} exige uma entrada recente. Digite sua senha para continuar.`
+            : `Por segurança, ${subject} exige uma entrada recente. Entre com o Google e confirme de novo.`}
+        </DialogDescription>
+      </DialogHeader>
+      {hasPassword ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            confirmWithPassword();
+          }}
+        >
+          <FormField id={fieldId} label="Senha" error={passwordError}>
+            {(control) => (
+              <Input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                {...control}
+              />
+            )}
+          </FormField>
+          <DialogFooter>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={password.length === 0 || pending}
+            >
+              {pending ? "Confirmando…" : "Confirmar e continuar"}
+            </Button>
+          </DialogFooter>
+        </form>
+      ) : null}
+      {hasPassword && hasGoogle ? (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <Separator className="flex-1" />
+          ou
+          <Separator className="flex-1" />
+        </div>
+      ) : null}
+      {hasGoogle ? (
+        <form action={reauthenticateWithGoogle}>
+          <input type="hidden" name="next" value={returnPath} />
+          <DialogFooter>
+            <GoogleButton>Continuar com o Google</GoogleButton>
+          </DialogFooter>
+        </form>
+      ) : null}
+    </>
+  );
+}

@@ -5,6 +5,7 @@ import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { WhatsNewSection } from "@/app/_app-version/whats-new-section";
+import { ClearHistoryDialog } from "@/app/_account/clear-history-dialog";
 import { DeleteAccountDialog } from "@/app/_account/delete-account-dialog";
 import { SignInMethods } from "@/app/_account/sign-in-methods";
 import { getRequestAuth, requireUser } from "@/app/_auth/session";
@@ -39,6 +40,16 @@ export default function ContaPage({
         <BirthDateSection />
       </Suspense>
       <WhatsNewSection />
+      <SettingsSection
+        title="Apagar histórico"
+        description="Limpa biblioteca, assistido, notas, reações e importações. Sua conta, seguidores e perfil ficam. Não tem volta."
+        destructive
+        className="items-start"
+      >
+        <Suspense fallback={null}>
+          <ClearHistory searchParams={searchParams} />
+        </Suspense>
+      </SettingsSection>
       <SettingsSection
         title="Conta"
         description="Apaga seu perfil, biblioteca, notas, histórico e comentários. Não tem volta."
@@ -121,6 +132,27 @@ async function DeleteAccount({
       confirmWord={confirmWord}
       defaultOpen={excluir === "1"}
       returnPath="/configuracoes/conta?excluir=1"
+    />
+  );
+}
+
+// Mesma nova entrada da exclusão; `?apagar=1` volta já com o diálogo aberto.
+async function ClearHistory({
+  searchParams,
+}: {
+  searchParams: PageProps<"/configuracoes/conta">["searchParams"];
+}) {
+  await requireUser("/configuracoes/conta");
+  const auth = await getRequestAuth();
+  const [methods, { apagar }] = await Promise.all([
+    auth.signInMethods().list(),
+    searchParams,
+  ]);
+  return (
+    <ClearHistoryDialog
+      methods={methods}
+      defaultOpen={apagar === "1"}
+      returnPath="/configuracoes/conta?apagar=1"
     />
   );
 }
