@@ -155,7 +155,6 @@ export async function StatsSummary({
             ]}
             ariaLabel={t("timeSeries", { bucket: t(`bucket.${bucket}`) })}
             labelHeader={t("bucketColumn")}
-            formatValue={(v) => nf.format(v)}
           />
         </MetricCard>
         {countCard(
