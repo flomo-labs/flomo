@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,23 +14,8 @@ import {
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import type { SignInMethod } from "@/domain/account/ports";
-import { Separator } from "@/components/ui/separator";
-import {
-  reauthenticateWithGoogle,
-  reauthenticateWithPassword,
-  type PasswordReauthState,
-} from "../_auth/actions";
+import { ReauthPanel } from "./reauth-panel";
 import { deleteOwnAccount, type DeleteAccountFormState } from "./actions";
-
-const PASSWORD_ERRORS: Record<
-  NonNullable<PasswordReauthState["error"]>,
-  string
-> = {
-  INVALID_PASSWORD: "Senha incorreta. Tente de novo.",
-  RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
-  UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",
-  UNKNOWN: "Não foi possível confirmar. Tente de novo.",
-};
 
 type Props = {
   // Formas de entrar da conta: decide se a nova entrada pede senha, Google
@@ -58,11 +42,7 @@ export function DeleteAccountDialog({
   const [open, setOpen] = useState(defaultOpen);
   const [typed, setTyped] = useState("");
   const [state, setState] = useState<DeleteAccountFormState>({});
-  const [password, setPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const hasPassword = methods.includes("email");
-  const hasGoogle = methods.includes("google") || !hasPassword;
   const needsReauth = state.error?.code === "REAUTH_REQUIRED";
   const confirmed =
     typed.trim().toLowerCase().replace(/^@/, "") === confirmWord.toLowerCase();
@@ -71,8 +51,6 @@ export function DeleteAccountDialog({
     setOpen(next);
     if (!next) {
       setTyped("");
-      setPassword("");
-      setPasswordError(null);
       setState({});
     }
   }
@@ -84,92 +62,23 @@ export function DeleteAccountDialog({
     });
   }
 
-  // Senha confirmada: a sessão foi renovada, então repete a exclusão.
-  function confirmWithPassword() {
-    startTransition(async () => {
-      const reauth = await reauthenticateWithPassword(password);
-      if (reauth.error) {
-        setPasswordError(PASSWORD_ERRORS[reauth.error]);
-        return;
-      }
-      setPasswordError(null);
-      setPassword("");
-      // Com sucesso a ação redireciona para a landing e não volta.
-      setState(await deleteOwnAccount());
-    });
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={<Button variant="destructive" />}>
         Excluir conta
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className={needsReauth ? "sm:max-w-md!" : undefined}>
         {needsReauth ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>
-                {hasPassword
-                  ? "Confirme sua senha"
-                  : "Entre de novo para confirmar"}
-              </DialogTitle>
-              <DialogDescription>
-                {hasPassword
-                  ? "Por segurança, a exclusão exige uma entrada recente. Digite sua senha para continuar."
-                  : "Por segurança, a exclusão exige uma entrada recente. Entre com o Google e confirme de novo."}
-              </DialogDescription>
-            </DialogHeader>
-            {hasPassword ? (
-              <form
-                className="flex flex-col gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  confirmWithPassword();
-                }}
-              >
-                <FormField
-                  id="senha-exclusao"
-                  label="Senha"
-                  error={passwordError}
-                >
-                  {(control) => (
-                    <Input
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      {...control}
-                    />
-                  )}
-                </FormField>
-                <DialogFooter>
-                  <Button
-                    type="submit"
-                    variant="destructive"
-                    disabled={password.length === 0 || pending}
-                  >
-                    {pending ? "Confirmando…" : "Confirmar e continuar"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            ) : null}
-            {hasPassword && hasGoogle ? (
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <Separator className="flex-1" />
-                ou
-                <Separator className="flex-1" />
-              </div>
-            ) : null}
-            {hasGoogle ? (
-              <form action={reauthenticateWithGoogle}>
-                <input type="hidden" name="next" value={returnPath} />
-                <DialogFooter>
-                  <GoogleButton>Continuar com o Google</GoogleButton>
-                </DialogFooter>
-              </form>
-            ) : null}
-          </>
+          <ReauthPanel
+            methods={methods}
+            subject="a exclusão"
+            fieldId="senha-exclusao"
+            returnPath={returnPath}
+            onReauthenticated={async () => {
+              // Com sucesso a ação redireciona para a landing e não volta.
+              setState(await deleteOwnAccount());
+            }}
+          />
         ) : (
           <>
             <DialogHeader>
