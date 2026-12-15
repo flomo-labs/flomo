@@ -46,6 +46,15 @@ export type StatsSummaryView = {
   isEmpty: boolean;
 };
 
+// Em "Tudo" o resumo mostra só os últimos anos (os gráficos de cada cartão
+// ficam legíveis), e o detalhe segue mostrando todos. Os totais não mudam.
+export const ALL_RANGE_YEARS_COUNTS = 10;
+export const ALL_RANGE_YEARS_TIME = 20;
+
+function lastBuckets<T>(items: T[], range: string, limit: number): T[] {
+  return range === "all" ? items.slice(-limit) : items;
+}
+
 function delta(current: number, previous: number | null): StatsDelta | null {
   if (previous === null || previous <= 0 || current <= 0) return null;
   const change = ((current - previous) / previous) * 100;
@@ -82,11 +91,15 @@ function countCard(
       sum(overview.current),
       overview.previous && sum(overview.previous),
     ),
-    buckets: overview.series.map((p: StatsBucketPoint) => ({
-      start: p.start,
-      app: p.app[field],
-      imported: includeImported ? p.imported[field] : 0,
-    })),
+    buckets: lastBuckets(
+      overview.series.map((p: StatsBucketPoint) => ({
+        start: p.start,
+        app: p.app[field],
+        imported: includeImported ? p.imported[field] : 0,
+      })),
+      overview.window.range,
+      ALL_RANGE_YEARS_COUNTS,
+    ),
   };
 }
 
@@ -138,10 +151,14 @@ export function buildSummaryView(
         minutesOf(overview.current),
         overview.previous && minutesOf(overview.previous),
       ),
-      buckets: overview.series.map((p) => ({
-        start: p.start,
-        value: point(p.app) + (includeImported ? point(p.imported) : 0),
-      })),
+      buckets: lastBuckets(
+        overview.series.map((p) => ({
+          start: p.start,
+          value: point(p.app) + (includeImported ? point(p.imported) : 0),
+        })),
+        overview.window.range,
+        ALL_RANGE_YEARS_TIME,
+      ),
     },
     episodes,
     movies,

@@ -47,3 +47,31 @@ export function windowLabel(
   const start = sameMonth ? String(Number(from.slice(8))) : format(from, short);
   return `${start} a ${format(to, short)} de ${to.slice(0, 4)}`;
 }
+
+// Rótulo curto do eixo X, igual nos gráficos do resumo e do detalhe. `index` e
+// `total` são a posição do balde e a quantidade de baldes do gráfico. Devolve
+// `undefined` quando o balde fica sem rótulo, para não amontoar texto:
+// - semana: dia da semana abreviado ("dom.")
+// - mês (dias): só o número, de 5 em 5 a partir do dia 1
+// - ano (meses): só a inicial do mês
+// - tudo (anos): o ano, e de dois em dois quando passam de 6, contando do mais
+//   recente para o mais recente sempre aparecer.
+export function axisLabel(
+  start: string,
+  bucket: StatsBucket,
+  index: number,
+  total: number,
+): string | undefined {
+  if (bucket === "day") {
+    if (total <= 8) {
+      return format(start, { weekday: "short" });
+    }
+    const day = Number(start.slice(8));
+    return day % 5 === 1 ? String(day) : undefined;
+  }
+  if (bucket === "month") {
+    return bucketShortLabel(start, bucket).charAt(0).toLocaleUpperCase("pt-BR");
+  }
+  if (total > 6 && (total - 1 - index) % 2 !== 0) return undefined;
+  return bucketFullLabel(start, bucket);
+}

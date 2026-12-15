@@ -2,14 +2,20 @@ import { ChartDataTable } from "./chart-data-table";
 import { TONE_STROKE, type ChartTone } from "./chart-tones";
 import { cn } from "@/lib/utils";
 
-export type SparklinePoint = { label: string; value: number };
+export type SparklinePoint = {
+  label: string;
+  value: number;
+  // Rótulo curto sob o ponto (eixo X); omita nos pontos sem rótulo.
+  axisLabel?: string;
+};
 
 const W = 120;
 const H = 32;
 const PAD = 2;
 
-// Mini gráfico de linha, um ponto por balde (dia, mês ou ano). Sem eixos nem
-// rótulos: o número que importa fica no `MetricCard`. A tabela para leitor de
+// Mini gráfico de linha, um ponto por balde (dia, mês ou ano). O eixo X mostra
+// só os rótulos que cada ponto traz em `axisLabel`; sem eixo Y, porque o número
+// que importa fica no `MetricCard`. A tabela para leitor de
 // tela traz os mesmos valores. Sem animação, então nada a desligar com
 // `prefers-reduced-motion`.
 export function Sparkline({
@@ -38,36 +44,57 @@ export function Sparkline({
   const path = points.map(
     (p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`,
   );
+  const hasAxis = points.some((p) => p.axisLabel);
   return (
     <figure aria-label={ariaLabel} className={cn("m-0", className)}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        aria-hidden
-        height={H}
-        className="w-full overflow-visible"
-      >
-        <line
-          x1={PAD}
-          x2={W - PAD}
-          y1={H - PAD}
-          y2={H - PAD}
-          className="stroke-border"
-          strokeWidth={1}
-          vectorEffect="non-scaling-stroke"
-        />
-        {points.length > 1 ? (
-          <polyline
-            points={path.join(" ")}
-            fill="none"
-            className={TONE_STROKE[tone]}
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
+      <div className={cn(hasAxis && "px-4")}>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          aria-hidden
+          height={H}
+          className="w-full overflow-visible"
+        >
+          <line
+            x1={PAD}
+            x2={W - PAD}
+            y1={H - PAD}
+            y2={H - PAD}
+            className="stroke-border"
+            strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />
+          {points.length > 1 ? (
+            <polyline
+              points={path.join(" ")}
+              fill="none"
+              className={TONE_STROKE[tone]}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
+        </svg>
+        {hasAxis ? (
+          <div
+            aria-hidden
+            className="relative mt-1 h-4 text-caption leading-4 text-muted-foreground"
+          >
+            {points.map((p, i) =>
+              p.axisLabel ? (
+                <span
+                  key={i}
+                  className="absolute -translate-x-1/2 whitespace-nowrap"
+                  style={{ left: `${(x(i) / W) * 100}%` }}
+                >
+                  {p.axisLabel}
+                </span>
+              ) : null,
+            )}
+          </div>
         ) : null}
-      </svg>
+      </div>
       <ChartDataTable
         caption={ariaLabel}
         headers={[labelHeader, valueHeader]}

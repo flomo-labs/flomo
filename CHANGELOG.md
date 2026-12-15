@@ -10,6 +10,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
 
+### Alterado
+
+- Nas Estatísticas, os gráficos de Episódios, Filmes e Tempo assistido passam a mostrar os rótulos do eixo X conforme o período: dia da semana, dias do mês, meses do ano ou anos. Em Tudo, o resumo mostra os últimos 10 anos nos cartões de Episódios e Filmes e os últimos 20 no Tempo assistido, e o detalhe segue mostrando todos (#881).
+
 ### Corrigido
 
 - Episódios sem tradução em português passam a mostrar o nome em inglês, em vez de "Episódio 1", "Episódio 2" etc., como no TMDB (ex.: temporada 7 de Dragula).
