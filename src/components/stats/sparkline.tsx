@@ -25,6 +25,7 @@ export function Sparkline({
   labelHeader,
   formatValue = String,
   tone = "primary",
+  height = H,
   className,
 }: {
   points: SparklinePoint[];
@@ -34,6 +35,8 @@ export function Sparkline({
   valueHeader: string;
   formatValue?: (value: number) => string;
   tone?: ChartTone;
+  // Altura desenhada em px (a linha não distorce: o traço não escala).
+  height?: number;
   className?: string;
 }) {
   const max = Math.max(0, ...points.map((p) => p.value));
@@ -52,7 +55,7 @@ export function Sparkline({
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
           aria-hidden
-          height={H}
+          height={height}
           className="w-full overflow-visible"
         >
           <line

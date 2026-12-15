@@ -4,6 +4,8 @@ import type { StatsDetailView } from "@/domain/stats/detail-view";
 import { Card } from "@/components/ui/card";
 import { BarChart, type BarSeries } from "./bar-chart";
 import { HorizontalBarChart } from "./horizontal-bar-chart";
+import { cumulativeTotals } from "@/domain/stats/cumulative";
+import { Sparkline } from "./sparkline";
 import { axisLabel, bucketFullLabel } from "./bucket-label";
 import { ChartLegend } from "./chart-legend";
 import { GenreList } from "./genre-list";
@@ -130,6 +132,30 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
               />
             )}
           </MetricCard>
+        ) : null}
+        {view.total !== null ? (
+          <Card padding="lg" className="flex flex-col gap-3 md:col-span-2">
+            <h2 className="text-sm text-muted-foreground">{t("cumulative")}</h2>
+            <Sparkline
+              height={96}
+              points={cumulativeTotals(view.buckets).map((value, i) => ({
+                label: periodBars[i].label,
+                value,
+                axisLabel: periodBars[i].axisLabel,
+              }))}
+              ariaLabel={t("cumulativeSeries", {
+                name: blockLabel,
+                bucket: t(`bucket.${bucket}`),
+              })}
+              labelHeader={t("bucketColumn")}
+              valueHeader={t("cumulative")}
+              formatValue={(v) =>
+                block === "tempo"
+                  ? `${nf.format(Math.round(v / 60))} h`
+                  : nf.format(v)
+              }
+            />
+          </Card>
         ) : null}
         {view.genres.map((g) => (
           <Card

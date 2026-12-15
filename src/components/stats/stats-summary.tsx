@@ -10,7 +10,6 @@ import { ChartLegend } from "./chart-legend";
 import { axisLabel, bucketFullLabel } from "./bucket-label";
 import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
-import { Sparkline } from "./sparkline";
 import { watchedTimeLabel } from "./watched-time-label";
 import { StackedBar, StackedBarLegend } from "./stacked-bar";
 
@@ -137,8 +136,11 @@ export async function StatsSummary({
           {...detail("tempo", t("time"))}
           className="md:col-span-2"
         >
-          <Sparkline
-            points={view.time.buckets.map((b, i) => ({
+          <BarChart
+            compact
+            showLegend={false}
+            bars={view.time.buckets.map((b, i) => ({
+              id: b.start,
               label: bucketFullLabel(b.start, bucket),
               axisLabel: axisLabel(
                 b.start,
@@ -146,11 +148,13 @@ export async function StatsSummary({
                 i,
                 view.time.buckets.length,
               ),
-              value: b.value,
+              values: { total: b.value },
             }))}
+            series={[
+              { key: "total", label: t("minutesColumn"), tone: "primary" },
+            ]}
             ariaLabel={t("timeSeries", { bucket: t(`bucket.${bucket}`) })}
             labelHeader={t("bucketColumn")}
-            valueHeader={t("minutesColumn")}
             formatValue={(v) => nf.format(v)}
           />
         </MetricCard>

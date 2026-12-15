@@ -12,7 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
-- Nas Estatísticas, os gráficos de Episódios, Filmes e Tempo assistido passam a mostrar os rótulos do eixo X conforme o período: dia da semana, dias do mês, meses do ano ou anos. Em Tudo, o resumo mostra os últimos 10 anos nos cartões de Episódios e Filmes e os últimos 20 no Tempo assistido, e o detalhe segue mostrando todos (#881).
+- Nas Estatísticas, os gráficos de Episódios, Filmes e Tempo assistido passam a mostrar os rótulos do eixo X conforme o período: dia da semana, dias do mês, meses do ano ou anos. Em Tudo, o resumo mostra os últimos 10 anos nos cartões de Episódios e Filmes e os últimos 20 no Tempo assistido, e o detalhe segue mostrando todos. O Tempo assistido do resumo passa a ser em barras, como Episódios e Filmes, e o detalhe de Tempo, Episódios e Filmes ganha um gráfico de linha com o acumulado no período (#881).
 
 ### Corrigido
 
