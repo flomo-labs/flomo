@@ -99,4 +99,20 @@ describe("buildSummaryView", () => {
     expect(buildSummaryView(empty, true).isEmpty).toBe(true);
     expect(buildSummaryView(overview(), true).isEmpty).toBe(false);
   });
+
+  it("em Tudo limita os gráficos aos últimos 10 anos (20 no tempo)", () => {
+    const series = Array.from({ length: 25 }, (_, i) => ({
+      start: `${2002 + i}-01-01`,
+      app: { ...zero, episodes: 1, minutes: 1 },
+      imported: { ...zero },
+    }));
+    const v = buildSummaryView(
+      overview({ window: buildWindow("all", "2026-12-13"), series }),
+      false,
+    );
+    expect(v.episodes.buckets).toHaveLength(10);
+    expect(v.episodes.buckets[9].start).toBe("2026-01-01");
+    expect(v.time.buckets).toHaveLength(20);
+    expect(v.movies.buckets[0].start).toBe("2017-01-01");
+  });
 });
