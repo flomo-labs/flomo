@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "../_auth/session";
 import { loadEpisode } from "../_episode/queries";
 import { loadReactionPanelData, type ReactionPanelData } from "./panel-data";
+import { getReactionState } from "./queries";
 
 const inputSchema = z.union([
   z.object({ episodeId: z.uuid() }),
@@ -37,4 +38,29 @@ export async function loadReactionPanel(
       episodeNumber: view.episodeNumber,
     },
   );
+}
+
+// Só as contagens, para o painel se atualizar depois de reagir ou votar (o
+// servidor só as envia a quem já reagiu ou votou no item). `null` sem login,
+// com entrada inválida ou se não der para ler.
+export async function loadReactionCounts(input: unknown): Promise<{
+  reactionCounts: ReactionPanelData["reactionCounts"];
+  voteCounts: ReactionPanelData["voteCounts"];
+} | null> {
+  const parsed = inputSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const key =
+    "titleId" in parsed.data
+      ? `filme:${parsed.data.titleId}`
+      : `episodio:${parsed.data.episodeId}`;
+  const state = await getReactionState(key);
+  if (!state) return null;
+  return {
+    reactionCounts: Object.fromEntries(
+      state.counts.reactions.map((r) => [r.reaction, r.count]),
+    ),
+    voteCounts: Object.fromEntries(
+      state.counts.votes.map((v) => [v.personId, v.count]),
+    ),
+  };
 }

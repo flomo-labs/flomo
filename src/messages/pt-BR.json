@@ -144,6 +144,7 @@
   "Reactions": {
     "title": "Como foi?",
     "favoriteCharacter": "Quem foi seu personagem favorito?",
+    "characterOrderChanged": "Lista reordenada pelos mais votados.",
     "failed": "Não foi possível salvar. Tente de novo.",
     "reaction": {
       "chocado": "Chocado",

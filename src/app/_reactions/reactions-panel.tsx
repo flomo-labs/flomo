@@ -7,6 +7,7 @@ import {
 } from "@/components/reactions/character-vote-list";
 import { ReactionChips } from "@/components/reactions/reaction-chips";
 import type { Reaction } from "@/contracts/reaction";
+import { loadReactionCounts } from "./panel-actions";
 import {
   reactToItem,
   removeFavoriteCharacter,
@@ -19,6 +20,7 @@ export type ReactionsPanelLabels = {
   reactionsTitle: string;
   reactions: Record<Reaction, string>;
   characterTitle: string;
+  characterOrderChanged: string;
   failed: string;
 };
 
@@ -61,6 +63,14 @@ export function ReactionsPanel({
         if (!result.ok) {
           undo();
           setError(result.error.message || labels.failed);
+          return;
+        }
+        // O servidor só manda as contagens a quem já reagiu ou votou: relê
+        // depois de gravar para ter os números de todos (e a ordem certa).
+        const fresh = await loadReactionCounts(target);
+        if (fresh) {
+          setReactionCounts(fresh.reactionCounts);
+          setVoteCounts(fresh.voteCounts);
         }
       } catch {
         undo();
@@ -148,6 +158,7 @@ export function ReactionsPanel({
             counts={voteCounts}
             disabled={pending}
             groupLabel={labels.characterTitle}
+            orderAnnouncement={labels.characterOrderChanged}
             onSelect={select}
           />
         </section>
