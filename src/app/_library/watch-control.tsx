@@ -26,6 +26,7 @@ import {
   type LibraryActionResult,
 } from "./actions";
 import { formatDayValue } from "@/lib/watch-date-shortcuts";
+import { WatchCircleButton } from "./watch-circle-button";
 import { WatchRecordsDialog } from "./watch-records-dialog";
 
 export type WatchControlLabels = {
@@ -246,28 +247,14 @@ export function WatchControl({
           ) : null}
         </div>
       ) : isEpisode ? (
-        <Button
-          type="button"
-          variant={watched ? "default" : "outline"}
-          aria-label={watched ? labels.unmark : labels.markWatched}
-          title={watched ? labels.unmark : labels.markWatched}
+        <WatchCircleButton
+          label={watched ? labels.unmark : labels.markWatched}
+          watched={Boolean(watched)}
+          animateCheck
           disabled={pending}
           onClick={watched ? () => setChoosing(true) : mark}
-          size="icon-touch"
-          className="col-start-3 row-start-1 row-span-1 sm:row-span-3 self-center rounded-full"
-        >
-          {watched ? (
-            <Icon name="check" className="size-5 animate-confirm" />
-          ) : (
-            // Sugestão do que o toque faz (#883): check cinza bem fraco, só
-            // decorativo (o nome acessível já diz "Marcar como assistido").
-            <Icon
-              name="check"
-              aria-hidden
-              className="size-5 text-muted-foreground/30"
-            />
-          )}
-        </Button>
+          className="col-start-3 row-start-1 row-span-1 sm:row-span-3 self-center"
+        />
       ) : null}
       {showBody && !pageLayout ? (
         <div className="flex flex-col gap-2">
