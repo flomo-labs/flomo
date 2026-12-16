@@ -162,14 +162,26 @@ export async function getMyReactions(
 }
 
 // Contagens de todos os usuários no item, para quem entrou. Não identifica
-// ninguém.
+// ninguém. Para não induzir o voto, cada contagem só sai a quem já participou
+// do item: as das reações, a quem tem ao menos uma reação, e as dos
+// personagens, a quem tem voto. Vale pelo estado atual (tirar a reação ou o
+// voto volta a ocultar), e o que fica oculto nunca deixa o servidor.
 export async function getReactionCounts(
   deps: Omit<ReactionDeps, "findCast">,
+  user: AuthenticatedUser,
   input: unknown,
 ): Promise<Result<ReactionCounts, ReactionErrorCode>> {
   const parsed = reactionTargetSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Dados inválidos.");
-  const target = await resolveTarget(deps, null, parsed.data, false);
+  const target = await resolveTarget(deps, user.id, parsed.data, false);
   if (!target.ok) return target;
-  return ok(await deps.reactions.countAll(target.value));
+  const mine = await deps.reactions.getMine(user.id, target.value);
+  const showReactions = mine.reactions.length > 0;
+  const showVotes = mine.vote !== null;
+  if (!showReactions && !showVotes) return ok({ reactions: [], votes: [] });
+  const all = await deps.reactions.countAll(target.value);
+  return ok({
+    reactions: showReactions ? all.reactions : [],
+    votes: showVotes ? all.votes : [],
+  });
 }

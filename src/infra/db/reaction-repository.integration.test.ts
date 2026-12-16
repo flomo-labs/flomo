@@ -180,7 +180,7 @@ describe("reações no banco", () => {
           voteCharacter(d, u, { ...target, ...VOTE }),
         );
       }
-      const counts = await run(tx, a, (d) => getReactionCounts(d, target));
+      const counts = await run(tx, a, (d) => getReactionCounts(d, { id: a }, target));
       expect(counts).toEqual({
         ok: true,
         value: {
@@ -188,6 +188,12 @@ describe("reações no banco", () => {
           votes: [{ ...VOTE, count: 2 }],
         },
       });
+      // Quem não participou do item não recebe contagem nenhuma.
+      const c2 = await createUser(tx);
+      await run(tx, c2, (d, u) => markEpisodeWatched(d, u, target));
+      expect(
+        await run(tx, c2, (d) => getReactionCounts(d, { id: c2 }, target)),
+      ).toEqual({ ok: true, value: { reactions: [], votes: [] } });
       // Cada um só lê as próprias linhas; sem login, nem as funções.
       const own = await asUser(tx, a, (utx) =>
         utx.select().from(itemReactions),

@@ -134,9 +134,9 @@ export function createReactionRepository(tx: Tx): ReactionRepository {
             reaction: r.reaction as Reaction,
             count: r.reactions_count,
           }))
+          // Ordem fixa das 10 reações: a contagem nunca reordena.
           .sort(
             (a, b) =>
-              b.count - a.count ||
               REACTIONS.indexOf(a.reaction) - REACTIONS.indexOf(b.reaction),
           ),
         votes: [...votes].map((v) => ({

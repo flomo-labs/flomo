@@ -33,7 +33,7 @@ export const getReactionState = cache(
         };
         const [mine, counts] = await Promise.all([
           getMyReactions(deps, { id: user.id }, target),
-          getReactionCounts(deps, target),
+          getReactionCounts(deps, { id: user.id }, target),
         ]);
         return mine.ok && counts.ok
           ? { mine: mine.value, counts: counts.value }

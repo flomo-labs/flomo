@@ -224,7 +224,7 @@ describe("getReactionCounts", () => {
     });
     await voteCharacter(deps, USER, { episodeId: EP1.id, ...VOTE });
     await voteCharacter(deps, OTHER_USER, { episodeId: EP1.id, ...VOTE });
-    const counts = await getReactionCounts(deps, { episodeId: EP1.id });
+    const counts = await getReactionCounts(deps, USER, { episodeId: EP1.id });
     expect(counts).toEqual({
       ok: true,
       value: {
@@ -237,11 +237,63 @@ describe("getReactionCounts", () => {
     });
   });
 
+  it("sem reação nem voto, não devolve nenhuma contagem", async () => {
+    const { deps, watchEpisode } = setup();
+    await watchEpisode(OTHER_USER);
+    await addReaction(deps, OTHER_USER, {
+      episodeId: EP1.id,
+      reaction: "tenso",
+    });
+    await voteCharacter(deps, OTHER_USER, { episodeId: EP1.id, ...VOTE });
+    await watchEpisode();
+    expect(await getReactionCounts(deps, USER, { episodeId: EP1.id })).toEqual({
+      ok: true,
+      value: { reactions: [], votes: [] },
+    });
+  });
+
+  it("cada contagem sai só a quem participou daquela parte", async () => {
+    const { deps, watchEpisode } = setup();
+    await watchEpisode();
+    await watchEpisode(OTHER_USER);
+    await addReaction(deps, OTHER_USER, {
+      episodeId: EP1.id,
+      reaction: "tenso",
+    });
+    await voteCharacter(deps, OTHER_USER, { episodeId: EP1.id, ...VOTE });
+    const target = { episodeId: EP1.id };
+    await addReaction(deps, USER, { ...target, reaction: "triste" });
+    expect(await getReactionCounts(deps, USER, target)).toMatchObject({
+      value: {
+        reactions: [
+          { reaction: "tenso", count: 1 },
+          { reaction: "triste", count: 1 },
+        ],
+        votes: [],
+      },
+    });
+    await removeReaction(deps, USER, { ...target, reaction: "triste" });
+    await voteCharacter(deps, USER, { ...target, ...VOTE });
+    expect(await getReactionCounts(deps, USER, target)).toMatchObject({
+      value: { reactions: [], votes: [{ ...VOTE, count: 2 }] },
+    });
+  });
+
+  it("tirar o voto volta a ocultar", async () => {
+    const { deps, watchEpisode } = setup();
+    await watchEpisode();
+    await voteCharacter(deps, USER, { episodeId: EP1.id, ...VOTE });
+    await removeVote(deps, USER, { episodeId: EP1.id });
+    expect(await getReactionCounts(deps, USER, { episodeId: EP1.id })).toEqual({
+      ok: true,
+      value: { reactions: [], votes: [] },
+    });
+  });
+
   it("série não tem contagem", async () => {
     const { deps } = setup();
-    expect(await getReactionCounts(deps, { titleId: SERIES })).toMatchObject({
-      ok: false,
-      error: { code: "NOT_REACTABLE" },
-    });
+    expect(
+      await getReactionCounts(deps, USER, { titleId: SERIES }),
+    ).toMatchObject({ ok: false, error: { code: "NOT_REACTABLE" } });
   });
 });
