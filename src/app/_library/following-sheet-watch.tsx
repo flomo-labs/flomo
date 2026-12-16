@@ -107,23 +107,14 @@ export function SheetWatchControl({
               <Icon name="ellipsisHorizontal" className="size-5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuItem
-                onClick={() => onOpen("date")}
-                className="pointer-coarse:min-h-touch"
-              >
+              <DropdownMenuItem onClick={() => onOpen("date")}>
                 {labels.changeDate}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => onOpen("records")}
-                className="pointer-coarse:min-h-touch"
-              >
+              <DropdownMenuItem onClick={() => onOpen("records")}>
                 {labels.historyOption}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={watchAgain}
-                className="pointer-coarse:min-h-touch"
-              >
+              <DropdownMenuItem onClick={watchAgain}>
                 {labels.watchAgain}
               </DropdownMenuItem>
             </DropdownMenuContent>

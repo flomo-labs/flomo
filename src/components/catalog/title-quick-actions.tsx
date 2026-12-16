@@ -240,10 +240,7 @@ export function TitleQuickActions({
             {fill(labels.current, title, labels.statuses[state.status])}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuItem
-          onClick={() => void setHidden(state, !state.hidden)}
-          className="pointer-coarse:min-h-touch"
-        >
+        <DropdownMenuItem onClick={() => void setHidden(state, !state.hidden)}>
           {state.hidden ? labels.unhide : labels.hide}
         </DropdownMenuItem>
         <DropdownMenuRadioGroup
@@ -265,7 +262,6 @@ export function TitleQuickActions({
         <DropdownMenuItem
           variant="destructive"
           onClick={() => void remove(state)}
-          className="pointer-coarse:min-h-touch"
         >
           {labels.remove}
         </DropdownMenuItem>

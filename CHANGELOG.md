@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).
 - Depois que você vota no personagem favorito, a lista se reorganiza pelos mais votados, com uma animação suave. Antes do voto, ou depois de tirá-lo, a lista fica na ordem do elenco e sem números. Vale na tela do episódio, na página do filme e na folha dos Seguintes (#886).
 - O botão redondo de marcar episódio como assistido agora mostra um check cinza bem fraco enquanto o episódio não foi visto, para deixar claro o que ele faz (#883).
