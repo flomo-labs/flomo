@@ -14,6 +14,7 @@ export async function getReactionsPanelLabels(): Promise<ReactionsPanelLabels> {
       REACTIONS.map((r) => [r, t(`reaction.${r}`)]),
     ) as Record<Reaction, string>,
     characterTitle: t("favoriteCharacter"),
+    characterOrderChanged: t("characterOrderChanged"),
     failed: t("failed"),
   };
 }

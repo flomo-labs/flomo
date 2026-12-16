@@ -6,7 +6,8 @@ import { REACTION_EMOJI } from "./reaction-emojis";
 
 // As 10 reações como botões de alternar (várias ao mesmo tempo, sem limite).
 // Só apresenta: quem usa guarda o estado e grava (ver `ReactionsPanel`).
-// `counts` mostra quantas pessoas escolheram cada uma, sem identificá-las.
+// `counts` mostra quantas pessoas escolheram cada uma, sem identificá-las, só
+// depois da primeira reação da pessoa. A ordem é sempre a mesma.
 export function ReactionChips({
   selected,
   counts,
@@ -22,6 +23,8 @@ export function ReactionChips({
   groupLabel: string;
   onToggle: (reaction: Reaction) => void;
 }) {
+  // Sem reação da pessoa neste item não há número em nenhum chip.
+  const showCounts = selected.length > 0;
   return (
     <div
       role="group"
@@ -30,7 +33,7 @@ export function ReactionChips({
     >
       {REACTIONS.map((reaction) => {
         const on = selected.includes(reaction);
-        const count = counts[reaction] ?? 0;
+        const count = showCounts ? (counts[reaction] ?? 0) : 0;
         return (
           <button
             key={reaction}
