@@ -20,6 +20,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- No desktop, o botão de voltar ao topo deixa de ficar escondido atrás do painel de Atividade dos amigos quando ele está aberto: passa a ficar ao lado dele (#889).
 - Episódios sem tradução em português passam a mostrar o nome em inglês, em vez de "Episódio 1", "Episódio 2" etc., como no TMDB (ex.: temporada 7 de Dragula).
 
 ## [0.16.0] - 2026-12-13
