@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Icon } from "@/components/icon";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { WatchCircleButton } from "./watch-circle-button";
 import { markEpisode, markMovie } from "./actions";
 
 export type QuickMarkTarget =
@@ -71,23 +69,14 @@ export function QuickMark({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button
-        type="button"
-        variant={pending || done ? "default" : "outline"}
-        size="icon-touch"
-        className="rounded-full disabled:opacity-100"
-        aria-label={label}
-        aria-busy={pending}
-        title={label}
+      <WatchCircleButton
+        label={label}
+        watched={done}
+        busy={pending}
+        className="disabled:opacity-100"
         disabled={pending || done}
         onClick={mark}
-      >
-        {done ? (
-          <Icon name="check" filled className="size-5" />
-        ) : pending ? (
-          <Spinner className="size-5" />
-        ) : null}
-      </Button>
+      />
       {error ? (
         <p role="alert" className="text-xs text-destructive">
           {error}
