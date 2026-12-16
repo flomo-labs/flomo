@@ -5,8 +5,7 @@ import { progressTone } from "@/domain/library/progress-tone";
 import type { PersonLibraryItem } from "@/domain/library/person-library";
 import { formatStars } from "@/domain/rating/format";
 
-// Cartão de um título da biblioteca de outra pessoa: pôster e nome, sem
-// progresso. Na lista que mistura situações, `showStatus` mostra a situação;
+// Cartão de um título da biblioteca de outra pessoa: pôster e nome. Na lista que mistura situações, `showStatus` mostra a situação;
 // no filme, a nota (só vem quando a pessoa deixou as notas visíveis). Na série,
 // a barra de andamento fica dentro do pôster, na parte inferior, com a cor da
 // situação.
@@ -31,13 +30,21 @@ export async function PersonLibraryCard({
       posterPath={item.posterPath}
       posterAlt={t("Title.poster", { title: item.title })}
       title={item.title}
+      hint={
+        item.progressPercent !== null
+          ? t("LibraryPage.progressPercent", { percent: item.progressPercent })
+          : undefined
+      }
       overlay={
         item.progressPercent !== null ? (
           <LibraryProgress
             overlay
             value={item.progressPercent}
             tone={progressTone(item.status, item.seriesEnded)}
-            label={t("LibraryPage.progressLabel", { title: item.title })}
+            label={t("LibraryPage.progressLabelPercent", {
+              title: item.title,
+              percent: item.progressPercent,
+            })}
           />
         ) : null
       }
