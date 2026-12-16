@@ -246,9 +246,10 @@ describe("getReactionCounts", () => {
     });
     await voteCharacter(deps, OTHER_USER, { episodeId: EP1.id, ...VOTE });
     await watchEpisode();
-    expect(
-      await getReactionCounts(deps, USER, { episodeId: EP1.id }),
-    ).toEqual({ ok: true, value: { reactions: [], votes: [] } });
+    expect(await getReactionCounts(deps, USER, { episodeId: EP1.id })).toEqual({
+      ok: true,
+      value: { reactions: [], votes: [] },
+    });
   });
 
   it("cada contagem sai só a quem participou daquela parte", async () => {
@@ -283,9 +284,10 @@ describe("getReactionCounts", () => {
     await watchEpisode();
     await voteCharacter(deps, USER, { episodeId: EP1.id, ...VOTE });
     await removeVote(deps, USER, { episodeId: EP1.id });
-    expect(
-      await getReactionCounts(deps, USER, { episodeId: EP1.id }),
-    ).toEqual({ ok: true, value: { reactions: [], votes: [] } });
+    expect(await getReactionCounts(deps, USER, { episodeId: EP1.id })).toEqual({
+      ok: true,
+      value: { reactions: [], votes: [] },
+    });
   });
 
   it("série não tem contagem", async () => {
