@@ -86,7 +86,15 @@ export function QuickMark({
           <Icon name="check" filled className="size-5" />
         ) : pending ? (
           <Spinner className="size-5" />
-        ) : null}
+        ) : (
+          // Dica do que o toque faz (#883); decorativo, o nome acessível já
+          // descreve a ação. Igual ao `WatchControl`.
+          <Icon
+            name="check"
+            aria-hidden
+            className="size-5 text-muted-foreground/30"
+          />
+        )}
       </Button>
       {error ? (
         <p role="alert" className="text-xs text-destructive">
