@@ -258,7 +258,15 @@ export function WatchControl({
         >
           {watched ? (
             <Icon name="check" className="size-5 animate-confirm" />
-          ) : null}
+          ) : (
+            // Sugestão do que o toque faz (#883): check cinza bem fraco, só
+            // decorativo (o nome acessível já diz "Marcar como assistido").
+            <Icon
+              name="check"
+              aria-hidden
+              className="size-5 text-muted-foreground/30"
+            />
+          )}
         </Button>
       ) : null}
       {showBody && !pageLayout ? (
