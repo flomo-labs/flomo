@@ -395,9 +395,15 @@
       "genreAria": "Gênero (até 2)",
       "provider": "Serviço",
       "year": "Ano",
-      "yearAria": "Faixa de anos",
       "yearAll": "Todos",
-      "yearExact": "Ano exato",
+      "yearExactItem": "Ano exato…",
+      "yearExact": {
+        "title": "Ano exato",
+        "description": "Digite os 4 dígitos do ano de lançamento.",
+        "field": "Ano exato",
+        "invalid": "Digite um ano entre {min} e {max}.",
+        "confirm": "Aplicar"
+      },
       "yearBands": {
         "2020s": "2020s",
         "2010s": "2010s",
@@ -405,7 +411,6 @@
         "before2000": "Antes de 2000"
       },
       "rating": "Nota",
-      "ratingAria": "Nota mínima",
       "ratingAll": "Todas",
       "ratingStep": "{stars}+ estrelas",
       "sort": "Ordenar",
@@ -421,10 +426,8 @@
       "sheet": {
         "open": "Filtros",
         "title": "Filtros",
-        "description": "Gênero, serviço, ano, nota e ordenação. As escolhas valem na hora.",
-        "apply": "Ver resultados",
-        "applyCount": "Ver {count} resultados",
-        "applyOne": "Ver 1 resultado"
+        "description": "Gênero, serviço, ano e nota. As escolhas valem na hora.",
+        "confirm": "Concluir"
       }
     },
     "grid": {
