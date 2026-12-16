@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).
 - O botão redondo de marcar episódio como assistido agora mostra um check cinza bem fraco enquanto o episódio não foi visto, para deixar claro o que ele faz (#883).
 - Nas Estatísticas, os gráficos de Episódios, Filmes e Tempo assistido passam a mostrar os rótulos do eixo X conforme o período: dia da semana, dias do mês, meses do ano ou anos. Em Tudo, o resumo mostra os últimos 10 anos nos cartões de Episódios e Filmes e os últimos 20 no Tempo assistido, e o detalhe segue mostrando todos. O Tempo assistido do resumo passa a ser em barras, como Episódios e Filmes, e o detalhe de Tempo, Episódios e Filmes ganha um gráfico de linha com o acumulado no período (#881).
 
