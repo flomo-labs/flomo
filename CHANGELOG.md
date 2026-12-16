@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).
 - Depois que você vota no personagem favorito, a lista se reorganiza pelos mais votados, com uma animação suave. Antes do voto, ou depois de tirá-lo, a lista fica na ordem do elenco e sem números. Vale na tela do episódio, na página do filme e na folha dos Seguintes (#886).
 - O botão redondo de marcar episódio como assistido agora mostra um check cinza bem fraco enquanto o episódio não foi visto, para deixar claro o que ele faz (#883).
