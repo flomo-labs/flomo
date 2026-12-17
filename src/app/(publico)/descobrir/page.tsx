@@ -113,6 +113,15 @@ async function DiscoverBody({
       DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
     ) as DiscoverFilterLabels["sorts"],
     clear: t("filters.clear"),
+    count: {
+      one: t.raw("filters.count.one") as string,
+      other: t.raw("filters.count.other") as string,
+      pending: t.raw("filters.count.pending") as string,
+    },
+    active: {
+      group: t("filters.active.group"),
+      remove: t.raw("filters.active.remove") as string,
+    },
     pin: {
       pin: t("filters.pin.pin"),
       unpin: t("filters.pin.unpin"),

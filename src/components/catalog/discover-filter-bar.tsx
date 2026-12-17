@@ -10,6 +10,15 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ActiveFilterChips,
+  type ActiveFilterChip,
+} from "@/components/catalog/active-filter-chips";
+import { useDiscoverCount } from "@/components/catalog/discover-result-count";
+import {
+  ResultCount,
+  type ResultCountLabels,
+} from "@/components/catalog/result-count";
+import {
   DiscoverFilterPanel,
   type DiscoverFilterPanelLabels,
 } from "@/components/catalog/discover-filter-panel";
@@ -34,8 +43,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  DISCOVER_GENRES,
   DISCOVER_MIN_YEAR,
   DISCOVER_SORTS,
+  SHELF_PROVIDERS,
   type DiscoverSort,
 } from "@/contracts/catalog";
 import {
@@ -60,6 +71,13 @@ export type DiscoverFilterLabels = DiscoverFilterPanelLabels & {
   sortAria: string;
   sorts: Record<DiscoverSort, string>;
   clear: string;
+  count: ResultCountLabels;
+  active: {
+    // Nome da região dos chips ("Filtros ativos").
+    group: string;
+    // "Remover filtro {name}".
+    remove: string;
+  };
   yearExact: {
     title: string;
     description: string;
@@ -181,6 +199,43 @@ export function DiscoverFilterBar({
       year: undefined,
       minRating: undefined,
     });
+  }
+
+  const countTotal = useDiscoverCount();
+  const chips: ActiveFilterChip[] = [
+    ...state.genres.map((id) => ({
+      key: `genre:${id}`,
+      label: DISCOVER_GENRES.find((g) => g.id === id)?.label ?? String(id),
+    })),
+    ...(state.providerId !== undefined
+      ? [
+          {
+            key: "provider",
+            label:
+              SHELF_PROVIDERS.find((p) => p.id === state.providerId)?.name ??
+              String(state.providerId),
+          },
+        ]
+      : []),
+    ...(state.year !== undefined
+      ? [{ key: "year", label: String(state.year) }]
+      : state.yearBand !== undefined
+        ? [{ key: "year", label: labels.yearBands[state.yearBand] }]
+        : []),
+    ...(state.minRating !== undefined
+      ? [{ key: "rating", label: labels.ratingSteps[state.minRating] }]
+      : []),
+  ].map((c) => ({
+    ...c,
+    removeLabel: labels.active.remove.replace("{name}", c.label),
+  }));
+
+  function removeChip(key: string) {
+    if (key.startsWith("genre:")) {
+      go({ genres: state.genres.filter((id) => `genre:${id}` !== key) });
+    } else if (key === "provider") go({ providerId: undefined });
+    else if (key === "year") go({ yearBand: undefined, year: undefined });
+    else if (key === "rating") go({ minRating: undefined });
   }
 
   const filtered = hasAnyFilter(state);
@@ -313,6 +368,7 @@ export function DiscoverFilterBar({
           </DialogContent>
         </Dialog>
       )}
+      <ResultCount count={countTotal} labels={labels.count} />
       {filtered ? (
         <Button
           variant="ghost"
@@ -328,7 +384,14 @@ export function DiscoverFilterBar({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-6">
-      {bar}
+      <div className="flex flex-col gap-3">
+        {bar}
+        <ActiveFilterChips
+          chips={chips}
+          onRemove={removeChip}
+          label={labels.active.group}
+        />
+      </div>
       <div className="flex items-start gap-6">
         {pinned ? (
           <aside

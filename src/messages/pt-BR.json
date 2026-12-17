@@ -424,6 +424,15 @@
         "popularity": "Popularidade"
       },
       "clear": "Limpar",
+      "count": {
+        "one": "1 título",
+        "other": "{count} títulos",
+        "pending": "títulos"
+      },
+      "active": {
+        "group": "Filtros ativos",
+        "remove": "Remover filtro {name}"
+      },
       "pin": {
         "pin": "Fixar filtros",
         "unpin": "Desafixar filtros",

@@ -2,6 +2,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  DiscoverCountProvider,
+  DiscoverCountReporter,
+} from "./discover-result-count";
 import { parseDiscoverParams } from "@/lib/discover-url";
 import {
   DiscoverFilterBar,
@@ -53,6 +57,8 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
+  count: { one: "1 título", other: "{count} títulos", pending: "títulos" },
+  active: { group: "Filtros ativos", remove: "Remover filtro {name}" },
   pin: {
     pin: "Fixar filtros",
     unpin: "Desafixar filtros",
@@ -329,5 +335,60 @@ describe("DiscoverFilterBar", () => {
     expect(
       screen.getByLabelText("Filtros fixados", { selector: "aside" }),
     ).toBeTruthy();
+  });
+
+  it("mostra a contagem e acompanha o total da grade", () => {
+    render(
+      <DiscoverCountProvider>
+        <DiscoverFilterBar
+          state={parseDiscoverParams({})}
+          labels={labels}
+          maxYear={2027}
+        />
+        <DiscoverCountReporter count={1248} />
+      </DiscoverCountProvider>,
+    );
+    expect(screen.getByText("1.248 títulos")).toBeTruthy();
+  });
+
+  it("sem o total mostra só o rótulo", () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    expect(screen.getByText("títulos")).toBeTruthy();
+  });
+
+  it("remove um filtro ativo por vez pelo chip", async () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ servico: "8", nota: "4" })}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    const region = screen.getByRole("list", { name: "Filtros ativos" });
+    expect(within(region).getAllByRole("button")).toHaveLength(2);
+    await userEvent.click(
+      within(region).getByRole("button", { name: "Remover filtro 4+" }),
+    );
+    expect(replace).toHaveBeenCalledWith("/descobrir?servico=8", {
+      scroll: false,
+    });
+  });
+
+  it("sem filtro ativo não há chips", () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    const region = screen.getByRole("list", { name: "Filtros ativos" });
+    expect(within(region).queryAllByRole("button")).toHaveLength(0);
   });
 });
