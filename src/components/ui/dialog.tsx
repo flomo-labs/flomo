@@ -116,7 +116,7 @@ function DialogContent({
         <div
           aria-hidden
           data-slot="dialog-grabber"
-          className="absolute inset-x-0 top-0 flex h-6 cursor-grab touch-none justify-center pt-2 sm:hidden"
+          className="absolute inset-x-0 top-0 z-overlay flex h-6 cursor-grab touch-none justify-center pt-2 sm:hidden"
           onPointerDown={onDragStart}
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
