@@ -1,0 +1,37 @@
+import type { ComponentProps } from "react";
+import { filterChipClass } from "@/components/catalog/filter-chip";
+import { Icon } from "@/components/icon";
+import { cn } from "@/lib/utils";
+
+// Gatilho do padrão de filtros (#894): botão com o ícone `filterOutline` e o
+// rótulo. Com filtro ativo fica em magenta e leva a contagem ("Filtros · 2").
+// Abaixo de `md` mostra só o ícone (e a contagem), como no esboço do celular;
+// o nome acessível é sempre o texto completo. Serve de gatilho (`render`) do
+// painel do desktop e da folha do celular.
+export function FilterButton({
+  label,
+  count,
+  className,
+  ...props
+}: Omit<ComponentProps<"button">, "children"> & {
+  label: string;
+  count: number;
+}) {
+  const text = count > 0 ? `${label} · ${count}` : label;
+  return (
+    <button
+      type="button"
+      aria-label={text}
+      className={cn(
+        "inline-flex items-center gap-1.5 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
+        filterChipClass(count > 0),
+        className,
+      )}
+      {...props}
+    >
+      <Icon name="filterOutline" className="size-4 shrink-0" />
+      <span className="max-md:hidden">{text}</span>
+      {count > 0 ? <span className="md:hidden">{count}</span> : null}
+    </button>
+  );
+}

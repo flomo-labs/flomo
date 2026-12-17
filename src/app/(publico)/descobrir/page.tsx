@@ -14,6 +14,7 @@ import { DiscoverCountProvider } from "@/components/catalog/discover-result-coun
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import {
+  DISCOVER_MIN_YEAR,
   DISCOVER_RATING_STEPS,
   DISCOVER_SORTS,
   DISCOVER_YEAR_BANDS,
@@ -75,20 +76,26 @@ async function DiscoverBody({
     mediaMovies: t("media.filmes"),
     mediaNovelas: t("media.novelas"),
     mediaAnimes: t("media.animes"),
-    genre: t("filters.genre"),
-    genreAria: t("filters.genreAria"),
+    genre: t("filters.genreAria"),
     provider: t("filters.provider"),
-    providerAria: t("providerNav"),
     providerAll: t("allProviders"),
     year: t("filters.year"),
-    yearAria: t("filters.yearAria"),
     yearAll: t("filters.yearAll"),
-    yearExact: t("filters.yearExact"),
+    yearExactItem: t("filters.yearExactItem"),
+    yearExact: {
+      title: t("filters.yearExact.title"),
+      description: t("filters.yearExact.description"),
+      field: t("filters.yearExact.field"),
+      invalid: t("filters.yearExact.invalid", {
+        min: DISCOVER_MIN_YEAR,
+        max: currentYearLimit(now),
+      }),
+      confirm: t("filters.yearExact.confirm"),
+    },
     yearBands: Object.fromEntries(
       DISCOVER_YEAR_BANDS.map((b) => [b, t(`filters.yearBands.${b}`)]),
     ) as DiscoverFilterLabels["yearBands"],
     rating: t("filters.rating"),
-    ratingAria: t("filters.ratingAria"),
     ratingAll: t("filters.ratingAll"),
     ratingSteps: Object.fromEntries(
       DISCOVER_RATING_STEPS.map((s) => [
@@ -106,9 +113,7 @@ async function DiscoverBody({
       open: t("filters.sheet.open"),
       title: t("filters.sheet.title"),
       description: t("filters.sheet.description"),
-      apply: t("filters.sheet.apply"),
-      applyCount: t("filters.sheet.applyCount", { count: "{count}" }),
-      applyOne: t("filters.sheet.applyOne"),
+      confirm: t("filters.sheet.confirm"),
     },
   };
 
