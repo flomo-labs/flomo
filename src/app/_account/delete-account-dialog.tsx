@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -88,27 +89,29 @@ export function DeleteAccountDialog({
                 serão apagados. Não dá para desfazer.
               </DialogDescription>
             </DialogHeader>
-            <FormField
-              id="confirmar-exclusao"
-              label={
-                <>
-                  Para confirmar, digite{" "}
-                  <strong className="font-semibold">{confirmWord}</strong>
-                </>
-              }
-              error={state.error?.message}
-            >
-              {(control) => (
-                <Input
-                  value={typed}
-                  onChange={(event) => setTyped(event.target.value)}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  {...control}
-                />
-              )}
-            </FormField>
+            <DialogBody>
+              <FormField
+                id="confirmar-exclusao"
+                label={
+                  <>
+                    Para confirmar, digite{" "}
+                    <strong className="font-semibold">{confirmWord}</strong>
+                  </>
+                }
+                error={state.error?.message}
+              >
+                {(control) => (
+                  <Input
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    {...control}
+                  />
+                )}
+              </FormField>
+            </DialogBody>
             <DialogFooter>
               <Button
                 variant="outline"

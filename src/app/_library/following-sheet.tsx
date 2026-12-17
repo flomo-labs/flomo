@@ -13,6 +13,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -64,7 +65,7 @@ export function FollowingSheet({
 }) {
   return (
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         {/* Remonta por item: nada do item anterior sobra ao abrir outro. */}
         {row ? <SheetBody key={row.titleId} row={row} labels={labels} /> : null}
       </DialogContent>
@@ -168,23 +169,24 @@ function SheetBody({
       {/* Cabeçalho como o da tela de episódio: o frame ao fundo, com o véu na
           cor da superfície, e o texto por cima (o "x" fica sempre no canto superior direito da folha: o
           `DialogHeader` não o desenha aqui). Filme e episódio sem frame ficam sem imagem. */}
-      <div className="relative flex min-h-40 flex-col justify-end overflow-hidden p-4 pt-12">
+      <DialogHeader
+        className="relative min-h-40 content-end overflow-hidden px-4! pt-12! pb-4!"
+        showCloseButton={false}
+      >
         <EpisodeStillBackdrop path={details?.stillPath ?? null} />
-        <DialogHeader className="relative" showCloseButton={false}>
-          <DialogTitle className="text-page-title">
-            {row.position ?? row.title}
-          </DialogTitle>
-          {row.position ? (
-            <DialogDescription>{row.title}</DialogDescription>
-          ) : null}
-          {row.episodeName ? (
-            <DialogDescription className="text-base">
-              {row.episodeName}
-            </DialogDescription>
-          ) : null}
-        </DialogHeader>
-      </div>
-      <div className="flex min-w-0 flex-col gap-4 p-4">
+        <DialogTitle className="text-page-title">
+          {row.position ?? row.title}
+        </DialogTitle>
+        {row.position ? (
+          <DialogDescription>{row.title}</DialogDescription>
+        ) : null}
+        {row.episodeName ? (
+          <DialogDescription className="text-base">
+            {row.episodeName}
+          </DialogDescription>
+        ) : null}
+      </DialogHeader>
+      <DialogBody className="min-w-0 pt-4">
         {!loaded ? (
           <div className="flex flex-col gap-2" aria-hidden>
             <Skeleton className="h-4 w-full" />
@@ -241,14 +243,13 @@ function SheetBody({
             ) : null}
           </>
         ) : null}
-      </div>
+      </DialogBody>
       {/* Rodapé só com botões em pílula: contorno, e um único rosa (a ação
           principal: o episódio, ou o título no filme). Padrão de mercado
           (HIG da Apple, Material): a ação à parte (ir ao título) fica na
           borda esquerda e o par Fechar + ação principal na direita, com a
-          principal no canto. As margens negativas do `DialogFooter` são
-          zeradas porque o conteúdo não tem padding. */}
-      <DialogFooter className="mx-0! mb-0! flex-row flex-wrap items-center justify-between gap-2 p-3!">
+          principal no canto. */}
+      <DialogFooter className="flex-row flex-wrap items-center justify-between gap-2 p-3!">
         {row.episodeHref ? (
           <Button
             variant="outline"

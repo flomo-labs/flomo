@@ -14,6 +14,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -131,10 +132,12 @@ export function ProfileActionsMenu({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{fill(labels.confirmTitle, name)}</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
             <DialogDescription>
               {fill(labels.confirmDescription, name)}
             </DialogDescription>
-          </DialogHeader>
+          </DialogBody>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>
               {labels.cancel}

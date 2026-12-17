@@ -5,6 +5,7 @@ import { DateField } from "@/components/date-field";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -77,45 +78,47 @@ export function WatchDateChoice({
         <DialogHeader>
           <DialogTitle>{labels.pickDate}</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setDay(daysAgo(today, 1))}
-          >
-            {labels.yesterday}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setDay(daysAgo(today, 7))}
-          >
-            {labels.weekAgo}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            // Preenche o campo só com o ano ("2026"): precisão de ano.
-            onClick={() => setDay(thisYear)}
-          >
-            {labels.thisYear}
-          </Button>
-        </div>
-        <DateField
-          value={day}
-          max={today}
-          min="1900-01-01"
-          aria-label={labels.pickDate}
-          onChange={setDay}
-        />
-        {isBeforeRelease(day, releaseDate) ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {labels.beforeRelease}
-          </p>
-        ) : null}
+        <DialogBody>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setDay(daysAgo(today, 1))}
+            >
+              {labels.yesterday}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setDay(daysAgo(today, 7))}
+            >
+              {labels.weekAgo}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              // Preenche o campo só com o ano ("2026"): precisão de ano.
+              onClick={() => setDay(thisYear)}
+            >
+              {labels.thisYear}
+            </Button>
+          </div>
+          <DateField
+            value={day}
+            max={today}
+            min="1900-01-01"
+            aria-label={labels.pickDate}
+            onChange={setDay}
+          />
+          {isBeforeRelease(day, releaseDate) ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {labels.beforeRelease}
+            </p>
+          ) : null}
+        </DialogBody>
         <DialogFooter>
           <Button
             type="button"
@@ -154,46 +157,48 @@ export function WatchDateChoice({
           <DialogDescription>{description}</DialogDescription>
         ) : null}
       </DialogHeader>
-      <div className="flex flex-col gap-2">
-        <Button
-          type="button"
-          disabled={pending}
-          className={optionClass}
-          onClick={() => onChoose({ kind: "now" })}
-        >
-          {labels.today}
-        </Button>
-        {labels.airDate ? (
+      <DialogBody>
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            disabled={pending}
+            className={optionClass}
+            onClick={() => onChoose({ kind: "now" })}
+          >
+            {labels.today}
+          </Button>
+          {labels.airDate ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              className={optionClass}
+              onClick={() => onChoose({ kind: "airDate" })}
+            >
+              {labels.airDate}
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="outline"
             disabled={pending}
             className={optionClass}
-            onClick={() => onChoose({ kind: "airDate" })}
+            onClick={() => onChoose({ kind: "unknown" })}
           >
-            {labels.airDate}
+            {labels.noDate}
           </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          className={optionClass}
-          onClick={() => onChoose({ kind: "unknown" })}
-        >
-          {labels.noDate}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          className={optionClass}
-          onClick={() => setView("day")}
-        >
-          {labels.pickDate}
-          <Icon name="chevronForward" className="size-4" />
-        </Button>
-      </div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            className={optionClass}
+            onClick={() => setView("day")}
+          >
+            {labels.pickDate}
+            <Icon name="chevronForward" className="size-4" />
+          </Button>
+        </div>
+      </DialogBody>
       <DialogFooter>
         <Button
           type="button"

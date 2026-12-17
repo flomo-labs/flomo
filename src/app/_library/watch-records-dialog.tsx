@@ -5,6 +5,7 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -72,42 +73,47 @@ export function WatchRecordsContent({
         <DialogTitle>{labels.historyOption}</DialogTitle>
         <DialogDescription>{labels.historyHint}</DialogDescription>
       </DialogHeader>
-      <ul className="flex flex-col gap-2">
-        {records.map((record) => (
-          <li
-            key={record.eventId}
-            className="flex items-center justify-between gap-2"
-          >
-            <span className="min-w-0 break-words">{record.dateLabel}</span>
-            <span className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label={labels.editRecord}
-                title={labels.editRecord}
-                disabled={pending}
-                onClick={() => edit(record.eventId)}
-              >
-                <Icon name="create" className="size-4 pointer-coarse:size-5" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label={labels.deleteRecord}
-                title={labels.deleteRecord}
-                disabled={pending}
-                onClick={() =>
-                  setView({ name: "delete", eventId: record.eventId })
-                }
-              >
-                <Icon name="trash" className="size-4 pointer-coarse:size-5" />
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <DialogBody>
+        <ul className="flex flex-col gap-2">
+          {records.map((record) => (
+            <li
+              key={record.eventId}
+              className="flex items-center justify-between gap-2"
+            >
+              <span className="min-w-0 break-words">{record.dateLabel}</span>
+              <span className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={labels.editRecord}
+                  title={labels.editRecord}
+                  disabled={pending}
+                  onClick={() => edit(record.eventId)}
+                >
+                  <Icon
+                    name="create"
+                    className="size-4 pointer-coarse:size-5"
+                  />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={labels.deleteRecord}
+                  title={labels.deleteRecord}
+                  disabled={pending}
+                  onClick={() =>
+                    setView({ name: "delete", eventId: record.eventId })
+                  }
+                >
+                  <Icon name="trash" className="size-4 pointer-coarse:size-5" />
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </DialogBody>
       <DialogFooter>
         <Button
           type="button"
@@ -137,8 +143,10 @@ export function WatchRecordsContent({
     <>
       <DialogHeader>
         <DialogTitle>{labels.deleteRecord}</DialogTitle>
-        <DialogDescription>{labels.deleteRecordConfirm}</DialogDescription>
       </DialogHeader>
+      <DialogBody>
+        <DialogDescription>{labels.deleteRecordConfirm}</DialogDescription>
+      </DialogBody>
       <DialogFooter>
         <Button
           type="button"

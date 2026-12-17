@@ -8,6 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 
 export type SeasonUnmarkDialogLabels = {
@@ -39,8 +40,10 @@ export function SeasonUnmarkDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
-          <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
+          <DialogDescription>{labels.description}</DialogDescription>
+        </DialogBody>
         <DialogFooter>
           <Button
             type="button"
