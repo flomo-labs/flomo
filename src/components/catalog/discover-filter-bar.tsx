@@ -290,7 +290,7 @@ export function DiscoverFilterBar({
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogTrigger
           className={cn(
-            "inline-flex items-center gap-1 border text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden",
+            "inline-flex items-center gap-1 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden",
             filterChipClass(sheetCount > 0),
           )}
         >

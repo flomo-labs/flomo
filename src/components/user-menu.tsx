@@ -16,10 +16,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Itens com 44px de altura no celular (toque), a linha inteira clicável: o
-// menu não tem folga nas bordas e os itens não têm cantos.
-const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
-
 export type PendingRequestsIndicator = {
   count: number;
   // Rótulos do item.
@@ -122,10 +118,10 @@ export function UserMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 max-w-[calc(100vw-1rem)] max-md:p-0 md:w-auto md:min-w-44"
+        className="w-72 max-w-[calc(100vw-1rem)] md:w-auto md:min-w-44"
       >
         {needsHandle ? (
-          <DropdownMenuItem render={<Link href="/cadastro" />} className={ITEM}>
+          <DropdownMenuItem render={<Link href="/cadastro" />}>
             Escolher nome de usuário
           </DropdownMenuItem>
         ) : null}
@@ -133,7 +129,7 @@ export function UserMenu({
           <DropdownMenuItem
             render={<Link href={profileHref} />}
             aria-current={onProfile ? "page" : undefined}
-            className={cn(ITEM, onProfile && "bg-nav-active text-accent-text")}
+            className={cn(onProfile && "bg-nav-active text-accent-text")}
           >
             Meu perfil
           </DropdownMenuItem>
@@ -141,7 +137,6 @@ export function UserMenu({
         {hasPending && profileHref ? (
           <DropdownMenuItem
             render={<Link href={`${profileHref}#solicitacoes`} />}
-            className={ITEM}
           >
             {pendingRequests.itemLabel}
             <Badge className="ml-auto">
@@ -153,10 +148,7 @@ export function UserMenu({
           </DropdownMenuItem>
         ) : null}
         {moderationNotices.total > 0 ? (
-          <DropdownMenuItem
-            render={<Link href="/avisos-da-moderacao" />}
-            className={ITEM}
-          >
+          <DropdownMenuItem render={<Link href="/avisos-da-moderacao" />}>
             {moderationNotices.itemLabel}
             {hasNewNotices ? (
               <Badge className="ml-auto">
@@ -171,23 +163,20 @@ export function UserMenu({
             ) : null}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem
-          render={<Link href="/configuracoes" />}
-          className={ITEM}
-        >
+        <DropdownMenuItem render={<Link href="/configuracoes" />}>
           Configurações
         </DropdownMenuItem>
         {adminHref ? (
-          <DropdownMenuItem render={<Link href={adminHref} />} className={ITEM}>
+          <DropdownMenuItem render={<Link href={adminHref} />}>
             Administração
           </DropdownMenuItem>
         ) : null}
-        <RoadmapMenuItem className={ITEM} />
+        <RoadmapMenuItem />
         <form action={signOut}>
           <DropdownMenuItem
             nativeButton
             render={<button type="submit" />}
-            className={`${ITEM} w-full text-left text-destructive focus:text-destructive data-highlighted:text-destructive`}
+            className={`w-full text-left text-destructive focus:text-destructive data-highlighted:text-destructive`}
           >
             Sair
           </DropdownMenuItem>

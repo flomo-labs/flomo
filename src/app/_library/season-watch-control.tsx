@@ -185,7 +185,6 @@ export function SeasonWatchControl({
             <DropdownMenuItem
               disabled={complete}
               onClick={() => setMode("single")}
-              className="pointer-coarse:min-h-touch"
             >
               {labels.menuOnly}
             </DropdownMenuItem>
@@ -193,7 +192,6 @@ export function SeasonWatchControl({
               <DropdownMenuItem
                 disabled={missingThrough === 0}
                 onClick={() => setMode("through")}
-                className="pointer-coarse:min-h-touch"
               >
                 {labels.menuThrough}
               </DropdownMenuItem>
@@ -201,7 +199,6 @@ export function SeasonWatchControl({
             <DropdownMenuItem
               disabled={watchedIds.length === 0}
               onClick={() => setUnmarkOpen(true)}
-              className="pointer-coarse:min-h-touch"
             >
               {labels.menuUndo}
             </DropdownMenuItem>
