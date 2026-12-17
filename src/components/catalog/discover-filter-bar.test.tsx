@@ -57,7 +57,7 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
-  count: { one: "1 título", other: "{count} títulos", pending: "títulos" },
+  count: { one: "1 título", other: "{count} títulos" },
   active: { group: "Filtros ativos", remove: "Remover filtro {name}" },
   pin: {
     pin: "Fixar filtros",
@@ -351,7 +351,7 @@ describe("DiscoverFilterBar", () => {
     expect(screen.getByText("1.248 títulos")).toBeTruthy();
   });
 
-  it("sem o total mostra só o rótulo", () => {
+  it("sem o total não mostra texto de contagem", () => {
     render(
       <DiscoverFilterBar
         state={parseDiscoverParams({})}
@@ -359,7 +359,7 @@ describe("DiscoverFilterBar", () => {
         maxYear={2027}
       />,
     );
-    expect(screen.getByText("títulos")).toBeTruthy();
+    expect(screen.queryByText(/títulos?$/)).toBeNull();
   });
 
   it("remove um filtro ativo por vez pelo chip", async () => {

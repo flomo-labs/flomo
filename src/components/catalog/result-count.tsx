@@ -6,8 +6,6 @@ export type ResultCountLabels = {
   // "{count} títulos" e "1 título".
   other: string;
   one: string;
-  // Enquanto o total não chega: só o rótulo, sem número.
-  pending: string;
 };
 
 const NUMBER = new Intl.NumberFormat("pt-BR");
@@ -23,9 +21,11 @@ export function ResultCount({
   labels: ResultCountLabels;
   className?: string;
 }) {
+  // Sem total (prateleiras, sem grade, ou ainda a caminho) não desenha texto:
+  // a região fica vazia, só para o leitor de tela anunciar quando o total vier.
   const text =
     count === null
-      ? labels.pending
+      ? ""
       : (count === 1 ? labels.one : labels.other).replace(
           "{count}",
           NUMBER.format(count),

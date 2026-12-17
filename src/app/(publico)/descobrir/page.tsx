@@ -116,7 +116,6 @@ async function DiscoverBody({
     count: {
       one: t.raw("filters.count.one") as string,
       other: t.raw("filters.count.other") as string,
-      pending: t.raw("filters.count.pending") as string,
     },
     active: {
       group: t("filters.active.group"),

@@ -426,8 +426,7 @@
       "clear": "Limpar",
       "count": {
         "one": "1 título",
-        "other": "{count} títulos",
-        "pending": "títulos"
+        "other": "{count} títulos"
       },
       "active": {
         "group": "Filtros ativos",
