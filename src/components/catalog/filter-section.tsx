@@ -10,7 +10,7 @@ export function FilterSection({
 }: {
   title: string;
   role: "radiogroup" | "group";
-  // Duas colunas de `md` para cima (gênero, que tem muitos itens).
+  // Duas colunas (gênero, que tem muitos itens).
   columns?: boolean;
   children: ReactNode;
 }) {
@@ -23,7 +23,7 @@ export function FilterSection({
       <div
         role={role}
         aria-labelledby={id}
-        className={columns ? "grid md:grid-cols-2 md:gap-x-1" : "grid"}
+        className={columns ? "grid grid-cols-2 gap-x-1" : "grid"}
       >
         {children}
       </div>
