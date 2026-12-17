@@ -14,7 +14,8 @@ const TONE_CLASS: Record<ProgressTone, string> = {
 
 // Barra de andamento de uma série com a cor da situação. `overlay` põe a barra
 // dentro do pôster, na parte inferior (use dentro de um pai `relative`), com
-// trilha escura para ler sobre qualquer imagem.
+// trilha escura e um degradê escuro suave por trás (só onde há barra) para ler
+// sobre qualquer imagem, inclusive pôsteres claros.
 export function LibraryProgress({
   value,
   max = 100,
@@ -30,17 +31,20 @@ export function LibraryProgress({
   overlay?: boolean;
   className?: string;
 }) {
-  return (
+  const bar = (
     <Progress
       value={value}
       max={max}
       aria-label={label}
       indicatorClassName={TONE_CLASS[tone]}
       trackClassName={overlay ? "h-1.5 bg-black/50" : undefined}
-      className={cn(
-        overlay && "pointer-events-none absolute inset-x-2 bottom-2",
-        className,
-      )}
+      className={cn(className)}
     />
+  );
+  if (!overlay) return bar;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-poster bg-gradient-to-t from-black/50 to-transparent px-2 pt-8 pb-2">
+      {bar}
+    </div>
   );
 }

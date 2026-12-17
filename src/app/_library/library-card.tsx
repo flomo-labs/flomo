@@ -19,41 +19,64 @@ export async function LibraryCard({
 }) {
   const t = await getTranslations();
   const { progress } = item;
+  const hasBar = progress !== null && progress.released > 0;
+  const count = hasBar
+    ? t("LibraryPage.progress", {
+        watched: progress.watched,
+        released: progress.released,
+      })
+    : undefined;
   return (
     <PosterCard
       href={`/titulo/${item.titleId}`}
       posterPath={item.posterPath}
       posterAlt={t("Title.poster", { title: item.title })}
       title={item.title}
+      hint={count}
+      overlay={
+        hasBar ? (
+          <LibraryProgress
+            overlay
+            value={progress.watched}
+            max={progress.released}
+            tone={progressTone(item.status, item.seriesEnded)}
+            label={t("LibraryPage.progressLabelCount", {
+              title: item.title,
+              count: count ?? "",
+            })}
+          />
+        ) : null
+      }
     >
-      {progress && progress.released > 0 ? (
-        <LibraryProgress
-          value={progress.watched}
-          max={progress.released}
-          tone={progressTone(item.status, item.seriesEnded)}
-          label={t("LibraryPage.progressLabel", { title: item.title })}
-        />
-      ) : null}
-      <LibraryCaption item={item} showStatus={showStatus} showSeen={showSeen} />
+      <LibraryCaption
+        item={item}
+        showStatus={showStatus}
+        showSeen={showSeen}
+        showCount={false}
+      />
     </PosterCard>
   );
 }
 
-// Linha de apoio do cartão e da linha da lista: progresso nas séries e, quando a lista mistura
-// situações, a situação do título.
+// Linha de apoio do cartão e da linha da lista: contagem de episódios nas
+// séries (`showCount`; o cartão a tira porque a barra dentro do pôster já mostra
+// o andamento e a contagem vai no tooltip e no rótulo da barra) e, quando a
+// lista mistura situações, a situação do título.
 export async function LibraryCaption({
   item,
   showStatus,
   showSeen,
+  showCount = true,
 }: {
   item: LibraryItem;
   showStatus: boolean;
   showSeen: boolean;
+  showCount?: boolean;
 }) {
   const t = await getTranslations("LibraryPage");
   const { progress } = item;
   const parts: string[] = [];
-  if (progress) {
+  if (progress && (showCount || progress.released === 0)) {
     parts.push(
       progress.released > 0
         ? t("progress", {

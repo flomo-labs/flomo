@@ -23,7 +23,7 @@ export function FilterButton({
       type="button"
       aria-label={text}
       className={cn(
-        "inline-flex items-center gap-1.5 border text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
+        "inline-flex items-center gap-1.5 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
         filterChipClass(count > 0),
         className,
       )}

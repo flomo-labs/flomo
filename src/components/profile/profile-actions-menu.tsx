@@ -111,14 +111,10 @@ export function ProfileActionsMenu({
             onClick={() =>
               blocked ? run(unblock, labels.unblocked) : setOpen(true)
             }
-            className="pointer-coarse:min-h-touch"
           >
             {blocked ? labels.unblock : labels.block}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => setReportOpen(true)}
-            className="pointer-coarse:min-h-touch"
-          >
+          <DropdownMenuItem onClick={() => setReportOpen(true)}>
             {labels.report.label}
           </DropdownMenuItem>
         </DropdownMenuContent>

@@ -11,6 +11,7 @@ export function PosterCard({
   title,
   year,
   overlay,
+  hint,
   children,
 }: {
   href: string;
@@ -21,10 +22,16 @@ export function PosterCard({
   year?: string | null;
   // Camada sobre o pôster (ex.: fotos de amigos no canto).
   overlay?: ReactNode;
+  // Dica ao passar o mouse (tooltip nativo), ex.: "17 de 18 episódios".
+  hint?: string;
   children?: ReactNode;
 }) {
   return (
-    <Link href={href} className="group flex min-w-0 flex-col gap-1.5">
+    <Link
+      href={href}
+      title={hint}
+      className="group flex min-w-0 flex-col gap-1.5"
+    >
       <div className="relative">
         <Poster
           path={posterPath}

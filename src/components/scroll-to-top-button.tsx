@@ -10,7 +10,7 @@ const SHOW_AFTER = 900;
 
 // Botão flutuante "voltar ao topo" para telas muito longas (ex.: série com
 // muitas temporadas e episódios). Só aparece depois de rolar `SHOW_AFTER`;
-// fica acima da barra inferior do celular. Respeita `prefers-reduced-motion`.
+// fica acima da barra inferior do celular e, no desktop, à esquerda do painel de atividade dos amigos quando ele está aberto (o painel ocupa 24rem à direita). Respeita `prefers-reduced-motion`.
 export function ScrollToTopButton({ label }: { label: string }) {
   const [visible, setVisible] = useState(false);
 
@@ -40,7 +40,7 @@ export function ScrollToTopButton({ label }: { label: string }) {
         })
       }
       className={cn(
-        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6",
+        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6 md:[body[data-activity-dock=open]_&]:right-[calc(24rem+1.5rem)]",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >

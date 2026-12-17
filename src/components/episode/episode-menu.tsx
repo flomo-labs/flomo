@@ -20,8 +20,6 @@ export type EpisodeMenuLabels = {
   failed: string;
 };
 
-const ITEM = "max-md:min-h-touch max-md:rounded-none max-md:px-4";
-
 // Menu "..." da tela do episódio (#561), no canto oposto ao voltar, visto ou
 // não: remover a nota (só com nota) e abrir o título. Marcar, desmarcar, ver de
 // novo e trocar a data ficam no botão de marcar/"Assistido".
@@ -59,13 +57,12 @@ export function EpisodeMenu({
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-48">
         {hasRating ? (
           <DropdownMenuItem
-            className={ITEM}
             onClick={() => run(() => removeRating({ episodeId }))}
           >
             {labels.removeRating}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem render={<Link href={titleHref} />} className={ITEM}>
+        <DropdownMenuItem render={<Link href={titleHref} />}>
           {labels.openTitle}
         </DropdownMenuItem>
       </DropdownMenuContent>
