@@ -23,6 +23,30 @@ const GLYPHS = {
     outline: stroke("M32 144h448M128 256h256M192 368h128"),
     filled: stroke("M32 144h448M128 256h256M192 368h128"),
   },
+  // Alfinete (fixar). Desenhado à mão no estilo do Ionicons: o pacote não está
+  // no projeto. Cheio quando fixado.
+  pin: {
+    outline: (
+      <>
+        {stroke(
+          "M296 72 440 216l-52 20-68 68 12 76-34 34-132-132 34-34 76 12 68-68Z",
+        )}
+        {stroke("M180 332 72 440")}
+      </>
+    ),
+    filled: (
+      <>
+        <path
+          d="M296 72 440 216l-52 20-68 68 12 76-34 34-132-132 34-34 76 12 68-68Z"
+          fill="currentColor"
+          stroke="currentColor"
+          strokeWidth={32}
+          strokeLinejoin="round"
+        />
+        {stroke("M180 332 72 440")}
+      </>
+    ),
+  },
   search: {
     outline: (
       <>

@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import {
   DiscoverFilterPanel,
   type DiscoverFilterPanelLabels,
@@ -60,6 +67,11 @@ export type DiscoverFilterLabels = DiscoverFilterPanelLabels & {
     invalid: string;
     confirm: string;
   };
+  pin: {
+    pin: string;
+    unpin: string;
+    aside: string;
+  };
   sheet: {
     open: string;
     title: string;
@@ -91,9 +103,19 @@ export function DiscoverFilterBar({
   state: urlState,
   labels,
   maxYear,
+  pinned: pinnedInitial = false,
+  onPinnedChange,
+  children,
 }: {
   state: DiscoverState;
   labels: DiscoverFilterLabels;
+  // Filtros fixados como coluna à esquerda do conteúdo (só de `xl` para cima,
+  // #895). Vem do cookie, lido no servidor, para a página já abrir certa.
+  pinned?: boolean;
+  // Guarda a escolha (ação de servidor que grava o cookie).
+  onPinnedChange?: (pinned: boolean) => void | Promise<void>;
+  // Grade ou prateleiras: ficam ao lado da coluna fixada.
+  children?: ReactNode;
   // Limite do ano exato, calculado no servidor: ler o relógio aqui, na
   // renderização do componente de cliente, dispara o aviso do Next sobre
   // `new Date()` na pré-renderização.
@@ -107,6 +129,30 @@ export function DiscoverFilterBar({
   const desktop = useMediaQuery("(min-width: 768px)");
   const [panelOpen, setPanelOpen] = useState(false);
   const [yearOpen, setYearOpen] = useState(false);
+  const [pinned, setPinned] = useState(pinnedInitial);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  // Para onde o foco vai depois de fixar ou desafixar.
+  const focusAfterPin = useRef<"aside" | "trigger" | null>(null);
+
+  useEffect(() => {
+    const target = focusAfterPin.current;
+    if (!target) return;
+    focusAfterPin.current = null;
+    if (target === "aside") asideRef.current?.focus();
+    else
+      rootRef.current
+        ?.querySelector<HTMLElement>("[data-filter-trigger]")
+        ?.focus();
+  }, [pinned]);
+
+  function togglePinned() {
+    const next = !pinned;
+    setPanelOpen(false);
+    focusAfterPin.current = next ? "aside" : "trigger";
+    setPinned(next);
+    void onPinnedChange?.(next);
+  }
 
   function go(change: Partial<DiscoverState>) {
     const next = { ...state, ...change, page: 1 };
@@ -152,9 +198,28 @@ export function DiscoverFilterBar({
       }}
     />
   );
-  const trigger = <FilterButton label={sheet.open} count={count} />;
+  const trigger = (
+    <FilterButton
+      label={sheet.open}
+      count={count}
+      data-filter-trigger=""
+      className={pinned ? "xl:hidden" : undefined}
+    />
+  );
 
-  return (
+  const clearButton =
+    count > 0 ? (
+      <Button
+        variant="outline"
+        size="sm"
+        className="rounded-full px-4 text-sm"
+        onClick={clearPanel}
+      >
+        {labels.clear}
+      </Button>
+    ) : null;
+
+  const bar = (
     <div
       role="group"
       aria-label={labels.group}
@@ -194,18 +259,18 @@ export function DiscoverFilterBar({
             className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
           >
             <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
-              {count > 0 ? (
-                <div className="mb-2 flex justify-end">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full px-4 text-sm"
-                    onClick={clearPanel}
-                  >
-                    {labels.clear}
-                  </Button>
-                </div>
-              ) : null}
+              <div className="mb-2 flex items-center justify-end gap-2">
+                {clearButton}
+                <IconButton
+                  size="sm"
+                  aria-label={labels.pin.pin}
+                  aria-pressed={false}
+                  className="max-xl:hidden"
+                  onClick={togglePinned}
+                >
+                  <Icon name="pin" />
+                </IconButton>
+              </div>
               {panel}
             </div>
           </PopoverContent>
@@ -258,6 +323,50 @@ export function DiscoverFilterBar({
           {labels.clear}
         </Button>
       ) : null}
+    </div>
+  );
+
+  return (
+    <div ref={rootRef} className="flex flex-col gap-6">
+      {bar}
+      <div className="flex items-start gap-6">
+        {pinned ? (
+          <aside
+            ref={asideRef}
+            aria-label={labels.pin.aside}
+            tabIndex={-1}
+            className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 overflow-y-auto rounded-card bg-surface p-2 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 xl:block"
+          >
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <h2 className="text-base font-semibold">{sheet.title}</h2>
+              <div className="flex items-center gap-2">
+                {clearButton}
+                <IconButton
+                  size="sm"
+                  aria-label={labels.pin.unpin}
+                  aria-pressed
+                  onClick={togglePinned}
+                >
+                  <Icon name="pin" filled />
+                </IconButton>
+              </div>
+            </div>
+            <DiscoverFilterPanel
+              state={state}
+              labels={labels}
+              onChange={go}
+              onPickExactYear={() => setYearOpen(true)}
+              stacked
+            />
+          </aside>
+        ) : null}
+        <div
+          data-pinned={pinned}
+          className="min-w-0 flex-1 xl:data-[pinned=true]:[&_ol.grid]:grid-cols-5"
+        >
+          {children}
+        </div>
+      </div>
       <YearExactDialog
         open={yearOpen}
         onOpenChange={setYearOpen}

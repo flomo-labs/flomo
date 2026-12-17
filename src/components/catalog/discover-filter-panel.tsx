@@ -38,18 +38,27 @@ export function DiscoverFilterPanel({
   labels,
   onChange,
   onPickExactYear,
+  stacked = false,
 }: {
   state: DiscoverState;
   labels: DiscoverFilterPanelLabels;
   onChange: (change: Partial<DiscoverState>) => void;
   // "Ano exato…" fecha o container e abre o diálogo curto do ano.
   onPickExactYear: () => void;
+  // Coluna estreita (filtros fixados, #895): seções empilhadas, uma coluna.
+  stacked?: boolean;
 }) {
   const exact = state.year !== undefined;
   const bandChosen = state.yearBand !== undefined;
   return (
-    <div className="flex flex-col gap-4 md:grid md:grid-cols-[2fr_1fr_1fr] md:items-start md:gap-x-4">
-      <FilterSection title={labels.genre} role="group" columns>
+    <div
+      className={
+        stacked
+          ? "flex flex-col gap-4"
+          : "flex flex-col gap-4 md:grid md:grid-cols-[2fr_1fr_1fr] md:items-start md:gap-x-4"
+      }
+    >
+      <FilterSection title={labels.genre} role="group" columns={!stacked}>
         {DISCOVER_GENRES.map((g) => {
           const checked = state.genres.includes(g.id);
           return (
