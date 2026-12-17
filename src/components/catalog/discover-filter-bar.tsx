@@ -214,7 +214,7 @@ export function DiscoverFilterBar({
           <DialogTrigger render={trigger} />
           <DialogContent showCloseButton={false}>
             <DialogHeader
-              className="sticky top-0 z-sticky -mx-4 bg-popover px-4 pb-2 max-sm:-mt-6 max-sm:pt-6 sm:-mt-4 sm:pt-4"
+              className="sticky z-sticky -mx-4 bg-popover px-4 pb-2 max-sm:-top-6 max-sm:-mt-6 max-sm:pt-6 sm:-top-4 sm:-mt-4 sm:pt-4"
               showCloseButton={false}
               actions={
                 <>
