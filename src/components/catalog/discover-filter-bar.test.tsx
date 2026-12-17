@@ -53,6 +53,11 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
+  pin: {
+    pin: "Fixar filtros",
+    unpin: "Desafixar filtros",
+    aside: "Filtros fixados",
+  },
   sheet: {
     open: "Filtros",
     title: "Filtros",
@@ -273,5 +278,56 @@ describe("DiscoverFilterBar", () => {
     expect(replace).toHaveBeenCalledWith("/descobrir?servico=8&ano=2015", {
       scroll: false,
     });
+  });
+
+  it("fixado mostra a coluna com landmark e desafixar grava a escolha", async () => {
+    const onPinnedChange = vi.fn();
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+        pinned
+        onPinnedChange={onPinnedChange}
+      >
+        <p>grade</p>
+      </DiscoverFilterBar>,
+    );
+    const aside = screen.getByLabelText("Filtros fixados", {
+      selector: "aside",
+    });
+    expect(
+      within(aside).getByRole("group", { name: "Gênero (até 2)" }),
+    ).toBeTruthy();
+    expect(screen.getByText("grade")).toBeTruthy();
+    const unpin = within(aside).getByRole("button", {
+      name: "Desafixar filtros",
+    });
+    expect(unpin.getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(unpin);
+    expect(onPinnedChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByLabelText("Filtros fixados")).toBeNull();
+  });
+
+  it("sem fixar não há coluna e o painel ancorado oferece Fixar", async () => {
+    desktop = true;
+    const onPinnedChange = vi.fn();
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+        onPinnedChange={onPinnedChange}
+      />,
+    );
+    expect(screen.queryByLabelText("Filtros fixados")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Fixar filtros" }),
+    );
+    expect(onPinnedChange).toHaveBeenCalledWith(true);
+    expect(
+      screen.getByLabelText("Filtros fixados", { selector: "aside" }),
+    ).toBeTruthy();
   });
 });

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { DISCOVER_PIN_COOKIE } from "@/app/_catalog/discover-pin";
+import { setDiscoverFiltersPinned } from "@/app/_catalog/discover-pin-actions";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
 import { DiscoverShelves } from "@/app/_catalog/discover-shelves";
 import { ShelfSkeleton } from "@/components/catalog/shelf";
@@ -66,6 +69,7 @@ async function DiscoverBody({
   const now = new Date();
   const state = parseDiscoverParams(params, now);
   const grid = hasGridFilters(state);
+  const pinned = (await cookies()).get(DISCOVER_PIN_COOKIE)?.value === "1";
 
   const labels: DiscoverFilterLabels = {
     group: t("filters.group"),
@@ -109,6 +113,11 @@ async function DiscoverBody({
       DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
     ) as DiscoverFilterLabels["sorts"],
     clear: t("filters.clear"),
+    pin: {
+      pin: t("filters.pin.pin"),
+      unpin: t("filters.pin.unpin"),
+      aside: t("filters.pin.aside"),
+    },
     sheet: {
       open: t("filters.sheet.open"),
       title: t("filters.sheet.title"),
@@ -123,12 +132,15 @@ async function DiscoverBody({
         state={state}
         labels={labels}
         maxYear={currentYearLimit(now)}
-      />
-      {grid ? (
-        <DiscoverGrid state={state} />
-      ) : (
-        <DiscoverShelves state={state} />
-      )}
+        pinned={pinned}
+        onPinnedChange={setDiscoverFiltersPinned}
+      >
+        {grid ? (
+          <DiscoverGrid state={state} />
+        ) : (
+          <DiscoverShelves state={state} />
+        )}
+      </DiscoverFilterBar>
     </DiscoverCountProvider>
   );
 }
