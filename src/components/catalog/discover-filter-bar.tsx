@@ -190,7 +190,7 @@ export function DiscoverFilterBar({
           <PopoverContent
             align="start"
             aria-label={sheet.title}
-            className="w-[26rem] overflow-hidden p-1.5"
+            className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
           >
             <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
               {count > 0 ? (

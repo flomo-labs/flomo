@@ -48,7 +48,7 @@ export function DiscoverFilterPanel({
   const exact = state.year !== undefined;
   const bandChosen = state.yearBand !== undefined;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-[2fr_1fr_1fr] md:items-start md:gap-x-4">
       <FilterSection title={labels.genre} role="group" columns>
         {DISCOVER_GENRES.map((g) => {
           const checked = state.genres.includes(g.id);
@@ -90,64 +90,66 @@ export function DiscoverFilterPanel({
           </FilterOptionRow>
         ))}
       </FilterSection>
-      <FilterSection title={labels.year} role="radiogroup">
-        <FilterOptionRow
-          role="radio"
-          selected={!bandChosen && !exact}
-          onClick={() => onChange({ yearBand: undefined, year: undefined })}
-        >
-          {labels.yearAll}
-        </FilterOptionRow>
-        {DISCOVER_YEAR_BANDS.map((b) => (
+      <div className="flex flex-col gap-4">
+        <FilterSection title={labels.year} role="radiogroup">
           <FilterOptionRow
-            key={b}
             role="radio"
-            selected={state.yearBand === b}
-            onClick={() => onChange({ yearBand: b, year: undefined })}
+            selected={!bandChosen && !exact}
+            onClick={() => onChange({ yearBand: undefined, year: undefined })}
           >
-            {labels.yearBands[b]}
+            {labels.yearAll}
           </FilterOptionRow>
-        ))}
-        <FilterOptionRow
-          role="radio"
-          selected={exact}
-          onClick={onPickExactYear}
-          trailing={
-            exact ? (
-              <span className="flex items-center gap-1.5">
-                {state.year}
-                <Icon name="check" className="size-4 shrink-0" />
-              </span>
-            ) : (
-              <Icon
-                name="chevronForward"
-                className="size-4 shrink-0 text-muted-foreground"
-              />
-            )
-          }
-        >
-          {labels.yearExactItem}
-        </FilterOptionRow>
-      </FilterSection>
-      <FilterSection title={labels.rating} role="radiogroup">
-        <FilterOptionRow
-          role="radio"
-          selected={state.minRating === undefined}
-          onClick={() => onChange({ minRating: undefined })}
-        >
-          {labels.ratingAll}
-        </FilterOptionRow>
-        {DISCOVER_RATING_STEPS.map((s) => (
+          {DISCOVER_YEAR_BANDS.map((b) => (
+            <FilterOptionRow
+              key={b}
+              role="radio"
+              selected={state.yearBand === b}
+              onClick={() => onChange({ yearBand: b, year: undefined })}
+            >
+              {labels.yearBands[b]}
+            </FilterOptionRow>
+          ))}
           <FilterOptionRow
-            key={s}
             role="radio"
-            selected={state.minRating === s}
-            onClick={() => onChange({ minRating: s })}
+            selected={exact}
+            onClick={onPickExactYear}
+            trailing={
+              exact ? (
+                <span className="flex items-center gap-1.5">
+                  {state.year}
+                  <Icon name="check" className="size-4 shrink-0" />
+                </span>
+              ) : (
+                <Icon
+                  name="chevronForward"
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
+              )
+            }
           >
-            {labels.ratingSteps[s]}
+            {labels.yearExactItem}
           </FilterOptionRow>
-        ))}
-      </FilterSection>
+        </FilterSection>
+        <FilterSection title={labels.rating} role="radiogroup">
+          <FilterOptionRow
+            role="radio"
+            selected={state.minRating === undefined}
+            onClick={() => onChange({ minRating: undefined })}
+          >
+            {labels.ratingAll}
+          </FilterOptionRow>
+          {DISCOVER_RATING_STEPS.map((s) => (
+            <FilterOptionRow
+              key={s}
+              role="radio"
+              selected={state.minRating === s}
+              onClick={() => onChange({ minRating: s })}
+            >
+              {labels.ratingSteps[s]}
+            </FilterOptionRow>
+          ))}
+        </FilterSection>
+      </div>
     </div>
   );
 }
