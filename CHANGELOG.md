@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- No Descobrir, em telas largas (a partir de cerca de 1280 px), o painel de filtros ganhou um botão de alfinete: ao fixar, ele vira uma coluna à esquerda da grade, sempre à vista, e as escolhas atualizam a grade na hora. Com a coluna fixada a grade passa de 6 para 5 pôsteres por linha. O botão de alfinete da coluna volta ao painel junto ao botão Filtros, e a escolha fica salva neste navegador (#895).
 - No Descobrir, os filtros de gênero, serviço, ano e nota ficam todos atrás de um botão "Filtros", que mostra quantos estão ativos. No celular abre uma folha com ✓ e no computador um painel junto ao botão, com as mesmas opções. Tipo e Ordenar continuam à vista na barra. O ano exato agora abre num diálogo curto (#894).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).

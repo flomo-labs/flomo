@@ -424,6 +424,11 @@
         "popularity": "Popularidade"
       },
       "clear": "Limpar",
+      "pin": {
+        "pin": "Fixar filtros",
+        "unpin": "Desafixar filtros",
+        "aside": "Filtros fixados"
+      },
       "clearAll": "Limpar filtros",
       "media": "Tipo",
       "sheet": {
