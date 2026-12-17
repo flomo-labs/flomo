@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogBody,
 } from "@/components/ui/dialog";
 import type { WhatsNewEntry } from "@/content/whats-new";
 import { WhatsNewItem } from "./whats-new-item";
@@ -48,16 +49,18 @@ export function WhatsNewDialog({
           {triggerLabel}
         </DialogTrigger>
       ) : null}
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>O que há de novo</DialogTitle>
           <DialogDescription>Versão {entry.version}</DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-4">
-          {entry.items.map((item) => (
-            <WhatsNewItem key={item.id} item={item} />
-          ))}
-        </ul>
+        <DialogBody>
+          <ul className="flex flex-col gap-4">
+            {entry.items.map((item) => (
+              <WhatsNewItem key={item.id} item={item} />
+            ))}
+          </ul>
+        </DialogBody>
         <DialogFooter>
           <Button className="rounded-full" onClick={() => onOpenChange(false)}>
             Entendi

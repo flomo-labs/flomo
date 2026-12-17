@@ -213,7 +213,7 @@ export function DiscoverFilterBar({
       ) : (
         <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
           <DialogTrigger render={trigger} />
-          <DialogContent showCloseButton={false} scrollBody>
+          <DialogContent showCloseButton={false}>
             <DialogHeader
               showCloseButton={false}
               actions={

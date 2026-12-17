@@ -13,6 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { fillName } from "./use-follow-toggle";
@@ -82,10 +83,12 @@ export function RemoveFollowerDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{fillName(labels.confirmTitle, name)}</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
           <DialogDescription>
             {fillName(labels.confirmDescription, name)}
           </DialogDescription>
-        </DialogHeader>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
             {labels.cancel}
