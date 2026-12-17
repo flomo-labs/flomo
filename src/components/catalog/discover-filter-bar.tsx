@@ -190,21 +190,23 @@ export function DiscoverFilterBar({
           <PopoverContent
             align="start"
             aria-label={sheet.title}
-            className="max-h-[min(36rem,var(--available-height))] w-[26rem] overflow-y-auto p-3"
+            className="w-[26rem] overflow-hidden p-1.5"
           >
-            {count > 0 ? (
-              <div className="mb-2 flex justify-end">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full px-4 text-sm"
-                  onClick={clearPanel}
-                >
-                  {labels.clear}
-                </Button>
-              </div>
-            ) : null}
-            {panel}
+            <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+              {count > 0 ? (
+                <div className="mb-2 flex justify-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full px-4 text-sm"
+                    onClick={clearPanel}
+                  >
+                    {labels.clear}
+                  </Button>
+                </div>
+              ) : null}
+              {panel}
+            </div>
           </PopoverContent>
         </Popover>
       ) : (
