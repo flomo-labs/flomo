@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -129,10 +130,12 @@ export function ClearHistoryDialog({
           <>
             <DialogHeader>
               <DialogTitle>Histórico apagado</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
               <DialogDescription>
                 Saíram da sua conta: {summary(state.cleared).join(", ")}.
               </DialogDescription>
-            </DialogHeader>
+            </DialogBody>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Fechar</Button>
             </DialogFooter>
@@ -149,35 +152,37 @@ export function ClearHistoryDialog({
           <>
             <DialogHeader>
               <DialogTitle>Apagar seu histórico?</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
               <DialogDescription>
                 Isso não tem volta. Sua conta continua, mas tudo o que você
                 registrou sai.
               </DialogDescription>
-            </DialogHeader>
-            {/* Duas colunas de sm para cima: cabe sem rolagem. */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-sm font-semibold">Será apagado</h3>
-                <ul className="list-disc pl-5 text-muted-foreground">
-                  {REMOVED.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+              {/* Duas colunas de sm para cima: cabe sem rolagem. */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">Será apagado</h3>
+                  <ul className="list-disc pl-5 text-muted-foreground">
+                    {REMOVED.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">Continua</h3>
+                  <ul className="list-disc pl-5 text-muted-foreground">
+                    {KEPT.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div className="flex flex-col gap-1">
-                <h3 className="text-sm font-semibold">Continua</h3>
-                <ul className="list-disc pl-5 text-muted-foreground">
-                  {KEPT.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            {state.error || failure ? (
-              <p role="alert" className="text-sm text-destructive">
-                {state.error?.message ?? failure}
-              </p>
-            ) : null}
+              {state.error || failure ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {state.error?.message ?? failure}
+                </p>
+              ) : null}
+            </DialogBody>
             <DialogFooter>
               <Button
                 ref={cancelRef}

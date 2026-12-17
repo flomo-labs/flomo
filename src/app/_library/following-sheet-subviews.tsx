@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -91,13 +92,15 @@ export function FollowingSheetSubview({
     );
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex min-h-0 flex-1 flex-col">
       {view === "unmark" ? (
         <>
           <DialogHeader>
             <DialogTitle>{labels.unmark}</DialogTitle>
-            <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
           </DialogHeader>
+          <DialogBody>
+            <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
+          </DialogBody>
           <DialogFooter>
             <Button
               type="button"

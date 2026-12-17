@@ -12,6 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Spinner } from "@/components/ui/spinner";
@@ -75,21 +76,23 @@ export function ContestDialog({
           <DialogTitle>{labels.dialogTitle}</DialogTitle>
           <DialogDescription>{labels.dialogDescription}</DialogDescription>
         </DialogHeader>
-        <FormField
-          id={`${baseId}-message`}
-          label={labels.messageLabel}
-          hint={labels.messageHint}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={message}
-              maxLength={CONTEST_MESSAGE_MAX_LENGTH}
-              disabled={pending}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          )}
-        </FormField>
+        <DialogBody>
+          <FormField
+            id={`${baseId}-message`}
+            label={labels.messageLabel}
+            hint={labels.messageHint}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={message}
+                maxLength={CONTEST_MESSAGE_MAX_LENGTH}
+                disabled={pending}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            )}
+          </FormField>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}

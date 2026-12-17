@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   ActivityList,
@@ -9,7 +9,12 @@ import {
 } from "@/components/activity/activity-list";
 import { useFriendActivity } from "@/components/activity/use-friend-activity";
 import { Icon } from "@/components/icon";
-import { DialogOverlay, DialogPortal } from "@/components/ui/dialog";
+import {
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +26,6 @@ export type ActivityDrawerLabels = ActivityListLabels & {
 
 const DESKTOP_QUERY = "(min-width: 48rem)";
 const STORAGE_KEY = "flomo:activity-dock";
-// Folha do celular: abre com 60% da tela e vai até a tela toda; arrastada
-// abaixo de 30% da tela, fecha.
-const SHEET_OPEN_FRACTION = 0.6;
-const SHEET_CLOSE_FRACTION = 0.3;
 
 const subscribeDesktop = (onChange: () => void) => {
   const mq = window.matchMedia(DESKTOP_QUERY);
@@ -152,9 +153,7 @@ export function ActivityDrawer({
           )
         : null}
       <DialogPrimitive.Root open={open && !desktop} onOpenChange={set}>
-        <Sheet labels={labels} onClose={() => set(false)}>
-          {list}
-        </Sheet>
+        <Sheet labels={labels}>{list}</Sheet>
       </DialogPrimitive.Root>
     </>
   );
@@ -177,76 +176,22 @@ function PanelHeader({
   );
 }
 
-// Folha de baixo do celular, com altura ajustável pela alça: arrastar para
-// cima aumenta até a tela toda, para baixo diminui e, bem baixo, fecha.
+// Folha de baixo do celular: `DialogContent resizable` (altura ajustável pela
+// alça: para cima aumenta até a tela toda, para baixo diminui e, bem baixo,
+// fecha). Cabeçalho fixo, só a lista rola.
 function Sheet({
   labels,
-  onClose,
   children,
 }: {
   labels: ActivityDrawerLabels;
-  onClose: () => void;
   children: React.ReactNode;
 }) {
-  const [height, setHeight] = useState(() =>
-    typeof window === "undefined"
-      ? 0
-      : Math.round(window.innerHeight * SHEET_OPEN_FRACTION),
-  );
-  const drag = useRef<{ y: number; h: number } | null>(null);
-
-  function onDown(e: React.PointerEvent<HTMLDivElement>) {
-    drag.current = { y: e.clientY, h: height };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function onMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!drag.current) return;
-    const next = drag.current.h + (drag.current.y - e.clientY);
-    setHeight(Math.max(0, Math.min(window.innerHeight, next)));
-  }
-  function onUp() {
-    drag.current = null;
-    if (height < window.innerHeight * SHEET_CLOSE_FRACTION) {
-      onClose();
-      setHeight(Math.round(window.innerHeight * SHEET_OPEN_FRACTION));
-    }
-  }
-
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Popup
-        style={{ height: height || undefined }}
-        className="fixed inset-x-0 bottom-0 z-overlay flex max-h-dvh flex-col rounded-t-sheet bg-popover pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none duration-fast data-open:animate-in data-open:slide-in-from-bottom-full data-closed:animate-out data-closed:slide-out-to-bottom-full motion-reduce:animate-none!"
-      >
-        <div
-          data-slot="activity-grabber"
-          className="flex h-6 shrink-0 cursor-grab touch-none justify-center pt-2"
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
-          <span className="h-1 w-9 rounded-full bg-muted-foreground/50" />
-        </div>
-        <DialogPrimitive.Close
-          render={
-            <IconButton
-              size="sm"
-              aria-label={labels.close}
-              className="absolute top-2 right-3"
-            />
-          }
-        >
-          <Icon name="close" />
-        </DialogPrimitive.Close>
-        <DialogPrimitive.Title className="text-section-title px-4 pt-2 pr-14 pb-3">
-          {labels.title}
-        </DialogPrimitive.Title>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4">
-          {children}
-        </div>
-      </DialogPrimitive.Popup>
-    </DialogPortal>
+    <DialogContent resizable showCloseButton={false}>
+      <DialogHeader closeLabel={labels.close}>
+        <DialogTitle className="text-section-title">{labels.title}</DialogTitle>
+      </DialogHeader>
+      <DialogBody>{children}</DialogBody>
+    </DialogContent>
   );
 }

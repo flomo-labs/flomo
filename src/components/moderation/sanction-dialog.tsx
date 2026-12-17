@@ -17,6 +17,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Spinner } from "@/components/ui/spinner";
@@ -152,165 +153,168 @@ export function SanctionDialog({
           </DialogTitle>
           <DialogDescription>{labels.dialogDescription}</DialogDescription>
         </DialogHeader>
-
-        <section className="flex flex-col gap-2" aria-live="polite">
-          <h3 className="text-sm font-medium">{labels.historyTitle}</h3>
-          {history === "loading" ? (
-            <p className="text-sm text-muted-foreground">
-              {labels.historyLoading}
-            </p>
-          ) : history === "failed" ? (
-            <p className="text-sm text-muted-foreground">
-              {labels.historyFailed}
-            </p>
-          ) : history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {labels.historyEmpty}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {history.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-1 rounded-field bg-field-fill p-3 text-sm"
-                >
-                  <span className="break-words">
-                    {fill(labels.historyLine, {
-                      kind: labels.kinds[item.kind],
-                      date: formatDate(item.startsAt),
-                      reason: item.reason,
-                    })}
-                  </span>
-                  <span className="flex flex-wrap gap-1">
-                    {item.endsAt ? (
-                      <Badge variant="outline">
-                        {fill(labels.historyExpires, {
-                          date: formatDate(item.endsAt),
-                        })}
-                      </Badge>
-                    ) : null}
-                    {item.liftedAt ? (
-                      <Badge variant="secondary">{labels.historyLifted}</Badge>
-                    ) : item.countsAsRepeat ? (
-                      <Badge variant="destructive">
-                        {labels.historyRepeat}
-                      </Badge>
-                    ) : null}
-                  </span>
-                  {!item.liftedAt &&
-                  (item.kind !== "ban" || canBan) &&
-                  (item.endsAt === null || item.endsAt.getTime() > now) ? (
-                    liftTarget === item.id ? (
-                      <div className="flex flex-col gap-2">
-                        <FormField
-                          id={`${baseId}-lift-${item.id}`}
-                          label={labels.liftReasonLabel}
-                          hint={labels.reasonHint}
-                        >
-                          {(control) => (
-                            <Textarea
-                              {...control}
-                              value={liftReason}
-                              maxLength={MODERATION_REASON_MAX_LENGTH}
-                              disabled={pending}
-                              onChange={(e) => setLiftReason(e.target.value)}
-                            />
-                          )}
-                        </FormField>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            disabled={pending || liftReason.trim() === ""}
-                            onClick={() => lift(item.id)}
+        <DialogBody>
+          <section className="flex flex-col gap-2" aria-live="polite">
+            <h3 className="text-sm font-medium">{labels.historyTitle}</h3>
+            {history === "loading" ? (
+              <p className="text-sm text-muted-foreground">
+                {labels.historyLoading}
+              </p>
+            ) : history === "failed" ? (
+              <p className="text-sm text-muted-foreground">
+                {labels.historyFailed}
+              </p>
+            ) : history.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {labels.historyEmpty}
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {history.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-col gap-1 rounded-field bg-field-fill p-3 text-sm"
+                  >
+                    <span className="break-words">
+                      {fill(labels.historyLine, {
+                        kind: labels.kinds[item.kind],
+                        date: formatDate(item.startsAt),
+                        reason: item.reason,
+                      })}
+                    </span>
+                    <span className="flex flex-wrap gap-1">
+                      {item.endsAt ? (
+                        <Badge variant="outline">
+                          {fill(labels.historyExpires, {
+                            date: formatDate(item.endsAt),
+                          })}
+                        </Badge>
+                      ) : null}
+                      {item.liftedAt ? (
+                        <Badge variant="secondary">
+                          {labels.historyLifted}
+                        </Badge>
+                      ) : item.countsAsRepeat ? (
+                        <Badge variant="destructive">
+                          {labels.historyRepeat}
+                        </Badge>
+                      ) : null}
+                    </span>
+                    {!item.liftedAt &&
+                    (item.kind !== "ban" || canBan) &&
+                    (item.endsAt === null || item.endsAt.getTime() > now) ? (
+                      liftTarget === item.id ? (
+                        <div className="flex flex-col gap-2">
+                          <FormField
+                            id={`${baseId}-lift-${item.id}`}
+                            label={labels.liftReasonLabel}
+                            hint={labels.reasonHint}
                           >
-                            {pending ? <Spinner /> : null}
-                            {labels.lift}
-                          </Button>
+                            {(control) => (
+                              <Textarea
+                                {...control}
+                                value={liftReason}
+                                maxLength={MODERATION_REASON_MAX_LENGTH}
+                                disabled={pending}
+                                onChange={(e) => setLiftReason(e.target.value)}
+                              />
+                            )}
+                          </FormField>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              disabled={pending || liftReason.trim() === ""}
+                              onClick={() => lift(item.id)}
+                            >
+                              {pending ? <Spinner /> : null}
+                              {labels.lift}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={pending}
+                              onClick={() => {
+                                setLiftTarget(null);
+                                setLiftReason("");
+                              }}
+                            >
+                              {labels.cancel}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
                           <Button
                             size="sm"
                             variant="outline"
-                            disabled={pending}
-                            onClick={() => {
-                              setLiftTarget(null);
-                              setLiftReason("");
-                            }}
+                            aria-label={fill(labels.liftAria, {
+                              date: formatDate(item.startsAt),
+                            })}
+                            onClick={() => setLiftTarget(item.id)}
                           >
-                            {labels.cancel}
+                            {labels.lift}
                           </Button>
                         </div>
-                      </div>
-                    ) : (
-                      <div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          aria-label={fill(labels.liftAria, {
-                            date: formatDate(item.startsAt),
-                          })}
-                          onClick={() => setLiftTarget(item.id)}
-                        >
-                          {labels.lift}
-                        </Button>
-                      </div>
-                    )
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                      )
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">{labels.kindLabel}</span>
-          <div className="flex flex-wrap gap-2" role="group">
-            {kinds.map((k) => (
-              <Button
-                key={k}
-                size="sm"
-                variant={kind === k ? "default" : "outline"}
-                aria-pressed={kind === k}
-                disabled={pending}
-                onClick={() => setKind(k)}
-              >
-                {labels.kindsShort[k]}
-              </Button>
-            ))}
-          </div>
-        </div>
-        {kind === "suspend" ? (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">{labels.daysLabel}</span>
+            <span className="text-sm font-medium">{labels.kindLabel}</span>
             <div className="flex flex-wrap gap-2" role="group">
-              {SUSPENSION_DAYS.map((d) => (
+              {kinds.map((k) => (
                 <Button
-                  key={d}
+                  key={k}
                   size="sm"
-                  variant={days === d ? "default" : "outline"}
-                  aria-pressed={days === d}
+                  variant={kind === k ? "default" : "outline"}
+                  aria-pressed={kind === k}
                   disabled={pending}
-                  onClick={() => setDays(d)}
+                  onClick={() => setKind(k)}
                 >
-                  {daysText(labels, d)}
+                  {labels.kindsShort[k]}
                 </Button>
               ))}
             </div>
           </div>
-        ) : null}
-        <FormField
-          id={`${baseId}-reason`}
-          label={labels.reasonLabel}
-          hint={labels.reasonHint}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={reason}
-              maxLength={MODERATION_REASON_MAX_LENGTH}
-              disabled={pending}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          )}
-        </FormField>
+          {kind === "suspend" ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">{labels.daysLabel}</span>
+              <div className="flex flex-wrap gap-2" role="group">
+                {SUSPENSION_DAYS.map((d) => (
+                  <Button
+                    key={d}
+                    size="sm"
+                    variant={days === d ? "default" : "outline"}
+                    aria-pressed={days === d}
+                    disabled={pending}
+                    onClick={() => setDays(d)}
+                  >
+                    {daysText(labels, d)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <FormField
+            id={`${baseId}-reason`}
+            label={labels.reasonLabel}
+            hint={labels.reasonHint}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={reason}
+                maxLength={MODERATION_REASON_MAX_LENGTH}
+                disabled={pending}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </FormField>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}

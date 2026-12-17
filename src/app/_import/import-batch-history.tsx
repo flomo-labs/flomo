@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import type { ImportBatchRow } from "@/domain/import/ports";
 import { undoImportBatch } from "./actions";
@@ -129,11 +130,13 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
               já tinha no Flomo, ou marcou depois, continua como está.
             </DialogDescription>
           </DialogHeader>
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
+          <DialogBody>
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+          </DialogBody>
           <DialogFooter>
             <Button
               variant="outline"

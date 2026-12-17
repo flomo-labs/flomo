@@ -12,6 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Spinner } from "@/components/ui/spinner";
@@ -84,21 +85,23 @@ export function ContestReviewDialog({
             {decision ? labels.dialogDescription[decision] : ""}
           </DialogDescription>
         </DialogHeader>
-        <FormField
-          id={`${baseId}-reason`}
-          label={labels.reasonLabel}
-          hint={labels.reasonHint}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={reason}
-              maxLength={MODERATION_REASON_MAX_LENGTH}
-              disabled={pending}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          )}
-        </FormField>
+        <DialogBody>
+          <FormField
+            id={`${baseId}-reason`}
+            label={labels.reasonLabel}
+            hint={labels.reasonHint}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={reason}
+                maxLength={MODERATION_REASON_MAX_LENGTH}
+                disabled={pending}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </FormField>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}

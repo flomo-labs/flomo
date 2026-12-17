@@ -10,6 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -135,67 +136,69 @@ export function AvatarCropDialog({
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
-        {failed ? (
-          <p role="alert" className="text-sm text-destructive">
-            {labels.loadFailed}
-          </p>
-        ) : (
-          <div className="flex flex-col items-center gap-4">
-            <div
-              className="relative touch-none overflow-hidden rounded-full bg-muted ring-1 ring-border select-none"
-              style={{ width: VIEW, height: VIEW }}
-              onPointerDown={(event) => {
-                if (!image) return;
-                event.currentTarget.setPointerCapture(event.pointerId);
-                drag.current = {
-                  x: event.clientX,
-                  y: event.clientY,
-                  from: crop,
-                };
-              }}
-              onPointerMove={(event) => {
-                const d = drag.current;
-                if (!d || !image) return;
-                setCrop(
-                  clampCrop(image, VIEW, {
-                    zoom: d.from.zoom,
-                    x: d.from.x + event.clientX - d.x,
-                    y: d.from.y + event.clientY - d.y,
-                  }),
-                );
-              }}
-              onPointerUp={() => (drag.current = null)}
-              onPointerCancel={() => (drag.current = null)}
-            >
-              <canvas
-                ref={preview}
-                width={VIEW * 2}
-                height={VIEW * 2}
-                aria-hidden="true"
-                className="size-full"
-              />
-              {image ? null : <Spinner className="absolute inset-0 m-auto" />}
-            </div>
-            <label className="flex w-full max-w-64 items-center gap-3 text-sm text-muted-foreground">
-              {labels.zoom}
-              <input
-                type="range"
-                min={MIN_ZOOM}
-                max={MAX_ZOOM}
-                step={0.01}
-                value={crop.zoom}
-                disabled={!image}
-                onChange={(event) =>
-                  image &&
+        <DialogBody>
+          {failed ? (
+            <p role="alert" className="text-sm text-destructive">
+              {labels.loadFailed}
+            </p>
+          ) : (
+            <div className="flex flex-col items-center gap-4">
+              <div
+                className="relative touch-none overflow-hidden rounded-full bg-muted ring-1 ring-border select-none"
+                style={{ width: VIEW, height: VIEW }}
+                onPointerDown={(event) => {
+                  if (!image) return;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  drag.current = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    from: crop,
+                  };
+                }}
+                onPointerMove={(event) => {
+                  const d = drag.current;
+                  if (!d || !image) return;
                   setCrop(
-                    zoomCrop(image, VIEW, crop, Number(event.target.value)),
-                  )
-                }
-                className="flex-1 accent-primary"
-              />
-            </label>
-          </div>
-        )}
+                    clampCrop(image, VIEW, {
+                      zoom: d.from.zoom,
+                      x: d.from.x + event.clientX - d.x,
+                      y: d.from.y + event.clientY - d.y,
+                    }),
+                  );
+                }}
+                onPointerUp={() => (drag.current = null)}
+                onPointerCancel={() => (drag.current = null)}
+              >
+                <canvas
+                  ref={preview}
+                  width={VIEW * 2}
+                  height={VIEW * 2}
+                  aria-hidden="true"
+                  className="size-full"
+                />
+                {image ? null : <Spinner className="absolute inset-0 m-auto" />}
+              </div>
+              <label className="flex w-full max-w-64 items-center gap-3 text-sm text-muted-foreground">
+                {labels.zoom}
+                <input
+                  type="range"
+                  min={MIN_ZOOM}
+                  max={MAX_ZOOM}
+                  step={0.01}
+                  value={crop.zoom}
+                  disabled={!image}
+                  onChange={(event) =>
+                    image &&
+                    setCrop(
+                      zoomCrop(image, VIEW, crop, Number(event.target.value)),
+                    )
+                  }
+                  className="flex-1 accent-primary"
+                />
+              </label>
+            </div>
+          )}
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={busy} />}>
             {labels.cancel}

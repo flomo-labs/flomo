@@ -44,54 +44,105 @@ function DialogOverlay({
 // "x" solto no canto; sem `DialogHeader`, o "x" continua no canto.
 const HeaderContext = React.createContext<(has: boolean) => void>(() => {});
 
-function DialogCloseButton({ className }: { className?: string }) {
+function DialogCloseButton({
+  className,
+  label = "Close",
+}: {
+  className?: string;
+  label?: string;
+}) {
   return (
     <DialogPrimitive.Close
       data-slot="dialog-close"
       render={<Button variant="outline" className={className} size="icon-sm" />}
     >
       <Icon name="close" />
-      <span className="sr-only">Close</span>
+      <span className="sr-only">{label}</span>
     </DialogPrimitive.Close>
   );
 }
 
-// Com `scrollBody` o `DialogContent` não rola: cabeçalho (título, ações e a
-// alça do bottom sheet) fica fixo no topo e só o `DialogBody` rola.
-const ScrollBodyContext = React.createContext(false);
+// O `DialogFooter` (opcional) avisa o `DialogContent`, que marca o popup com
+// `data-footer` para o `DialogBody` trocar o respiro da base (área segura do
+// iPhone fica por conta do rodapé quando ele existe).
+const FooterContext = React.createContext<(has: boolean) => void>(() => {});
 
 // Arrastar a alça para baixo além deste limite fecha o sheet (#115).
 const SHEET_DRAG_CLOSE_PX = 80;
+// Sheet `resizable`: abre com 60% da tela, a alça muda a altura até a tela toda
+// e, abaixo de 30% da tela, fecha.
+const SHEET_OPEN_FRACTION = 0.6;
+const SHEET_CLOSE_FRACTION = 0.3;
 
 function DialogContent({
   className,
   children,
   showCloseButton = true,
-  scrollBody = false,
+  resizable = false,
+  style,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
-  // Cabeçalho fixo e só o `DialogBody` com rolagem (folhas longas, como filtros).
-  scrollBody?: boolean;
+  // Bottom sheet de altura ajustável pela alça (celular): abre com 60% da tela,
+  // arrastar para cima aumenta até a tela toda, para baixo diminui e, bem
+  // baixo, fecha. Sem a prop, a alça só fecha ao arrastar para baixo.
+  resizable?: boolean;
 }) {
   const popupRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const dragStartY = React.useRef<number | null>(null);
   const [hasHeader, setHasHeader] = React.useState(false);
+  const [hasFooter, setHasFooter] = React.useState(false);
+  const [height, setHeight] = React.useState<number | null>(null);
+  const resizeStart = React.useRef<{ y: number; h: number } | null>(null);
+
+  // Todo diálogo e bottom sheet tem cabeçalho e corpo (rodapé é opcional).
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const popup = popupRef.current;
+    if (!popup) return;
+    for (const slot of ["dialog-header", "dialog-body"]) {
+      if (!popup.querySelector(`[data-slot="${slot}"]`)) {
+        console.error(
+          `DialogContent sem ${slot === "dialog-header" ? "DialogHeader" : "DialogBody"}: header e body são obrigatórios (docs/design-system/componentes.md).`,
+        );
+      }
+    }
+  }, []);
 
   function onDragStart(event: React.PointerEvent<HTMLDivElement>) {
-    dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (resizable) {
+      const h = popupRef.current?.offsetHeight ?? 0;
+      resizeStart.current = { y: event.clientY, h };
+      setHeight(h);
+      return;
+    }
+    dragStartY.current = event.clientY;
     if (popupRef.current) popupRef.current.style.transition = "none";
   }
 
   function onDragMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (resizeStart.current) {
+      const next =
+        resizeStart.current.h + (resizeStart.current.y - event.clientY);
+      setHeight(Math.max(0, Math.min(window.innerHeight, next)));
+      return;
+    }
     if (dragStartY.current === null || !popupRef.current) return;
     const dy = Math.max(0, event.clientY - dragStartY.current);
     popupRef.current.style.translate = `0 ${dy}px`;
   }
 
   function onDragEnd(event: React.PointerEvent<HTMLDivElement>) {
+    if (resizeStart.current) {
+      resizeStart.current = null;
+      if ((height ?? 0) < window.innerHeight * SHEET_CLOSE_FRACTION) {
+        closeRef.current?.click();
+        setHeight(null);
+      }
+      return;
+    }
     const start = dragStartY.current;
     dragStartY.current = null;
     const popup = popupRef.current;
@@ -110,13 +161,26 @@ function DialogContent({
       <DialogPrimitive.Popup
         ref={popupRef}
         data-slot="dialog-content"
+        data-footer={hasFooter ? "" : undefined}
+        style={
+          resizable
+            ? {
+                ...style,
+                height:
+                  height ??
+                  (typeof window === "undefined"
+                    ? undefined
+                    : Math.round(window.innerHeight * SHEET_OPEN_FRACTION)),
+              }
+            : style
+        }
         className={cn(
           // Celular (abaixo de sm): bottom sheet colado na base, largura
           // total, topo arredondado e área segura do iPhone. De sm para cima:
           // centralizado (#115). Altura limitada a `dvh` e rolagem própria, para
           // caber com o teclado aberto e no zoom de 200%.
-          "fixed z-overlay grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-fast outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-sheet max-sm:pt-6 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95 motion-reduce:animate-none!",
-          scrollBody && "flex! flex-col! gap-0! overflow-hidden! p-0!",
+          "group/dialog fixed z-overlay flex w-full flex-col overflow-hidden bg-popover max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-fast outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-sheet max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95 motion-reduce:animate-none!",
+          resizable && "max-sm:max-h-dvh",
           className,
         )}
         {...props}
@@ -139,7 +203,7 @@ function DialogContent({
           className="hidden"
         />
         <HeaderContext value={setHasHeader}>
-          <ScrollBodyContext value={scrollBody}>{children}</ScrollBodyContext>
+          <FooterContext value={setHasFooter}>{children}</FooterContext>
         </HeaderContext>
         {showCloseButton && !hasHeader && (
           <DialogCloseButton className="absolute top-2 right-2" />
@@ -157,13 +221,15 @@ function DialogHeader({
   children,
   actions,
   showCloseButton = true,
+  closeLabel,
   ...props
 }: Omit<React.ComponentProps<"div">, "title"> & {
   actions?: React.ReactNode;
   showCloseButton?: boolean;
+  // Nome acessível do botão de fechar, quando a tela traduz os próprios textos.
+  closeLabel?: string;
 }) {
   const setHasHeader = React.useContext(HeaderContext);
-  const scrollBody = React.useContext(ScrollBodyContext);
   React.useLayoutEffect(() => {
     if (!showCloseButton) return;
     setHasHeader(true);
@@ -173,8 +239,7 @@ function DialogHeader({
     <div
       data-slot="dialog-header"
       className={cn(
-        scrollBody && "shrink-0 px-4 pt-6 pb-2 sm:pt-4",
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 *:[&:not([data-slot=dialog-title],[data-slot=dialog-header-actions])]:col-span-full *:data-[slot=dialog-title]:col-start-1 *:data-[slot=dialog-title]:row-start-1 *:data-[slot=dialog-title]:self-center",
+        "grid shrink-0 px-4 pt-6 pb-2 sm:pt-4 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 *:[&:not([data-slot=dialog-title],[data-slot=dialog-header-actions])]:col-span-full *:data-[slot=dialog-title]:col-start-1 *:data-[slot=dialog-title]:row-start-1 *:data-[slot=dialog-title]:self-center",
         className,
       )}
       {...props}
@@ -185,20 +250,21 @@ function DialogHeader({
         className="col-start-2 row-start-1 flex items-center gap-2"
       >
         {actions}
-        {showCloseButton && <DialogCloseButton />}
+        {showCloseButton && <DialogCloseButton label={closeLabel} />}
       </div>
     </div>
   );
 }
 
-// Corpo rolável do diálogo com `scrollBody`: ocupa o espaço abaixo do
-// cabeçalho e rola sozinho, com a barra fina e discreta dos menus.
+// Corpo do diálogo e do bottom sheet: o único que rola. Ocupa o espaço entre o
+// cabeçalho e o rodapé (se houver) e usa a barra fina e discreta dos menus. Sem
+// rodapé, cuida da área segura do iPhone na base.
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+        "grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] group-data-footer/dialog:pb-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
         className,
       )}
       {...props}
@@ -206,6 +272,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// Rodapé opcional: fixo na base, fora da rolagem, com as ações.
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -214,11 +281,16 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
+  const setHasFooter = React.useContext(FooterContext);
+  React.useLayoutEffect(() => {
+    setHasFooter(true);
+    return () => setHasFooter(false);
+  }, [setHasFooter]);
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 border-t bg-muted/50 p-4 max-sm:-mb-[max(1rem,env(safe-area-inset-bottom))] max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:rounded-b-card sm:p-3 sm:justify-end",
+        "flex shrink-0 flex-col-reverse gap-2 border-t bg-muted/50 p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:rounded-b-card sm:p-3",
         className,
       )}
       {...props}

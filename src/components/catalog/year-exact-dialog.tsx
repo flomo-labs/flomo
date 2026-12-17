@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -108,38 +109,40 @@ function YearExactForm({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          commit(draft);
-        }}
-      >
-        <Input
-          type="text"
-          inputMode="numeric"
-          maxLength={4}
-          autoComplete="off"
-          autoFocus
-          aria-label={fieldLabel}
-          aria-invalid={invalid || undefined}
-          placeholder={fieldLabel}
-          value={draft}
-          onChange={(event) => {
-            const text = event.target.value.replace(/\D/g, "");
-            setDraft(text);
-            if (text.length === 4) commit(text);
+      <DialogBody>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            commit(draft);
           }}
-        />
-        {invalid ? (
-          <p role="alert" className="text-xs text-destructive">
-            {invalidLabel}
-          </p>
-        ) : null}
-        <Button type="submit" size="lg" className="w-full">
-          {confirmLabel}
-        </Button>
-      </form>
+        >
+          <Input
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            autoComplete="off"
+            autoFocus
+            aria-label={fieldLabel}
+            aria-invalid={invalid || undefined}
+            placeholder={fieldLabel}
+            value={draft}
+            onChange={(event) => {
+              const text = event.target.value.replace(/\D/g, "");
+              setDraft(text);
+              if (text.length === 4) commit(text);
+            }}
+          />
+          {invalid ? (
+            <p role="alert" className="text-xs text-destructive">
+              {invalidLabel}
+            </p>
+          ) : null}
+          <Button type="submit" size="lg" className="w-full">
+            {confirmLabel}
+          </Button>
+        </form>
+      </DialogBody>
     </>
   );
 }

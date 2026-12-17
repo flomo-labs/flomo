@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Todas as folhas de baixo e diálogos do app passam a ter o mesmo desenho: cabeçalho fixo com título e botão de fechar, corpo que rola sozinho e, quando há ações, rodapé fixo na base. No "O que há de novo", por exemplo, o fechar e o "Entendi" não saem mais da tela quando a lista é longa (#903, #714).
 - No Descobrir, em telas largas (a partir de cerca de 1280 px), o painel de filtros ganhou um botão de alfinete: ao fixar, ele vira uma coluna à esquerda da grade, sempre à vista, e as escolhas atualizam a grade na hora. Com a coluna fixada a grade passa de 6 para 5 pôsteres por linha. O botão de alfinete da coluna volta ao painel junto ao botão Filtros, e a escolha fica salva neste navegador (#895).
 - No Descobrir, os filtros de gênero, serviço, ano e nota ficam todos atrás de um botão "Filtros", que mostra quantos estão ativos. No celular abre uma folha com ✓ e no computador um painel junto ao botão, com as mesmas opções. Tipo e Ordenar continuam à vista na barra. O ano exato agora abre num diálogo curto (#894).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
