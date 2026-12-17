@@ -56,6 +56,10 @@ function DialogCloseButton({ className }: { className?: string }) {
   );
 }
 
+// Com `scrollBody` o `DialogContent` não rola: cabeçalho (título, ações e a
+// alça do bottom sheet) fica fixo no topo e só o `DialogBody` rola.
+const ScrollBodyContext = React.createContext(false);
+
 // Arrastar a alça para baixo além deste limite fecha o sheet (#115).
 const SHEET_DRAG_CLOSE_PX = 80;
 
@@ -63,9 +67,12 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  scrollBody = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  // Cabeçalho fixo e só o `DialogBody` com rolagem (folhas longas, como filtros).
+  scrollBody?: boolean;
 }) {
   const popupRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
@@ -109,6 +116,7 @@ function DialogContent({
           // centralizado (#115). Altura limitada a `dvh` e rolagem própria, para
           // caber com o teclado aberto e no zoom de 200%.
           "fixed z-overlay grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-fast outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-sheet max-sm:pt-6 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95 motion-reduce:animate-none!",
+          scrollBody && "flex! flex-col! gap-0! overflow-hidden! p-0!",
           className,
         )}
         {...props}
@@ -130,7 +138,9 @@ function DialogContent({
           aria-hidden
           className="hidden"
         />
-        <HeaderContext value={setHasHeader}>{children}</HeaderContext>
+        <HeaderContext value={setHasHeader}>
+          <ScrollBodyContext value={scrollBody}>{children}</ScrollBodyContext>
+        </HeaderContext>
         {showCloseButton && !hasHeader && (
           <DialogCloseButton className="absolute top-2 right-2" />
         )}
@@ -153,6 +163,7 @@ function DialogHeader({
   showCloseButton?: boolean;
 }) {
   const setHasHeader = React.useContext(HeaderContext);
+  const scrollBody = React.useContext(ScrollBodyContext);
   React.useLayoutEffect(() => {
     if (!showCloseButton) return;
     setHasHeader(true);
@@ -162,6 +173,7 @@ function DialogHeader({
     <div
       data-slot="dialog-header"
       className={cn(
+        scrollBody && "shrink-0 px-4 pt-6 pb-2 sm:pt-4",
         "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 *:[&:not([data-slot=dialog-title],[data-slot=dialog-header-actions])]:col-span-full *:data-[slot=dialog-title]:col-start-1 *:data-[slot=dialog-title]:row-start-1 *:data-[slot=dialog-title]:self-center",
         className,
       )}
@@ -176,6 +188,21 @@ function DialogHeader({
         {showCloseButton && <DialogCloseButton />}
       </div>
     </div>
+  );
+}
+
+// Corpo rolável do diálogo com `scrollBody`: ocupa o espaço abaixo do
+// cabeçalho e rola sozinho, com a barra fina e discreta dos menus.
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -239,6 +266,7 @@ export {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,

@@ -13,6 +13,7 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -212,9 +213,8 @@ export function DiscoverFilterBar({
       ) : (
         <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
           <DialogTrigger render={trigger} />
-          <DialogContent showCloseButton={false}>
+          <DialogContent showCloseButton={false} scrollBody>
             <DialogHeader
-              className="sticky z-sticky -mx-4 bg-popover px-4 pb-2 max-sm:-top-6 max-sm:-mt-6 max-sm:pt-6 sm:-top-4 sm:-mt-4 sm:pt-4"
               showCloseButton={false}
               actions={
                 <>
@@ -244,7 +244,7 @@ export function DiscoverFilterBar({
                 {sheet.description}
               </DialogDescription>
             </DialogHeader>
-            {panel}
+            <DialogBody>{panel}</DialogBody>
           </DialogContent>
         </Dialog>
       )}
