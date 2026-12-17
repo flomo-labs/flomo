@@ -108,7 +108,7 @@ function DialogContent({
         );
       }
     }
-  });
+  }, []);
 
   function onDragStart(event: React.PointerEvent<HTMLDivElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
