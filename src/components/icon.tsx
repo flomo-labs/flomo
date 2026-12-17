@@ -23,28 +23,32 @@ const GLYPHS = {
     outline: stroke("M32 144h448M128 256h256M192 368h128"),
     filled: stroke("M32 144h448M128 256h256M192 368h128"),
   },
-  // Alfinete (fixar). Desenhado à mão no estilo do Ionicons: o pacote não está
-  // no projeto. Cheio quando fixado.
+  // Alfinete (fixar), do Ionicons `pin-outline` e `pin`. Cheio quando fixado.
   pin: {
     outline: (
       <>
-        {stroke(
-          "M296 72 440 216l-52 20-68 68 12 76-34 34-132-132 34-34 76 12 68-68Z",
-        )}
-        {stroke("M180 332 72 440")}
+        <circle
+          cx="256"
+          cy="96"
+          r="64"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={32}
+        />
+        <path
+          fill="currentColor"
+          d="M272 164a9 9 0 0 0-9-9h-14a9 9 0 0 0-9 9v293.56a32.1 32.1 0 0 0 2.49 12.38l10.07 24a3.92 3.92 0 0 0 6.88 0l10.07-24a32.1 32.1 0 0 0 2.49-12.38Z"
+        />
+        <circle cx="280" cy="72" r="24" fill="currentColor" />
       </>
     ),
     filled: (
-      <>
-        <path
-          d="M296 72 440 216l-52 20-68 68 12 76-34 34-132-132 34-34 76 12 68-68Z"
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth={32}
-          strokeLinejoin="round"
-        />
-        {stroke("M180 332 72 440")}
-      </>
+      <path
+        fill="currentColor"
+        d="M336 96a80 80 0 1 0-96 78.39v283.17a32.1 32.1 0 0 0 2.49 12.38l10.07 24a3.92 3.92 0 0 0 6.88 0l10.07-24a32.1 32.1 0 0 0 2.49-12.38V174.39A80.13 80.13 0 0 0 336 96m-56 0a24 24 0 1 1 24-24 24 24 0 0 1-24 24"
+      />
     ),
   },
   search: {
