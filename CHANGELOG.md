@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Nos Seguintes, o filtro por tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo da Biblioteca e do Descobrir, com destaque magenta e contagem quando há filtro. O seletor Para assistir / Em breve continua como está (#899).
 - Na sua Biblioteca, o botão de filtros passa a ser o mesmo "Filtros" do Descobrir, com destaque magenta e contagem quando há filtro. O tipo (Tudo, Séries, Filmes) vai para o menu do botão e o seletor ao lado agora troca só a visão: Por situação, Pôsteres, Lista e Ocultos (#897).
 - No Descobrir, o total de resultados ("1.248 títulos") aparece ao lado do botão Filtros e cada filtro aplicado vira um chip com "×", para tirar só aquele sem abrir o painel. Os dois são anunciados por leitores de tela quando mudam (#896).
 - Todas as folhas de baixo e diálogos do app passam a ter o mesmo desenho: cabeçalho fixo com título e botão de fechar, corpo que rola sozinho e, quando há ações, rodapé fixo na base. No "O que há de novo", por exemplo, o fechar e o "Entendi" não saem mais da tela quando a lista é longa (#903, #714).
