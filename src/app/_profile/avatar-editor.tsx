@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AvatarCropDialog } from "@/components/profile/avatar-crop-dialog";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { toastActionError } from "@/components/moderation/restriction-feedback";
 import { Button } from "@/components/ui/button";
 import { removeOwnAvatar, uploadAvatar } from "./actions";
 import type { AvatarEditorLabels } from "./form-labels";
@@ -29,7 +30,7 @@ export function AvatarEditor({ labels }: { labels: AvatarEditorLabels }) {
       try {
         const result = await uploadAvatar(form);
         if (result.error) {
-          toast.error(result.error.message || labels.failed);
+          toastActionError(result.error, labels.failed, router);
           return;
         }
         preview?.setAvatarUrl(result.avatarUrl ?? null);

@@ -10,6 +10,10 @@ vi.mock("@/infra/db/client", () => ({ withUser: vi.fn() }));
 vi.mock("@/infra/db/follow-repository", () => ({
   createFollowRepository: vi.fn(),
 }));
+vi.mock("../_moderation/restriction-guard", () => ({
+  ACCOUNT_RESTRICTED: "ACCOUNT_RESTRICTED",
+  guardRestriction: (_user: unknown, write: () => unknown) => write(),
+}));
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
 vi.mock("./queries", () => ({ loadFollowList }));
 
