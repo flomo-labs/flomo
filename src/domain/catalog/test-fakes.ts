@@ -188,6 +188,13 @@ export function memoryStore() {
       const saved = id ? titles.get(id) : undefined;
       if (saved) saved.expiresAt = expiresAt;
     },
+    async listTitlesDueForRefresh(now, limit) {
+      return [...titles.values()]
+        .filter((saved) => saved.expiresAt <= now)
+        .sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime())
+        .slice(0, limit)
+        .map((saved) => saved.ref);
+    },
     async readTitle(id) {
       const saved = titles.get(id);
       if (!saved) return null;
