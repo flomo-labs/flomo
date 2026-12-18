@@ -144,6 +144,30 @@ describe("leitura pública", () => {
     });
   });
 
+  it("visitante lê o detalhe de ideia publicada e não a pendente", async () => {
+    await inRollback(async (tx) => {
+      const author = await person(tx);
+      const pub = await insertIdea(tx, {
+        title: "Detalhe público",
+        authorId: author,
+      });
+      const pending = await insertIdea(tx, {
+        title: "Detalhe pendente",
+        status: "pending_review",
+        authorId: author,
+      });
+      await asVisitor(tx, async () => {
+        expect(await getIdea(deps(tx), pub)).toMatchObject({
+          ok: true,
+          value: { isMine: false, voted: false, declineReason: null },
+        });
+        expect(await getIdea(deps(tx), pending)).toMatchObject({
+          error: { code: "NOT_FOUND" },
+        });
+      });
+    });
+  });
+
   it("filtra, busca por texto sem curingas e mantém em desenvolvimento no topo", async () => {
     await inRollback(async (tx) => {
       await insertIdea(tx, { title: "ZZ aberta muitos votos", voteCount: 50 });

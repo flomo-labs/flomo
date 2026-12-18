@@ -273,7 +273,7 @@ as $$
            select 1 from public.feature_idea_votes v
            where v.idea_id = i.id and v.user_id = app.current_user_id()
          ),
-         (i.author_id is not null and i.author_id = app.current_user_id()),
+         coalesce(i.author_id = app.current_user_id(), false),
          case when i.author_id = app.current_user_id() then i.decline_reason end,
          case when i.author_id = app.current_user_id() then i.merged_into_id end
   from public.feature_ideas i
