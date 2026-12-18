@@ -274,7 +274,7 @@ describe("papel de moderador: permissões", () => {
         await asUser(tx, adm.id, (utx) =>
           loadPermissions(deps(utx), { id: adm.id }),
         ),
-      ).toEqual(["reports", "curation", "sanctions"]);
+      ).toEqual(["reports", "curation", "sanctions", "ideas"]);
       const lista = await asUser(tx, adm.id, (utx) =>
         listModerators(deps(utx)),
       );
