@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@/components/icon";
+import { FilterButton } from "@/components/catalog/filter-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
 
 export type FilterMenuGroup = {
   // Título do grupo; só com mais de um grupo (com um só, fica sem título).
@@ -21,31 +20,25 @@ export type FilterMenuGroup = {
   options: readonly { value: string; label: string }[];
 };
 
-// Botão circular de filtro (`filterOutline`) que abre um menu de escolha única
-// por grupo. `active` põe um ponto no botão: há filtro fora do padrão. Usado
-// na Biblioteca própria e na de outra pessoa.
+// Menu de filtros no padrão único (#897): o gatilho é o `FilterButton` do
+// Descobrir (ícone e rótulo, magenta e "Filtros · n" com filtro ativo) e o menu
+// traz um grupo de escolha única por critério, com ✓ no item atual. `count` é
+// o número de grupos fora do padrão. Usado na Biblioteca própria e na de outra
+// pessoa.
 export function FilterMenu({
   groups,
-  ariaLabel,
-  active = false,
+  label,
+  count = 0,
 }: {
   groups: readonly FilterMenuGroup[];
-  ariaLabel: string;
-  active?: boolean;
+  label: string;
+  count?: number;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<IconButton aria-label={ariaLabel} className="relative" />}
-      >
-        <Icon name="filterOutline" />
-        {active ? (
-          <span
-            aria-hidden
-            className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-background bg-primary"
-          />
-        ) : null}
-      </DropdownMenuTrigger>
+        render={<FilterButton label={label} count={count} />}
+      />
       <DropdownMenuContent
         align="end"
         sideOffset={8}
