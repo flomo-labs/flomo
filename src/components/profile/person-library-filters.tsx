@@ -16,11 +16,12 @@ const VIEW_PARAM: Record<PersonLibraryViewValue, string | undefined> = {
 
 type Option = { value: string; label: string };
 
-// Filtros da biblioteca de outra pessoa (#761): um segmentado Tudo/Séries/
-// Filmes e, ao lado, um botão circular de filtro com a visualização e a situação num menu (visualização e situação, em grupos). A
-// escolha vive na URL (a lista vem do servidor): trocar navega, sem manter a
-// página por cursor. Com uma situação escolhida, um ponto no botão avisa que há
-// filtro ativo.
+// Filtros da biblioteca de outra pessoa (#761, #898), no mesmo padrão da
+// Biblioteca própria: o segmentado troca só a visão (Por situação, Pôsteres,
+// Lista) e o botão "Filtros" abre o menu com o tipo (Tudo/Séries/Filmes) e a
+// situação. A escolha vive na URL (a lista vem do servidor): trocar navega,
+// sem manter a página por cursor. O botão mostra quantos grupos estão fora do
+// padrão.
 export function PersonLibraryFilters({
   base,
   kind,
@@ -61,20 +62,20 @@ export function PersonLibraryFilters({
   return (
     <div className="flex items-center justify-between gap-3">
       <SegmentedControl
-        value={kind}
-        onChange={(next) => go({ kind: next })}
-        ariaLabel={labels.kind}
-        options={kindOptions}
+        value={view}
+        onChange={(next) => go({ view: next })}
+        ariaLabel={labels.view}
+        options={viewOptions}
       />
       <FilterMenu
         label={labels.filter}
-        count={(status ? 1 : 0) + (view !== "grouped" ? 1 : 0)}
+        count={(kind !== "tudo" ? 1 : 0) + (status ? 1 : 0)}
         groups={[
           {
-            label: labels.view,
-            value: view,
-            onChange: (value) => go({ view: value as PersonLibraryViewValue }),
-            options: viewOptions,
+            label: labels.kind,
+            value: kind,
+            onChange: (value) => go({ kind: value as PersonLibraryKind }),
+            options: kindOptions,
           },
           {
             label: labels.status,
