@@ -84,13 +84,13 @@ export async function LibraryViews({
       lists={lists}
       labels={{
         filter: t("filter"),
+        views: t("views"),
         view: {
           grouped: t("view.grouped"),
           posters: t("view.posters"),
           list: t("view.list"),
           hidden: t("view.hidden"),
         },
-        types: t("types"),
         type: { all: t("type.all"), tv: t("series"), movie: t("movies") },
       }}
     />

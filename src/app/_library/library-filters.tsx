@@ -4,9 +4,9 @@ import { type ReactNode, useState } from "react";
 import { FilterMenu } from "@/components/filter-menu";
 import { SegmentedControl } from "@/components/segmented-control";
 
-// Visões e recortes por tipo da Biblioteca: segmentado Tudo/Séries/Filmes e,
-// ao lado, o botão de filtro com as visões (mesmo layout da biblioteca de
-// outra pessoa). As listas de todas as combinações
+// Visões e recorte por tipo da Biblioteca: segmentado só para trocar de visão
+// e, ao lado, o botão "Filtros" (o mesmo do Descobrir) com o menu do tipo
+// Tudo/Séries/Filmes. As listas de todas as combinações
 // chegam de uma vez, então trocar é instantâneo. A visão vive só nesta tela
 // (ao reabrir, volta para a primeira); o tipo começa pelo da rota e a URL
 // acompanha a troca, sem navegar.
@@ -25,8 +25,8 @@ export function LibraryFilters<V extends string, T extends string>({
   lists: Record<`${V}:${T}`, ReactNode>;
   labels: {
     filter: string;
+    views: string;
     view: Record<V, string>;
-    types: string;
     type: Record<T, string>;
   };
 }) {
@@ -67,19 +67,19 @@ export function LibraryFilters<V extends string, T extends string>({
     <>
       <div className="flex items-center justify-between gap-3">
         <SegmentedControl
-          value={type}
-          onChange={selectType}
-          ariaLabel={labels.types}
-          options={types.map((t) => ({ value: t, label: labels.type[t] }))}
+          value={view}
+          onChange={setView}
+          ariaLabel={labels.views}
+          options={views.map((v) => ({ value: v, label: labels.view[v] }))}
         />
         <FilterMenu
-          ariaLabel={labels.filter}
-          active={view !== views[0]}
+          label={labels.filter}
+          count={type !== types[0] ? 1 : 0}
           groups={[
             {
-              value: view,
-              onChange: (next) => setView(next as V),
-              options: views.map((v) => ({ value: v, label: labels.view[v] })),
+              value: type,
+              onChange: (next) => selectType(next as T),
+              options: types.map((t) => ({ value: t, label: labels.type[t] })),
             },
           ]}
         />

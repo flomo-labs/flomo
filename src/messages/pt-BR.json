@@ -280,6 +280,7 @@
     "title": "Biblioteca",
     "description": "Tudo o que você acompanha no Flomo.",
     "filter": "Filtros",
+    "views": "Visão da biblioteca",
     "view": {
       "grouped": "Por situação",
       "posters": "Pôsteres",

@@ -67,8 +67,8 @@ export function PersonLibraryFilters({
         options={kindOptions}
       />
       <FilterMenu
-        ariaLabel={labels.filter}
-        active={Boolean(status) || view !== "grouped"}
+        label={labels.filter}
+        count={(status ? 1 : 0) + (view !== "grouped" ? 1 : 0)}
         groups={[
           {
             label: labels.view,

@@ -62,7 +62,7 @@ describe("PersonLibraryFilters", () => {
     render(
       <PersonLibraryFilters {...props} kind="series" status={undefined} />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Assistidos" }),
     );
@@ -74,7 +74,7 @@ describe("PersonLibraryFilters", () => {
 
   it("escolher a visão no menu vai para a URL e mantém tipo e situação", async () => {
     render(<PersonLibraryFilters {...props} kind="filmes" status="watching" />);
-    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Pôsteres" }),
     );
@@ -93,7 +93,7 @@ describe("PersonLibraryFilters", () => {
         status={undefined}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Por situação" }),
     );
