@@ -72,6 +72,24 @@ export type FollowingItem = {
   } | null;
 };
 
+// Lançamento futuro da biblioteca: série com o próximo episódio por sair ou
+// filme em Quero ver ainda não lançado. `date` é a data de exibição do
+// episódio ou de lançamento do filme (AAAA-MM-DD).
+export type UpcomingItem = {
+  titleId: string;
+  mediaType: MediaType;
+  title: string;
+  posterPath: string | null;
+  date: string;
+  // Nulo em filme.
+  next: {
+    episodeId: string;
+    seasonNumber: number;
+    episodeNumber: number;
+    episodeName: string | null;
+  } | null;
+};
+
 // Linha da biblioteca para a tela. `progress` só existe em série: episódios
 // regulares já lançados e quantos o usuário viu.
 export type LibraryItem = {
@@ -124,6 +142,19 @@ export interface LibraryRepository {
     today: string,
     limit: number,
   ): Promise<FollowingItem[]>;
+
+  // Lançamentos futuros (#739): para cada série em Assistindo ou Quero ver
+  // (não oculta), o próximo episódio regular depois do mais avançado visto
+  // com data de exibição de `today` (AAAA-MM-DD) em diante; e cada filme em
+  // Quero ver (não oculto) com lançamento de `today` em diante. Da data mais
+  // próxima para a mais distante (empate pelo id do título), a partir de
+  // `after` (exclusive), no máximo `limit` itens.
+  listUpcoming(
+    userId: string,
+    locale: string,
+    today: string,
+    page: { limit: number; after: { date: string; titleId: string } | null },
+  ): Promise<UpcomingItem[]>;
 
   // Estado do usuário num título: status e itens vistos (para as telas).
   getTitleState(userId: string, titleId: string): Promise<TitleLibraryState>;
