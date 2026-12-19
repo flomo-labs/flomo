@@ -126,6 +126,14 @@ Só começa com o portão 1 concluído. Itens legais e de negócio são sempre b
 - [ ] **Sem bug crítico aberto** e o acesso antecipado sem regressão desde o portão 1.
 - [ ] **Medição** de uso funcionando de acordo com o consentimento (#456, #429).
 - [ ] **Reavaliar desempenho e escalabilidade** se o número de usuários ativos tiver crescido desde a última medição (relatório em `defesa/`). A decisão de remedir é de quem decide a release.
+- [ ] **Metas de desempenho** atingidas na medição:
+
+  | Métrica | Meta |
+  | --- | --- |
+  | API p95 com cache | abaixo de 150 a 200 ms |
+  | API p95 da busca sem cache do TMDB | abaixo de 800 ms |
+  | LCP da página de título (4G) | abaixo de 2,5 s |
+  | INP ao avaliar ou marcar | abaixo de 200 ms |
 
 ### 2.5 Versão
 
