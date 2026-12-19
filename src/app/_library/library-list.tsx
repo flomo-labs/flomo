@@ -85,6 +85,7 @@ export async function LibraryViews({
       labels={{
         filter: t("filter"),
         views: t("views"),
+        types: t("types"),
         view: {
           grouped: t("view.grouped"),
           posters: t("view.posters"),
