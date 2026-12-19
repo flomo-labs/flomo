@@ -23,8 +23,12 @@ export function FilterButton({
       type="button"
       aria-label={text}
       className={cn(
-        "inline-flex items-center gap-1.5 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
+        "inline-flex shrink-0 items-center gap-1.5 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
         filterChipClass(count > 0),
+        // Só o ícone (celular, sem filtro): círculo exato, largura = altura
+        // (40px, 44px no toque), sem depender de padding e borda. `shrink-0` para a linha flex não achatar o botão.
+        count === 0 &&
+          "max-md:w-control-lg max-md:justify-center max-md:px-0 max-md:pointer-coarse:w-touch",
         className,
       )}
       {...props}

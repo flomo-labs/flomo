@@ -6,7 +6,6 @@ import { requireUser } from "@/app/_auth/session";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
 import { LibraryViews } from "./library-list";
 import { LIBRARY_TYPE_PATH, type LibraryType } from "./library-view";
 
@@ -21,11 +20,10 @@ export async function LibraryPage({ type }: { type: LibraryType }) {
   const t = await getTranslations("Title");
   return (
     <>
-      <Heading />
       <Suspense
         fallback={
           <LoadingRegion className="flex flex-col gap-6">
-            <Skeleton className="h-control w-64 rounded-full" />
+            <Heading />
             <PosterGridSkeleton />
           </LoadingRegion>
         }

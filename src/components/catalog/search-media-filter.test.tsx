@@ -9,7 +9,7 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const labels = {
-  aria: "Tipo de título",
+  filter: "Filtros",
   all: "Tudo",
   series: "Séries",
   movies: "Filmes",
@@ -23,13 +23,19 @@ afterEach(() => {
 describe("SearchMediaFilter", () => {
   it("Séries vai para a URL com o termo, sem página", async () => {
     render(<SearchMediaFilter query="office" media="tudo" labels={labels} />);
-    await userEvent.click(screen.getByRole("tab", { name: "Séries" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Séries" }),
+    );
     expect(push).toHaveBeenCalledWith("/buscar?q=office&midia=series");
   });
 
   it("voltar a Tudo tira o parâmetro", async () => {
     render(<SearchMediaFilter query="office" media="filmes" labels={labels} />);
-    await userEvent.click(screen.getByRole("tab", { name: "Tudo" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filtros · 1" }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Tudo" }),
+    );
     expect(push).toHaveBeenCalledWith("/buscar?q=office");
   });
 });
