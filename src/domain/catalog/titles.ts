@@ -29,7 +29,7 @@ const NOT_FOUND_MESSAGE = "Título não encontrado.";
 
 // Busca o título no provedor e grava no banco. Devolve o uuid, ou `null` se
 // o provedor não conhece o título.
-function refreshTitle(deps: CatalogDeps, ref: CatalogRef) {
+export function refreshTitle(deps: CatalogDeps, ref: CatalogRef) {
   return singleFlight(`title:${ref.mediaType}:${ref.externalId}`, async () => {
     const title = await deps.provider.fetchTitle(ref, CATALOG_LOCALE);
     if (!title) {

@@ -575,6 +575,13 @@
       "when": 1797353588452,
       "tag": "0081_apagar_historico",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797573512463,
+      "tag": "0083_titulos_para_atualizar",
+      "breakpoints": true
     }
   ]
 }

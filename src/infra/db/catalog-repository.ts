@@ -229,6 +229,21 @@ export function createCatalogStore(
         );
     },
 
+    async listTitlesDueForRefresh(now, limit) {
+      // Função security definer (migration 0083): o app não lê as bibliotecas
+      // sem um usuário. Devolve só a referência do provedor.
+      const rows = await db.execute<{
+        media_type: "movie" | "tv";
+        external_id: string;
+      }>(
+        sql`select media_type, external_id from app.titles_due_for_refresh(${provider}, ${now.toISOString()}::timestamptz, ${limit})`,
+      );
+      return Array.from(rows, (row) => ({
+        mediaType: row.media_type,
+        externalId: row.external_id,
+      }));
+    },
+
     async readTitle(id, locale) {
       const [row] = await db
         .select({
