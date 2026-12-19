@@ -3,7 +3,7 @@ import type { IdeaOrigin, IdeaStatus } from "@/contracts/idea";
 import type { IdeaRepository } from "@/domain/idea/ports";
 import type { Db, Tx } from "./client";
 
-// Códigos das funções `app.idea_*` (migration 0083).
+// Códigos das funções `app.idea_*` (migration 0082).
 const RATE_LIMITED = "IL001";
 const LIMIT_NOT_CONFIGURED = "IL002";
 const TOO_MANY_PENDING = "IL003";

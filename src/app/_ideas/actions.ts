@@ -29,7 +29,7 @@ import { getCurrentUser } from "../_auth/session";
 // Camada fina (ADR-004): resolve o usuário e chama o caso de uso. Leitura
 // pública (lista e detalhe) funciona sem login; o resto confere o login por
 // conta própria, porque Server Actions aceitam POST direto. A regra fica em
-// domain/idea/idea.ts e a decisão final, no banco (migration 0083).
+// domain/idea/idea.ts e a decisão final, no banco (migration 0082).
 
 type Unauthenticated = "UNAUTHENTICATED";
 const EXPIRED = "Sua sessão expirou. Entre de novo.";

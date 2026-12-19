@@ -31,7 +31,7 @@ import {
   userRoles,
 } from "./schema";
 
-// Ideias e votação (migration 0083, #265): leitura pública, voto único e
+// Ideias e votação (migration 0082, #265): leitura pública, voto único e
 // idempotente, sugestão pendente, limites, moderação por permissão, fusão e
 // exclusão de conta.
 afterAll(closeTestDb);

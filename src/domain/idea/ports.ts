@@ -56,7 +56,7 @@ export type VoteState = { voted: boolean; voteCount: number };
 export type RepositoryLimitError = "rate_limited" | "limit_not_configured";
 
 // Porta das ideias, implementada em infra/ (ADR-001). A decisão final é do
-// banco (funções `app.idea_*`, migration 0083): visibilidade, voto único,
+// banco (funções `app.idea_*`, migration 0082): visibilidade, voto único,
 // limites e quem pode revisar.
 export interface IdeaRepository {
   // Pede-se uma a mais que a página para saber se há próxima (`offset`).

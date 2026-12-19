@@ -24,7 +24,7 @@ import { currentUserId } from "./rls";
 // - `feature_idea_votes`: um voto por pessoa e ideia (chave primária). A
 //   contagem fica em `feature_ideas.vote_count`, mantida por gatilho.
 // - Leitura pública e escrita só pelas funções `app.idea_*` (security definer,
-//   migration 0083): visitante não tem acesso às tabelas. O cliente logado só
+//   migration 0082): visitante não tem acesso às tabelas. O cliente logado só
 //   lê o que a RLS deixa (ideias publicadas, as próprias e, para quem tem a
 //   permissão `ideas`, todas) e nunca escreve direto.
 // - `idea_limits` e `idea_attempts` são internas: limites anti-abuso gravados

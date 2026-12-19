@@ -2,7 +2,7 @@ import type { IdeaSort } from "@/contracts/idea";
 import type { Idea } from "./ports";
 
 // Ordem da lista de ideias (#265). Espelha o `order by` de `app.ideas_list`
-// (migration 0083), que é quem de fato ordena; o teste de integração confere
+// (migration 0082), que é quem de fato ordena; o teste de integração confere
 // que os dois dão o mesmo resultado.
 //
 // 1. Todas as `in_development` primeiro: por progresso (maior primeiro, sem
