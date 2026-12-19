@@ -121,7 +121,7 @@ async function SearchBody({
                 query={query}
                 media={media}
                 labels={{
-                  aria: t("mediaLabel"),
+                  filter: t("mediaLabel"),
                   all: t("mediaAll"),
                   series: t("mediaSeries"),
                   movies: t("mediaMovies"),

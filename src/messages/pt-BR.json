@@ -33,7 +33,7 @@
     "suggestionsEmptyPeople": "Nenhum usuário encontrado para “{query}”.",
     "suggestionsEmptyTitles": "Nenhum título encontrado para “{query}”.",
     "suggestionsFailed": "Não foi possível buscar agora. Tente de novo.",
-    "mediaLabel": "Tipo de título",
+    "mediaLabel": "Filtros",
     "mediaAll": "Tudo",
     "mediaSeries": "Séries",
     "mediaMovies": "Filmes",

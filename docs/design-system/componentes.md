@@ -86,7 +86,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `SegmentedControl`
 
-- **Para quê:** troca de visão em pílula (Biblioteca, Para assistir / Em breve nos Seguintes, tipo Tudo/Séries/Filmes do Descobrir). Filtro de lista não usa segmentado: vai no `FilterMenu` (#897, #899). Buscar (#899, decisão provisória): "Tudo, Séries, Filmes" segue segmentado, por ter três valores sempre à vista e um critério só (um "Filtros" de um item seria gatilho a mais); reavaliar contra o chip Tipo do Descobrir
+- **Para quê:** troca de visão em pílula (Para assistir / Em breve nos Seguintes, tipo Tudo/Séries/Filmes do Descobrir). Filtro de lista e visão da Biblioteca não usam segmentado: vão no `FilterMenu` (#897, #899). Buscar (#899): o tipo Tudo/Séries/Filmes dos títulos também é `FilterMenu` ("Filtros", um grupo, `SearchMediaFilter`), para ter o mesmo gatilho das demais telas; "Títulos e Pessoas" segue segmentado, por trocar de visão.
 - **Detalhes:**
   - uma opção ativa; estado fica na tela.
   - Trilha `bg-muted` `rounded-full`, ativa em `bg-primary` + `text-primary-foreground` (magenta, texto branco), inativas cinza.
