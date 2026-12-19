@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { toastActionError } from "@/components/moderation/restriction-feedback";
 import { follow, unfollow } from "@/app/_follow/actions";
 import type { FollowStatus } from "@/contracts/follow";
 
@@ -93,13 +94,13 @@ export function useFollowToggle({
             return;
           }
           const { code, message } = result.error;
-          toast.error(
-            code === "RATE_LIMITED"
-              ? labels.rateLimited
-              : code === "BLOCKED"
-                ? labels.blocked
-                : message || labels.failed,
-          );
+          if (code === "RATE_LIMITED" || code === "BLOCKED") {
+            toast.error(
+              code === "RATE_LIMITED" ? labels.rateLimited : labels.blocked,
+            );
+          } else {
+            toastActionError({ code, message }, labels.failed, router);
+          }
           return;
         }
         if (current === null) {

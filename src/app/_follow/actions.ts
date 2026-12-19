@@ -16,6 +16,10 @@ import { withUser } from "@/infra/db/client";
 import { createFollowRepository } from "@/infra/db/follow-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 import { loadFollowList } from "./queries";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
@@ -25,7 +29,7 @@ import { loadFollowList } from "./queries";
 
 export type FollowActionResult<T = Record<string, never>> = Result<
   T,
-  FollowErrorCode | "UNAUTHENTICATED"
+  FollowErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
 >;
 
 type UseCase<T> = (
@@ -43,8 +47,10 @@ async function run<T>(
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase({ follows: createFollowRepository(tx) }, { id: user.id }, input),
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase({ follows: createFollowRepository(tx) }, { id: user.id }, input),
+    ),
   );
   if (result.ok && revalidate) revalidatePath("/perfil/[handle]", "page");
   return result;
