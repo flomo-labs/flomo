@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { SegmentedControl } from "@/components/segmented-control";
 import { FilterMenu } from "@/components/filter-menu";
 
 export type PersonLibraryKind = "tudo" | "series" | "filmes";
@@ -17,9 +16,9 @@ const VIEW_PARAM: Record<PersonLibraryViewValue, string | undefined> = {
 type Option = { value: string; label: string };
 
 // Filtros da biblioteca de outra pessoa (#761, #898), no mesmo padrão da
-// Biblioteca própria: o segmentado troca só a visão (Por situação, Pôsteres,
-// Lista) e o botão "Filtros" abre o menu com o tipo (Tudo/Séries/Filmes) e a
-// situação. A escolha vive na URL (a lista vem do servidor): trocar navega,
+// Biblioteca própria (#899): só o botão "Filtros" com um menu de três grupos,
+// Visualização (Por situação, Pôsteres, Lista), Tipo (Tudo/Séries/Filmes) e
+// Situação. A escolha vive na URL (a lista vem do servidor): trocar navega,
 // sem manter a página por cursor. O botão mostra quantos grupos estão fora do
 // padrão.
 export function PersonLibraryFilters({
@@ -60,31 +59,33 @@ export function PersonLibraryFilters({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <SegmentedControl
-        value={view}
-        onChange={(next) => go({ view: next })}
-        ariaLabel={labels.view}
-        options={viewOptions}
-      />
-      <FilterMenu
-        label={labels.filter}
-        count={(kind !== "tudo" ? 1 : 0) + (status ? 1 : 0)}
-        groups={[
-          {
-            label: labels.kind,
-            value: kind,
-            onChange: (value) => go({ kind: value as PersonLibraryKind }),
-            options: kindOptions,
-          },
-          {
-            label: labels.status,
-            value: status ?? "",
-            onChange: (value) => go({ status: value || undefined }),
-            options: statusOptions,
-          },
-        ]}
-      />
-    </div>
+    <FilterMenu
+      label={labels.filter}
+      count={
+        (view !== "grouped" ? 1 : 0) +
+        (kind !== "tudo" ? 1 : 0) +
+        (status ? 1 : 0)
+      }
+      groups={[
+        {
+          label: labels.view,
+          value: view,
+          onChange: (value) => go({ view: value as PersonLibraryViewValue }),
+          options: viewOptions,
+        },
+        {
+          label: labels.kind,
+          value: kind,
+          onChange: (value) => go({ kind: value as PersonLibraryKind }),
+          options: kindOptions,
+        },
+        {
+          label: labels.status,
+          value: status ?? "",
+          onChange: (value) => go({ status: value || undefined }),
+          options: statusOptions,
+        },
+      ]}
+    />
   );
 }

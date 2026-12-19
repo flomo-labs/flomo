@@ -101,8 +101,8 @@ async function SearchBody({
   return (
     <>
       <SearchForm query={query} people={kind === "pessoas"} media={media} />
-      {/* Abas à esquerda e filtro de tipo à direita; no celular, sem espaço,
-          o filtro desce para a linha de baixo. */}
+      {/* Abas à esquerda e o botão Filtros sempre à direita (`ml-auto`), mesmo
+          quando desce para a linha de baixo por falta de espaço. */}
       {canSearchPeople || kind === "titulos" ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <SearchKindTabs
@@ -116,12 +116,12 @@ async function SearchBody({
             }}
           />
           {kind === "titulos" ? (
-            <div className={canSearchPeople ? "sm:ml-auto" : undefined}>
+            <div className="ml-auto">
               <SearchMediaFilter
                 query={query}
                 media={media}
                 labels={{
-                  aria: t("mediaLabel"),
+                  filter: t("mediaLabel"),
                   all: t("mediaAll"),
                   series: t("mediaSeries"),
                   movies: t("mediaMovies"),

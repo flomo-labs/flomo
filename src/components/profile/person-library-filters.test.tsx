@@ -87,7 +87,10 @@ describe("PersonLibraryFilters", () => {
 
   it("escolher a visão no menu vai para a URL e mantém tipo e situação", async () => {
     render(<PersonLibraryFilters {...props} kind="filmes" status="watching" />);
-    await userEvent.click(screen.getByRole("tab", { name: "Pôsteres" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Pôsteres" }),
+    );
     expect(push).toHaveBeenCalledWith(
       "/perfil/ana/biblioteca?tipo=filmes&visao=posteres&situacao=watching",
       { scroll: false },
@@ -103,7 +106,10 @@ describe("PersonLibraryFilters", () => {
         status={undefined}
       />,
     );
-    await userEvent.click(screen.getByRole("tab", { name: "Por situação" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Por situação" }),
+    );
     expect(push).toHaveBeenCalledWith("/perfil/ana/biblioteca", {
       scroll: false,
     });

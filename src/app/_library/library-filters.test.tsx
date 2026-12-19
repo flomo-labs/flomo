@@ -27,9 +27,11 @@ function setup() {
         "posters:tv": <p>mosaico séries</p>,
       }}
       labels={{
+        title: "Biblioteca",
         filter: "Filtros",
         view: { grouped: "Por situação", posters: "Pôsteres" },
-        views: "Visão",
+        views: "Visualização",
+        types: "Tipo",
         type: { all: "Tudo", tv: "Séries" },
       }}
     />,
@@ -59,20 +61,21 @@ describe("LibraryFilters", () => {
     expect(replace).toHaveBeenCalledWith(null, "", "/biblioteca/series");
   });
 
-  it("o segmentado troca a visão e o tipo continua", async () => {
+  it("o menu Filtros troca a visão e o tipo e mostra a contagem", async () => {
     setup();
-    await userEvent.click(screen.getByRole("tab", { name: "Pôsteres" }));
-    expect(screen.getByText("mosaico")).toBeTruthy();
-  });
-
-  it("o menu Filtros troca o tipo, mostra a contagem e mantém a visão", async () => {
-    setup();
-    await userEvent.click(screen.getByRole("tab", { name: "Pôsteres" }));
     await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Pôsteres" }),
+    );
+    expect(screen.getByText("mosaico")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Filtros · 1" })).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await userEvent.click(screen.getByRole("button", { name: "Filtros · 1" }));
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Séries" }),
     );
     expect(screen.getByText("mosaico séries")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Filtros · 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Filtros · 2" })).toBeTruthy();
   });
 });

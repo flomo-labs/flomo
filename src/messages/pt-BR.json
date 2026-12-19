@@ -33,7 +33,7 @@
     "suggestionsEmptyPeople": "Nenhum usuário encontrado para “{query}”.",
     "suggestionsEmptyTitles": "Nenhum título encontrado para “{query}”.",
     "suggestionsFailed": "Não foi possível buscar agora. Tente de novo.",
-    "mediaLabel": "Tipo de título",
+    "mediaLabel": "Filtros",
     "mediaAll": "Tudo",
     "mediaSeries": "Séries",
     "mediaMovies": "Filmes",
@@ -280,14 +280,14 @@
     "title": "Biblioteca",
     "description": "Tudo o que você acompanha no Flomo.",
     "filter": "Filtros",
-    "views": "Visão da biblioteca",
+    "views": "Visualização",
     "view": {
       "grouped": "Por situação",
       "posters": "Pôsteres",
       "list": "Lista",
       "hidden": "Ocultos"
     },
-    "types": "Tipo de título",
+    "types": "Tipo",
     "type": {
       "all": "Tudo"
     },
@@ -333,7 +333,7 @@
     "queue": "Para assistir",
     "soon": "Em breve",
     "soonHint": "Os lançamentos das suas séries ainda não estão disponíveis.",
-    "filters": "Filtrar por tipo",
+    "filters": "Filtros",
     "kind": {
       "both": "Tudo",
       "tv": "Séries",
