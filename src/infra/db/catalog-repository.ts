@@ -230,7 +230,7 @@ export function createCatalogStore(
     },
 
     async listTitlesDueForRefresh(now, limit) {
-      // Função security definer (migration 0082): o app não lê as bibliotecas
+      // Função security definer (migration 0084): o app não lê as bibliotecas
       // sem um usuário. Devolve só a referência do provedor.
       const rows = await db.execute<{
         media_type: "movie" | "tv";
