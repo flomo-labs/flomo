@@ -1,0 +1,10 @@
+# Dono dos arquivos que definem como o projeto é verificado e entregue.
+/.github/ @renatohmc
+/scripts/check.sh @renatohmc
+/.github/CODEOWNERS @renatohmc
+
+# Configuração de testes e testes de aceitação (E2E)
+/vitest.config.mts @renatohmc
+/vitest.integration.config.mts @renatohmc
+/playwright.config.ts @renatohmc
+/e2e/ @renatohmc
