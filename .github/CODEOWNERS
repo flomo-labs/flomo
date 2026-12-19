@@ -1,6 +1,7 @@
 # Dono dos arquivos que definem como o projeto é verificado e entregue.
 /.github/ @renatohmc
 /scripts/check.sh @renatohmc
+/REVIEW.md @renatohmc
 /.github/CODEOWNERS @renatohmc
 
 # Configuração de testes e testes de aceitação (E2E)
