@@ -27,6 +27,7 @@ function setup() {
         "posters:tv": <p>mosaico séries</p>,
       }}
       labels={{
+        title: "Biblioteca",
         filter: "Filtros",
         view: { grouped: "Por situação", posters: "Pôsteres" },
         views: "Visualização",
