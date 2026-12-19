@@ -34,6 +34,13 @@ const props = {
 };
 
 describe("PersonLibraryFilters", () => {
+  it("o botão mostra a contagem de grupos fora do padrão", () => {
+    render(<PersonLibraryFilters {...props} kind="series" status="watched" />);
+    expect(
+      screen.getByRole("button", { name: /^Filtros/ }).textContent,
+    ).toContain("2");
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -41,7 +48,10 @@ describe("PersonLibraryFilters", () => {
 
   it("trocar o tipo navega e mantém a situação", async () => {
     render(<PersonLibraryFilters {...props} kind="tudo" status="watching" />);
-    await userEvent.click(screen.getByRole("tab", { name: "Filmes" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Filmes" }),
+    );
     expect(push).toHaveBeenCalledWith(
       "/perfil/ana/biblioteca?tipo=filmes&situacao=watching",
       { scroll: false },
@@ -52,7 +62,10 @@ describe("PersonLibraryFilters", () => {
     render(
       <PersonLibraryFilters {...props} kind="series" status={undefined} />,
     );
-    await userEvent.click(screen.getByRole("tab", { name: "Tudo" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Tudo" }),
+    );
     expect(push).toHaveBeenCalledWith("/perfil/ana/biblioteca", {
       scroll: false,
     });

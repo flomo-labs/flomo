@@ -106,11 +106,47 @@ async function Content({
     cursor,
   });
 
+  const filters =
+    result && result.ok && result.value.visible ? (
+      <PersonLibraryFilters
+        base={base}
+        kind={kind}
+        view={view}
+        status={status}
+        kindOptions={[
+          { value: "tudo", label: t("personLibraryEverything") },
+          { value: "series", label: t("personLibrarySeries") },
+          { value: "filmes", label: t("personLibraryMovies") },
+        ]}
+        viewOptions={[
+          { value: "grouped", label: tl("view.grouped") },
+          { value: "posters", label: tl("view.posters") },
+          { value: "list", label: tl("view.list") },
+        ]}
+        statusOptions={[
+          { value: "", label: t("personLibraryAll") },
+          ...STATUS_ORDER.map((s) => ({
+            value: s,
+            label: tl(
+              `group.${s === "watched" && kind === "filmes" ? "watchedMovie" : s}`,
+            ),
+          })),
+        ]}
+        labels={{
+          kind: t("personLibraryType"),
+          filter: t("personLibraryFilter"),
+          view: t("personLibraryView"),
+          status: t("personLibraryStatus"),
+        }}
+      />
+    ) : undefined;
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         back={<BackLink fallbackHref={profilePath(profile.handle)} />}
         title={t("personLibraryTitle", { name })}
+        action={filters}
       />
       {!result || !result.ok ? (
         <p role="alert" className="text-destructive">
@@ -120,37 +156,6 @@ async function Content({
         <p className="text-muted-foreground">{t("personLibraryClosed")}</p>
       ) : (
         <>
-          <PersonLibraryFilters
-            base={base}
-            kind={kind}
-            view={view}
-            status={status}
-            kindOptions={[
-              { value: "tudo", label: t("personLibraryEverything") },
-              { value: "series", label: t("personLibrarySeries") },
-              { value: "filmes", label: t("personLibraryMovies") },
-            ]}
-            viewOptions={[
-              { value: "grouped", label: tl("view.grouped") },
-              { value: "posters", label: tl("view.posters") },
-              { value: "list", label: tl("view.list") },
-            ]}
-            statusOptions={[
-              { value: "", label: t("personLibraryAll") },
-              ...STATUS_ORDER.map((s) => ({
-                value: s,
-                label: tl(
-                  `group.${s === "watched" && kind === "filmes" ? "watchedMovie" : s}`,
-                ),
-              })),
-            ]}
-            labels={{
-              kind: t("personLibraryType"),
-              filter: t("personLibraryFilter"),
-              view: t("personLibraryView"),
-              status: t("personLibraryStatus"),
-            }}
-          />
           {result.value.items.length === 0 ? (
             <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>
           ) : (

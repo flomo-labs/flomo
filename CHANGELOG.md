@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Na biblioteca de outra pessoa, o botão "Filtros" passa a ser o mesmo da sua Biblioteca, com destaque magenta e contagem. Visualização (Por situação, Pôsteres, Lista), tipo (Tudo, Séries, Filmes) e situação ficam no menu do botão, que fica na linha do título, e o seletor ao lado deixa de existir (#898).
 - Na Buscar, o filtro de tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo das outras telas (#899).
 - Nos Seguintes, o filtro por tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo da Biblioteca e do Descobrir, com destaque magenta e contagem quando há filtro. O seletor Para assistir / Em breve continua como está (#899).
 - Na sua Biblioteca, o botão de filtros passa a ser o mesmo "Filtros" do Descobrir, com destaque magenta e contagem quando há filtro. A visão (Por situação, Pôsteres, Lista e Ocultos) e o tipo (Tudo, Séries, Filmes) ficam no menu do botão, e o seletor ao lado deixa de existir (#897, #899).

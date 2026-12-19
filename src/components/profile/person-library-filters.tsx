@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { SegmentedControl } from "@/components/segmented-control";
 import { FilterMenu } from "@/components/filter-menu";
 
 export type PersonLibraryKind = "tudo" | "series" | "filmes";
@@ -16,11 +15,12 @@ const VIEW_PARAM: Record<PersonLibraryViewValue, string | undefined> = {
 
 type Option = { value: string; label: string };
 
-// Filtros da biblioteca de outra pessoa (#761): um segmentado Tudo/Séries/
-// Filmes e, ao lado, um botão circular de filtro com a visualização e a situação num menu (visualização e situação, em grupos). A
-// escolha vive na URL (a lista vem do servidor): trocar navega, sem manter a
-// página por cursor. Com uma situação escolhida, um ponto no botão avisa que há
-// filtro ativo.
+// Filtros da biblioteca de outra pessoa (#761, #898), no mesmo padrão da
+// Biblioteca própria (#899): só o botão "Filtros" com um menu de três grupos,
+// Visualização (Por situação, Pôsteres, Lista), Tipo (Tudo/Séries/Filmes) e
+// Situação. A escolha vive na URL (a lista vem do servidor): trocar navega,
+// sem manter a página por cursor. O botão mostra quantos grupos estão fora do
+// padrão.
 export function PersonLibraryFilters({
   base,
   kind,
@@ -59,31 +59,33 @@ export function PersonLibraryFilters({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <SegmentedControl
-        value={kind}
-        onChange={(next) => go({ kind: next })}
-        ariaLabel={labels.kind}
-        options={kindOptions}
-      />
-      <FilterMenu
-        label={labels.filter}
-        count={(status ? 1 : 0) + (view !== "grouped" ? 1 : 0)}
-        groups={[
-          {
-            label: labels.view,
-            value: view,
-            onChange: (value) => go({ view: value as PersonLibraryViewValue }),
-            options: viewOptions,
-          },
-          {
-            label: labels.status,
-            value: status ?? "",
-            onChange: (value) => go({ status: value || undefined }),
-            options: statusOptions,
-          },
-        ]}
-      />
-    </div>
+    <FilterMenu
+      label={labels.filter}
+      count={
+        (view !== "grouped" ? 1 : 0) +
+        (kind !== "tudo" ? 1 : 0) +
+        (status ? 1 : 0)
+      }
+      groups={[
+        {
+          label: labels.view,
+          value: view,
+          onChange: (value) => go({ view: value as PersonLibraryViewValue }),
+          options: viewOptions,
+        },
+        {
+          label: labels.kind,
+          value: kind,
+          onChange: (value) => go({ kind: value as PersonLibraryKind }),
+          options: kindOptions,
+        },
+        {
+          label: labels.status,
+          value: status ?? "",
+          onChange: (value) => go({ status: value || undefined }),
+          options: statusOptions,
+        },
+      ]}
+    />
   );
 }
