@@ -73,7 +73,7 @@ Migrations desta entrega: `0026` a `0041` (a pasta `drizzle/` da `develop` é a 
 - [ ] **Changelog:** `## [Não lançado]` cobre tudo o que o usuário percebe; entradas no formato de [versionamento.md](versionamento.md), sem nome antigo do produto, sem segredo.
 - [ ] **PR de release separado** (`chore: release X.Y.Z`), depois do merge: sobe `version` no `package.json`, renomeia `[Não lançado]` e atualiza os links do rodapé. O workflow `release` cria a tag e o GitHub Release ao mesclar esse PR; a tag e o Release são conferidos em seguida.
 - [ ] **Lista de fechamento:** o corpo do PR traz `Closes #N` para cada issue entregue pela `develop` (#455), conferida com o board. O PR não fecha issue que ficou pela metade.
-- [ ] **Documentação em dia:** `docs/regras-de-negocio.md`, `docs/design-system.md` e `src/content/roadmap.ts` (`/em-breve`) refletem o que a `develop` entrega.
+- [ ] **Documentação em dia:** `docs/regras-de-negocio.md`, `docs/design-system.md` e as ideias de `/em-breve` (status no banco) refletem o que a `develop` entrega.
 - [ ] **Nome do produto:** `git grep -n -i "upnext" -- . ":!pnpm-lock.yaml"` só encontra os usos permitidos (concorrente, texto histórico, histórico do git).
 
 ### 1.6 Liberação para todos (por funcionalidade protegida)

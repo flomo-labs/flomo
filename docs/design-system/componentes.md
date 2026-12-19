@@ -489,10 +489,18 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** ícones (`mail` entrou em #81; `calendar` em #249)
 - **Detalhes:** Ionicons v8 copiados como dados; `filled` = ativo; tamanho por `size-*`
 
-### `ProseBlock`, `RoadmapList`, `ContactInfo`
+### `ProseBlock`, `ContactInfo`
 
 - **Para quê:** páginas de texto
-- **Detalhes:** `RoadmapList` numera os itens (1 = mais próximo de lançar). O status vem do peso, igual no marcador e na `Badge`: "Em desenvolvimento" cheio (`bg-primary`, texto branco), "Planejado" em contorno rosa (`accent-text`) e "Em estudo" em contorno cinza (`muted-foreground`). A linha entre os marcadores tem sempre a cor do próximo marcador. Status e ordem em `content/roadmap.ts`; um teste exige em desenvolvimento, depois planejado, depois em estudo (#592)
+
+### Ideias e votação em `/em-breve` (`roadmap/`, #266, épica #909)
+
+- **Para quê:** o roadmap público lê do banco (#265): "Em desenvolvimento" no topo, ideias da comunidade abaixo, voto e sugestão para quem está logado. Substitui a lista numerada fixa (`RoadmapList` e `content/roadmap.ts` saíram)
+- **`IdeaBoard`:** tela inteira (`PageHeader` com botão "Sugerir ideia", `SectionHeader`, `EmptyState`, `Skeleton`). "Em desenvolvimento" fica fora de busca, filtro e ordem, em grade de 2 colunas no desktop. A busca e o botão circular de filtros (`FilterMenu`, grupos Ordem e Mostrar) ficam na linha do título da seção. Lista de 20 em 20 com "Ver mais". Visitante vê tudo, e votar ou sugerir abre o aviso "Entre para votar" com Entrar
+- **`IdeaCard`:** `Card` (`highlight` na variante em desenvolvimento, com `Progress` sem animação em `prefers-reduced-motion`), `VoteButton` à esquerda, título, descrição em 2 linhas, `Badge` de status (Em desenvolvimento cheia, Planejado contorno rosa, Em estudo contorno cinza, Nova secundária) e a linha "por handle · há X · N votos · você votou"
+- **`VoteButton`:** seta e contagem em coluna, 44px mínimos, `aria-pressed`, nome acessível com título e contagem, contagem com `aria-live="polite"`. Votado fica `default` (magenta), senão `outline`. Ideia fechada (lançada, recusada, duplicada) mostra só o número. Voto otimista que volta ao valor anterior com aviso se falhar
+- **`SuggestIdeaDialog`:** `Dialog` que vira bottom sheet no celular. Título (5 a 80) e detalhes (até 500) em `FormField` com contador, até 3 ideias parecidas com voto ("Vote em vez de duplicar") e erro de limite no próprio diálogo. O rascunho fica no estado da tela
+- **`MyIdeas`:** `Card` `raised` recolhível ("Minhas sugestões") com pendentes ("Em análise, só você vê", com Apagar), recusadas com motivo e duplicadas com a ideia de destino
 
 ### `RoadmapTeaser` (#250)
 
