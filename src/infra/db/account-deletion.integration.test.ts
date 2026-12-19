@@ -39,6 +39,9 @@ import {
   watchEvents,
   notifications,
   notificationPreferences,
+  featureIdeas,
+  featureIdeaVotes,
+  ideaAttempts,
 } from "./schema";
 
 // Exclusão de conta (ADR-003, seção 9): apagar o usuário em auth.users, como
@@ -182,6 +185,19 @@ async function seedEverything(tx: Tx, userId: string) {
   // função de criação). O caso dela como quem agiu fica no teste, que precisa
   // de uma segunda pessoa.
   await tx.insert(notifications).values({ userId, type: "moderation_notice" });
+  // Ideias (#265): a ideia da pessoa fica sem autor (a exceção abaixo), o voto e
+  // a tentativa saem em cascata.
+  const [idea] = await tx
+    .insert(featureIdeas)
+    .values({
+      authorId: userId,
+      title: "Ideia de teste",
+      titleKey: "ideia de teste",
+      status: "open",
+    })
+    .returning({ id: featureIdeas.id });
+  await tx.insert(featureIdeaVotes).values({ ideaId: idea.id, userId });
+  await tx.insert(ideaAttempts).values({ userId, kind: "vote" });
   // Preferências de notificação (#825).
   await tx
     .insert(notificationPreferences)
@@ -246,8 +262,18 @@ describe("exclusão de conta", () => {
     inRollback(async (tx) => {
       const columns = await userColumns(tx);
       expect(columns.length).toBeGreaterThan(0);
-      // 'c' = on delete cascade.
-      expect(columns.filter((col) => col.onDelete !== "c")).toEqual([]);
+      // 'c' = on delete cascade. Exceção: a ideia sugerida fica na lista da
+      // comunidade sem autor ('n' = set null, #265); os votos da pessoa saem.
+      const SET_NULL = new Set(["public.feature_ideas.author_id"]);
+      expect(
+        columns.filter(
+          (col) =>
+            col.onDelete !==
+            (SET_NULL.has(`${col.schema}.${col.table}.${col.column}`)
+              ? "n"
+              : "c"),
+        ),
+      ).toEqual([]);
     }));
 
   // Monta duas contas completas por rede (cada insert é uma ida e volta ao

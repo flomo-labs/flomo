@@ -1,0 +1,145 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import {
+  deleteMyIdea,
+  findSimilarIdeas,
+  getIdea,
+  listIdeas,
+  listMyIdeas,
+  mergeIdeas,
+  reviewIdea,
+  suggestIdea,
+  unvoteIdea,
+  voteIdea,
+  type IdeaErrorCode,
+} from "@/domain/idea/idea";
+import type {
+  Idea,
+  IdeaDetail,
+  MyIdea,
+  SimilarIdea,
+  VoteState,
+} from "@/domain/idea/ports";
+import { fail, ok, type Result } from "@/domain/result";
+import { getDb, withUser } from "@/infra/db/client";
+import { createIdeaRepository } from "@/infra/db/idea-repository";
+import { getCurrentUser } from "../_auth/session";
+
+// Camada fina (ADR-004): resolve o usuário e chama o caso de uso. Leitura
+// pública (lista e detalhe) funciona sem login; o resto confere o login por
+// conta própria, porque Server Actions aceitam POST direto. A regra fica em
+// domain/idea/idea.ts e a decisão final, no banco (migration 0082).
+
+type Unauthenticated = "UNAUTHENTICATED";
+const EXPIRED = "Sua sessão expirou. Entre de novo.";
+const ROUTE = "/em-breve";
+
+export type IdeaActionResult<T> = Result<T, IdeaErrorCode | Unauthenticated>;
+
+export async function listIdeasAction(
+  input: unknown,
+): Promise<
+  Result<{ items: Idea[]; nextCursor: string | null }, "INVALID_INPUT">
+> {
+  const user = await getCurrentUser();
+  // Logado, para saber em quais a pessoa já votou; visitante lê pelo cliente
+  // do app (`voted` sempre falso).
+  return user
+    ? withUser(user.claims, (tx) =>
+        listIdeas({ ideas: createIdeaRepository(tx) }, input),
+      )
+    : listIdeas({ ideas: createIdeaRepository(getDb()) }, input);
+}
+
+export async function getIdeaAction(
+  id: unknown,
+): Promise<Result<IdeaDetail, "INVALID_INPUT" | "NOT_FOUND">> {
+  const user = await getCurrentUser();
+  return user
+    ? withUser(user.claims, (tx) =>
+        getIdea({ ideas: createIdeaRepository(tx) }, id),
+      )
+    : getIdea({ ideas: createIdeaRepository(getDb()) }, id);
+}
+
+export async function listMyIdeasAction(): Promise<
+  Result<MyIdea[], Unauthenticated>
+> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  return ok(
+    await withUser(user.claims, (tx) =>
+      listMyIdeas({ ideas: createIdeaRepository(tx) }),
+    ),
+  );
+}
+
+export async function findSimilarIdeasAction(
+  input: unknown,
+): Promise<IdeaActionResult<SimilarIdea[]>> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  return withUser(user.claims, (tx) =>
+    findSimilarIdeas(
+      { ideas: createIdeaRepository(tx) },
+      { id: user.id },
+      input,
+    ),
+  );
+}
+
+export async function suggestIdeaAction(
+  input: unknown,
+): Promise<IdeaActionResult<{ id: string; created: boolean }>> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  const result = await withUser(user.claims, (tx) =>
+    suggestIdea({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
+  );
+  if (result.ok) revalidatePath(ROUTE);
+  return result;
+}
+
+async function vote(
+  action: typeof voteIdea,
+  id: unknown,
+): Promise<IdeaActionResult<VoteState>> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  return withUser(user.claims, (tx) =>
+    action({ ideas: createIdeaRepository(tx) }, { id: user.id }, id),
+  );
+}
+
+export const voteIdeaAction = (id: unknown) => vote(voteIdea, id);
+export const unvoteIdeaAction = (id: unknown) => vote(unvoteIdea, id);
+
+export async function deleteMyIdeaAction(
+  id: unknown,
+): Promise<IdeaActionResult<Record<string, never>>> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  const result = await withUser(user.claims, (tx) =>
+    deleteMyIdea({ ideas: createIdeaRepository(tx) }, { id: user.id }, id),
+  );
+  if (result.ok) revalidatePath(ROUTE);
+  return result;
+}
+
+// Moderação (permissão `ideas`): o banco confere.
+async function moderate(
+  action: typeof reviewIdea,
+  input: unknown,
+): Promise<IdeaActionResult<Record<string, never>>> {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED", EXPIRED);
+  const result = await withUser(user.claims, (tx) =>
+    action({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
+  );
+  if (result.ok) revalidatePath(ROUTE);
+  return result;
+}
+
+export const reviewIdeaAction = (input: unknown) => moderate(reviewIdea, input);
+export const mergeIdeasAction = (input: unknown) => moderate(mergeIdeas, input);

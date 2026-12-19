@@ -575,6 +575,13 @@
       "when": 1797353588452,
       "tag": "0081_apagar_historico",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1797569179288,
+      "tag": "0082_ideias_em_breve",
+      "breakpoints": true
     }
   ]
 }
