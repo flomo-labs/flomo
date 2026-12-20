@@ -159,6 +159,9 @@ export function SuggestIdeaDialog({
                       key={idea.id}
                       className="flex items-center gap-3 rounded-card bg-surface-raised p-2"
                     >
+                      <span className="min-w-0 flex-1 break-words">
+                        {idea.title}
+                      </span>
                       <VoteButton
                         title={idea.title}
                         voted={state.voted}
@@ -171,9 +174,6 @@ export function SuggestIdeaDialog({
                         onToggle={() => onToggleVote(idea)}
                         labels={labels}
                       />
-                      <span className="min-w-0 flex-1 break-words">
-                        {idea.title}
-                      </span>
                     </li>
                   );
                 })}

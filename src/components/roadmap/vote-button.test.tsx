@@ -61,5 +61,6 @@ describe("VoteButton (#266)", () => {
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain(
       "9 votos",
     );
+    expect(screen.getByText("9 votos")).toBeTruthy();
   });
 });

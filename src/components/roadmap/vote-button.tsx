@@ -3,12 +3,13 @@
 import { cn } from "cn";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
-import { fill, type IdeaLabels } from "./labels";
+import { fill, votesText, type IdeaLabels } from "./labels";
 
-// Botão de voto da ideia (#266): seta e contagem numa coluna. Votado fica
-// preenchido em magenta, e o estado também vai em `aria-pressed` e no nome
-// acessível, nunca só na cor. Ideia fechada (lançada, recusada, duplicada)
-// mostra só o número, sem botão. A contagem é anunciada ao mudar.
+// Botão de voto da ideia (#266): pílula com rótulo e contagem ("Votar · 61",
+// "Votado · 96" com check). Votado fica preenchido em magenta, e o estado
+// também vai no rótulo, em `aria-pressed` e no nome acessível, nunca só na
+// cor. Ideia fechada (lançada, recusada, duplicada) mostra só "N votos", sem
+// botão. A contagem é anunciada ao mudar.
 export function VoteButton({
   title,
   voted,
@@ -24,19 +25,17 @@ export function VoteButton({
   onToggle: () => void;
   labels: IdeaLabels;
 }) {
-  const box =
-    "flex min-h-touch min-w-touch shrink-0 flex-col items-center justify-center gap-0.5 rounded-field px-2 py-1.5 text-sm font-semibold tabular-nums";
-  const number = <span aria-live="polite">{count}</span>;
   if (closed) {
     return (
-      <div
+      <span
         role="img"
         aria-label={fill(labels.closedAria, { title, count })}
-        className={cn(box, "bg-field-fill text-muted-foreground")}
+        className={cn(
+          "inline-flex h-control w-fit shrink-0 items-center rounded-full bg-field-fill px-3 text-sm font-medium text-muted-foreground tabular-nums",
+        )}
       >
-        <Icon name="arrowUp" className="size-4" />
-        {number}
-      </div>
+        {votesText(labels, count)}
+      </span>
     );
   }
   return (
@@ -49,10 +48,13 @@ export function VoteButton({
         count,
       })}
       onClick={onToggle}
-      className={cn(box, "h-auto pointer-coarse:h-auto")}
+      className="shrink-0 font-semibold tabular-nums"
     >
-      <Icon name="arrowUp" className="size-4" />
-      {number}
+      <Icon name={voted ? "check" : "arrowUp"} />
+      {voted ? labels.voted : labels.vote}
+      <span aria-live="polite" className="font-medium opacity-70">
+        · {count}
+      </span>
     </Button>
   );
 }
