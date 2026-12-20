@@ -577,6 +577,13 @@
       "breakpoints": true
     },
     {
+      "idx": 82,
+      "version": "7",
+      "when": 1797780197047,
+      "tag": "0082_ideias_em_breve",
+      "breakpoints": true
+    },
+    {
       "idx": 83,
       "version": "7",
       "when": 1797573512463,
