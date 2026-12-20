@@ -112,8 +112,13 @@ async function vote(
   );
 }
 
-export const voteIdeaAction = (id: unknown) => vote(voteIdea, id);
-export const unvoteIdeaAction = (id: unknown) => vote(unvoteIdea, id);
+export async function voteIdeaAction(id: unknown) {
+  return vote(voteIdea, id);
+}
+
+export async function unvoteIdeaAction(id: unknown) {
+  return vote(unvoteIdea, id);
+}
 
 export async function deleteMyIdeaAction(
   id: unknown,
@@ -141,5 +146,10 @@ async function moderate(
   return result;
 }
 
-export const reviewIdeaAction = (input: unknown) => moderate(reviewIdea, input);
-export const mergeIdeasAction = (input: unknown) => moderate(mergeIdeas, input);
+export async function reviewIdeaAction(input: unknown) {
+  return moderate(reviewIdea, input);
+}
+
+export async function mergeIdeasAction(input: unknown) {
+  return moderate(mergeIdeas, input);
+}
