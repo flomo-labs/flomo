@@ -62,7 +62,9 @@ export function IdeaBoard({
   const [votes, setVotes] = useState<Record<string, VoteState>>({});
   const inflight = useRef(new Set<string>());
   const request = useRef(0);
-  const first = useRef(true);
+  // Parâmetros da lista já carregada: só recarrega quando mudam (o efeito roda
+  // duas vezes no modo estrito do desenvolvimento).
+  const loaded = useRef(`top|all|`);
 
   const [loginReason, setLoginReason] = useState<"vote" | "suggest" | null>(
     null,
@@ -115,10 +117,9 @@ export function IdeaBoard({
 
   // Busca (com atraso), ordem e filtro recarregam a primeira página.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const key = `${sort}|${filter}|${query.trim()}`;
+    if (loaded.current === key) return;
+    loaded.current = key;
     const timer = setTimeout(() => void fetchPage(), query ? 300 : 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
