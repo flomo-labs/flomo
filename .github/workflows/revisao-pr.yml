@@ -1,0 +1,52 @@
+name: Revisão automática do PR
+
+# Revisão consultiva feita por um agente novo, guiado por REVIEW.md.
+# Roda uma vez por PR: ao abrir e ao marcar como pronto para revisão, nunca a
+# cada push. Não bloqueia o merge. Requer o segredo CLAUDE_CODE_OAUTH_TOKEN
+# (docs/revisao-automatica-pr.md).
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "public/**"
+      - "pnpm-lock.yaml"
+      - "drizzle/meta/**"
+      - ".github/dependabot.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: revisao-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    # Pula rascunhos, Dependabot e PRs de forks (sem acesso ao segredo).
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          use_sticky_comment: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Revise este PR seguindo à risca o REVIEW.md da raiz do repositório e as regras do AGENTS.md. Leia o diff com `gh pr diff`. Responda em português, de forma curta e impessoal, com no máximo 5 observações menores. Não altere arquivos.
+          claude_args: >-
+            --max-turns 20
+            --allowedTools "Read,Grep,Glob,Bash(gh pr diff:*),Bash(gh pr view:*)"
