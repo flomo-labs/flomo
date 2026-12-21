@@ -39,6 +39,11 @@ function audience(onlyUserId: string): NoticeAudience {
 }
 
 async function asApp<T>(tx: Tx, fn: () => Promise<T>) {
+  // No Supabase, `postgres` não é superusuário: só vira flomo_app com esta
+  // concessão, desfeita junto com a transação do teste.
+  await tx.execute(
+    sql`grant flomo_app to current_user with inherit false, set true`,
+  );
   await tx.execute(sql`set local role flomo_app`);
   try {
     return await fn();
