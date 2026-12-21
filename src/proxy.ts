@@ -59,8 +59,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tudo, menos arquivos estáticos, imagens e as sugestões da busca (pública,
-    // sem sessão, e a resposta vai para o cache compartilhado).
-    "/((?!_next/static|_next/image|favicon.ico|api/sugestoes|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Tudo, menos arquivos estáticos, imagens, as sugestões da busca (pública,
+    // sem sessão, e a resposta vai para o cache compartilhado) e as rotas do
+    // agendador (sem sessão, autenticadas por segredo).
+    "/((?!_next/static|_next/image|favicon.ico|api/sugestoes|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

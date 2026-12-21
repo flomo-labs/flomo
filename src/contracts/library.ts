@@ -171,3 +171,27 @@ export const listPersonLibraryInputSchema = z.object({
 export type ListPersonLibraryInput = z.infer<
   typeof listPersonLibraryInputSchema
 >;
+
+// Lançamentos futuros da biblioteca (#739): páginas por cursor, da data mais
+// próxima para a mais distante. O cursor é a data (AAAA-MM-DD) e o id do
+// último título entregue; o id desempata datas iguais.
+export const UPCOMING_DEFAULT_PAGE_SIZE = 30;
+export const UPCOMING_MAX_PAGE_SIZE = 100;
+
+export const upcomingCursorSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  titleId: z.uuid(),
+});
+
+export type UpcomingCursor = z.infer<typeof upcomingCursorSchema>;
+
+export const listUpcomingInputSchema = z.object({
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(UPCOMING_MAX_PAGE_SIZE)
+    .default(UPCOMING_DEFAULT_PAGE_SIZE),
+  // `null` é a primeira página.
+  after: upcomingCursorSchema.nullable().default(null),
+});

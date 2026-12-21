@@ -193,6 +193,7 @@ Abra **Environment Variables** na mesma tela e cadastre, uma a uma (nome, valor 
 | `SUPABASE_SECRET_KEY`                  | secret do `flomo-prod`                                               | secret do `flomo-dev`                                               |
 | `DATABASE_URL`                         | Transaction pooler do `flomo-prod` (6543), usuário `flomo_app.<ref>` | Transaction pooler do `flomo-dev` (6543), usuário `flomo_app.<ref>` |
 | `TMDB_API_KEY`                         | chave do TMDB                                                        | a mesma chave                                                       |
+| `CRON_SECRET`                          | valor longo e aleatório (ex.: `openssl rand -hex 32`), B.2.2         | **não definir**                                                     |
 | `SENTRY_DSN` (opcional)                | DSN do projeto no Sentry (B.2.1)                                     | **não definir** (ou um projeto de teste)                            |
 
 #### B.2.1 Sentry (erros do servidor)
@@ -208,6 +209,10 @@ Pontos importantes:
 - **`NEXT_PUBLIC_*` vai para o navegador:** só valores públicos. A `SUPABASE_SECRET_KEY` e a `DATABASE_URL` **nunca** levam esse prefixo.
 - **Sensitive:** se a opção **Sensitive** aparecer, marque em `SUPABASE_SECRET_KEY`, `DATABASE_URL` e `TMDB_API_KEY`. O app funciona igual; o valor só deixa de ser exibido depois de salvo (guarde o original). Uma variável Sensitive não pode ser editada nem lida depois: se marcar o ambiente errado, apague e cadastre de novo. Por isso, confira os ambientes **antes** de salvar.
 - **Não cadastre** `DATABASE_URL_MIGRATIONS`, `DATABASE_URL_TEST` nem `FLOMO_PROD_DB_REF`: migrations e testes rodam no seu computador ou no CI, não na Vercel.
+
+#### B.2.2 Atualização diária dos títulos (Vercel Cron)
+
+A rota `/api/cron/atualizar-titulos` atualiza as datas de lançamento dos títulos que estão em bibliotecas (#740). O `vercel.json` a agenda uma vez por dia (07:00 UTC). A Vercel manda sozinha o cabeçalho `Authorization: Bearer <CRON_SECRET>` quando a variável existe, e a rota responde 401 sem ela. Cadastre `CRON_SECRET` só em Production, com **Sensitive**, e faça **Redeploy**. Em Preview não há cron. Para testar à mão, com o valor em mãos: `curl -H "Authorization: Bearer <valor>" https://<domínio>/api/cron/atualizar-titulos` devolve as contagens da execução. O plano Hobby permite um cron por dia, no máximo. Se o agendador mudar, só o agendamento muda (`docs/troca-de-ferramentas.md`, seção 3.10).
 
 ### B.3 Primeiro deploy
 

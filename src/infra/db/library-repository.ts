@@ -18,6 +18,7 @@ import type {
   FollowingItem,
   LibraryItem,
   LibraryRepository,
+  UpcomingItem,
   WatchedItem,
 } from "@/domain/library/ports";
 import {
@@ -313,6 +314,107 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
           mediaType: r.mediaType,
           title: r.title,
           posterPath: r.posterPath,
+          next:
+            r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
+              ? {
+                  episodeId: r.episodeId,
+                  seasonNumber: r.seasonNumber,
+                  episodeNumber: r.episodeNumber,
+                  episodeName: r.episodeName,
+                }
+              : null,
+        }),
+      );
+    },
+
+    // Por série, o próximo episódio regular depois do mais avançado visto
+    // (`lw`) com data de exibição de hoje em diante (`nx`); filme em Quero ver
+    // com lançamento de hoje em diante. Paginado por cursor (data, id).
+    async listUpcoming(userId, locale, today, { limit, after }) {
+      const rows = (await tx.execute(sql`
+        select * from (
+          select
+            ut.title_id as "titleId",
+            'tv' as "mediaType",
+            coalesce(tt.title, t.original_title) as "title",
+            tt.poster_path as "posterPath",
+            nx.air_date::text as "date",
+            nx.id as "episodeId",
+            nx.season_number as "seasonNumber",
+            nx.episode_number as "episodeNumber",
+            nx.name as "episodeName"
+          from user_titles ut
+          join titles t on t.id = ut.title_id
+          left join title_translations tt
+            on tt.title_id = t.id and tt.locale = ${locale}
+          left join lateral (
+            select s2.season_number, e2.episode_number
+            from user_episode_progress p2
+            join episodes e2 on e2.id = p2.episode_id
+            join seasons s2 on s2.id = e2.season_id
+            where p2.user_id = ut.user_id
+              and p2.title_id = ut.title_id
+              and s2.season_number > 0
+            order by s2.season_number desc, e2.episode_number desc
+            limit 1
+          ) lw on true
+          join lateral (
+            select e.id, s.season_number, e.episode_number, e.name, e.air_date
+            from seasons s
+            join episodes e on e.season_id = s.id
+            where s.title_id = ut.title_id
+              and s.season_number > 0
+              and e.air_date >= ${today}::date
+              and (s.season_number, e.episode_number) > (
+                coalesce(lw.season_number, 0),
+                coalesce(lw.episode_number, 0))
+            order by s.season_number, e.episode_number
+            limit 1
+          ) nx on true
+          where ut.user_id = ${userId}
+            and ut.status in ('watching', 'watchlist')
+            and not ut.hidden
+            and t.media_type = 'tv'
+          union all
+          select
+            ut.title_id, 'movie', coalesce(tt.title, t.original_title),
+            tt.poster_path, t.release_date::text, null::uuid, null::int,
+            null::int, null::text
+          from user_titles ut
+          join titles t on t.id = ut.title_id
+          left join title_translations tt
+            on tt.title_id = t.id and tt.locale = ${locale}
+          where ut.user_id = ${userId}
+            and ut.status = 'watchlist'
+            and not ut.hidden
+            and t.media_type = 'movie'
+            and t.release_date >= ${today}::date
+        ) upcoming
+        ${
+          after
+            ? sql`where ("date"::date, "titleId") > (${after.date}::date, ${after.titleId}::uuid)`
+            : sql``
+        }
+        order by "date"::date, "titleId"
+        limit ${limit}
+      `)) as unknown as {
+        titleId: string;
+        mediaType: "tv" | "movie";
+        title: string;
+        posterPath: string | null;
+        date: string;
+        episodeId: string | null;
+        seasonNumber: number | null;
+        episodeNumber: number | null;
+        episodeName: string | null;
+      }[];
+      return rows.map(
+        (r): UpcomingItem => ({
+          titleId: r.titleId,
+          mediaType: r.mediaType,
+          title: r.title,
+          posterPath: r.posterPath,
+          date: r.date,
           next:
             r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
               ? {
