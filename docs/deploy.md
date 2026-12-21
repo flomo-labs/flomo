@@ -405,7 +405,7 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 
 1. Na Resend, crie uma chave **Sending access** só para o app (nome `flomo-app`, domínio `flomo.com.br`). Não reaproveite a chave do SMTP do Supabase.
 2. Vercel, projeto `flomo`, só em **Production**, com **Sensitive**: `RESEND_API_KEY` (a chave `re_...`), `EMAIL_JOB_SECRET` e `EMAIL_UNSUBSCRIBE_SECRET` (dois valores longos e aleatórios, `openssl rand -hex 32`, diferentes entre si). Faça **Redeploy**. `EMAIL_FROM` só se o remetente mudar. Trocar o `EMAIL_UNSUBSCRIBE_SECRET` invalida os links de descadastro dos e-mails já enviados.
-3. A migration 0084 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
+3. A migration 0085 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
 4. Ensaio, sem enviar nada (devolve quantas pessoas receberiam): `curl -X POST -H "Authorization: Bearer <EMAIL_JOB_SECRET>" "https://www.flomo.com.br/api/emails/aviso?aviso=biblioteca-no-perfil&ensaio=1"`.
 5. Primeiro envio só para a própria conta (a conta precisa ter e-mail confirmado e data de nascimento de adulto): acrescente `&usuario=<uuid da conta>` e tire `ensaio=1`. Confira no Gmail (**Mostrar original**) SPF, DKIM e DMARC `PASS`, o visual claro e escuro e o link de descadastro.
 6. Envio a todos: repita sem `usuario`. Cada chamada envia no máximo 50 pessoas, e a resposta traz `sent`, `failed` e `remaining`. Repita até `remaining` chegar a zero. Repetir nunca reenvia a quem já recebeu, e quem falhou volta a entrar na próxima chamada.

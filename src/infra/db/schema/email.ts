@@ -13,7 +13,7 @@ import { profiles } from "./profiles";
 // E-mails do app (#783, épica #910). As duas tabelas são internas: ninguém as
 // lê nem grava pelo cliente (sem grant para `authenticated`). Quem as usa são
 // as funções `app.email_*` (security definer, só `flomo_app` executa), na
-// migration 0084.
+// migration 0085.
 //
 // - `email_preferences`: só a escolha de quem NÃO quer receber avisos por
 //   e-mail. Sem linha = recebe. A página de preferências (#829) lê e grava

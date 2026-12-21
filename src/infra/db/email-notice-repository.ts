@@ -5,7 +5,7 @@ import type {
 } from "@/domain/email/ports";
 import type { Db, Tx } from "./client";
 
-// Funções `app.email_*` (migration 0084), todas security definer e só para o
+// Funções `app.email_*` (migration 0085), todas security definer e só para o
 // usuário do app: a rotina de envio não tem um usuário, e as tabelas de e-mail
 // não têm grant para o cliente.
 export function createEmailNoticeRepository(

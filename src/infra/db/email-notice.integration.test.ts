@@ -10,7 +10,7 @@ import {
   inRollback,
 } from "./integration-test-utils";
 
-// Aviso único por e-mail (migration 0084, #783): quem entra, a reserva antes do
+// Aviso único por e-mail (migration 0085, #783): quem entra, a reserva antes do
 // envio, o desfazer, o descadastro, e o fechamento das tabelas ao cliente.
 afterAll(closeTestDb);
 
