@@ -193,6 +193,10 @@ Abra **Environment Variables** na mesma tela e cadastre, uma a uma (nome, valor 
 | `SUPABASE_SECRET_KEY`                  | secret do `flomo-prod`                                               | secret do `flomo-dev`                                               |
 | `DATABASE_URL`                         | Transaction pooler do `flomo-prod` (6543), usuário `flomo_app.<ref>` | Transaction pooler do `flomo-dev` (6543), usuário `flomo_app.<ref>` |
 | `TMDB_API_KEY`                         | chave do TMDB                                                        | a mesma chave                                                       |
+| `CRON_SECRET`                          | valor longo e aleatório (ex.: `openssl rand -hex 32`), B.2.2         | **não definir**                                                     |
+| `RESEND_API_KEY`                       | chave da Resend só de envio (H.4)                                    | **não definir**                                                     |
+| `EMAIL_JOB_SECRET`                     | valor longo e aleatório (H.4)                                        | **não definir**                                                     |
+| `EMAIL_UNSUBSCRIBE_SECRET`             | valor longo e aleatório, diferente do anterior (H.4)                 | **não definir**                                                     |
 | `SENTRY_DSN` (opcional)                | DSN do projeto no Sentry (B.2.1)                                     | **não definir** (ou um projeto de teste)                            |
 
 #### B.2.1 Sentry (erros do servidor)
@@ -208,6 +212,10 @@ Pontos importantes:
 - **`NEXT_PUBLIC_*` vai para o navegador:** só valores públicos. A `SUPABASE_SECRET_KEY` e a `DATABASE_URL` **nunca** levam esse prefixo.
 - **Sensitive:** se a opção **Sensitive** aparecer, marque em `SUPABASE_SECRET_KEY`, `DATABASE_URL` e `TMDB_API_KEY`. O app funciona igual; o valor só deixa de ser exibido depois de salvo (guarde o original). Uma variável Sensitive não pode ser editada nem lida depois: se marcar o ambiente errado, apague e cadastre de novo. Por isso, confira os ambientes **antes** de salvar.
 - **Não cadastre** `DATABASE_URL_MIGRATIONS`, `DATABASE_URL_TEST` nem `FLOMO_PROD_DB_REF`: migrations e testes rodam no seu computador ou no CI, não na Vercel.
+
+#### B.2.2 Atualização diária dos títulos (Vercel Cron)
+
+A rota `/api/cron/atualizar-titulos` atualiza as datas de lançamento dos títulos que estão em bibliotecas (#740). O `vercel.json` a agenda uma vez por dia (07:00 UTC). A Vercel manda sozinha o cabeçalho `Authorization: Bearer <CRON_SECRET>` quando a variável existe, e a rota responde 401 sem ela. Cadastre `CRON_SECRET` só em Production, com **Sensitive**, e faça **Redeploy**. Em Preview não há cron. Para testar à mão, com o valor em mãos: `curl -H "Authorization: Bearer <valor>" https://<domínio>/api/cron/atualizar-titulos` devolve as contagens da execução. O plano Hobby permite um cron por dia, no máximo. Se o agendador mudar, só o agendamento muda (`docs/troca-de-ferramentas.md`, seção 3.10).
 
 ### B.3 Primeiro deploy
 
@@ -390,6 +398,20 @@ Os demais templates do Supabase (**Invite user**, **Magic link**, **Reauthentica
 - DMARC começa em `p=none`; endurecer (`quarantine`, depois `reject`) só depois de acompanhar os relatórios.
 - A Resend e o iCloud passam a ser operadores de dados: a política de privacidade deve citá-los (issue de textos legais).
 - Troque `contactEmail` em `src/content/legal.ts` quando esta parte estiver pronta.
+
+### H.4 Avisos por e-mail enviados pelo app (#783)
+
+O app envia um e-mail único de aviso de lançamento a quem já tem conta (primeiro aviso: a biblioteca no perfil). O envio usa a API HTTP da Resend, com o mesmo domínio verificado em H.1, e sai de `Flomo <no-reply@flomo.com.br>` com resposta para `contato@flomo.com.br`.
+
+1. Na Resend, crie uma chave **Sending access** só para o app (nome `flomo-app`, domínio `flomo.com.br`). Não reaproveite a chave do SMTP do Supabase.
+2. Vercel, projeto `flomo`, só em **Production**, com **Sensitive**: `RESEND_API_KEY` (a chave `re_...`), `EMAIL_JOB_SECRET` e `EMAIL_UNSUBSCRIBE_SECRET` (dois valores longos e aleatórios, `openssl rand -hex 32`, diferentes entre si). Faça **Redeploy**. `EMAIL_FROM` só se o remetente mudar. Trocar o `EMAIL_UNSUBSCRIBE_SECRET` invalida os links de descadastro dos e-mails já enviados.
+3. A migration 0085 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
+4. Ensaio, sem enviar nada (devolve quantas pessoas receberiam): `curl -X POST -H "Authorization: Bearer <EMAIL_JOB_SECRET>" "https://www.flomo.com.br/api/emails/aviso?aviso=biblioteca-no-perfil&ensaio=1"`.
+5. Primeiro envio só para a própria conta (a conta precisa ter e-mail confirmado e data de nascimento de adulto): acrescente `&usuario=<uuid da conta>` e tire `ensaio=1`. Confira no Gmail (**Mostrar original**) SPF, DKIM e DMARC `PASS`, o visual claro e escuro e o link de descadastro.
+6. Envio a todos: repita sem `usuario`. Cada chamada envia no máximo 50 pessoas, e a resposta traz `sent`, `failed` e `remaining`. Repita até `remaining` chegar a zero. Repetir nunca reenvia a quem já recebeu, e quem falhou volta a entrar na próxima chamada.
+7. Quem pede para não receber (link do e-mail ou botão "cancelar inscrição" do app de e-mail) deixa de receber avisos por e-mail. Os e-mails da conta (confirmação, redefinição de senha) não são afetados.
+8. Quem recebe: conta criada antes da data de corte do aviso, com e-mail confirmado, data de nascimento informada e 18 anos ou mais. Menores e quem não informou a data veem só o banner.
+9. Operadores de dados: a Resend recebe o endereço de e-mail e o texto de cada envio. Confira que a política de privacidade cita a Resend (H.3).
 
 ---
 

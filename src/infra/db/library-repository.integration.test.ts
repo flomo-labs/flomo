@@ -5,6 +5,7 @@ import type { CatalogProvider } from "@/domain/catalog/ports";
 import type { CatalogRef } from "@/domain/catalog/types";
 import { providerTitle } from "@/domain/catalog/test-fakes";
 import { listFollowing } from "@/domain/library/following";
+import { listUpcoming } from "@/domain/library/upcoming";
 import {
   getTitleLibraryState,
   listRefsInLibrary,
@@ -627,6 +628,72 @@ describe("marcar como assistido no banco", () => {
         markMovieWatched(deps, u, { titleId: c.movieId }),
       );
       expect(await queue()).toEqual([]);
+    }));
+
+  it("lançamentos futuros: próximo episódio por sair, filme por lançar, ordem e cursor", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const page = async (input: unknown = {}) => {
+        const r = await run(tx, user, (deps, u) =>
+          listUpcoming(deps, u, input),
+        );
+        if (!r.ok) throw new Error("falhou");
+        return r.value;
+      };
+      await run(tx, user, (deps, u) =>
+        setTitleStatus(deps, u, { titleId: c.seriesId, status: "watching" }),
+      );
+
+      // Só S2E3 (2026-12-01) sai de hoje (2026-10-16) em diante, mesmo sem
+      // nada visto: o que já saiu é do Seguintes.
+      const first = await page();
+      expect(first.items).toHaveLength(1);
+      expect(first.items[0]).toMatchObject({
+        titleId: c.seriesId,
+        mediaType: "tv",
+        date: "2026-12-01",
+        next: { episodeId: c.ep.S2E3, seasonNumber: 2, episodeNumber: 3 },
+      });
+      expect(first.nextCursor).toBeNull();
+
+      // Filme em Quero ver: entra só com lançamento de hoje em diante.
+      await run(tx, user, (deps, u) =>
+        setTitleStatus(deps, u, { titleId: c.movieId, status: "watchlist" }),
+      );
+      expect((await page()).items.map((i) => i.titleId)).toEqual([c.seriesId]);
+      await tx
+        .update(titles)
+        .set({ releaseDate: "2026-10-01" })
+        .where(eq(titles.id, c.movieId));
+      expect((await page()).items.map((i) => i.titleId)).toEqual([c.seriesId]);
+      await tx
+        .update(titles)
+        .set({ releaseDate: "2026-11-05" })
+        .where(eq(titles.id, c.movieId));
+      const both = await page();
+      expect(both.items.map((i) => i.titleId)).toEqual([c.movieId, c.seriesId]);
+      expect(both.items[0]).toMatchObject({ date: "2026-11-05", next: null });
+
+      // Cursor: uma por página, sem repetir nem pular.
+      const p1 = await page({ limit: 1 });
+      expect(p1.items.map((i) => i.titleId)).toEqual([c.movieId]);
+      expect(p1.nextCursor).toEqual({ date: "2026-11-05", titleId: c.movieId });
+      const p2 = await page({ limit: 1, after: p1.nextCursor });
+      expect(p2.items.map((i) => i.titleId)).toEqual([c.seriesId]);
+      expect(p2.nextCursor).toBeNull();
+
+      // Visto o S2E3, a série sai; filme oculto também fica de fora.
+      await tx.insert(userEpisodeProgress).values({
+        userId: user,
+        episodeId: c.ep.S2E3,
+        titleId: c.seriesId,
+      });
+      expect((await page()).items.map((i) => i.titleId)).toEqual([c.movieId]);
+      await run(tx, user, (deps, u) =>
+        setTitleHidden(deps, u, { titleId: c.movieId, hidden: true }),
+      );
+      expect((await page()).items).toEqual([]);
     }));
 
   it("seguintes: começa no S1E1, especial não conta e episódio sem data conta como lançado", () =>

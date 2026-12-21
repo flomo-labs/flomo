@@ -11,6 +11,8 @@ export const MODERATOR_PERMISSIONS = [
   "curation",
   // Advertir, suspender e banir (#801): a mais pesada, por isso à parte.
   "sanctions",
+  // Revisar sugestões de ideias e mudar o andamento delas em /em-breve (#265).
+  "ideas",
 ] as const;
 
 export type ModeratorPermission = (typeof MODERATOR_PERMISSIONS)[number];

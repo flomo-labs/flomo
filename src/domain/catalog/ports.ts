@@ -119,6 +119,11 @@ export interface CatalogStore {
   // deixou de conhecê-lo). Sem efeito se o título não está no banco.
   postponeTitle(ref: CatalogRef, expiresAt: Date): Promise<void>;
 
+  // Referências dos títulos que alguma biblioteca ainda usa, que ainda podem
+  // mudar (série em exibição ou planejada, filme não lançado) e cujo cache
+  // venceu em `now`, os mais atrasados primeiro, no máximo `limit`.
+  listTitlesDueForRefresh(now: Date, limit: number): Promise<CatalogRef[]>;
+
   // `null` quando o título não tem essa temporada.
   readEpisodes(
     titleId: string,

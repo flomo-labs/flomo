@@ -7,6 +7,7 @@ import {
   castMembers,
   watchProviders,
 } from "@/domain/catalog/test-fakes";
+import type { ProviderTitle } from "@/domain/catalog/types";
 import { createCatalogStore } from "./catalog-repository";
 import {
   asUser,
@@ -15,7 +16,13 @@ import {
   inRollback,
   expectNoAccess,
 } from "./integration-test-utils";
-import { episodes, externalIds, providerPayloads, titles } from "./schema";
+import {
+  episodes,
+  externalIds,
+  providerPayloads,
+  titles,
+  userTitles,
+} from "./schema";
 
 // Cache do catálogo no banco de desenvolvimento. Usa um provedor fictício
 // para não esbarrar em dados do TMDB que já estejam no banco.
@@ -174,6 +181,65 @@ describe("catalog store", () => {
       expect((await store.readTitle(id, "pt-BR"))?.expiresAt).toEqual(later);
       // Sem efeito para título que não está no banco.
       await store.postponeTitle({ mediaType: "movie", externalId: "1" }, later);
+    }));
+
+  it("lista só os títulos de biblioteca que ainda podem mudar e estão vencidos", () =>
+    inRollback(async (tx) => {
+      const store = createCatalogStore(tx, PROVIDER);
+      const user = await createUser(tx);
+      const past = new Date("2020-01-01T00:00:00Z");
+      const now = new Date("2026-12-18T00:00:00Z");
+      const ref = (mediaType: "tv" | "movie", externalId: string) => ({
+        mediaType,
+        externalId,
+      });
+      const add = async (
+        mediaType: "tv" | "movie",
+        externalId: string,
+        status: ProviderTitle["status"],
+        expiresAt: Date,
+        library: { status: string; hidden?: boolean } | null,
+      ) => {
+        const id = await store.writeTitle(
+          providerTitle({ ref: ref(mediaType, externalId), status }),
+          expiresAt,
+        );
+        if (library) {
+          await tx.insert(userTitles).values({
+            userId: user,
+            titleId: id,
+            status: library.status,
+            hidden: library.hidden ?? false,
+          });
+        }
+      };
+      // Entram: série em exibição vencida e filme planejado sem cache vencido
+      // há mais tempo.
+      await add("tv", "1", "returning", new Date("2026-12-10T00:00:00Z"), {
+        status: "watching",
+      });
+      await add("movie", "2", "planned", past, { status: "watchlist" });
+      // Ficam de fora: cache válido, série encerrada, filme lançado, oculto,
+      // status da biblioteca que não gera lançamento e título fora de biblioteca.
+      await add("tv", "3", "returning", EXPIRES, { status: "watching" });
+      await add("tv", "4", "ended", past, { status: "watching" });
+      await add("movie", "5", "released", past, { status: "watchlist" });
+      await add("tv", "6", "returning", past, {
+        status: "watching",
+        hidden: true,
+      });
+      await add("tv", "7", "returning", past, { status: "dropped" });
+      await add("movie", "8", "planned", past, { status: "watched" });
+      await add("tv", "9", "returning", past, null);
+
+      expect(await store.listTitlesDueForRefresh(now, 10)).toEqual([
+        ref("movie", "2"),
+        ref("tv", "1"),
+      ]);
+      expect(await store.listTitlesDueForRefresh(now, 1)).toEqual([
+        ref("movie", "2"),
+      ]);
+      expect(await store.listTitlesDueForRefresh(now, 0)).toEqual([]);
     }));
 
   it("o payload guarda o título sem os episódios", () =>
