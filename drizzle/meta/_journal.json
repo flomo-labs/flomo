@@ -589,6 +589,13 @@
       "when": 1797573512463,
       "tag": "0083_titulos_para_atualizar",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797883950327,
+      "tag": "0084_emails_avisos",
+      "breakpoints": true
     }
   ]
 }

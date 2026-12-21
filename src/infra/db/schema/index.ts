@@ -9,3 +9,4 @@ export * from "./privacy";
 export * from "./reports";
 export * from "./notifications";
 export * from "./ideas";
+export * from "./email";
