@@ -214,6 +214,23 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 - PR que muda token, componente compartilhado, variante ou padrão atualiza o arquivo certo desta documentação: fundamentos aqui, componentes em `design-system/componentes.md`, telas em `design-system/padroes-de-tela.md`. Em entrada nova de componente, separar **Visual** (tokens, tamanhos, estados) de **Comportamento** (interação, acessibilidade, dados) e manter cada parágrafo curto.
 - Remover a marca "Em transição" da regra no mesmo PR que a entrega.
 
+## E-mails de autenticação
+
+Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura única: logo, cartão, rodapé). E-mail não lê o CSS do app, então os tokens viram hex fixos:
+
+| Papel | Token | Claro | Escuro |
+| --- | --- | --- | --- |
+| Fundo | `background` | `#f6f2f2` | `#070606` |
+| Cartão | `surface` | `#ffffff` | `#161313` |
+| Texto | `foreground` | `#131111` | `#fafafa` |
+| Texto de apoio | `muted-foreground` | `#5d5d5d` | `#a1a1a1` |
+| Link | `accent-text` | `#af004e` | `#ff6897` |
+| Botão | `primary` / `primary-foreground` | `#d30e63` / `#ffffff` | igual |
+
+- Claro por padrão, escuro por `prefers-color-scheme` (clientes sem suporte mostram o claro).
+- Logo em imagem (`public/emails/flomo-claro.png` e `flomo-escuro.png`, Archivo Expanded ExtraBold + símbolo atual) com `alt="Flomo"`: clientes de e-mail não carregam fonte da web. Trocar o símbolo = regerar os dois PNGs.
+- Inter com fallbacks do sistema, cartão com raio de 20px sem borda, botão em pílula, título 24px bold, apoio em `muted`. Texto em pt-BR, "você", sem exclamação, "e-mail" com hífen.
+
 ## 5. Componentes e padrões de tela
 
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
