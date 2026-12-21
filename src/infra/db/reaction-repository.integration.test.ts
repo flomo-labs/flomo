@@ -12,6 +12,7 @@ import {
   getReactionCounts,
   voteCharacter,
 } from "@/domain/reaction/item-reactions";
+import { REACTIONS } from "@/contracts/reaction";
 import type { ReactionDeps } from "@/domain/reaction/ports";
 import type { Tx } from "./client";
 import {
@@ -106,7 +107,7 @@ describe("reações no banco", () => {
       ).toMatchObject({ error: { code: "NOT_WATCHED" } });
 
       await run(tx, user, (d, u) => markEpisodeWatched(d, u, target));
-      for (const reaction of ["tenso", "chocado", "tenso"]) {
+      for (const reaction of ["tenso", "chocado", "tenso", "amei", "gostei"]) {
         const r = await run(tx, user, (d, u) =>
           addReaction(d, u, { ...target, reaction }),
         );
@@ -128,11 +129,16 @@ describe("reações no banco", () => {
       expect(mine).toMatchObject({
         ok: true,
         value: {
-          reactions: expect.arrayContaining(["tenso", "chocado"]),
+          reactions: expect.arrayContaining([
+            "tenso",
+            "chocado",
+            "amei",
+            "gostei",
+          ]),
           vote: { personId: "200", character: null },
         },
       });
-      if (mine.ok) expect(mine.value.reactions).toHaveLength(2);
+      if (mine.ok) expect(mine.value.reactions).toHaveLength(4);
     }));
 
   it("filme: o título do alvo vem certo e o voto é um por usuário", () =>
@@ -150,6 +156,36 @@ describe("reações no banco", () => {
       const votes = await tx.select().from(characterVotes);
       expect(votes).toHaveLength(1);
       expect(votes[0]).toMatchObject({ titleId: c.movieId, episodeId: null });
+    }));
+
+  it("conta as 12 reações na ordem da lista e recusa id fora dela", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const target = { episodeId: c.episodeId };
+      await run(tx, user, (d, u) => markEpisodeWatched(d, u, target));
+      for (const reaction of [...REACTIONS].reverse()) {
+        const r = await run(tx, user, (d, u) =>
+          addReaction(d, u, { ...target, reaction }),
+        );
+        expect(r.ok).toBe(true);
+      }
+      const counts = await run(tx, user, (d) =>
+        getReactionCounts(d, { id: user }, target),
+      );
+      expect(counts).toMatchObject({ ok: true });
+      if (counts.ok) {
+        expect(counts.value.reactions.map((r) => r.reaction)).toEqual([
+          ...REACTIONS,
+        ]);
+      }
+      // A constraint do banco continua barrando ids fora da lista.
+      await expect(
+        tx.execute(
+          sql`insert into public.item_reactions (user_id, title_id, episode_id, reaction)
+              values (${user}::uuid, ${c.seriesId}::uuid, ${c.episodeId}::uuid, 'adorei')`,
+        ),
+      ).rejects.toThrow();
     }));
 
   it("title_id da reação de episódio é o título do episódio", () =>
@@ -180,7 +216,9 @@ describe("reações no banco", () => {
           voteCharacter(d, u, { ...target, ...VOTE }),
         );
       }
-      const counts = await run(tx, a, (d) => getReactionCounts(d, { id: a }, target));
+      const counts = await run(tx, a, (d) =>
+        getReactionCounts(d, { id: a }, target),
+      );
       expect(counts).toEqual({
         ok: true,
         value: {
