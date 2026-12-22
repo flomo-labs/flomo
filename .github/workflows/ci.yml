@@ -49,6 +49,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+      # Número duplicado, buraco, journal fora de ordem ou snapshot sem encadeamento.
+      - name: Sequência das migrations
+        run: node scripts/ci/migrations-sequencia.mjs
+
       # Schema do Drizzle sem migration gerada, ou migrations inconsistentes.
       # Não conecta no banco: a URL só satisfaz o drizzle.config.ts.
       - name: Migrations em dia com o schema
