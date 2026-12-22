@@ -4,6 +4,10 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeTitleHidden, removeFromLibrary } from "@/app/_library/actions";
 import { Icon } from "@/components/icon";
+import {
+  StoryShareDialog,
+  type StoryShareLabels,
+} from "@/components/story/story-share-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,6 +31,7 @@ export type TitleMenuLabels = {
   menu: string;
   share: string;
   shareCopied: string;
+  shareStory: string;
   hide: string;
   unhide: string;
   remove: string;
@@ -36,7 +41,7 @@ export type TitleMenuLabels = {
 };
 
 // Menu "..." do cabeçalho da tela do título (#928): compartilhar (qualquer
-// pessoa) e, para quem tem o título na biblioteca, ocultar da lista e remover
+// pessoa), o story (só filme marcado como assistido, #957) e, para quem tem o título na biblioteca, ocultar da lista e remover
 // (com confirmação). Marcar, desmarcar e a situação ficam nos botões do
 // cabeçalho.
 export function TitleMenu({
@@ -44,16 +49,19 @@ export function TitleMenu({
   title,
   inLibrary,
   hidden,
+  story,
   labels,
 }: {
   titleId: string;
   title: string;
   inLibrary: boolean;
   hidden: boolean;
+  story?: { hasRating: boolean; labels: StoryShareLabels };
   labels: TitleMenuLabels;
 }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
+  const [sharingStory, setSharingStory] = useState(false);
 
   function run(action: () => Promise<{ ok: boolean }>) {
     startTransition(async () => {
@@ -91,6 +99,11 @@ export function TitleMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={8} className="min-w-48">
           <DropdownMenuItem onClick={share}>{labels.share}</DropdownMenuItem>
+          {story ? (
+            <DropdownMenuItem onClick={() => setSharingStory(true)}>
+              {labels.shareStory}
+            </DropdownMenuItem>
+          ) : null}
           {inLibrary ? (
             <>
               <DropdownMenuSeparator />
@@ -111,6 +124,15 @@ export function TitleMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      {story ? (
+        <StoryShareDialog
+          open={sharingStory}
+          onOpenChange={setSharingStory}
+          target={{ titleId }}
+          hasRating={story.hasRating}
+          labels={story.labels}
+        />
+      ) : null}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>
           <DialogHeader>
