@@ -121,7 +121,7 @@ async function TitleContent({
   // contêineres são `contents` no celular, então os blocos entram na mesma
   // coluna e a ordem vem das classes `order-*`.
   return (
-    <article className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
+    <article className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
       {/* Cabeçalho na largura toda, com as ações dentro dele no desktop e logo
           abaixo no celular. Uma ação principal (HIG): série, adicionar à
           biblioteca. Filme, marcar como visto (mesmo fluxo do episódio) e
