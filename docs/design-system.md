@@ -162,7 +162,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - Ícone sem texto leva rótulo acessível (`aria-label` ou `sr-only`). Ícone decorativo leva `aria-hidden`.
 - Campo de formulário: rótulo, ajuda e erro sempre pelo `FormField`/`FieldError` (`role="alert"`, `aria-describedby`, `aria-invalid`); ver `design-system/componentes.md`.
 - Abas (Seguintes: círculo com play; Descobrir: bússola no celular e no desktop (a busca tem a lupa do cabeçalho no celular); Biblioteca: marcador; Perfil: pessoa em círculo). No celular a navegação flutuante já usa esses ícones (`NAV_ICONS` em `shell/nav-icons.ts`), os mesmos da pílula do cabeçalho do desktop (#548).
-- Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 10 reações (chocado, emocionado, entretido, assustado, entediado, empolgado, confuso, tenso, triste, com raiva), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
+- Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 12 reações (amei, gostei, entretido, empolgado, emocionado, chocado, assustado, tenso, confuso, triste, com raiva, entediado, nessa ordem e sem títulos de grupo), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
 
 ### Estados dos componentes
 Todo componente interativo cobre os estados abaixo, no escuro e no claro:
@@ -200,7 +200,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 | Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado e validado em telas reais (#462 fechada) |
 | Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
 | Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`) |
-| Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
+| Reação com emoji no episódio | **decidido (2026-12-07, #559): 12 reações (#765, #928), folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
 | Barra de navegação de vidro | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas |
 | Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários |
 

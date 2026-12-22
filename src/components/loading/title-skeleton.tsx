@@ -1,19 +1,20 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 
-// Esqueleto da tela do título: cabeçalho (pôster 2:3 + texto), sinopse e faixa
+// Esqueleto da tela do título: cabeçalho em cartão (pôster 2:3 + texto), ação principal, sinopse e faixa
 // de temporadas com a lista de episódios.
 export function TitleSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-8">
-      <div className="flex gap-4 sm:gap-6">
-        <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-poster sm:w-44" />
+      <Card padding="lg" className="flex items-end gap-4 pt-12 sm:gap-6">
+        <Skeleton className="aspect-[2/3] w-[130px] shrink-0 rounded-poster lg:w-[170px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-control-sm w-32 rounded-full" />
         </div>
-      </div>
+      </Card>
+      <Skeleton className="h-14 w-full rounded-full sm:w-72" />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-4 w-full" />

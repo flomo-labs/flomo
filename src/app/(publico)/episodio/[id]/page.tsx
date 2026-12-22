@@ -23,6 +23,7 @@ import { SeasonEpisodeList } from "@/components/episode/season-episode-list";
 import { SeasonStrip } from "@/components/episode/season-strip";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { EpisodeSkeleton } from "@/components/loading/episode-skeleton";
+import { ExpandableText } from "@/components/expandable-text";
 import { LocalDate } from "@/components/local-date";
 import { PageHeader } from "@/components/page-header";
 import { RatingAverage } from "@/components/rating-average";
@@ -32,7 +33,6 @@ import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
 import { formatAverageStars } from "@/domain/rating/format";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
-import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo episódio: uma leitura por requisição.
 const getEpisode = cache(async (id: string) =>
@@ -174,32 +174,38 @@ async function EpisodeContent({
           </Suspense>
         </div>
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <div className="flex flex-col gap-2 lg:min-w-72">
-            <Suspense fallback={null}>
-              <WatchSlot
-                layout="page"
-                kind="episode"
-                titleId={view.title.id}
-                episodeId={view.id}
-                releaseDate={view.airDate}
-                position={{
-                  seasonNumber: view.seasonNumber,
-                  episodeNumber: view.episodeNumber,
-                }}
-                hasAirDate={Boolean(view.airDate)}
-                loginHref={loginHref}
-              />
-            </Suspense>
-          </div>
+        <div className="flex flex-col gap-2">
           <Suspense fallback={null}>
-            <RatingSlot
+            <WatchSlot
+              layout="page"
+              kind="episode"
               titleId={view.title.id}
               episodeId={view.id}
-              layout="page"
+              releaseDate={view.airDate}
+              position={{
+                seasonNumber: view.seasonNumber,
+                episodeNumber: view.episodeNumber,
+              }}
+              hasAirDate={Boolean(view.airDate)}
+              loginHref={loginHref}
             />
           </Suspense>
         </div>
+
+        {/* Média do Flomo (#928, igual à tela do filme) e "Sua nota" logo
+            abaixo. A nota do TMDB entra aqui quando o catálogo tiver a do
+            episódio (o TMDB só dá a da série). */}
+        <div className="grid grid-cols-1 gap-3">
+          <RatingAverage average={view.average} card />
+        </div>
+        <Suspense fallback={null}>
+          <RatingSlot
+            titleId={view.title.id}
+            episodeId={view.id}
+            showLabel
+            layout="page"
+          />
+        </Suspense>
 
         {/* Reações e voto no personagem favorito (#615): só depois de visto. */}
         <Suspense fallback={null}>
@@ -214,14 +220,16 @@ async function EpisodeContent({
 
         <section className="flex flex-col gap-2" aria-labelledby="sinopse">
           <SectionHeader id="sinopse" title={t("overview")} />
-          <p className={cn(!view.overview && "text-muted-foreground")}>
-            {view.overview ?? t("noOverview")}
-          </p>
+          {view.overview ? (
+            <ExpandableText
+              text={view.overview}
+              moreLabel={t("seeMore")}
+              lessLabel={t("seeLess")}
+            />
+          ) : (
+            <p className="text-muted-foreground">{t("noOverview")}</p>
+          )}
         </section>
-
-        {/* Média do Flomo; notas de outros serviços entram aqui quando o
-            catálogo tiver as do episódio (o TMDB só dá a da série). */}
-        {view.average ? <RatingAverage average={view.average} /> : null}
 
         <Suspense fallback={null}>
           <EpisodeComments

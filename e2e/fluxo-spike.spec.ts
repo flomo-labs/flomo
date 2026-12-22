@@ -48,7 +48,7 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
     page.getByRole("heading", { level: 1, name: "Filme de Teste do Flomo" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Marcar como assistido" }).click();
-  await expect(page.getByRole("button", { name: "Desmarcar" })).toBeVisible();
+  await expect(page.getByText(/^Assistido · /)).toBeVisible();
 
   const rating = page.getByRole("radiogroup", { name: "Sua nota" });
   await rating.getByRole("radio", { name: "3,5 de 5 estrelas" }).click();
