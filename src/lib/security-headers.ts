@@ -55,8 +55,11 @@ export function reportOnlyCsp(environment: CspEnvironment): string {
       "script-src",
       "'self'",
       "'unsafe-inline'",
-      // `unsafe-eval` só no dev: o React usa eval para os rastros de erro.
-      environment === "development" ? "'unsafe-eval'" : undefined,
+      // Só no dev: o React usa eval para os rastros de erro, e o Vercel
+      // Analytics carrega o script de depuração de outro domínio.
+      ...(environment === "development"
+        ? ["'unsafe-eval'", "https://va.vercel-scripts.com"]
+        : []),
       ...(toolbar?.script ?? []),
     ),
     directive(

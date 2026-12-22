@@ -54,13 +54,20 @@ describe("securityHeaders", () => {
     }
   });
 
+  it("libera o script de depuração do Analytics só no desenvolvimento", () => {
+    const source = "https://va.vercel-scripts.com";
+    expect(reportOnlyCsp("development")).toContain(source);
+    expect(reportOnlyCsp("preview")).not.toContain(source);
+    expect(reportOnlyCsp("production")).not.toContain(source);
+  });
+
   it.each(["production", "development"] as const)(
     "não libera a Vercel Toolbar em %s",
     (environment) => {
       const values = securityHeaders(environment)
         .map((h) => h.value)
         .join(" ");
-      expect(values).not.toMatch(/vercel|pusher|frame-src/);
+      expect(values).not.toMatch(/vercel\.(live|com)|pusher|frame-src/);
     },
   );
 });
