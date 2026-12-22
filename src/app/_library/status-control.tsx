@@ -95,6 +95,12 @@ export function StatusControl({
             run(() => changeTitleStatus({ titleId, status: "watchlist" }))
           }
         >
+          {prominence ? (
+            <Icon
+              name={prominence === "primary" ? "add" : "bookmark"}
+              data-icon="inline-start"
+            />
+          ) : null}
           {labels.add}
         </Button>
         {error ? (
@@ -130,7 +136,11 @@ export function StatusControl({
           />
         }
       >
-        <Icon name="check" data-icon="inline-start" />
+        {/* Marcador, não check: o check é de "assistido" (#928). */}
+        <Icon
+          name={prominence ? "bookmark" : "check"}
+          data-icon="inline-start"
+        />
         {labels.inLibrary}
       </DialogTrigger>
       <DialogContent>

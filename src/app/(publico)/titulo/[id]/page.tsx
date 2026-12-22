@@ -125,7 +125,7 @@ async function TitleContent({
           abaixo no celular. Uma ação principal (HIG): série, adicionar à
           biblioteca. Filme, marcar como visto (mesmo fluxo do episódio) e
           "Quero ver" ao lado. */}
-      <div className="order-1 lg:col-span-2">
+      <div className="order-1 lg:order-none lg:col-span-2">
         <TitleHero
           title={title.title}
           originalTitleLabel={
