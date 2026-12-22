@@ -98,7 +98,7 @@ export function StatusControl({
             "rounded-full",
             prominence ? "px-5" : STATUS_BUTTON_WIDTH,
             prominence && "h-14! text-base font-bold",
-            iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0",
+            iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0! max-sm:pl-0!",
             prominence === "primary" && "w-full",
           )}
           disabled={pending}
@@ -110,6 +110,7 @@ export function StatusControl({
             <Icon
               name={prominence === "primary" ? "add" : "bookmark"}
               data-icon="inline-start"
+              className="size-5 max-sm:size-6"
             />
           ) : null}
           <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
@@ -146,7 +147,7 @@ export function StatusControl({
               "rounded-full",
               prominence ? "px-5" : STATUS_BUTTON_WIDTH,
               prominence && "h-14! text-base font-bold",
-              iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0",
+              iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0! max-sm:pl-0!",
               prominence === "primary" && "w-full",
             )}
           />
@@ -155,7 +156,9 @@ export function StatusControl({
         {/* Marcador, não check: o check é de "assistido" (#928). */}
         <Icon
           name={prominence ? "bookmark" : "check"}
+          filled={Boolean(prominence)}
           data-icon="inline-start"
+          className={cn(prominence && "size-5 max-sm:size-6")}
         />
         <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
           {labels.inLibrary}
