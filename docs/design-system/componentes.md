@@ -427,7 +427,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** médias na ficha do título
 - **Detalhes:**
   - dois cartões lado a lado (`rounded-card bg-surface-raised px-3 py-2`, sem borda, `flex-wrap`: empilham em 320px).
-  - `RatingAverage card`: média grande (`text-4xl font-bold`) na coluna da esquerda; na da direita, `StarRating` `md` em `oklch(0.656 0.241 354.308)` (`starClassName`) e "N notas no Flomo"; sem notas, "Sem notas ainda" no lugar do número e sem estrelas.
+  - `RatingAverage card`: média grande (`text-3xl font-bold`) na coluna da esquerda; na da direita, `StarRating` `sm` (cabe no cartão de meia largura, #928) em `oklch(0.656 0.241 354.308)` (`starClassName`) e "N notas no Flomo"; sem notas, "Sem notas ainda" no lugar do número e sem estrelas.
   - `TmdbRating`: menor que o da média, de propósito (apoio): "8,4" em `text-2xl font-semibold` e "TMDB · 9,8 mil" (votos em notação compacta) embaixo, à parte porque escala e público são outros; crédito ao TMDB no rodapé.
   - Leitor de tela: a média e a contagem vêm das estrelas (`averageAria`), o texto visível fica `aria-hidden`.
   - "Sua nota" (`RatingSlot showLabel`, rótulo e estrelas na mesma linha) logo abaixo, só no filme e só para quem já assistiu.

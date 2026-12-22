@@ -74,14 +74,14 @@ async function AverageCard({
     <Card
       variant="raised"
       padding="lg"
-      className="flex min-h-20 min-w-0 items-center gap-3"
+      className="flex min-h-20 min-w-0 items-center gap-2.5"
     >
-      <span aria-hidden="true" className="text-4xl leading-none font-bold">
+      <span aria-hidden="true" className="text-3xl leading-none font-bold">
         {stars}
       </span>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <StarRating
-          size="md"
+          size="sm"
           starClassName="text-accent-text"
           value={average.average}
           labels={await getStarLabels(
