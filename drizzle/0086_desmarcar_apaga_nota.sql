@@ -10,8 +10,15 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  delete from public.ratings
-  where user_id = old.user_id and episode_id = old.episode_id;
+  -- Desfazer uma importação tira o progresso do lote mesmo quando sobra um
+  -- registro de fora dele (item revisto): nesse caso a nota fica.
+  if not exists (
+    select 1 from public.watch_events w
+    where w.user_id = old.user_id and w.episode_id = old.episode_id
+  ) then
+    delete from public.ratings
+    where user_id = old.user_id and episode_id = old.episode_id;
+  end if;
   return old;
 end;
 $$;
@@ -55,6 +62,10 @@ where r.episode_id is not null
   and not exists (
     select 1 from public.user_episode_progress p
     where p.user_id = r.user_id and p.episode_id = r.episode_id
+  )
+  and not exists (
+    select 1 from public.watch_events w
+    where w.user_id = r.user_id and w.episode_id = r.episode_id
   );
 --> statement-breakpoint
 delete from public.ratings r

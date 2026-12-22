@@ -244,6 +244,32 @@ describe("importação: gravação (#223)", () => {
     });
   });
 
+  it("desfazer mantém a nota do episódio que tem registro de fora do lote", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 1, 6)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        // Depois, a pessoa registrou o episódio de novo.
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAtPrecision: "unknown",
+          source: "live",
+        });
+        await utx.update(ratings).set({ halfStars: 4 });
+        await undoImport(deps(utx), { id: a }, done.value.batchId);
+        expect(await utx.select().from(ratings)).toHaveLength(1);
+      });
+    });
+  });
+
   it("só melhora o que já existe: preenche vazios, sobe Quero ver e o desfazer devolve", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });
