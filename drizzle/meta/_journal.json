@@ -610,6 +610,13 @@
       "when": 1797923748366,
       "tag": "0086_desmarcar_apaga_nota",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797979471309,
+      "tag": "0087_em_breve_story_lancado",
+      "breakpoints": true
     }
   ]
 }
