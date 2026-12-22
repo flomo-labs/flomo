@@ -1,11 +1,6 @@
-## Product name: Flomo (never "UpNext")
+## Product name
 
-The product is **Flomo** (ADR-002 explains the rename, repo `flomo-labs/flomo`). Never assume "UpNext" is correct because a file uses it. All new code, UI text, docs, tests, commits and PR text say only "Flomo".
-
-- Migration is gradual: when editing a file that still has `UpNext`/`upnext`/`UPNEXT`, rename every occurrence in that file in the same PR. No bulk-rename PRs.
-- Keep "Up Next"/"UpNext" only for the competitor Up Next TV (upnexttv.app), brand-conflict discussion, historical text (timeline, accepted ADRs, at most add "(hoje Flomo)") and git history.
-- If a rename touches anything outside the repo (env var, Vercel/Supabase project, OAuth redirect), list what must be updated in the PR.
-- Find leftovers: `git grep -n -i "upnext" -- . ":!pnpm-lock.yaml"`.
+O produto é **Flomo** (repo `flomo-labs/flomo`). O nome antigo só aparece no ADR-002 (renomeação), em texto histórico e no concorrente Up Next TV (upnexttv.app). Todo texto novo diz só "Flomo".
 
 ## Business rules
 
@@ -13,11 +8,9 @@ Read `docs/regras-de-negocio.md` before implementing or changing a rule. Record 
 
 ## Layers, imports and SQL
 
-ADR-001 defines the layers and `eslint.config.mjs` enforces them. `src/domain/` is pure TypeScript (denylist: no `next`, `react`, `drizzle-orm`, `@supabase/*`, nor `infra/`, `app/`, `components/`, `lib/`) and reaches the database and external services only through ports implemented in `src/infra/`. `src/contracts/` is an allowlist and must run on Node, browser and React Native, so it only imports `zod`, other `contracts/` files and relative paths. `src/infra/` may import `domain/`. `src/app/` may import `domain/`, `infra/` and `contracts/`.
+ADR-001 defines the layers and `eslint.config.mjs` enforces them, so `pnpm lint` shows any violation. The reasons to keep in mind: `src/domain/` is pure TypeScript and reaches the database and external services only through ports implemented in `src/infra/`. `src/contracts/` has to run on Node, browser and React Native, so it only imports `zod` and its own files. To add a dependency there, use the `contracts-dependencia` skill.
 
-To add a dependency to `contracts/`, first confirm it runs on all three platforms. If it does, add a lookahead `(?!package-name(/|$))` to the `regex` of the `contracts/` block in `eslint.config.mjs`, justify it in the PR and confirm the rule still blocks other packages (a temporary file in `src/contracts/` importing another package must fail `pnpm lint`). If it does not run on all three, it does not belong there. Never use `eslint-disable` or move code elsewhere to dodge the rule.
-
-Queries go through Drizzle (`sql` template or query builder), and ESLint blocks `sql.raw`, `.unsafe()` and hand-built `execute()` outside `src/infra/db/schema/` and tests. Never silence it with `eslint-disable`. For dynamic table or column names use `sql.identifier`.
+Queries go through Drizzle (`sql` template or query builder), because `sql.raw`, `.unsafe()` and hand-built `execute()` open the door to SQL injection. For dynamic table or column names use `sql.identifier`. Never use `eslint-disable` or move code elsewhere to dodge these rules.
 
 ## UI
 
@@ -27,7 +20,9 @@ Before coding a new or changed screen, check which elements (list, card, standar
 
 ## Git and PRs
 
-- Never push to `main`. Everything goes through a PR with green CI, short-lived, cut from `main` as `feat/`, `fix/`, `chore/` or `docs/` plus a short description, and aimed straight at `main` (the `develop` branch still exists but is unused). A feature that is not ready stays in a draft PR or ships off by default behind a flag.
+The job `Regras de PR` in CI checks branch name, Conventional Commits, author and trailers, because cloud sessions do not load this repo's deny rules or hooks. The PR text is different: a mention with "@" notifies a real person as soon as the description is saved, so check it before creating or editing the PR with `node scripts/ci/texto-de-pr.mjs "<title>" <body-file>` (no "@" mentions, impersonal wording that never addresses the owner, no semicolons).
+
+- Never push to `main`. Everything goes through a PR with green CI, short-lived, cut from `main` as `feat/`, `fix/`, `chore/` or `docs/` plus a short description, and aimed straight at `main`. A feature that is not ready stays in a draft PR or ships off by default behind a flag.
 - Epics (#655): a group of related stories that should reach `main` together is an issue labeled `epic`, with each story as a native GitHub sub-issue. The owner creates the branch `epic/short-desc` from `main`. Each story branches from it and its PR targets it (merge commit, green CI). Keep the epic branch updated with `git merge origin/main`, never rebase or force-push. When the epic is done, one PR `epic/short-desc` to `main` ships it and lists the stories. An agent creates an epic branch or issue only when asked. Vercel makes previews only for `preview/*` branches (`docs/deploy.md`), so test an epic locally.
 - Commits are Conventional Commits in Portuguese (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, optional scope), one purpose each and no "wip" or duplicate commits, because they land on `main`.
 - Merge with "Create a merge commit", never squash or rebase. Update a branch with `git merge origin/main`. Rebase only a never-pushed local branch and never force-push a shared branch.
@@ -36,14 +31,12 @@ Before coding a new or changed screen, check which elements (list, card, standar
 
 ### Migrations
 
-- Schema change: `pnpm db:generate`, review the SQL, then `pnpm db:migrate`. Never edit an applied migration.
-- Merging to `main` applies the migration to production (workflow **Migrations (produção)**). So before merging, apply it on `flomo-dev` (manual `pnpm db:migrate`) and run `pnpm test:integration`.
-- A migration PR is separate from the code that uses it and must be compatible with the code in production: add before remove or rename, and `drop`/`rename` only once no code uses the column.
-- Grants on new tables (#98): Supabase does not grant privileges on new `public` tables, the app runs as `authenticated`, and the CI stub grants by default, so CI would not catch a missing grant. In the same migration that creates the table, add by hand after `pnpm db:generate` a `grant ... on table public.x to authenticated` with only the commands the RLS policies and code use. Catalog tables also get a grant and policy for `flomo_app`. Never grant to `anon` (visitors read through `app.*` functions) and `service_role` is not used. Tables reached only by `security definer` functions use `revoke all on table public.x from authenticated, anon`. Same for new sequences and functions. `src/infra/db/migrations-grants.test.ts` fails if a migration after 0036 creates a table with neither a grant nor a revoke.
-- One migration in progress at a time (#936). Before running `pnpm db:generate`, run `git fetch origin`, merge the updated `main` and confirm no open PR contains a migration (`gh api repos/flomo-labs/flomo/pulls/N/files` or the PR list). Apply on `flomo-dev` only after that, and never apply a number that may still change. A story that depends on another migration waits for its merge. The coordinator lists the open PRs with a migration in every repo-thread briefing.
-- If a collision happens anyway, whoever comes later does `git merge origin/main`, deletes their migration (`.sql`, snapshot, journal entry) and reruns `pnpm db:generate`. With more than one person, warn the others before touching `drizzle/`.
-- `scripts/ci/migrations-sequencia.mjs` (in `scripts/check.sh` and CI) fails on a duplicate number, a gap, a journal entry out of order or out of sync with the `.sql` files, and a snapshot whose `prevId` does not chain with the previous one. Dates and snapshot chaining are checked only after 0083, because older history had renumberings and is never rewritten.
-- `security definer` functions, `flomo_app` grants and RLS changes need a second reviewer when there is more than one person on the project. With a single developer, rely on `security-review`, `code-review` and the migration tests. With more than one person, a reviewer of a migration PR also runs `pnpm db:migrate` and `pnpm test:integration` on their own `flomo-dev`.
+A merge to `main` applies the migration to production, so the flow is strict. Use the `migrations` skill before touching `drizzle/` or the schema. The rules that never bend:
+
+- A migration PR is separate from the code that uses it and works with the code in production: add before remove or rename. Never edit an applied migration.
+- Apply it on `flomo-dev` (`pnpm db:migrate`) and run `pnpm test:integration` before the merge.
+- One migration in progress at a time (#936): merge the updated `main` and confirm no open PR has a migration before `pnpm db:generate`.
+- Every new table gets its grants in the same migration (#98), because the CI stub grants everything and would not catch a missing one.
 
 ## This is NOT the Next.js you know
 
@@ -52,7 +45,3 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-## Verification report
-
-Before saying a task is done, run `scripts/check.sh` (same checks as the CI `verify` job) and include its summary (pass/fail per step) in the thread report.
