@@ -183,6 +183,8 @@ describe("catalog store", () => {
       await store.postponeTitle({ mediaType: "movie", externalId: "1" }, later);
     }));
 
+  // O setup grava 9 títulos pelo pooler remoto (centenas de idas e vindas), o
+  // que passa de 5 s com frequência; a consulta em si leva poucos ms.
   it("lista só os títulos de biblioteca que ainda podem mudar e estão vencidos", () =>
     inRollback(async (tx) => {
       const store = createCatalogStore(tx, PROVIDER);
@@ -240,7 +242,7 @@ describe("catalog store", () => {
         ref("movie", "2"),
       ]);
       expect(await store.listTitlesDueForRefresh(now, 0)).toEqual([]);
-    }));
+    }), 30_000);
 
   it("o payload guarda o título sem os episódios", () =>
     inRollback(async (tx) => {

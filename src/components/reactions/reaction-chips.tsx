@@ -4,7 +4,7 @@ import { REACTIONS, type Reaction } from "@/contracts/reaction";
 import { cn } from "@/lib/utils";
 import { REACTION_EMOJI } from "./reaction-emojis";
 
-// As 10 reações como botões de alternar (várias ao mesmo tempo, sem limite).
+// As 12 reações como botões de alternar (várias ao mesmo tempo, sem limite).
 // Só apresenta: quem usa guarda o estado e grava (ver `ReactionsPanel`).
 // `counts` mostra quantas pessoas escolheram cada uma, sem identificá-las, só
 // depois da primeira reação da pessoa. A ordem é sempre a mesma.

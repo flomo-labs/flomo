@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Duas novas reações para episódios e filmes: "amei" e "gostei", que se juntam às 10 que já existiam (12 no total). A lista passa a vir do mais positivo ao mais negativo, e as reações que você já marcou continuam como estavam (#765).
 - Em "O que vem por aí no Flomo", agora dá para votar nas ideias da comunidade e sugerir novas. O que está em desenvolvimento aparece no topo, com o progresso, e quem está logado vê as próprias sugestões em análise. Quem não tem conta vê tudo e é levado a entrar ao tentar votar (#266).
 - Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
 - Quem já tem conta, é maior de 18 anos e informou a data de nascimento recebe um e-mail único avisando que a biblioteca agora aparece no perfil. Todo e-mail de aviso traz um link para deixar de receber esse tipo de mensagem, e os e-mails da conta, como a redefinição de senha, não são afetados (#783).

@@ -1,6 +1,6 @@
 {
   "id": "99625e74-62cb-4345-9831-70d6289fb4b9",
-  "prevId": "df815009-1223-411f-bb54-d9d5cabb39b7",
+  "prevId": "5bbfa7f8-3749-4f9d-a9a2-1f91e23676f1",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4938,7 +4938,7 @@
       "checkConstraints": {
         "item_reactions_reaction": {
           "name": "item_reactions_reaction",
-          "value": "\"item_reactions\".\"reaction\" in ('chocado', 'emocionado', 'entretido', 'assustado', 'entediado', 'empolgado', 'confuso', 'tenso', 'triste', 'com_raiva')"
+          "value": "\"item_reactions\".\"reaction\" in ('amei', 'gostei', 'entretido', 'empolgado', 'emocionado', 'chocado', 'assustado', 'tenso', 'confuso', 'triste', 'com_raiva', 'entediado')"
         }
       },
       "isRLSEnabled": false
