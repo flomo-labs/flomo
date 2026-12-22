@@ -8,7 +8,8 @@ import { STORY_COLORS as C, STORY_SIZE } from "./story-theme";
 export const TELA_CHEIA_POSTER = STORY_SIZE;
 export const TELA_CHEIA_AVATAR = 72;
 
-// Modelo "Tela cheia": o pôster ocupa a tela, com um degradê sob o texto.
+// Modelo "Tela cheia": o pôster ocupa a tela, com um degradê sob o texto. A
+// base é quase preta para o logotipo do próprio pôster não competir com o rodapé.
 export function StoryTelaCheia({
   card,
   initials,
@@ -40,7 +41,7 @@ export function StoryTelaCheia({
           left: 0,
           ...STORY_SIZE,
           backgroundImage:
-            "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.85) 22%, rgba(0, 0, 0, 0.5) 46%, rgba(0, 0, 0, 0) 70%)",
+            "linear-gradient(to top, rgba(0, 0, 0, 0.99) 0%, rgba(0, 0, 0, 0.98) 18%, rgba(0, 0, 0, 0.82) 28%, rgba(0, 0, 0, 0.5) 46%, rgba(0, 0, 0, 0) 70%)",
         }}
       />
       <div
