@@ -195,17 +195,17 @@ async function EpisodeContent({
         {/* Média do Flomo (#928, igual à tela do filme) e "Sua nota" logo
             abaixo. A nota do TMDB entra aqui quando o catálogo tiver a do
             episódio (o TMDB só dá a da série). */}
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <RatingAverage average={view.average} card />
+          <Suspense fallback={null}>
+            <RatingSlot
+              titleId={view.title.id}
+              episodeId={view.id}
+              showLabel
+              layout="page"
+            />
+          </Suspense>
         </div>
-        <Suspense fallback={null}>
-          <RatingSlot
-            titleId={view.title.id}
-            episodeId={view.id}
-            showLabel
-            layout="page"
-          />
-        </Suspense>
 
         {/* Reações e voto no personagem favorito (#615): só depois de visto. */}
         <Suspense fallback={null}>
