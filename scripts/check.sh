@@ -38,6 +38,7 @@ migrations_em_dia() {
 etapa "lint" pnpm lint
 etapa "typecheck" pnpm typecheck
 etapa "testes unitários" pnpm test
+etapa "sequência das migrations" node scripts/ci/migrations-sequencia.mjs
 etapa "migrations em dia com o schema" migrations_em_dia
 
 if [ -n "${DATABASE_URL_TEST:-}" ]; then
