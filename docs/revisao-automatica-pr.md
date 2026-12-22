@@ -5,7 +5,7 @@ Cada PR com código recebe uma revisão consultiva de um agente novo, guiado por
 ## Quando roda
 
 - Ao abrir o PR e ao marcá-lo como pronto para revisão. Não roda a cada push, para evitar rodadas intermináveis de correção.
-- Não roda em rascunhos, PRs do Dependabot, PRs de forks e PRs que só alteram documentação (`*.md`, `docs/`), `public/`, `pnpm-lock.yaml` ou `drizzle/meta/`.
+- Não roda em rascunhos, PRs do Dependabot, PRs de forks e PRs que só alteram documentação (`*.md`, `docs/`), `public/`, `pnpm-lock.yaml` ou `drizzle/meta/`. Exceção: `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `docs/regras-de-negocio.md` e `docs/adr/` definem regra ou processo e são revisados.
 - Pular PRs só de documentação é uma escolha deliberada para economizar tokens. Mudanças em regras de negócio e em processo são revisadas por quem as aprova.
 
 ## Configuração
