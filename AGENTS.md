@@ -20,7 +20,7 @@ Before coding a new or changed screen, check which elements (list, card, standar
 
 ## Git and PRs
 
-The job `Regras de PR` in CI checks the mechanical rules below (title ending with the issue number, branch name, Conventional Commits, author, no mentions with "@"), because cloud sessions do not load this repo's deny rules or hooks.
+The job `Regras de PR` in CI checks branch name, Conventional Commits, author and trailers, because cloud sessions do not load this repo's deny rules or hooks. The PR text is different: a mention with "@" notifies a real person as soon as the description is saved, so check it before creating or editing the PR with `node scripts/ci/texto-de-pr.mjs "<title>" <body-file>` (no "@" mentions, impersonal wording that never addresses the owner, no semicolons).
 
 - Never push to `main`. Everything goes through a PR with green CI, short-lived, cut from `main` as `feat/`, `fix/`, `chore/` or `docs/` plus a short description, and aimed straight at `main`. A feature that is not ready stays in a draft PR or ships off by default behind a flag.
 - Epics (#655): a group of related stories that should reach `main` together is an issue labeled `epic`, with each story as a native GitHub sub-issue. The owner creates the branch `epic/short-desc` from `main`. Each story branches from it and its PR targets it (merge commit, green CI). Keep the epic branch updated with `git merge origin/main`, never rebase or force-push. When the epic is done, one PR `epic/short-desc` to `main` ships it and lists the stories. An agent creates an epic branch or issue only when asked. Vercel makes previews only for `preview/*` branches (`docs/deploy.md`), so test an epic locally.
