@@ -20,11 +20,14 @@ describe("modelo de e-mail do app", () => {
     expect(html).toContain('href="https://www.flomo.com.br/x?a=1&amp;b=2"');
     expect(html).toContain("Não quero receber avisos por e-mail");
     expect(html).toContain("prefers-color-scheme: dark");
+    expect(html).toContain("https://www.flomo.com.br/privacidade");
+    expect(html).toContain("mailto:contato@flomo.com.br");
   });
 
   it("gera a versão em texto com os dois links", () => {
     const text = renderEmailText(content);
     expect(text).toContain("Ver: https://www.flomo.com.br/x?a=1&b=2");
     expect(text).toContain(content.unsubscribeUrl);
+    expect(text).toContain("https://www.flomo.com.br/privacidade");
   });
 });
