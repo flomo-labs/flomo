@@ -1,12 +1,14 @@
 name: Regras de PR
 
 # Confere o que nunca pode ser violado e que sessões na nuvem não impõem sozinhas
-# (elas não carregam deny rules nem hooks do repositório): título com o número da
-# issue, nome da branch, Conventional Commits, autoria e ausência de menções com @.
+# (elas não carregam deny rules nem hooks do repositório): nome da branch,
+# Conventional Commits, autoria e ausência de trailers de coautoria. O texto do PR
+# não entra aqui, porque a menção com @ notifica quando a descrição é salva: ele é
+# conferido antes de criar o PR (scripts/ci/texto-de-pr.mjs).
 # Sem condição no job, porque job pulado conta como aprovado.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -28,11 +30,9 @@ jobs:
         with:
           node-version: 22
 
-      # Título e corpo vão por variável de ambiente, nunca interpolados no comando.
+      # Valores de contexto vão por variável de ambiente, nunca interpolados no comando.
       - name: Conferir regras
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
