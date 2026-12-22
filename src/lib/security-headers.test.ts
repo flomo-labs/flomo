@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cspEnvironment,
   ENFORCED_CSP,
   reportOnlyCsp,
   securityHeaders,
@@ -8,7 +9,7 @@ import {
 describe("securityHeaders", () => {
   it("bloqueia a página dentro de iframe de outro site", () => {
     const headers = new Map(
-      securityHeaders(false).map((h) => [h.key, h.value]),
+      securityHeaders("production").map((h) => [h.key, h.value]),
     );
     expect(headers.get("Content-Security-Policy")).toContain(
       "frame-ancestors 'none'",
@@ -24,13 +25,60 @@ describe("securityHeaders", () => {
   });
 
   it("libera eval só no desenvolvimento", () => {
-    expect(reportOnlyCsp(true)).toContain("'unsafe-eval'");
-    expect(reportOnlyCsp(false)).not.toContain("'unsafe-eval'");
+    expect(reportOnlyCsp("development")).toContain("'unsafe-eval'");
+    expect(reportOnlyCsp("preview")).not.toContain("'unsafe-eval'");
+    expect(reportOnlyCsp("production")).not.toContain("'unsafe-eval'");
   });
 
   it("aceita os pôsteres do TMDB", () => {
-    expect(reportOnlyCsp(false)).toMatch(
+    expect(reportOnlyCsp("production")).toMatch(
       /img-src [^;]*https:\/\/image\.tmdb\.org/,
     );
+  });
+
+  it("libera a Vercel Toolbar no preview", () => {
+    const csp = reportOnlyCsp("preview");
+    for (const [directive, source] of [
+      ["script-src", "https://vercel.live"],
+      ["style-src", "https://vercel.live"],
+      ["img-src", "https://vercel.live"],
+      ["img-src", "https://vercel.com"],
+      ["font-src", "https://vercel.live"],
+      ["font-src", "https://assets.vercel.com"],
+      ["connect-src", "https://vercel.live"],
+      ["connect-src", "wss://ws-us3.pusher.com"],
+      ["frame-src", "https://vercel.live"],
+    ]) {
+      const value = csp.split("; ").find((d) => d.startsWith(`${directive} `));
+      expect(value?.split(" ")).toContain(source);
+    }
+  });
+
+  it("libera o script de depuração do Analytics só no desenvolvimento", () => {
+    const source = "https://va.vercel-scripts.com";
+    expect(reportOnlyCsp("development")).toContain(source);
+    expect(reportOnlyCsp("preview")).not.toContain(source);
+    expect(reportOnlyCsp("production")).not.toContain(source);
+  });
+
+  it.each(["production", "development"] as const)(
+    "não libera a Vercel Toolbar em %s",
+    (environment) => {
+      const values = securityHeaders(environment)
+        .map((h) => h.value)
+        .join(" ");
+      expect(values).not.toMatch(/vercel\.(live|com)|pusher|frame-src/);
+    },
+  );
+});
+
+describe("cspEnvironment", () => {
+  it.each([
+    [{ NODE_ENV: "development" }, "development"],
+    [{ NODE_ENV: "production", VERCEL_ENV: "preview" }, "preview"],
+    [{ NODE_ENV: "production", VERCEL_ENV: "production" }, "production"],
+    [{ NODE_ENV: "production" }, "production"],
+  ])("lê %o como %s", (env, expected) => {
+    expect(cspEnvironment(env)).toBe(expected);
   });
 });
