@@ -97,7 +97,8 @@ export function StatusControl({
           className={cn(
             "rounded-full",
             prominence ? "px-5" : STATUS_BUTTON_WIDTH,
-            iconOnlyOnPhone && "max-sm:w-11 max-sm:px-0",
+            prominence && "h-14! text-base font-bold",
+            iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0",
             prominence === "primary" && "w-full",
           )}
           disabled={pending}
@@ -144,7 +145,8 @@ export function StatusControl({
             className={cn(
               "rounded-full",
               prominence ? "px-5" : STATUS_BUTTON_WIDTH,
-              iconOnlyOnPhone && "max-sm:w-11 max-sm:px-0",
+              prominence && "h-14! text-base font-bold",
+              iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0",
               prominence === "primary" && "w-full",
             )}
           />
