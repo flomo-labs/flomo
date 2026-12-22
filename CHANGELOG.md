@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.17.0] - 2026-12-22
+
 ### Adicionado
 
 - Compartilhar story: num filme ou episódio marcado como assistido, o menu "…" gera uma imagem para o story do Instagram, nos modelos "Holofote" e "Tela cheia", com prévia e opção de esconder a nota e a data. No celular ela vai pelo menu de compartilhar do aparelho, e também dá para baixar (#957).
@@ -345,7 +347,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.16.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.17.0...HEAD
+[0.17.0]: https://github.com/flomo-labs/flomo/compare/0.16.0...0.17.0
 [0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0
