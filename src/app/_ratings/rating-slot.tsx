@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Card } from "@/components/ui/card";
 import { getLibraryState } from "../_library/state";
 import { getRatingControlLabels } from "./rating-labels";
 import { RatingControl } from "./rating-control";
@@ -42,6 +43,20 @@ export async function RatingSlot({
     />
   );
   if (!showLabel) return control;
+  if (layout === "page") {
+    // Tela do título (#928): "Sua nota" à esquerda e as estrelas à direita,
+    // num cartão secundário.
+    return (
+      <Card
+        variant="raised"
+        padding="lg"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+      >
+        <p className="font-medium">{t("group")}</p>
+        {control}
+      </Card>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <p className="text-sm font-medium">{t("group")}</p>

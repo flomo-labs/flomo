@@ -121,57 +121,55 @@ async function TitleContent({
   // coluna e a ordem vem das classes `order-*`.
   return (
     <article className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
-      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
-        <div className="order-1 lg:order-none">
-          <TitleHero
-            title={title.title}
-            originalTitleLabel={
-              title.originalTitle !== title.title
-                ? t("Title.originalTitle", { title: title.originalTitle })
-                : undefined
-            }
-            facts={facts.join(" · ")}
-            genres={title.genres}
-            posterPath={title.posterPath}
-            posterAlt={t("Title.poster", { title: title.title })}
-            backdropPath={title.backdropPath}
-            topLeft={<BackLink fallbackHref="/descobrir" />}
-          />
-        </div>
-
-        {/* Uma ação principal (HIG): série, adicionar à biblioteca; filme,
-            marcar como visto, com "Quero ver" ao lado. */}
-        <div className="order-2 flex flex-col gap-3 empty:hidden sm:flex-row sm:flex-wrap sm:items-center lg:order-none">
-          {isMovie ? (
-            <>
-              <div className="flex flex-col gap-2 sm:min-w-72">
+      {/* Cabeçalho na largura toda, com as ações dentro dele no desktop e logo
+          abaixo no celular. Uma ação principal (HIG): série, adicionar à
+          biblioteca. Filme, marcar como visto (mesmo fluxo do episódio) e
+          "Quero ver" ao lado. */}
+      <div className="order-1 lg:col-span-2">
+        <TitleHero
+          title={title.title}
+          originalTitleLabel={
+            title.originalTitle !== title.title
+              ? t("Title.originalTitle", { title: title.originalTitle })
+              : undefined
+          }
+          facts={facts.join(" · ")}
+          genres={title.genres}
+          posterPath={title.posterPath}
+          posterAlt={t("Title.poster", { title: title.title })}
+          backdropPath={title.backdropPath}
+          topLeft={<BackLink fallbackHref="/descobrir" />}
+          actions={
+            isMovie ? (
+              <>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <Suspense fallback={null}>
+                    <WatchSlot
+                      layout="page"
+                      kind="movie"
+                      titleId={title.id}
+                      hasAirDate={Boolean(title.releaseDate)}
+                      loginHref={login}
+                      releaseDate={title.releaseDate}
+                    />
+                  </Suspense>
+                </div>
                 <Suspense fallback={null}>
-                  <WatchSlot
-                    layout="page"
-                    kind="movie"
-                    titleId={title.id}
-                    hasAirDate={Boolean(title.releaseDate)}
-                    loginHref={login}
-                    releaseDate={title.releaseDate}
-                  />
+                  <StatusSlot titleId={title.id} prominence="secondary" />
                 </Suspense>
-              </div>
+              </>
+            ) : (
               <Suspense fallback={null}>
-                <StatusSlot titleId={title.id} prominence="secondary" />
+                <StatusSlot titleId={title.id} prominence="primary" />
               </Suspense>
-            </>
-          ) : (
-            <Suspense fallback={null}>
-              <StatusSlot titleId={title.id} prominence="primary" />
-            </Suspense>
-          )}
-        </div>
+            )
+          }
+        />
+      </div>
 
+      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
         {isMovie ? (
-          <div className="order-4 flex min-w-0 flex-col gap-6 empty:hidden lg:order-none">
-            <Suspense fallback={null}>
-              <RatingSlot titleId={title.id} showLabel layout="page" />
-            </Suspense>
+          <div className="order-5 flex min-w-0 flex-col gap-6 empty:hidden lg:order-none">
             {/* Só depois de marcar como visto (#559). */}
             <Suspense fallback={null}>
               <MovieReactionsSlot titleId={title.id} />
@@ -180,7 +178,7 @@ async function TitleContent({
         ) : null}
 
         <section
-          className="order-5 flex flex-col gap-2 lg:order-none"
+          className="order-6 flex flex-col gap-2 lg:order-none"
           aria-labelledby="sinopse"
         >
           <SectionHeader id="sinopse" title={t("Title.overview")} />
@@ -196,7 +194,7 @@ async function TitleContent({
         </section>
 
         {!isMovie && title.seasons.length > 0 ? (
-          <div className="order-7 lg:order-none">
+          <div className="order-8 lg:order-none">
             <Suspense
               fallback={
                 <LoadingRegion>
@@ -209,13 +207,13 @@ async function TitleContent({
           </div>
         ) : null}
 
-        <div className="order-8 empty:hidden lg:order-none">
+        <div className="order-9 empty:hidden lg:order-none">
           <Suspense fallback={null}>
             <TitleCast titleId={title.id} />
           </Suspense>
         </div>
 
-        <div className="order-10 lg:order-none">
+        <div className="order-11 lg:order-none">
           <Suspense fallback={null}>
             <CommentSection titleId={title.id} loginHref={login} />
           </Suspense>
@@ -230,12 +228,19 @@ async function TitleContent({
           </Suspense>
           {title.tmdbRating ? <TmdbRating rating={title.tmdbRating} /> : null}
         </div>
-        <div className="order-6 empty:hidden lg:order-none">
+        {isMovie ? (
+          <div className="order-4 empty:hidden lg:order-none">
+            <Suspense fallback={null}>
+              <RatingSlot titleId={title.id} showLabel layout="page" />
+            </Suspense>
+          </div>
+        ) : null}
+        <div className="order-7 empty:hidden lg:order-none">
           <Suspense fallback={null}>
             <TitleFriends titleId={title.id} />
           </Suspense>
         </div>
-        <div className="order-9 empty:hidden lg:order-none">
+        <div className="order-10 empty:hidden lg:order-none">
           <Suspense fallback={null}>
             <WatchProviders titleId={title.id} />
           </Suspense>
