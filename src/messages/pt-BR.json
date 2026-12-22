@@ -1136,6 +1136,8 @@
     "glassOn": "Ligado"
   },
   "Episode": {
+    "seeMore": "Ver mais",
+    "seeLess": "Ver menos",
     "metaDescription": "Sinopse, estado, nota e comentários do episódio.",
     "chartHeading": "Notas da temporada",
     "chartAria": "Média das notas dos episódios · {season}",
