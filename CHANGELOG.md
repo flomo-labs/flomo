@@ -11,9 +11,11 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Duas novas reações para episódios e filmes: "amei" e "gostei", que se juntam às 10 que já existiam (12 no total). A lista passa a vir do mais positivo ao mais negativo, e as reações que você já marcou continuam como estavam (#765).
 - Em "O que vem por aí no Flomo", agora dá para votar nas ideias da comunidade e sugerir novas. O que está em desenvolvimento aparece no topo, com o progresso, e quem está logado vê as próprias sugestões em análise. Quem não tem conta vê tudo e é levado a entrar ao tentar votar (#266).
 - Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
+- Quem já tem conta, é maior de 18 anos e informou a data de nascimento recebe um e-mail único avisando que a biblioteca agora aparece no perfil. Todo e-mail de aviso traz um link para deixar de receber esse tipo de mensagem, e os e-mails da conta, como a redefinição de senha, não são afetados (#783).
 
 ### Alterado
 
+- Os e-mails de confirmação de cadastro, redefinição de senha e troca de e-mail ganham o visual atual do Flomo: logo, cores do app, botão em pílula e versão clara e escura conforme o seu aparelho (#790).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).

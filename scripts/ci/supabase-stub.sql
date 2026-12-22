@@ -30,7 +30,12 @@ create table if not exists auth.users (
   id uuid primary key,
   email text,
   raw_user_meta_data jsonb,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Colunas que o Supabase tem e as funções de e-mail (#783) consultam.
+  email_confirmed_at timestamptz,
+  deleted_at timestamptz,
+  is_anonymous boolean not null default false,
+  banned_until timestamptz
 );
 
 -- Mesma leitura do Supabase: o `sub` das claims do JWT da requisição.

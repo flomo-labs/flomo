@@ -596,6 +596,13 @@
       "when": 1797829165142,
       "tag": "0084_reacoes_amei_gostei",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797883950327,
+      "tag": "0085_emails_avisos",
+      "breakpoints": true
     }
   ]
 }

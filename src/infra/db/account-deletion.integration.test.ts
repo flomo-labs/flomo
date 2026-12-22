@@ -42,6 +42,8 @@ import {
   featureIdeas,
   featureIdeaVotes,
   ideaAttempts,
+  emailNoticeSends,
+  emailPreferences,
 } from "./schema";
 
 // Exclusão de conta (ADR-003, seção 9): apagar o usuário em auth.users, como
@@ -198,6 +200,9 @@ async function seedEverything(tx: Tx, userId: string) {
     .returning({ id: featureIdeas.id });
   await tx.insert(featureIdeaVotes).values({ ideaId: idea.id, userId });
   await tx.insert(ideaAttempts).values({ userId, kind: "vote" });
+  // E-mails do app (#783): reserva do aviso e escolha de não receber.
+  await tx.insert(emailNoticeSends).values({ noticeId: "aviso-teste", userId });
+  await tx.insert(emailPreferences).values({ userId, announcements: false });
   // Preferências de notificação (#825).
   await tx
     .insert(notificationPreferences)
