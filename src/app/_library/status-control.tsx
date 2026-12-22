@@ -51,12 +51,16 @@ export function StatusControl({
   status,
   hidden,
   labels,
+  prominence,
 }: {
   titleId: string;
   // Ausente = o título não está na biblioteca.
   status?: LibraryStatus;
   hidden: boolean;
   labels: StatusControlLabels;
+  // Tela do título (#928): botão grande (`lg`). `primary` é a ação principal
+  // da tela (série); `secondary` acompanha outra principal (filme).
+  prominence?: "primary" | "secondary";
 }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -80,8 +84,12 @@ export function StatusControl({
       <div className="flex flex-col gap-1">
         <Button
           type="button"
-          size="sm"
-          className={cn("rounded-full", STATUS_BUTTON_WIDTH)}
+          size={prominence ? "lg" : "sm"}
+          variant={prominence === "secondary" ? "secondary" : "default"}
+          className={cn(
+            "rounded-full",
+            prominence ? "px-5" : STATUS_BUTTON_WIDTH,
+          )}
           disabled={pending}
           onClick={() =>
             run(() => changeTitleStatus({ titleId, status: "watchlist" }))
@@ -114,8 +122,11 @@ export function StatusControl({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
-            className={cn("rounded-full", STATUS_BUTTON_WIDTH)}
+            size={prominence ? "lg" : "sm"}
+            className={cn(
+              "rounded-full",
+              prominence ? "px-5" : STATUS_BUTTON_WIDTH,
+            )}
           />
         }
       >

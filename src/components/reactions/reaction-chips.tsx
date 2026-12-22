@@ -29,7 +29,7 @@ export function ReactionChips({
     <div
       role="group"
       aria-label={groupLabel}
-      className="grid grid-cols-3 gap-2 sm:grid-cols-5"
+      className="grid grid-cols-3 gap-2 sm:grid-cols-6"
     >
       {REACTIONS.map((reaction) => {
         const on = selected.includes(reaction);

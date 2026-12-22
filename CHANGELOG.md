@@ -14,6 +14,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- A tela de detalhes de séries e filmes foi redesenhada: cabeçalho com a imagem do título ao fundo e pôster maior, uma ação principal em destaque, as médias do Flomo e do TMDB lado a lado, sinopse com "Ver mais" e, no computador, uma coluna ao lado com as notas, os amigos e onde assistir. No filme, marcar como visto funciona como no episódio (data, registros, ver de novo e desmarcar com confirmação) e, depois de marcado, aparecem a sua nota, as reações e o voto no personagem favorito. Desmarcar o filme avisa que as reações e o voto saem junto quando não sobra nenhum registro (#928).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).

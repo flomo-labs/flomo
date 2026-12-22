@@ -206,7 +206,7 @@ export function WatchControl({
   const isEpisode = kind === "episode";
   const showBody = !isEpisode || watched !== undefined || error !== null;
 
-  const pageLayout = isEpisode && layout === "page";
+  const pageLayout = layout === "page";
 
   return (
     <>
@@ -386,7 +386,10 @@ export function WatchControl({
               disabled={pending}
               onClick={() => {
                 setChoosing(false);
-                unmark();
+                // O filme pede confirmação: a folha avisa das reações e do
+                // voto que saem junto.
+                if (isEpisode) unmark();
+                else setConfirmingUnmark(true);
               }}
             >
               {labels.unmark}
