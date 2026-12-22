@@ -1,0 +1,40 @@
+name: Regras de PR
+
+# Confere o que nunca pode ser violado e que sessões na nuvem não impõem sozinhas
+# (elas não carregam deny rules nem hooks do repositório): título com o número da
+# issue, nome da branch, Conventional Commits, autoria e ausência de menções com @.
+# Sem condição no job, porque job pulado conta como aprovado.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regras-de-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  regras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Título e corpo vão por variável de ambiente, nunca interpolados no comando.
+      - name: Conferir regras
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          ATOR: ${{ github.event.pull_request.user.login }}
+        run: node scripts/ci/regras-de-pr.mjs "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF" "$ATOR"
