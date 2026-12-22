@@ -142,7 +142,11 @@ async function TitleContent({
           topLeft={<BackLink fallbackHref="/descobrir" />}
           topRight={
             <Suspense fallback={null}>
-              <TitleMenuSlot titleId={title.id} title={title.title} />
+              <TitleMenuSlot
+                titleId={title.id}
+                title={title.title}
+                isMovie={isMovie}
+              />
             </Suspense>
           }
           actions={

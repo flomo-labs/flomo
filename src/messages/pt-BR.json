@@ -83,6 +83,21 @@
     "movie": "Filme",
     "tv": "Série"
   },
+  "Story": {
+    "title": "Compartilhar story",
+    "model": "Modelo da imagem",
+    "holofote": "Holofote",
+    "telaCheia": "Tela cheia",
+    "showRating": "Mostrar nota",
+    "showDate": "Mostrar data",
+    "preview": "Prévia do story",
+    "loading": "Gerando a imagem",
+    "share": "Compartilhar",
+    "download": "Baixar imagem",
+    "retry": "Tentar de novo",
+    "failed": "Não foi possível gerar a imagem agora. Tente de novo.",
+    "shareFailed": "Não foi possível compartilhar. Baixe a imagem."
+  },
   "Title": {
     "metaDescription": "Detalhes, temporadas e onde assistir no Brasil.",
     "poster": "Pôster de {title}",
@@ -95,6 +110,7 @@
     "menu": "Mais opções",
     "share": "Compartilhar",
     "shareCopied": "Link copiado.",
+    "shareStory": "Compartilhar story",
     "noOverview": "Este título ainda não tem sinopse em português.",
     "seasons": "Temporadas",
     "seasonsNav": "Temporadas",
@@ -1165,6 +1181,7 @@
     "sidebarCount": "{total, plural, one {# episódio} other {# episódios}}",
     "menu": "Mais opções do episódio",
     "removeRating": "Remover minha nota",
+    "shareStory": "Compartilhar story",
     "openTitle": "Ver o título",
     "menuFailed": "Não foi possível concluir. Tente de novo.",
     "prevSeason": "Temporada {number}",

@@ -26,6 +26,7 @@ import { EpisodeSkeleton } from "@/components/loading/episode-skeleton";
 import { ExpandableText } from "@/components/expandable-text";
 import { LocalDate } from "@/components/local-date";
 import { PageHeader } from "@/components/page-header";
+import { getStoryShareLabels } from "@/components/story/story-share-labels";
 import { RatingAverage } from "@/components/rating-average";
 import { SeasonRatingChart } from "@/components/episode/season-rating-chart";
 import { SectionHeader } from "@/components/section-header";
@@ -91,6 +92,7 @@ async function EpisodeContent({
   const titleHref = `/titulo/${view.title.id}?temporada=${view.seasonNumber}`;
   const loginHref = `/entrar?next=${encodeURIComponent(`/episodio/${view.id}`)}`;
   const watched = view.user?.watched ?? false;
+  const storyLabels = watched ? await getStoryShareLabels() : undefined;
   const seasonLabel =
     view.seasonNumber === 0
       ? t("special")
@@ -124,9 +126,11 @@ async function EpisodeContent({
               episodeId={view.id}
               titleHref={`/titulo/${view.title.id}`}
               hasRating={view.user?.halfStars != null}
+              story={storyLabels}
               labels={{
                 menu: t("menu"),
                 removeRating: t("removeRating"),
+                shareStory: t("shareStory"),
                 openTitle: t("openTitle"),
                 failed: t("menuFailed"),
               }}
