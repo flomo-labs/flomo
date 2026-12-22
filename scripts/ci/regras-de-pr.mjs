@@ -16,6 +16,28 @@ const ARROBA = /(^|[^\w`])@[A-Za-z0-9][\w-]*/;
 const semCodigo = (texto) =>
   texto.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
 
+// Texto de PR é impessoal, como se o dono tivesse escrito e revisado: nunca se dirige a ele
+// nem pede que aceite ou decida. O bloco de atribuição do Hearth (que cita o nome) fica fora.
+const VOZ = [
+  /\bpara (o )?Renato\b/i,
+  /\baceit(e|ar|em)\b[^.\n]{0,20}\bou n[aã]o\b/i,
+  /\bdiga se (quer|prefere|concorda)\b/i,
+  /\bpara voc[eê] (decidir|aceitar|avaliar)\b/i,
+  /\bse voc[eê] (quiser|preferir)\b/i,
+];
+const semAtribuicao = (texto) =>
+  texto
+    .split("\n")
+    .filter((l) => !/^<!-- claude-projects-attribution/.test(l) && !/^_Requested by /.test(l))
+    .join("\n");
+
+export function avisosDeTexto({ titulo, corpo = "" }) {
+  const texto = semCodigo(`${titulo}\n${semAtribuicao(corpo)}`);
+  return /;/.test(texto)
+    ? ['Ponto e vírgula no título ou no corpo do PR. O texto do projeto evita ";" para não parecer gerado por IA.']
+    : [];
+}
+
 export function verificarRegras({ titulo, corpo = "", ramo, commits = [], ator = "" }) {
   if (/^dependabot(\[bot\])?$/.test(ator) || ramo.startsWith("dependabot/")) return [];
   const erros = [];
@@ -25,6 +47,10 @@ export function verificarRegras({ titulo, corpo = "", ramo, commits = [], ator =
   }
   if (!RAMOS.test(ramo)) {
     erros.push(`Branch "${ramo}" fora do padrão feat|fix|docs|chore|ci|test|epic|preview/descricao-em-kebab. Prefixos de ferramenta, como claude/, não entram.`);
+  }
+  const prosa = semCodigo(`${titulo}\n${semAtribuicao(corpo)}`);
+  if (VOZ.some((r) => r.test(prosa))) {
+    erros.push('Texto do PR se dirige ao dono ou pede que ele aceite ou decida ("para o Renato aceitar", "diga se quer"). Escreva de forma impessoal, como se ele tivesse escrito e revisado, e leve a dúvida ao coordenador na thread.');
   }
   const textos = [["título do PR", titulo], ["corpo do PR", corpo]];
   for (const c of commits) textos.push([`commit ${c.sha.slice(0, 7)}`, `${c.assunto}\n${c.corpo}`]);
@@ -71,6 +97,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ator,
     commits: lerCommits(base, head),
   });
+  for (const a of avisosDeTexto({ titulo: process.env.PR_TITLE ?? "", corpo: process.env.PR_BODY ?? "" })) {
+    console.log(`::warning::${a}`);
+  }
   if (erros.length > 0) {
     for (const e of erros) console.error(`::error::${e}`);
     console.error("Regras de PR violadas. Veja AGENTS.md, seção Git e PRs.");

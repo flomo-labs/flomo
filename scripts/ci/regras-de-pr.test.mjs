@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTOR, verificarRegras } from "./regras-de-pr.mjs";
+import { AUTOR, avisosDeTexto, verificarRegras } from "./regras-de-pr.mjs";
 
 const commit = (extra = {}) => ({
   sha: "abcdef1234",
@@ -39,5 +39,14 @@ describe("regras de PR", () => {
   it("barra trailers de coautoria e de sessão", () => {
     expect(erros({ commits: [commit({ corpo: "Co-Authored-By: X <x@y.z>" })] })).toHaveLength(1);
     expect(erros({ commits: [commit({ corpo: "Claude-Session: https://x" })] })).toHaveLength(1);
+  });
+  it("barra texto que se dirige ao dono, mas não o bloco de atribuição", () => {
+    expect(erros({ corpo: "Ajuste feito (para o Renato aceitar ou não)" })).toHaveLength(1);
+    expect(erros({ corpo: "diga se quer o botão" })).toHaveLength(1);
+    expect(erros({ corpo: "_Requested by **Renato** · [thread](https://x)_\nTexto impessoal." })).toEqual([]);
+  });
+  it("avisa de ponto e vírgula só fora de código", () => {
+    expect(avisosDeTexto({ titulo: "x", corpo: "a; b" })).toHaveLength(1);
+    expect(avisosDeTexto({ titulo: "x", corpo: "use `a; b`" })).toEqual([]);
   });
 });
