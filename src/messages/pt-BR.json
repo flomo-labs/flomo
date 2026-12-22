@@ -147,6 +147,8 @@
     "characterOrderChanged": "Lista reordenada pelos mais votados.",
     "failed": "Não foi possível salvar. Tente de novo.",
     "reaction": {
+      "amei": "Amei",
+      "gostei": "Gostei",
       "chocado": "Chocado",
       "emocionado": "Emocionado",
       "entretido": "Entretido",
