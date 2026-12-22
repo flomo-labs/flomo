@@ -62,6 +62,9 @@ export function StatusControl({
   // da tela (série); `secondary` acompanha outra principal (filme).
   prominence?: "primary" | "secondary";
 }) {
+  // Com outra ação principal ao lado (filme), no celular só o ícone, para o
+  // texto do botão principal caber (#928). O rótulo segue para leitor de tela.
+  const iconOnlyOnPhone = prominence === "secondary";
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +84,12 @@ export function StatusControl({
 
   if (!status) {
     return (
-      <div className="flex flex-col gap-1">
+      <div
+        className={cn(
+          "flex flex-col gap-1",
+          prominence === "primary" && "w-full",
+        )}
+      >
         <Button
           type="button"
           size={prominence ? "lg" : "sm"}
@@ -89,6 +97,8 @@ export function StatusControl({
           className={cn(
             "rounded-full",
             prominence ? "px-5" : STATUS_BUTTON_WIDTH,
+            iconOnlyOnPhone && "max-sm:w-11 max-sm:px-0",
+            prominence === "primary" && "w-full",
           )}
           disabled={pending}
           onClick={() =>
@@ -101,7 +111,9 @@ export function StatusControl({
               data-icon="inline-start"
             />
           ) : null}
-          {labels.add}
+          <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
+            {labels.add}
+          </span>
         </Button>
         {error ? (
           <p role="alert" className="text-sm text-destructive">
@@ -132,6 +144,8 @@ export function StatusControl({
             className={cn(
               "rounded-full",
               prominence ? "px-5" : STATUS_BUTTON_WIDTH,
+              iconOnlyOnPhone && "max-sm:w-11 max-sm:px-0",
+              prominence === "primary" && "w-full",
             )}
           />
         }
@@ -141,7 +155,9 @@ export function StatusControl({
           name={prominence ? "bookmark" : "check"}
           data-icon="inline-start"
         />
-        {labels.inLibrary}
+        <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
+          {labels.inLibrary}
+        </span>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

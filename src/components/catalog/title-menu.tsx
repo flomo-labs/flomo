@@ -1,0 +1,146 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { changeTitleHidden, removeFromLibrary } from "@/app/_library/actions";
+import { Icon } from "@/components/icon";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
+
+export type TitleMenuLabels = {
+  menu: string;
+  share: string;
+  shareCopied: string;
+  hide: string;
+  unhide: string;
+  remove: string;
+  removeHint: string;
+  cancel: string;
+  failed: string;
+};
+
+// Menu "..." do cabeçalho da tela do título (#928): compartilhar (qualquer
+// pessoa) e, para quem tem o título na biblioteca, ocultar da lista e remover
+// (com confirmação). Marcar, desmarcar e a situação ficam nos botões do
+// cabeçalho.
+export function TitleMenu({
+  titleId,
+  title,
+  inLibrary,
+  hidden,
+  labels,
+}: {
+  titleId: string;
+  title: string;
+  inLibrary: boolean;
+  hidden: boolean;
+  labels: TitleMenuLabels;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
+
+  function run(action: () => Promise<{ ok: boolean }>) {
+    startTransition(async () => {
+      try {
+        const result = await action();
+        if (!result.ok) toast.error(labels.failed);
+        else setConfirming(false);
+      } catch {
+        toast.error(labels.failed);
+      }
+    });
+  }
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success(labels.shareCopied);
+      }
+    } catch {
+      // Compartilhar cancelado pela pessoa: nada a avisar.
+    }
+  }
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={<IconButton aria-label={labels.menu} disabled={pending} />}
+        >
+          <Icon name="ellipsisHorizontal" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" sideOffset={8} className="min-w-48">
+          <DropdownMenuItem onClick={share}>{labels.share}</DropdownMenuItem>
+          {inLibrary ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() =>
+                  run(() => changeTitleHidden({ titleId, hidden: !hidden }))
+                }
+              >
+                {hidden ? labels.unhide : labels.hide}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => setConfirming(true)}
+              >
+                {labels.remove}
+              </DropdownMenuItem>
+            </>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{labels.remove}</DialogTitle>
+            <DialogDescription>{labels.removeHint}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full"
+                />
+              }
+            >
+              {labels.cancel}
+            </DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              className="rounded-full"
+              disabled={pending}
+              onClick={() => run(() => removeFromLibrary({ titleId }))}
+            >
+              {labels.remove}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

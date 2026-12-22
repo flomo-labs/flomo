@@ -21,6 +21,7 @@ import { getRatingSummary } from "@/app/_ratings/state";
 import { BackLink } from "@/components/back-link";
 import { TitleHero } from "@/components/catalog/title-hero";
 import { ExpandableText } from "@/components/expandable-text";
+import { TitleMenuSlot } from "@/app/_title/title-menu-slot";
 import { MovieReactionsSlot } from "@/app/_title/movie-reactions-slot";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { SeasonAccordionItem } from "@/components/catalog/season-accordion-item";
@@ -139,6 +140,11 @@ async function TitleContent({
           posterAlt={t("Title.poster", { title: title.title })}
           backdropPath={title.backdropPath}
           topLeft={<BackLink fallbackHref="/descobrir" />}
+          topRight={
+            <Suspense fallback={null}>
+              <TitleMenuSlot titleId={title.id} title={title.title} />
+            </Suspense>
+          }
           actions={
             isMovie ? (
               <>

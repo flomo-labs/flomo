@@ -234,7 +234,7 @@ export function WatchControl({
               size="lg"
               disabled={pending}
               onClick={mark}
-              className="h-14 w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
+              className="h-14 w-full gap-2 px-4 text-base font-bold shadow-elevation-1 sm:px-8"
             >
               <Icon name="check" className="size-6" />
               {labels.markWatched}
