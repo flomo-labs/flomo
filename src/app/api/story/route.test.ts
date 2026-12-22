@@ -3,15 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   user: vi.fn(),
-  enabled: vi.fn(),
   restriction: vi.fn(),
   card: vi.fn(),
   render: vi.fn(),
 }));
 vi.mock("@/app/_auth/session", () => ({ getCurrentUser: mocks.user }));
-vi.mock("@/app/_early-access/feature", () => ({
-  featureEnabled: mocks.enabled,
-}));
 vi.mock("@/app/_moderation/queries", () => ({
   loadMyRestriction: mocks.restriction,
 }));
@@ -33,7 +29,6 @@ beforeEach(() => {
   vi.resetAllMocks();
   const id = `u${next++}`;
   mocks.user.mockResolvedValue({ id, claims: { sub: id } });
-  mocks.enabled.mockResolvedValue(true);
   mocks.restriction.mockResolvedValue(null);
   mocks.card.mockResolvedValue({ ok: true, value: {} });
   mocks.render.mockResolvedValue(new ArrayBuffer(4));
@@ -56,7 +51,6 @@ describe("GET /api/story", () => {
 
   it.each([
     ["sem sessão", () => mocks.user.mockResolvedValue(null), 401],
-    ["sem a funcionalidade", () => mocks.enabled.mockResolvedValue(false), 404],
     [
       "com a conta banida",
       () => mocks.restriction.mockResolvedValue({ kind: "banned" }),

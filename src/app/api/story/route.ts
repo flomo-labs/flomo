@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/_auth/session";
-import { featureEnabled } from "@/app/_early-access/feature";
 import { loadMyRestriction } from "@/app/_moderation/queries";
 import { renderStory } from "@/app/_story/render-story";
 import { getStoryCard } from "@/domain/story/get-story-card";
@@ -12,8 +11,6 @@ import { createRateLimiter } from "@/lib/rate-limit";
 // de quem está logado. Parâmetros: `titulo` (filme) ou `episodio`, `modelo`
 // (`holofote`, padrão, ou `tela-cheia`), `nota=0` e `data=0` para esconder.
 // Nunca vai para cache compartilhado.
-const STORY_FEATURE_KEY = "compartilhar-story";
-
 // Gerar a imagem custa processamento; freio por usuário, na memória da
 // instância (parcial).
 const checkRate = createRateLimiter({
@@ -34,9 +31,6 @@ function error(code: string, message: string, status: number, headers = {}) {
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return error("UNAUTHENTICATED", "Entre para compartilhar.", 401);
-  if (!(await featureEnabled(STORY_FEATURE_KEY))) {
-    return error("NOT_FOUND", "Não encontrado.", 404);
-  }
   if ((await loadMyRestriction(user))?.kind === "banned") {
     return error("FORBIDDEN", "Conta sem acesso a esta ação.", 403);
   }
