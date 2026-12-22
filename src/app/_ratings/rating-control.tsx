@@ -22,8 +22,8 @@ export type RatingControlLabels = {
   failed: string;
 };
 
-// Nota do usuário num filme ou episódio. Sem `canRate` (o item foi
-// desmarcado) a nota continua visível e só pode ser removida.
+// Nota do usuário num filme ou episódio. Sem `canRate` (item não assistido,
+// que desde a 0086 não guarda nota) a nota só pode ser removida.
 export function RatingControl({
   target,
   value,

@@ -43,7 +43,7 @@ import { currentUserId, ownRowsOnly } from "./rls";
 // apagada; `episode_id` nulo = nota do filme. Só se avalia o que foi
 // assistido; isso, e que série exige episódio e filme não tem, é garantido no
 // caso de uso (o CHECK não enxerga `titles` nem a biblioteca), e o trigger da
-// 0011 acerta `title_id` pelo episódio. Desmarcar o item não apaga a nota.
+// 0011 acerta `title_id` pelo episódio. Desmarcar o item apaga a nota (triggers, 0086).
 // Difere do Plano v2 (seção 7.1, `ratings` como histórico, com
 // `watch_event_id`): se o histórico fizer falta, uma tabela dele nasce depois,
 // copiando cada nota atual. A nota do check-in segue em

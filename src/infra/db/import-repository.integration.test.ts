@@ -223,7 +223,7 @@ describe("importação: gravação (#223)", () => {
     });
   });
 
-  it("nota trocada depois da importação não é apagada no desfazer", async () => {
+  it("desfazer apaga a nota, mesmo trocada, do item que deixa de estar assistido", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });
       const c = await catalog(tx);
@@ -238,6 +238,32 @@ describe("importação: gravação (#223)", () => {
           .update(ratings)
           .set({ halfStars: 4 })
           .where(eq(ratings.titleId, c.movieId));
+        await undoImport(deps(utx), { id: a }, done.value.batchId);
+        expect(await utx.select().from(ratings)).toHaveLength(0);
+      });
+    });
+  });
+
+  it("desfazer mantém a nota do episódio que tem registro de fora do lote", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 1, 6)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        // Depois, a pessoa registrou o episódio de novo.
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAtPrecision: "unknown",
+          source: "live",
+        });
+        await utx.update(ratings).set({ halfStars: 4 });
         await undoImport(deps(utx), { id: a }, done.value.batchId);
         expect(await utx.select().from(ratings)).toHaveLength(1);
       });
