@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  sanctionAccountQuerySchema,
   sanctionApplyInputSchema,
   sanctionLiftInputSchema,
 } from "@/contracts/moderation";
@@ -10,6 +11,7 @@ import type {
   ModerationDeps,
   MyRestriction,
   OpenSanctionContest,
+  SanctionAccount,
   SanctionHistoryItem,
   SanctionNotice,
 } from "./ports";
@@ -136,4 +138,49 @@ export async function loadOpenSanctionContests(
   const contests = await deps.moderation.listOpenSanctionContests(parsed.data);
   if (contests === "forbidden") return fail("FORBIDDEN", FORBIDDEN_MESSAGE);
   return ok({ contests });
+}
+
+// O teto do banco para uma página de contas restritas.
+const RESTRICTED_PAGE_SIZE = 100;
+const offsetSchema = z.number().int().min(0).max(1_000_000);
+
+// Sanção sem denúncia (#963): acha a conta pelo nome de usuário e lista quem
+// está restrito. Aplicar, desfazer e histórico são os casos de uso acima.
+export async function findSanctionAccount(
+  deps: ModerationDeps,
+  handle: unknown,
+): Promise<
+  Result<
+    { account: SanctionAccount },
+    "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND"
+  >
+> {
+  const parsed = sanctionAccountQuerySchema.safeParse(handle);
+  if (!parsed.success) {
+    return fail("INVALID_INPUT", "Digite o nome de usuário.");
+  }
+  const account = await deps.moderation.findSanctionAccount(parsed.data);
+  if (account === "forbidden") return fail("FORBIDDEN", FORBIDDEN_MESSAGE);
+  if (!account) return fail("NOT_FOUND", "Pessoa não encontrada.");
+  return ok({ account });
+}
+
+// Paginada: `hasMore` diz se há outra página a partir de `offset + 100`.
+export async function loadRestrictedAccounts(
+  deps: ModerationDeps,
+  offset: unknown = 0,
+): Promise<
+  Result<
+    { accounts: SanctionAccount[]; hasMore: boolean },
+    "INVALID_INPUT" | "FORBIDDEN"
+  >
+> {
+  const parsed = offsetSchema.safeParse(offset);
+  if (!parsed.success) return fail("INVALID_INPUT", "Página inválida.");
+  const accounts = await deps.moderation.listRestrictedAccounts(
+    RESTRICTED_PAGE_SIZE,
+    parsed.data,
+  );
+  if (accounts === "forbidden") return fail("FORBIDDEN", FORBIDDEN_MESSAGE);
+  return ok({ accounts, hasMore: accounts.length === RESTRICTED_PAGE_SIZE });
 }

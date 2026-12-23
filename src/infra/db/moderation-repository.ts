@@ -7,6 +7,7 @@ import type {
   ContestSubmitOutcome,
   LiftSanctionOutcome,
   ModerationRepository,
+  SanctionAccount,
 } from "@/domain/moderation/ports";
 import type { ProfileSummary } from "@/domain/early-access/ports";
 import type { ReportReason, ReportTargetType } from "@/contracts/report";
@@ -20,6 +21,30 @@ function pgCode(error: unknown): string | undefined {
   const e = error as { code?: unknown; cause?: { code?: unknown } };
   const code = e.cause?.code ?? e.code;
   return typeof code === "string" ? code : undefined;
+}
+
+type AccountRow = {
+  user_id: string;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  restriction: "suspended" | "banned" | null;
+  ends_at: Date | null;
+};
+
+function toAccount(r: AccountRow): SanctionAccount {
+  return {
+    userId: r.user_id,
+    handle: r.handle,
+    displayName: r.display_name,
+    avatarUrl: r.avatar_url,
+    restriction: r.restriction
+      ? {
+          kind: r.restriction,
+          endsAt: r.ends_at ? new Date(r.ends_at) : null,
+        }
+      : null,
+  };
 }
 
 type Outcome = Awaited<ReturnType<ModerationRepository["act"]>>;
@@ -241,6 +266,34 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
             endsAt: row.ends_at ? new Date(row.ends_at) : null,
           }
         : null;
+    },
+
+    async findSanctionAccount(handle) {
+      try {
+        const [row] = await tx.transaction((sp) =>
+          sp.execute<AccountRow>(
+            sql`select * from app.moderation_account_find(${handle})`,
+          ),
+        );
+        return row ? toAccount(row) : null;
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async listRestrictedAccounts(limit, offset) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<AccountRow>(
+            sql`select * from app.moderation_restricted_accounts(${limit}::integer, ${offset}::integer)`,
+          ),
+        );
+        return rows.map(toAccount);
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
     },
 
     async listMySanctionNotices() {

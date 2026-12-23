@@ -15,12 +15,15 @@ import type {
   OpenContest,
   OpenSanctionContest,
   QueuedReport,
+  SanctionAccount,
   SanctionHistoryItem,
 } from "@/domain/moderation/ports";
 import {
   applySanction,
+  findSanctionAccount,
   liftSanction,
   loadOpenSanctionContests,
+  loadRestrictedAccounts,
   loadSanctionHistory,
   type SanctionErrorCode,
 } from "@/domain/moderation/sanctions";
@@ -213,4 +216,37 @@ export async function loadSanctionContestQueue(): Promise<{
   return result.ok
     ? { contests: result.value.contests, currentUserId: user.id }
     : null;
+}
+
+// Sanção sem denúncia (#963): acha a conta pelo nome de usuário. O banco
+// confere a permissão `sanctions`.
+export async function findAccountToSanction(
+  handle: unknown,
+): Promise<
+  Result<
+    { account: SanctionAccount },
+    "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND" | "UNAUTHENTICATED"
+  >
+> {
+  const actor = await sanctionActor();
+  if (!actor.user) return denied(actor.error);
+  return withUser(actor.user.claims, (tx) =>
+    findSanctionAccount({ moderation: createModerationRepository(tx) }, handle),
+  );
+}
+
+// Contas com suspensão ou banimento em vigor, uma página por vez; `null` sem a
+// permissão `sanctions`.
+export async function loadRestrictedAccountList(
+  offset: unknown = 0,
+): Promise<{ accounts: SanctionAccount[]; hasMore: boolean } | null> {
+  const actor = await sanctionActor();
+  if (!actor.user) return null;
+  const result = await withUser(actor.user.claims, (tx) =>
+    loadRestrictedAccounts(
+      { moderation: createModerationRepository(tx) },
+      offset,
+    ),
+  );
+  return result.ok ? result.value : null;
 }
