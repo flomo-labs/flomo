@@ -34,6 +34,8 @@ export type ReviewDialogLabels = Pick<
   | "errors"
 >;
 
+export type IdeaModerationLabels = (typeof messages)["moderacao"]["ideias"];
+
 export const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",

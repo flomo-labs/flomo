@@ -47,3 +47,40 @@ export function orderIdeas<T extends Orderable>(
 ): T[] {
   return [...ideas].sort(compareIdeas(sort));
 }
+
+type Movable = Pick<Idea, "id" | "status"> & { manualPosition: number | null };
+
+// Sobe (-1) ou desce (1) uma ideia na página (#934). `ideas` são as publicadas
+// e ainda não lançadas, na ordem da página. A troca só vale dentro do mesmo
+// bloco (em desenvolvimento, ou as demais), e a sequência devolvida vai, em
+// cada bloco, até a última que precisa de posição: o resto continua seguindo
+// progresso e votos. Nulo quando não há para onde mover.
+export function moveIdea(
+  ideas: readonly Movable[],
+  id: string,
+  delta: -1 | 1,
+): string[] | null {
+  const blocks = [true, false].map((dev) =>
+    ideas.filter((i) => (i.status === "in_development") === dev),
+  );
+  let moved = false;
+  const ids = blocks.flatMap((block) => {
+    const next = [...block];
+    const from = next.findIndex((i) => i.id === id);
+    const to = from + delta;
+    let last = -1;
+    const a = next[from];
+    const b = next[to];
+    if (a && b) {
+      next[from] = b;
+      next[to] = a;
+      moved = true;
+      last = Math.max(from, to);
+    }
+    next.forEach((idea, index) => {
+      if (idea.manualPosition !== null && index > last) last = index;
+    });
+    return next.slice(0, last + 1).map((i) => i.id);
+  });
+  return moved ? ids : null;
+}
