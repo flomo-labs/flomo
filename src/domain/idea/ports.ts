@@ -1,6 +1,7 @@
 import type {
   IdeaFilter,
   IdeaOrigin,
+  IdeaQueueStatus,
   IdeaSort,
   IdeaStatus,
   ReviewIdeaInput,
@@ -30,6 +31,14 @@ export type IdeaDetail = Idea & {
   // Só para quem sugeriu.
   declineReason: string | null;
   mergedIntoId: string | null;
+};
+
+// Linha da fila da moderação (#933).
+export type QueuedIdea = Omit<Idea, "voted"> & {
+  declineReason: string | null;
+  mergedInto: { id: string; title: string } | null;
+  // Posição na ordem manual; nula fora dela.
+  manualPosition: number | null;
 };
 
 export type MyIdea = {
@@ -96,6 +105,13 @@ export interface IdeaRepository {
   // Só quem tem a permissão `ideas`; sem ela, "forbidden".
   review(input: ReviewIdeaInput): Promise<"ok" | "not_found" | "forbidden">;
   merge(id: string, intoId: string): Promise<"ok" | "not_found" | "forbidden">;
+  queue(input: {
+    status: IdeaQueueStatus;
+    limit: number;
+    offset: number;
+  }): Promise<QueuedIdea[] | "forbidden">;
+  // "not_found": alguma não existe, não está publicada ou já foi lançada.
+  reorder(ids: string[]): Promise<"ok" | "not_found" | "forbidden">;
 }
 
 export type IdeaDeps = { ideas: IdeaRepository };

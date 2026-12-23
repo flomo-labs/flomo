@@ -7,7 +7,9 @@ import {
   getIdea,
   listIdeas,
   listMyIdeas,
+  loadIdeaQueue,
   mergeIdeas,
+  reorderIdeas,
   reviewIdea,
   suggestIdea,
   unvoteIdea,
@@ -29,7 +31,7 @@ import { getCurrentUser } from "../_auth/session";
 // Camada fina (ADR-004): resolve o usuário e chama o caso de uso. Leitura
 // pública (lista e detalhe) funciona sem login; o resto confere o login por
 // conta própria, porque Server Actions aceitam POST direto. A regra fica em
-// domain/idea/idea.ts e a decisão final, no banco (migration 0082).
+// domain/idea/idea.ts e a decisão final, no banco (migrations 0082 e 0090).
 
 type Unauthenticated = "UNAUTHENTICATED";
 const EXPIRED = "Sua sessão expirou. Entre de novo.";
@@ -152,4 +154,16 @@ export async function reviewIdeaAction(input: unknown) {
 
 export async function mergeIdeasAction(input: unknown) {
   return moderate(mergeIdeas, input);
+}
+
+export async function reorderIdeasAction(input: unknown) {
+  return moderate(reorderIdeas, input);
+}
+
+export async function loadIdeaQueueAction(input: unknown) {
+  const user = await getCurrentUser();
+  if (!user) return fail("UNAUTHENTICATED" as const, EXPIRED);
+  return withUser(user.claims, (tx) =>
+    loadIdeaQueue({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
+  );
 }

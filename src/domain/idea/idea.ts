@@ -1,8 +1,11 @@
 import {
+  IDEA_QUEUE_PAGE_SIZE,
   IDEAS_PAGE_SIZE,
   ideaIdSchema,
+  ideaQueueInputSchema,
   listIdeasInputSchema,
   mergeIdeaInputSchema,
+  reorderIdeasInputSchema,
   reviewIdeaInputSchema,
   similarIdeasInputSchema,
   suggestIdeaInputSchema,
@@ -14,6 +17,7 @@ import type {
   IdeaDeps,
   IdeaDetail,
   MyIdea,
+  QueuedIdea,
   SimilarIdea,
   VoteState,
 } from "./ports";
@@ -214,5 +218,49 @@ export async function mergeIdeas(
     : fail(
         "NOT_FOUND",
         "Ideia não encontrada ou o destino não está publicado.",
+      );
+}
+
+export async function loadIdeaQueue(
+  deps: IdeaDeps,
+  _user: AuthenticatedUser,
+  input: unknown,
+): Promise<
+  Result<{ items: QueuedIdea[]; nextOffset: number | null }, IdeaErrorCode>
+> {
+  const parsed = ideaQueueInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Pedido inválido.");
+  const { status, offset } = parsed.data;
+  const rows = await deps.ideas.queue({
+    status,
+    limit: IDEA_QUEUE_PAGE_SIZE + 1,
+    offset,
+  });
+  if (rows === "forbidden") {
+    return fail("FORBIDDEN", "Você não tem permissão para isto.");
+  }
+  return ok({
+    items: rows.slice(0, IDEA_QUEUE_PAGE_SIZE),
+    nextOffset:
+      rows.length > IDEA_QUEUE_PAGE_SIZE ? offset + IDEA_QUEUE_PAGE_SIZE : null,
+  });
+}
+
+export async function reorderIdeas(
+  deps: IdeaDeps,
+  _user: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<Record<string, never>, IdeaErrorCode>> {
+  const parsed = reorderIdeasInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Ordem inválida.");
+  const result = await deps.ideas.reorder(parsed.data.ids);
+  if (result === "forbidden") {
+    return fail("FORBIDDEN", "Você não tem permissão para isto.");
+  }
+  return result === "ok"
+    ? ok({})
+    : fail(
+        "NOT_FOUND",
+        "A lista tem uma ideia que saiu do ar. Atualize e tente de novo.",
       );
 }

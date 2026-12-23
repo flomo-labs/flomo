@@ -634,6 +634,8 @@
     "followAcceptedHint": "Quando alguém aceita o seu pedido para seguir.",
     "commentLike": "Curtidas nos seus comentários",
     "commentLikeHint": "Quando alguém curte um comentário seu.",
+    "ideaStatus": "Andamento das suas ideias",
+    "ideaStatusHint": "Quando uma ideia que você sugeriu muda de situação.",
     "fixedTitle": "Avisos que não podem ser desligados",
     "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligadas.",
     "alwaysOn": "Sempre ativa",
@@ -1266,7 +1268,15 @@
       "commentLikeMany": "e mais {count, plural, one {# pessoa curtiu} other {# pessoas curtiram}} seu comentário",
       "moderationNotice": "A moderação alterou um conteúdo seu",
       "moderationSanction": "Sua conta recebeu uma medida da moderação",
-      "reportOutcome": "Sua denúncia foi analisada"
+      "reportOutcome": "Sua denúncia foi analisada",
+      "ideaOpen": "Sua ideia “{title}” está publicada e aberta a votos",
+      "ideaExploring": "Sua ideia “{title}” está em estudo",
+      "ideaPlanned": "Sua ideia “{title}” foi planejada",
+      "ideaInDevelopment": "Sua ideia “{title}” está em desenvolvimento",
+      "ideaShipped": "Sua ideia “{title}” foi lançada",
+      "ideaDeclined": "Sua ideia “{title}” não foi aceita: {reason}",
+      "ideaMerged": "Sua ideia “{title}” foi juntada à ideia “{target}”",
+      "ideaUpdated": "Uma ideia que você sugeriu mudou de situação"
     },
     "openUnreadOne": "Notificações, 1 não lida",
     "openUnreadMany": "Notificações, {count} não lidas"
