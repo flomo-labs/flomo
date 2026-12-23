@@ -177,3 +177,18 @@ export const ideaAttempts = pgTable(
     index("idea_attempts_user_kind_idx").on(t.userId, t.kind, t.createdAt),
   ],
 ).enableRLS();
+
+// Ordem manual da página (#933), definida por quem tem a permissão `ideas`.
+// Fica fora de `feature_ideas` porque quem está logado lê aquela tabela direto
+// (RLS) e a ordem não pode ser lida sem a permissão: só as funções
+// `security definer` alcançam esta (`revoke all` na migration).
+export const ideaPositions = pgTable(
+  "idea_positions",
+  {
+    ideaId: uuid("idea_id")
+      .primaryKey()
+      .references(() => featureIdeas.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (t) => [check("idea_positions_positive", sql`${t.position} > 0`)],
+).enableRLS();
