@@ -161,6 +161,12 @@ function denied(error: "UNAUTHENTICATED" | "FORBIDDEN") {
     : fail("FORBIDDEN", "Você não tem permissão para isto.");
 }
 
+// Aplicar e desfazer mudam a fila de denúncias e as contas restritas (#964).
+function revalidateSanctionScreens() {
+  revalidatePath("/admin/denuncias");
+  revalidatePath("/admin/contas");
+}
+
 export async function sanctionUser(
   input: unknown,
 ): Promise<SanctionActionResult> {
@@ -170,7 +176,7 @@ export async function sanctionUser(
   const result = await withUser(user.claims, (tx) =>
     applySanction({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) revalidateSanctionScreens();
   return result;
 }
 
@@ -183,7 +189,7 @@ export async function liftUserSanction(
   const result = await withUser(user.claims, (tx) =>
     liftSanction({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) revalidateSanctionScreens();
   return result;
 }
 

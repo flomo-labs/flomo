@@ -8,7 +8,7 @@ import type { ModeratorPermission } from "@/contracts/moderation";
 export type AdminRole = "admin" | "moderator";
 
 export type AdminSection = {
-  key: "acesso-antecipado" | "denuncias" | "moderadores";
+  key: "acesso-antecipado" | "denuncias" | "contas" | "moderadores";
   href: string;
   label: string;
   roles: readonly AdminRole[];
@@ -31,6 +31,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Denúncias",
     roles: ["moderator"],
     permission: "reports",
+  },
+  // Sanção sem denúncia e desfazer sanções (#964).
+  {
+    key: "contas",
+    href: "/admin/contas",
+    label: "Contas",
+    roles: ["moderator"],
+    permission: "sanctions",
   },
   // Gestão de moderadores (#804): só `admin`, sem permissão de moderação.
   {

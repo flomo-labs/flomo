@@ -8,6 +8,8 @@ export type ModeratorLabels = (typeof messages)["moderacao"]["moderadores"];
 export type NoticeLabels = (typeof messages)["moderacao"]["avisos"];
 export type ContestLabels = (typeof messages)["moderacao"]["contestacoes"];
 
+export type AccountLabels = (typeof messages)["moderacao"]["contas"];
+
 export type SanctionLabels = (typeof messages)["moderacao"]["sancoes"];
 export type SanctionNoticeLabels = SanctionLabels["avisos"];
 export type SanctionContestLabels = SanctionLabels["contestacoes"];

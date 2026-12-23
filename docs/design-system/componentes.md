@@ -184,6 +184,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** Configurações > Acesso antecipado
 - **Detalhes:** Campo do código com ajuda `text-sm muted` que vira erro `role="alert"` `text-destructive` (mensagem única para código recusado); o cartão mostra o estado do pedido ou o botão de pedir
 
+### `AccountSanctions`, `AccountSearch`, `RestrictedAccountList`, `RestrictionBadge` (`moderation/`, #964)
+
+- **Para quê:** `/admin/contas`, sanção sem denúncia e desfazer sanções
+- **Detalhes:**
+  - `AccountSanctions` monta duas `SettingsSection` (busca e contas com restrição) e um único `SanctionDialog` para as duas.
+  - `AccountSearch`: campo e botão `lg` na mesma linha a partir de `sm`; o erro (`FieldError`) fica abaixo da linha, para o botão não sair do alinhamento. O resultado mostra `PersonIdentity`, a situação e o botão "Sanções"; no celular a pessoa fica numa linha e a situação com o botão na outra.
+  - `RestrictedAccountList`: `DataTable` (conta e restrição) com `onRowClick` e `mobileActionsInTitle`; `PaginationNav` quando há mais de 100 contas (o total não é conhecido, então só a página seguinte é oferecida).
+  - `RestrictionBadge`: "Suspensa até ..." (`outline`), "Banida" (`destructive`) ou "Sem restrição em vigor" em `muted`; sempre com texto.
+
 ### `AdminNav` (`admin/`, #450)
 
 - **Para quê:** menu de `/admin`
