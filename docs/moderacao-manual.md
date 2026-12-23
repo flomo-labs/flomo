@@ -34,7 +34,7 @@ Para reverter, volte a `published`.
 
 ## Tirar conteúdo de um perfil
 
-A limpeza é feita pelo app (#817): quem tem a permissão `reports` age sobre a denúncia do perfil, com motivo, e a ação gera registro, aviso e contestação (a tela vem na #818). Não altere o perfil por SQL: a mudança direta não gera registro nem aviso.
+A limpeza é feita pelo app (#817): quem tem a permissão `reports` age sobre a denúncia do perfil, com motivo, em `/admin/denuncias` (botão Limpar perfil, #818), e a ação gera registro, aviso e contestação. Não altere o perfil por SQL: a mudança direta não gera registro nem aviso.
 
 Se o app não conseguir apagar o arquivo de uma foto removida (o erro vai para o Sentry), apague em Storage > `avatars` > pasta com o id do perfil. A foto continua acessível por quem tem o endereço até lá.
 

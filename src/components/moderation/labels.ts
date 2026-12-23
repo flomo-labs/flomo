@@ -1,4 +1,10 @@
-import type { ModerationAction } from "@/contracts/moderation";
+import {
+  PROFILE_FIELDS,
+  type ModerationAction,
+  type ProfileField,
+} from "@/contracts/moderation";
+import { isProvisionalHandle } from "@/contracts/profile";
+import type { QueuedReport } from "@/domain/moderation/ports";
 import type messages from "@/messages/pt-BR.json";
 
 export type QueueLabels = (typeof messages)["moderacao"]["fila"];
@@ -39,13 +45,41 @@ export function fill(text: string, values: Record<string, string>) {
   return text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 }
 
-// Ações que cada alvo aceita (espelha `app.moderation_act`): comentário
-// existente aceita as quatro; perfil e comentário já apagado, só dispensar.
-export function actionsFor(report: {
-  targetType: "comment" | "profile";
-  hasComment: boolean;
-}): ModerationAction[] {
-  return report.targetType === "comment" && report.hasComment
+// O que o moderador escolhe na fila: as ações sobre comentário, dispensar e,
+// no perfil, limpar conteúdo (cuja escolha de campos fica no diálogo).
+export type QueueAction = ModerationAction | "clear_profile";
+
+// Campos do perfil denunciado que têm o que limpar (espelha
+// `app.moderation_profile_clear`: vazio e nome provisório não contam).
+export function clearableFields(
+  report: Pick<QueuedReport, "targetProfile" | "targetBio">,
+): ProfileField[] {
+  const profile = report.targetProfile;
+  if (!profile) return [];
+  const filled: Record<ProfileField, boolean> = {
+    display_name: !!profile.displayName?.trim(),
+    bio: !!report.targetBio?.trim(),
+    avatar: !!profile.avatarUrl?.trim(),
+    handle: !isProvisionalHandle(profile.handle),
+  };
+  return PROFILE_FIELDS.filter((field) => filled[field]);
+}
+
+// Ações que cada alvo aceita (espelha as funções do banco): comentário
+// existente aceita as quatro; perfil, limpar o que houver ou dispensar;
+// comentário já apagado, só dispensar.
+export function actionsFor(
+  report: Pick<
+    QueuedReport,
+    "targetType" | "comment" | "targetProfile" | "targetBio"
+  >,
+): QueueAction[] {
+  if (report.targetType === "profile") {
+    return clearableFields(report).length > 0
+      ? ["clear_profile", "dismiss"]
+      : ["dismiss"];
+  }
+  return report.comment
     ? ["hide", "remove", "mark_spoiler", "dismiss"]
     : ["dismiss"];
 }

@@ -5,17 +5,20 @@ import { PersonIdentity } from "@/components/early-access/person-identity";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import type { ModerationAction } from "@/contracts/moderation";
+import type { ProfileField } from "@/contracts/moderation";
 import type { QueuedReport } from "@/domain/moderation/ports";
 import {
   actionsFor,
+  clearableFields,
   fill,
   formatDate,
+  type QueueAction,
   type QueueLabels,
   type SanctionLabels,
 } from "./labels";
 import { ModerationActionDialog } from "./moderation-action-dialog";
 import { QueueDetailDialog } from "./queue-detail-dialog";
+import { ReportedProfile } from "./reported-profile";
 import { SanctionDialog } from "./sanction-dialog";
 
 // Fila de denúncias abertas (#798) em tabela (#852): alvo, tipo, motivo, data
@@ -44,7 +47,8 @@ export function ReportQueue({
   } | null>(null);
   const [active, setActive] = useState<{
     reportId: string;
-    action: ModerationAction;
+    action: QueueAction;
+    fields: ProfileField[];
   } | null>(null);
 
   const nameOf = (r: QueuedReport) =>
@@ -143,14 +147,11 @@ export function ReportQueue({
         actions={
           detail ? (
             <>
-              {actionsFor({
-                targetType: detail.targetType,
-                hasComment: detail.comment !== null,
-              }).map((action) => (
+              {actionsFor(detail).map((action) => (
                 <Button
                   key={action}
                   variant={
-                    action === "remove"
+                    action === "remove" || action === "clear_profile"
                       ? "destructive"
                       : action === "dismiss"
                         ? "outline"
@@ -162,7 +163,11 @@ export function ReportQueue({
                   })}
                   onClick={() => {
                     setDetailId(null);
-                    setActive({ reportId: detail.id, action });
+                    setActive({
+                      reportId: detail.id,
+                      action,
+                      fields: clearableFields(detail),
+                    });
                   }}
                 >
                   {labels.actions[action]}
@@ -203,7 +208,10 @@ export function ReportQueue({
               </p>
             ) : null}
             {detail.targetType === "profile" ? (
-              <p className="text-muted-foreground">{labels.profileNote}</p>
+              <>
+                <ReportedProfile report={detail} labels={labels} />
+                <p className="text-muted-foreground">{labels.profileNote}</p>
+              </>
             ) : detail.comment ? (
               <blockquote className="flex flex-col gap-2 rounded-field bg-field-fill p-3">
                 <span className="flex flex-wrap gap-1">
@@ -231,6 +239,7 @@ export function ReportQueue({
         key={active?.reportId ?? "none"}
         reportId={active?.reportId ?? ""}
         action={active?.action ?? null}
+        fields={active?.fields}
         onClose={() => setActive(null)}
         labels={labels}
       />

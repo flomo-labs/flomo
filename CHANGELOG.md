@@ -9,6 +9,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Adicionado
 
 - Seção "Contas" na administração (/admin/contas), para quem tem a permissão de sanções: buscar uma conta pelo nome de usuário e advertir, suspender ou banir sem precisar de denúncia, ver as contas suspensas ou banidas e desfazer sanções (#964).
+- Na fila de denúncias, a moderação vê o conteúdo do perfil denunciado e pode limpar o nome de exibição, a bio, a foto ou o nome de usuário, com motivo. A pessoa é avisada e pode contestar (#818).
 
 ## [0.17.0] - 2026-12-22
 

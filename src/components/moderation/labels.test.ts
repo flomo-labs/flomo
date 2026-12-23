@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { actionsFor, daysText, fill } from "./labels";
+import { actionsFor, clearableFields, daysText, fill } from "./labels";
 
 describe("fila de denúncias", () => {
+  const profile = {
+    handle: "maria.teste",
+    displayName: "Maria",
+    avatarUrl: null,
+  };
+  const report = {
+    targetType: "comment" as const,
+    comment: null,
+    targetProfile: profile,
+    targetBio: null,
+  };
+  const comment = {
+    id: "c",
+    titleId: "t",
+    body: "x",
+    containsSpoilers: false,
+    moderationStatus: "published" as const,
+    createdAt: new Date(0),
+  };
+
   it("comentário existente aceita as quatro ações", () => {
-    expect(actionsFor({ targetType: "comment", hasComment: true })).toEqual([
+    expect(actionsFor({ ...report, comment })).toEqual([
       "hide",
       "remove",
       "mark_spoiler",
@@ -11,13 +31,33 @@ describe("fila de denúncias", () => {
     ]);
   });
 
-  it("perfil e comentário apagado só aceitam dispensar", () => {
-    expect(actionsFor({ targetType: "profile", hasComment: false })).toEqual([
-      "dismiss",
+  it("comentário apagado só aceita dispensar", () => {
+    expect(actionsFor(report)).toEqual(["dismiss"]);
+  });
+
+  it("perfil com conteúdo aceita limpar ou dispensar", () => {
+    const target = { ...report, targetType: "profile" as const };
+    expect(actionsFor(target)).toEqual(["clear_profile", "dismiss"]);
+    expect(clearableFields({ ...target, targetBio: "oi" })).toEqual([
+      "display_name",
+      "bio",
+      "handle",
     ]);
-    expect(actionsFor({ targetType: "comment", hasComment: false })).toEqual([
-      "dismiss",
-    ]);
+  });
+
+  it("perfil sem nada a limpar só aceita dispensar", () => {
+    const empty = {
+      ...report,
+      targetType: "profile" as const,
+      targetProfile: {
+        handle: "u_0123456789ab",
+        displayName: " ",
+        avatarUrl: null,
+      },
+    };
+    expect(clearableFields(empty)).toEqual([]);
+    expect(actionsFor(empty)).toEqual(["dismiss"]);
+    expect(actionsFor({ ...empty, targetProfile: null })).toEqual(["dismiss"]);
   });
 
   it("fill troca as chaves", () => {
