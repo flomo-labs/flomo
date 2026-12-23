@@ -8,7 +8,7 @@ import type { ModeratorPermission } from "@/contracts/moderation";
 export type AdminRole = "admin" | "moderator";
 
 export type AdminSection = {
-  key: "acesso-antecipado" | "denuncias" | "contas" | "moderadores";
+  key: "acesso-antecipado" | "denuncias" | "contas" | "ideias" | "moderadores";
   href: string;
   label: string;
   roles: readonly AdminRole[];
@@ -39,6 +39,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Contas",
     roles: ["moderator"],
     permission: "sanctions",
+  },
+  // Fila e ordem das ideias de /em-breve (#934).
+  {
+    key: "ideias",
+    href: "/admin/ideias",
+    label: "Ideias",
+    roles: ["moderator"],
+    permission: "ideas",
   },
   // Gestão de moderadores (#804): só `admin`, sem permissão de moderação.
   {

@@ -144,7 +144,10 @@ async function moderate(
   const result = await withUser(user.claims, (tx) =>
     action({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
   );
-  if (result.ok) revalidatePath(ROUTE);
+  if (result.ok) {
+    revalidatePath(ROUTE);
+    revalidatePath("/admin/ideias");
+  }
   return result;
 }
 
