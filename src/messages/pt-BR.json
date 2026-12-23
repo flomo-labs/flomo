@@ -865,9 +865,14 @@
       "actions": {
         "hide": "Ocultar",
         "remove": "Remover",
-        "mark_spoiler": "Marcar spoiler"
+        "mark_spoiler": "Marcar spoiler",
+        "clear_display_name": "Limpar nome de exibição",
+        "clear_bio": "Limpar bio",
+        "clear_avatar": "Remover foto",
+        "reset_handle": "Trocar nome de usuário"
       },
       "commentGone": "O comentário já não existe.",
+      "removedLine": "Conteúdo removido: {value}",
       "ownAction": "Você agiu nesta ação; outra pessoa decide.",
       "uphold": "Manter ação",
       "reverse": "Desfazer ação",
@@ -877,7 +882,7 @@
       },
       "dialogDescription": {
         "uphold": "A ação continua valendo. A pessoa não contesta de novo.",
-        "reverse": "O comentário volta ao que era antes da ação (se ainda estiver como a ação o deixou). A pessoa não contesta de novo."
+        "reverse": "O conteúdo volta ao que era antes da ação (se ainda estiver como a ação o deixou). Foto apagada não volta. A pessoa não contesta de novo."
       },
       "reasonLabel": "Motivo da decisão",
       "reasonHint": "Obrigatório, até 500 caracteres. A pessoa lê este motivo.",
@@ -915,10 +920,15 @@
       "actions": {
         "hide": "Seu comentário foi ocultado",
         "remove": "Seu comentário foi removido",
-        "mark_spoiler": "Seu comentário foi marcado como spoiler"
+        "mark_spoiler": "Seu comentário foi marcado como spoiler",
+        "clear_display_name": "Seu nome de exibição foi removido",
+        "clear_bio": "Sua bio foi removida",
+        "clear_avatar": "Sua foto foi removida",
+        "reset_handle": "Seu nome de usuário foi trocado"
       },
       "reasonLine": "Motivo: {reason}",
       "commentLabel": "Seu comentário",
+      "removedLine": "Conteúdo removido: {value}",
       "commentGone": "O comentário já não existe.",
       "contest": "Contestar",
       "contestAria": "Contestar: {action}",

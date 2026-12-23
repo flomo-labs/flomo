@@ -1,5 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import {
+  clearReportedProfile,
+  listMyNotices,
+  loadReportQueue,
+} from "@/domain/moderation/moderation";
 import type { Tx } from "./client";
 import {
   asUser,
@@ -7,6 +12,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import { createModerationRepository } from "./moderation-repository";
 import {
   moderationActions,
   moderatorPermissions,
@@ -214,6 +220,36 @@ describe("moderação de perfil", () => {
         "ok",
       );
       expect((await perfil(tx, alvo)).bio).toBeNull();
+    }));
+
+  it("o repositório leva a bio à fila e o valor tirado ao aviso", () =>
+    inRollback(async (tx) => {
+      const alvo = await person(tx);
+      const mod = await person(tx, "moderator");
+      const reportId = await denuncia(tx, alvo);
+      const deps = (utx: Tx) => ({
+        moderation: createModerationRepository(utx),
+      });
+      const fila = await asUser(tx, mod, (utx) =>
+        loadReportQueue(deps(utx), 100),
+      );
+      expect(
+        fila.ok && fila.value.reports.find((r) => r.id === reportId),
+      ).toMatchObject({ targetBio: "Bio ruim" });
+      const result = await asUser(tx, mod, (utx) =>
+        clearReportedProfile(deps(utx), {
+          reportId,
+          fields: ["bio"],
+          reason: "Ofensivo",
+        }),
+      );
+      expect(result).toEqual({ ok: true, value: { avatarOwnerId: null } });
+      const [aviso] = await asUser(tx, alvo, (utx) => listMyNotices(deps(utx)));
+      expect(aviso).toMatchObject({
+        action: "clear_bio",
+        comment: null,
+        removed: { field: "bio", value: "Bio ruim" },
+      });
     }));
 
   it("recusa quem não pode e o que não se aplica", () =>

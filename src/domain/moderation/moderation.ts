@@ -1,9 +1,11 @@
 import { z } from "zod";
 import {
+  clearProfileInputSchema,
   contestReviewInputSchema,
   contestSubmitInputSchema,
   moderateReportInputSchema,
 } from "@/contracts/moderation";
+import type { AvatarStorage } from "../profile/ports";
 import { fail, ok, type Result } from "../result";
 import type {
   ModerationDeps,
@@ -65,6 +67,58 @@ export async function actOnReport(
   if (outcome === "ok") return ok({});
   const code = CODES[outcome];
   return fail(code, MESSAGES[code]);
+}
+
+const PROFILE_ERRORS = {
+  forbidden: ["FORBIDDEN", MESSAGES.FORBIDDEN],
+  not_found: ["NOT_FOUND", MESSAGES.NOT_FOUND],
+  already_handled: ["ALREADY_HANDLED", MESSAGES.ALREADY_HANDLED],
+  self: ["CANNOT_MODERATE_SELF", MESSAGES.CANNOT_MODERATE_SELF],
+  protected: ["PROTECTED_TARGET", MESSAGES.PROTECTED_TARGET],
+  not_applicable: ["NOT_APPLICABLE", MESSAGES.NOT_APPLICABLE],
+  target_gone: [
+    "TARGET_GONE",
+    "O perfil denunciado já não existe; dispense a denúncia.",
+  ],
+  nothing_to_clear: ["CONFLICT", "Os campos escolhidos já estão vazios."],
+} as const;
+
+// Limpa conteúdo ofensivo do perfil denunciado (#817). Devolve o dono do
+// perfil quando a foto saiu, para o arquivo ser apagado depois que a
+// transação for confirmada (`removeModeratedAvatar`).
+export async function clearReportedProfile(
+  deps: ModerationDeps,
+  input: unknown,
+): Promise<Result<{ avatarOwnerId: string | null }, ModerationErrorCode>> {
+  const parsed = clearProfileInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Ação inválida.");
+  const { reportId, fields, reason } = parsed.data;
+  const { outcome, targetUserId } = await deps.moderation.clearProfile(
+    reportId,
+    fields,
+    reason,
+  );
+  if (outcome !== "ok") {
+    const [code, message] = PROFILE_ERRORS[outcome];
+    return fail(code, message);
+  }
+  return ok({
+    avatarOwnerId: fields.includes("avatar") ? targetUserId : null,
+  });
+}
+
+// Apaga o arquivo da foto tirada pela moderação. A limpeza do perfil já está
+// gravada, então uma falha não a desfaz: devolve o erro para ser registrado.
+export async function removeModeratedAvatar(
+  avatars: AvatarStorage,
+  userId: string,
+): Promise<{ removed: true } | { removed: false; error: unknown }> {
+  try {
+    await avatars.removeAll(userId);
+    return { removed: true };
+  } catch (error) {
+    return { removed: false, error };
+  }
 }
 
 const limitSchema = z.number().int().min(1).max(100);
