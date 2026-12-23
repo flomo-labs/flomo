@@ -1269,7 +1269,7 @@
       "moderationNotice": "A moderação alterou um conteúdo seu",
       "moderationSanction": "Sua conta recebeu uma medida da moderação",
       "reportOutcome": "Sua denúncia foi analisada",
-      "ideaOpen": "Sua ideia “{title}” foi publicada",
+      "ideaOpen": "Sua ideia “{title}” está publicada e aberta a votos",
       "ideaExploring": "Sua ideia “{title}” está em estudo",
       "ideaPlanned": "Sua ideia “{title}” foi planejada",
       "ideaInDevelopment": "Sua ideia “{title}” está em desenvolvimento",
