@@ -20,6 +20,7 @@ export type EmailAuthFailure =
   | "WEAK_PASSWORD"
   | "INVALID_CREDENTIALS"
   | "RATE_LIMITED"
+  | "CAPTCHA_FAILED"
   | "UNKNOWN";
 
 export type EmailAuthResult =
@@ -49,6 +50,8 @@ function toEmailFailure(code: string | undefined): EmailAuthFailure {
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return "RATE_LIMITED";
+    case "captcha_failed":
+      return "CAPTCHA_FAILED";
     default:
       return "UNKNOWN";
   }
@@ -133,11 +136,12 @@ export function createCookieAuth(cookies: AuthCookies) {
       email: string,
       password: string,
       emailRedirectTo: string,
+      captchaToken?: string,
     ): Promise<EmailSignUpResult> {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo },
+        options: { emailRedirectTo, captchaToken },
       });
       if (error) return { ok: false, code: toEmailFailure(error.code) };
       if (!data.session) return { ok: true, pending: true };
@@ -148,10 +152,12 @@ export function createCookieAuth(cookies: AuthCookies) {
     async signInWithEmail(
       email: string,
       password: string,
+      captchaToken?: string,
     ): Promise<EmailAuthResult> {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: { captchaToken },
       });
       if (error || !data.session) {
         return { ok: false, code: toEmailFailure(error?.code) };
@@ -163,17 +169,26 @@ export function createCookieAuth(cookies: AuthCookies) {
     // Pede o e-mail de redefinição de senha (PKCE: o link volta em
     // `redirectTo` com um código, trocado por `completeSignIn`). O Supabase
     // responde igual para e-mail com e sem conta, e aqui só o limite de envios
-    // vira falha: a tela nunca revela se o e-mail tem conta.
+    // e a verificação anti-robô viram falha: a tela nunca revela se o e-mail
+    // tem conta.
     async requestPasswordReset(
       email: string,
       redirectTo: string,
+      captchaToken?: string,
     ): Promise<PasswordResult> {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo,
+        captchaToken,
       });
       if (!error) return { ok: true };
       const code = toEmailFailure(error.code);
-      return { ok: false, code: code === "RATE_LIMITED" ? code : "UNKNOWN" };
+      return {
+        ok: false,
+        code:
+          code === "RATE_LIMITED" || code === "CAPTCHA_FAILED"
+            ? code
+            : "UNKNOWN",
+      };
     },
 
     // Troca a senha de quem está logado (inclusive pela sessão aberta pelo

@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Verificação contra robôs (Cloudflare Turnstile) ao criar conta, entrar com senha e pedir a redefinição de senha. Na maioria das vezes ela acontece sem nenhum toque (#338).
+
 ## [0.17.0] - 2026-12-22
 
 ### Adicionado

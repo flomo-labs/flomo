@@ -197,6 +197,7 @@ Abra **Environment Variables** na mesma tela e cadastre, uma a uma (nome, valor 
 | `RESEND_API_KEY`                       | chave da Resend só de envio (H.4)                                    | **não definir**                                                     |
 | `EMAIL_JOB_SECRET`                     | valor longo e aleatório (H.4)                                        | **não definir**                                                     |
 | `EMAIL_UNSUBSCRIBE_SECRET`             | valor longo e aleatório, diferente do anterior (H.4)                 | **não definir**                                                     |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | chave do site do Turnstile (H.5)                                     | **não definir**                                                     |
 | `SENTRY_DSN` (opcional)                | DSN do projeto no Sentry (B.2.1)                                     | **não definir** (ou um projeto de teste)                            |
 
 #### B.2.1 Sentry (erros do servidor)
@@ -414,6 +415,22 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 9. Operadores de dados: a Resend recebe o endereço de e-mail e o texto de cada envio. Confira que a política de privacidade cita a Resend (H.3).
 
 ---
+
+### H.5 Verificação anti-robô (Cloudflare Turnstile, #338)
+
+O cadastro, a entrada com senha e a redefinição de senha mandam um token do Turnstile, e o **Supabase Auth** é quem o confere (a chave secreta fica só lá). Trocar senha, excluir a conta e apagar o histórico também pedem o token, porque conferem a senha. O login com Google não passa por isso.
+
+A ordem importa: ligar no Supabase antes de o site mandar o token derruba toda entrada com senha.
+
+1. No painel da Cloudflare, em **Turnstile**, crie um widget no modo **Managed** com os domínios `flomo.com.br` e o `*.vercel.app` de produção. Copie a chave do site e a chave secreta.
+2. Na Vercel, cadastre `NEXT_PUBLIC_TURNSTILE_SITE_KEY` **só em Production** e faça **Redeploy** (variável `NEXT_PUBLIC_*` entra no build).
+3. No site publicado, abra `/entrar` e confira no código da página que o campo `captchaToken` recebe um valor.
+4. No Supabase `flomo-prod`, em **Authentication > Attack Protection**, ligue **Enable CAPTCHA protection**, escolha **Turnstile**, cole a chave secreta e salve.
+5. Teste entrar com senha, criar uma conta e pedir a redefinição de senha.
+
+Para desfazer, desligue a opção no Supabase: o efeito é imediato e não pede deploy.
+
+O `flomo-dev`, o Supabase local e os previews ficam sem CAPTCHA.
 
 ## I. Manutenção do domínio (monitor, lembretes e DNSSEC)
 

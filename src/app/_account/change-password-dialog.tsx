@@ -2,6 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CaptchaField } from "@/components/auth/captcha-field";
+import {
+  CAPTCHA_PENDING_MESSAGE,
+  useCaptcha,
+} from "@/components/auth/use-captcha";
 import { FieldError } from "@/components/ui/field-error";
 import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
@@ -26,6 +31,7 @@ export function ChangePasswordDialog() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const captcha = useCaptcha();
   const [pending, startTransition] = useTransition();
 
   function onOpenChange(next: boolean) {
@@ -43,8 +49,18 @@ export function ChangePasswordDialog() {
       setError(PASSWORD_ERRORS.PASSWORD_MISMATCH);
       return;
     }
+    if (!captcha.ready) {
+      setError(CAPTCHA_PENDING_MESSAGE);
+      return;
+    }
     startTransition(async () => {
-      const result = await changePassword(current, password, confirm);
+      const result = await changePassword(
+        current,
+        password,
+        confirm,
+        captcha.token,
+      );
+      captcha.reset();
       if (result.error) {
         setError(
           result.error === "INVALID_PASSWORD" && password.length >= 8
@@ -111,6 +127,7 @@ export function ChangePasswordDialog() {
               setError(null);
             }}
           />
+          <CaptchaField {...captcha.fieldProps} />
           <FieldError>{error}</FieldError>
           <DialogFooter>
             <Button
