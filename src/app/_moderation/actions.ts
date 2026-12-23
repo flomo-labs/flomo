@@ -1,11 +1,14 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import {
   actOnReport,
+  clearReportedProfile,
   loadOpenContests,
   loadReportQueue,
   markNoticesSeen,
+  removeModeratedAvatar,
   reviewContest,
   submitContest,
   type ContestErrorCode,
@@ -27,9 +30,10 @@ import {
   loadSanctionHistory,
   type SanctionErrorCode,
 } from "@/domain/moderation/sanctions";
-import { fail, type Result } from "@/domain/result";
+import { fail, ok, type Result } from "@/domain/result";
 import { withUser } from "@/infra/db/client";
 import { createModerationRepository } from "@/infra/db/moderation-repository";
+import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { getCurrentUser } from "../_auth/session";
 import { loadRoles } from "../_early-access/admin";
 
@@ -57,6 +61,41 @@ export async function moderateReport(
   );
   if (result.ok) revalidatePath("/admin/denuncias");
   return result;
+}
+
+// Limpa conteúdo ofensivo do perfil denunciado (#817). `avatarFileKept` avisa
+// que a foto saiu do perfil mas o arquivo não pôde ser apagado (ver
+// docs/moderacao-manual.md).
+export async function moderateProfile(
+  input: unknown,
+): Promise<
+  Result<{ avatarFileKept: boolean }, ModerationErrorCode | "UNAUTHENTICATED">
+> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
+  }
+  if (!(await loadRoles()).includes("moderator")) {
+    return fail("FORBIDDEN", "Você não tem permissão para isto.");
+  }
+  const result = await withUser(user.claims, (tx) =>
+    clearReportedProfile({ moderation: createModerationRepository(tx) }, input),
+  );
+  if (!result.ok) return result;
+  let avatarFileKept = false;
+  const { avatarOwnerId } = result.value;
+  if (avatarOwnerId) {
+    const file = await removeModeratedAvatar(
+      createAvatarStorage(),
+      avatarOwnerId,
+    );
+    if (!file.removed) {
+      avatarFileKept = true;
+      Sentry.captureException(file.error);
+    }
+  }
+  revalidatePath("/admin/denuncias");
+  return ok({ avatarFileKept });
 }
 
 // Fila de denúncias abertas; `null` quando a pessoa não tem a permissão

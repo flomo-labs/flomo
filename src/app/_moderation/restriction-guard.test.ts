@@ -60,6 +60,18 @@ describe("guardRestriction", () => {
       error: { code: "ACCOUNT_RESTRICTED" },
     });
   });
+  it("leva aos avisos quando a moderação já tirou o conteúdo", async () => {
+    const result = await guardRestriction(user, async () => {
+      throw { cause: { code: "MD001" } };
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      error: {
+        code: "ACCOUNT_RESTRICTED",
+        message: "A moderação removeu este conteúdo. Escolha outro.",
+      },
+    });
+  });
   it("repassa outros erros", async () => {
     await expect(
       guardRestriction(user, async () => {

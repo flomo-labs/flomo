@@ -34,15 +34,9 @@ Para reverter, volte a `published`.
 
 ## Tirar conteúdo de um perfil
 
-Conferir o perfil, depois limpar só o campo ofensivo (nome de exibição e bio vazios valem "sem nome" e "sem bio"):
+A limpeza é feita pelo app (#817): quem tem a permissão `reports` age sobre a denúncia do perfil, com motivo, e a ação gera registro, aviso e contestação (a tela vem na #818). Não altere o perfil por SQL: a mudança direta não gera registro nem aviso.
 
-```sql
-update public.profiles
-set bio = null
-where handle = '<handle>';
-```
-
-O mesmo vale para `display_name` e `avatar_url`. Para foto enviada, depois de limpar `avatar_url`, apague também o arquivo em Storage > `avatars` > pasta com o id do perfil (a foto continua acessível por quem tem o endereço até lá). Para um handle ofensivo, troque por um provisório (`u_` mais 12 letras e números minúsculos); a pessoa escolhe outro na próxima entrada.
+Se o app não conseguir apagar o arquivo de uma foto removida (o erro vai para o Sentry), apague em Storage > `avatars` > pasta com o id do perfil. A foto continua acessível por quem tem o endereço até lá.
 
 ## Papéis de admin e moderador (#671)
 

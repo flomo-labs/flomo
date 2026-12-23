@@ -11,11 +11,20 @@ export const ACCOUNT_RESTRICTED = "ACCOUNT_RESTRICTED" as const;
 // O driver embrulha o erro do Postgres, então o código pode estar no próprio
 // erro ou em qualquer `cause` da cadeia.
 export function isRestrictionError(error: unknown): boolean {
+  return hasCode(error, "SN001");
+}
+
+// Gravar de novo o que a moderação tirou do perfil (#817, migration 0089). Usa
+// o mesmo código de falha para a tela levar aos avisos da moderação.
+const REMOVED_CONTENT_MESSAGE =
+  "A moderação removeu este conteúdo. Escolha outro.";
+
+function hasCode(error: unknown, sqlstate: string): boolean {
   let current: unknown = error;
   for (let depth = 0; depth < 5 && current; depth += 1) {
     if (
       typeof current === "object" &&
-      (current as { code?: unknown }).code === "SN001"
+      (current as { code?: unknown }).code === sqlstate
     ) {
       return true;
     }
@@ -49,6 +58,9 @@ export async function guardRestriction<R>(
   try {
     return await write();
   } catch (error) {
+    if (hasCode(error, "MD001")) {
+      return fail(ACCOUNT_RESTRICTED, REMOVED_CONTENT_MESSAGE);
+    }
     if (!isRestrictionError(error)) throw error;
     const restriction = await loadMyRestriction(user).catch(() => null);
     return fail(ACCOUNT_RESTRICTED, restrictionMessage(restriction));
