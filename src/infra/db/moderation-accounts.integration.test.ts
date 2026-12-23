@@ -7,6 +7,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import { createModerationRepository } from "./moderation-repository";
 import {
   accountSanctions,
   blocks,
@@ -162,6 +163,27 @@ describe("encontrar conta para sancionar", () => {
       const [found] = await find(tx, mod.id, suspenso.handle);
       expect(found.restriction).toBe("suspended");
       expect(found.ends_at).not.toBeNull();
+    }));
+
+  it("o repositório traduz as linhas e a falta de permissão", () =>
+    inRollback(async (tx) => {
+      const mod = await person(tx, ["sanctions"]);
+      const comum = await person(tx);
+      const alvo = await person(tx);
+      await apply(tx, mod.id, alvo.id, "suspend", 1);
+      const account = await asUser(tx, mod.id, (utx) =>
+        createModerationRepository(utx).findSanctionAccount(alvo.handle),
+      );
+      expect(account).toMatchObject({
+        userId: alvo.id,
+        handle: alvo.handle,
+        restriction: { kind: "suspended", endsAt: expect.any(Date) },
+      });
+      expect(
+        await asUser(tx, comum.id, (utx) =>
+          createModerationRepository(utx).listRestrictedAccounts(10, 0),
+        ),
+      ).toBe("forbidden");
     }));
 
   it("pagina sem repetir conta", () =>

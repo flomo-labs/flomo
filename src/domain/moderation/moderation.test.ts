@@ -54,6 +54,12 @@ function deps(outcome: ActOnReportOutcome = "ok") {
       async myRestriction() {
         return null;
       },
+      async findSanctionAccount() {
+        return null;
+      },
+      async listRestrictedAccounts() {
+        return [];
+      },
       async listMySanctionNotices() {
         return [];
       },

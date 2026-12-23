@@ -128,3 +128,8 @@ export type SanctionLiftInput = z.infer<typeof sanctionLiftInputSchema>;
 // Estado de restrição de quem está logado: `banned` não entra; `suspended`
 // entra e lê, mas não escreve em público.
 export type RestrictionKind = "suspended" | "banned";
+
+// Busca de conta para sancionar sem denúncia (#963): o nome de usuário inteiro,
+// com ou sem o `@` inicial. O teto só barra entrada absurda (o nome de usuário
+// tem até 20 caracteres).
+export const sanctionAccountQuerySchema = z.string().trim().min(1).max(50);

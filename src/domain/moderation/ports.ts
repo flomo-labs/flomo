@@ -167,6 +167,16 @@ export type OpenSanctionContest = {
   liftedAt: Date | null;
 };
 
+// Conta que a moderação pode sancionar sem denúncia (#963): só o que a
+// identifica e a restrição em vigor.
+export type SanctionAccount = {
+  userId: string;
+  handle: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  restriction: MyRestriction;
+};
+
 // Porta da moderação, implementada em infra/ (ADR-001). A decisão final é do
 // banco (`app.moderation_act`, RLS de `reports`): permissão, autoajuda,
 // proteção de admin e auditoria.
@@ -210,6 +220,14 @@ export interface ModerationRepository {
   ): Promise<LiftSanctionOutcome>;
   sanctionHistory(userId: string): Promise<SanctionHistoryItem[] | "forbidden">;
   myRestriction(): Promise<MyRestriction>;
+  // `null` = não há conta com este nome de usuário.
+  findSanctionAccount(
+    handle: string,
+  ): Promise<SanctionAccount | null | "forbidden">;
+  listRestrictedAccounts(
+    limit: number,
+    offset: number,
+  ): Promise<SanctionAccount[] | "forbidden">;
   listMySanctionNotices(): Promise<SanctionNotice[]>;
   listOpenSanctionContests(
     limit: number,
