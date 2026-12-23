@@ -233,6 +233,17 @@ export default function PrivacidadePage() {
             das requisições e guarda registros de acesso;
           </li>
           <li>
+            Cloudflare (empresa dos Estados Unidos), com o Turnstile, que
+            verifica se quem cria a conta, entra com senha ou pede uma senha
+            nova é uma pessoa e não um robô. Nessas telas o seu navegador envia
+            à Cloudflare o endereço IP e dados técnicos do navegador, usados só
+            para essa verificação e para proteger o serviço, conforme o{" "}
+            <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+              aviso de privacidade do Turnstile
+            </a>
+            ;
+          </li>
+          <li>
             Resend (empresa dos Estados Unidos, com envio pela infraestrutura da
             Amazon em São Paulo), para o envio dos e-mails do serviço, como
             confirmação de cadastro e recuperação de senha, e dos avisos de
@@ -269,10 +280,10 @@ export default function PrivacidadePage() {
       <ProseSection title="Transferência para outros países">
         <p>
           O banco de dados e as funções do site ficam no Brasil. Alguns dos
-          serviços listados acima, como Google, Sentry (União Europeia) e o
-          servidor de imagens do TMDB, podem tratar dados fora do país. Nesses
-          casos, contamos com as garantias de cada fornecedor para a proteção
-          dos dados, como exige a LGPD.
+          serviços listados acima, como Google, Cloudflare, Sentry (União
+          Europeia) e o servidor de imagens do TMDB, podem tratar dados fora do
+          país. Nesses casos, contamos com as garantias de cada fornecedor para
+          a proteção dos dados, como exige a LGPD.
         </p>
       </ProseSection>
 

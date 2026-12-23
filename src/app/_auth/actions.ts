@@ -38,6 +38,12 @@ async function siteUrl() {
   return url;
 }
 
+// Token do Turnstile (#338). Sem a verificação ligada ele não vem; quem
+// confere o token é o Supabase Auth.
+function captchaToken(value: unknown) {
+  return typeof value === "string" && value ? value : undefined;
+}
+
 async function startGoogleSignIn(
   formData: FormData,
   options: { selectAccount?: boolean } = {},
@@ -63,7 +69,12 @@ export async function reauthenticateWithGoogle(formData: FormData) {
 }
 
 export type PasswordReauthState = {
-  error?: "INVALID_PASSWORD" | "RATE_LIMITED" | "UNAUTHENTICATED" | "UNKNOWN";
+  error?:
+    | "INVALID_PASSWORD"
+    | "RATE_LIMITED"
+    | "CAPTCHA_FAILED"
+    | "UNAUTHENTICATED"
+    | "UNKNOWN";
 };
 
 // Nova entrada com senha de quem já está logado, antes de excluir a conta. O
@@ -71,6 +82,7 @@ export type PasswordReauthState = {
 // senha de quem está logado e não revela nada sobre outros e-mails.
 export async function reauthenticateWithPassword(
   password: string,
+  token?: string,
 ): Promise<PasswordReauthState> {
   const user = await getCurrentUser();
   const email = user?.claims.email;
@@ -80,13 +92,18 @@ export async function reauthenticateWithPassword(
   }
 
   const auth = await getRequestAuth();
-  const result = await auth.signInWithEmail(email, password);
+  const result = await auth.signInWithEmail(
+    email,
+    password,
+    captchaToken(token),
+  );
   if (result.ok) return {};
   switch (result.code) {
     case "INVALID_CREDENTIALS":
       return { error: "INVALID_PASSWORD" };
     case "RATE_LIMITED":
-      return { error: "RATE_LIMITED" };
+    case "CAPTCHA_FAILED":
+      return { error: result.code };
     default:
       return { error: "UNKNOWN" };
   }
@@ -127,9 +144,10 @@ async function submitEmailForm(
     callback = new URL("/auth/callback", await siteUrl());
     callback.searchParams.set("next", next);
   }
+  const token = captchaToken(formData.get("captchaToken"));
   const result = callback
-    ? await auth.signUpWithEmail(email, password, callback.toString())
-    : await auth.signInWithEmail(email, password);
+    ? await auth.signUpWithEmail(email, password, callback.toString(), token)
+    : await auth.signInWithEmail(email, password, token);
   // E-mail já cadastrado vira a mesma resposta do cadastro novo: a tela não
   // revela se o e-mail tem conta.
   if (!result.ok) {
@@ -185,7 +203,7 @@ export async function unlinkGoogle(): Promise<UnlinkFormState> {
 }
 
 export type PasswordResetRequestState = {
-  error?: "INVALID_INPUT" | "RATE_LIMITED" | "UNKNOWN";
+  error?: "INVALID_INPUT" | "RATE_LIMITED" | "CAPTCHA_FAILED" | "UNKNOWN";
   // Pedido aceito. A tela é a mesma exista a conta ou não.
   sent?: boolean;
 };
@@ -208,9 +226,15 @@ export async function requestPasswordReset(
   const result = await auth.requestPasswordReset(
     parsed.data.email,
     callback.toString(),
+    captchaToken(formData.get("captchaToken")),
   );
   if (result.ok) return { sent: true };
-  return { error: result.code === "RATE_LIMITED" ? "RATE_LIMITED" : "UNKNOWN" };
+  return {
+    error:
+      result.code === "RATE_LIMITED" || result.code === "CAPTCHA_FAILED"
+        ? result.code
+        : "UNKNOWN",
+  };
 }
 
 export type NewPasswordState = {
@@ -219,6 +243,7 @@ export type NewPasswordState = {
     | "PASSWORD_MISMATCH"
     | "SAME_PASSWORD"
     | "RATE_LIMITED"
+    | "CAPTCHA_FAILED"
     | "UNAUTHENTICATED"
     | "UNKNOWN";
 };
@@ -289,10 +314,11 @@ export async function changePassword(
   currentPassword: string,
   password: string,
   confirmPassword: string,
+  token?: string,
 ): Promise<NewPasswordState> {
   const input = newPasswordInput(password, confirmPassword);
   if (input.error) return { error: input.error };
-  const current = await reauthenticateWithPassword(currentPassword);
+  const current = await reauthenticateWithPassword(currentPassword, token);
   if (current.error) {
     return {
       error:

@@ -16,6 +16,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Seção "Contas" na administração (/admin/contas), para quem tem a permissão de sanções: buscar uma conta pelo nome de usuário e advertir, suspender ou banir sem precisar de denúncia, ver as contas suspensas ou banidas e desfazer sanções (#964).
 - Na fila de denúncias, a moderação vê o conteúdo do perfil denunciado e pode limpar o nome de exibição, a bio, a foto ou o nome de usuário, com motivo. A pessoa é avisada e pode contestar (#818).
 - Quem sugeriu uma ideia em /em-breve recebe uma notificação quando ela é publicada, entra em estudo, é planejada, entra em desenvolvimento, é lançada, recusada ou juntada a outra. Dá para desligar em Configurações > Notificações (#933).
+- Verificação contra robôs (Cloudflare Turnstile) ao criar conta, entrar com senha e pedir a redefinição de senha. Na maioria das vezes ela acontece sem nenhum toque (#338).
 
 ## [0.17.0] - 2026-12-22
 
