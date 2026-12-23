@@ -52,6 +52,7 @@ export function notificationHref(
     }
     case "moderation_notice":
     case "moderation_sanction":
+    case "contest_outcome":
       return MODERATION_NOTICES_PATH;
     case "report_outcome":
       return null;
@@ -97,6 +98,18 @@ function ideaTextKey(
   }
 }
 
+// A decisão vem em `targetType`. Valor desconhecido cai na frase geral.
+function contestTextKey(targetType: string | null) {
+  switch (targetType) {
+    case "contest_upheld":
+      return "contestUpheld";
+    case "contest_reversed":
+      return "contestReversed";
+    default:
+      return "contestDecided";
+  }
+}
+
 // Chave da frase (sem o nome) no catálogo `Notificacoes.types`.
 export function notificationTextKey(
   n: Pick<Notification, "type" | "actorCount" | "targetType">,
@@ -110,6 +123,9 @@ export function notificationTextKey(
   | "moderationNotice"
   | "moderationSanction"
   | "reportOutcome"
+  | "contestUpheld"
+  | "contestReversed"
+  | "contestDecided"
   | IdeaTextKey {
   switch (n.type) {
     case "follow_request":
@@ -128,6 +144,8 @@ export function notificationTextKey(
       return "reportOutcome";
     case "idea_status":
       return ideaTextKey(n.targetType, idea);
+    case "contest_outcome":
+      return contestTextKey(n.targetType);
   }
 }
 

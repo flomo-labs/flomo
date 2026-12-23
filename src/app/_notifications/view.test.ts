@@ -101,6 +101,30 @@ describe("actorDisplayName", () => {
   });
 });
 
+describe("resultado da contestação", () => {
+  it("leva aos avisos da moderação", () => {
+    expect(
+      notificationHref(
+        { type: "contest_outcome", actor: null, targetId: "x" },
+        targets,
+        profilePath,
+      ),
+    ).toBe("/avisos-da-moderacao");
+  });
+
+  it("escolhe a frase pela decisão gravada no aviso", () => {
+    const key = (targetType: string) =>
+      notificationTextKey({
+        type: "contest_outcome",
+        actorCount: 0,
+        targetType,
+      });
+    expect(key("contest_upheld")).toBe("contestUpheld");
+    expect(key("contest_reversed")).toBe("contestReversed");
+    expect(key("outro")).toBe("contestDecided");
+  });
+});
+
 describe("aviso de ideia", () => {
   const idea = {
     title: "Modo offline",
