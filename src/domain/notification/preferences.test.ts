@@ -11,6 +11,7 @@ function fake() {
     new_follower: true,
     follow_accepted: true,
     comment_like: true,
+    idea_status: true,
   };
   return {
     prefs,
@@ -31,6 +32,7 @@ describe("preferências de notificação", () => {
   it("lê todos ligados por padrão", async () => {
     const { deps } = fake();
     expect(Object.values(await getNotificationPreferences(deps))).toEqual([
+      true,
       true,
       true,
       true,

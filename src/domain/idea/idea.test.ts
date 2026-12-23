@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   deleteMyIdea,
   listIdeas,
+  loadIdeaQueue,
   mergeIdeas,
+  reorderIdeas,
   reviewIdea,
   suggestIdea,
   unvoteIdea,
@@ -31,6 +33,8 @@ function repo(overrides: Partial<IdeaRepository> = {}): IdeaDeps {
       deleteOwn: unused,
       review: unused,
       merge: unused,
+      queue: unused,
+      reorder: unused,
       ...overrides,
     } as IdeaRepository,
   };
@@ -299,5 +303,39 @@ describe("moderação", () => {
         intoId: B,
       }),
     ).toMatchObject({ error: { code: "NOT_FOUND" } });
+  });
+});
+
+describe("fila e ordem manual (#933)", () => {
+  it("a ordem manual vem antes dos votos e, em recentes, só em desenvolvimento", () => {
+    const rows = [
+      { ...idea({ id: "votada", voteCount: 9 }), manualPosition: null },
+      { ...idea({ id: "escolhida" }), manualPosition: 1 },
+    ];
+    expect(orderIdeas(rows, "top").map((i) => i.id)).toEqual([
+      "escolhida",
+      "votada",
+    ]);
+    expect(orderIdeas(rows, "recent").map((i) => i.id)).toEqual([
+      "votada",
+      "escolhida",
+    ]);
+  });
+
+  it("devolve FORBIDDEN sem a permissão", async () => {
+    const forbidden = vi.fn(async () => "forbidden" as const);
+    const queue = await loadIdeaQueue(repo({ queue: forbidden }), ME, {
+      status: "pending_review",
+    });
+    const order = await reorderIdeas(repo({ reorder: forbidden }), ME, {
+      ids: [A],
+    });
+    expect(queue.ok || queue.error.code).toBe("FORBIDDEN");
+    expect(order.ok || order.error.code).toBe("FORBIDDEN");
+  });
+
+  it("recusa lista repetida sem chamar o banco", async () => {
+    const result = await reorderIdeas(repo(), ME, { ids: [A, A] });
+    expect(result.ok || result.error.code).toBe("INVALID_INPUT");
   });
 });

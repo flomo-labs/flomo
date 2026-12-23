@@ -1,6 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { loadIdeaQueue, reorderIdeas } from "@/domain/idea/idea";
+import { orderIdeas } from "@/domain/idea/order";
 import type { Tx } from "./client";
+import { createIdeaRepository } from "./idea-repository";
 import {
   asUser,
   closeTestDb,
@@ -8,6 +11,7 @@ import {
   expectNoAccess,
   inRollback,
 } from "./integration-test-utils";
+import { createNotificationRepository } from "./notification-repository";
 import {
   featureIdeas,
   moderatorPermissions,
@@ -252,6 +256,49 @@ describe("aviso a quem sugeriu", () => {
       ]);
       expect(await noticesOf(tx, quiet)).toHaveLength(0);
       expect(await noticesOf(tx, mod)).toHaveLength(0);
+    });
+  });
+});
+
+describe("casos de uso e repositório", () => {
+  it("lê a fila na ordem de orderIdeas e devolve a sugestão do aviso", async () => {
+    await inRollback(async (tx) => {
+      const mod = await moderator(tx);
+      const author = await createUser(tx);
+      const target = await insertIdea(tx, "FILA destino do aviso");
+      const dup = await insertIdea(tx, "FILA sugestão do aviso", {
+        authorId: author,
+      });
+      const chosen = await insertIdea(tx, "FILA da frente");
+      await asUser(tx, mod, async () => {
+        const deps = { ideas: createIdeaRepository(tx) };
+        const user = { id: mod };
+        const saved = await reorderIdeas(deps, user, { ids: [chosen] });
+        expect(saved.ok).toBe(true);
+        const queued = await loadIdeaQueue(deps, user, {
+          status: "published",
+        });
+        if (!queued.ok) throw new Error("fila falhou");
+        const { items } = queued.value;
+        expect(items.find((i) => i.id === chosen)?.manualPosition).toBe(1);
+        expect(items.map((i) => i.id)).toEqual(
+          orderIdeas(items, "top").map((i) => i.id),
+        );
+        await tx.execute(
+          sql`select app.idea_merge(${dup}::uuid, ${target}::uuid)`,
+        );
+      });
+      await asUser(tx, author, async () => {
+        const notifications = createNotificationRepository(tx);
+        expect((await notifications.list()).items).toMatchObject([
+          { type: "idea_status", targetType: "idea_merged", targetId: dup },
+        ]);
+        expect((await notifications.ideaTargets([dup])).get(dup)).toEqual({
+          title: "FILA sugestão do aviso",
+          declineReason: null,
+          mergedIntoTitle: "FILA destino do aviso",
+        });
+      });
     });
   });
 });

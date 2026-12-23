@@ -11,6 +11,9 @@ export const NOTIFICATION_TYPES = [
   "moderation_notice",
   "moderation_sanction",
   "report_outcome",
+  // Mudança de status de uma ideia sugerida pela pessoa (#933). O banco grava
+  // o status novo em `target_type` (`idea_<status>`), sem quem moderou.
+  "idea_status",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -47,6 +50,7 @@ export const OPTIONAL_NOTIFICATION_TYPES = [
   "new_follower",
   "follow_accepted",
   "comment_like",
+  "idea_status",
 ] as const satisfies readonly NotificationType[];
 
 export type OptionalNotificationType =

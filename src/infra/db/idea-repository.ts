@@ -194,6 +194,58 @@ export function createIdeaRepository(tx: Tx | Db): IdeaRepository {
       }
     },
 
+    async queue({ status, limit, offset }) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<
+            Omit<Row, "voted"> & {
+              decline_reason: string | null;
+              merged_into_id: string | null;
+              merged_into_title: string | null;
+              manual_position: number | null;
+            }
+          >(
+            sql`select * from app.ideas_queue(${status}, ${limit}::integer, ${offset}::integer)`,
+          ),
+        );
+        return rows.map((r) => {
+          const { voted: _voted, ...idea } = toIdea({ ...r, voted: false });
+          return {
+            ...idea,
+            declineReason: r.decline_reason,
+            mergedInto:
+              r.merged_into_id && r.merged_into_title
+                ? { id: r.merged_into_id, title: r.merged_into_title }
+                : null,
+            manualPosition: r.manual_position,
+          };
+        });
+      } catch (error) {
+        if (pgCode(error) === FORBIDDEN) return "forbidden";
+        throw error;
+      }
+    },
+
+    async reorder(ids) {
+      const list = ids.length
+        ? sql`array[${sql.join(
+            ids.map((id) => sql`${id}::uuid`),
+            sql`, `,
+          )}]`
+        : sql`'{}'::uuid[]`;
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<{ ok: boolean }>(
+            sql`select app.idea_reorder(${list}) as ok`,
+          ),
+        );
+        return rows[0]?.ok === true ? "ok" : "not_found";
+      } catch (error) {
+        if (pgCode(error) === FORBIDDEN) return "forbidden";
+        throw error;
+      }
+    },
+
     async merge(id, intoId) {
       try {
         const rows = await tx.transaction((sp) =>
