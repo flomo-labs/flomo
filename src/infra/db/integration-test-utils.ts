@@ -36,15 +36,16 @@ export async function inRollback(fn: (tx: Tx) => Promise<void>) {
     });
 }
 
-// Cria um usuário em auth.users, como faz o Supabase Auth no cadastro.
+// Cria um usuário em auth.users, como faz o Supabase Auth no cadastro. O
+// `created_at` vai explícito porque no Supabase a coluna não tem valor padrão.
 export async function createUser(
   tx: Tx,
   metadata: Record<string, string> = {},
 ) {
   const id = randomUUID();
   await tx.execute(
-    sql`insert into auth.users (id, email, raw_user_meta_data)
-        values (${id}, ${`${id}@teste.flomo.invalid`}, ${JSON.stringify(metadata)}::jsonb)`,
+    sql`insert into auth.users (id, email, raw_user_meta_data, created_at)
+        values (${id}, ${`${id}@teste.flomo.invalid`}, ${JSON.stringify(metadata)}::jsonb, now())`,
   );
   return id;
 }
