@@ -731,6 +731,29 @@
     "loginRequired": "Entre na sua conta para denunciar."
   },
   "moderacao": {
+    "contas": {
+      "searchTitle": "Buscar conta",
+      "searchDescription": "Digite o nome de usuário completo para ver o histórico e aplicar uma sanção sem denúncia.",
+      "searchLabel": "Nome de usuário",
+      "searchPlaceholder": "nome.de.usuario",
+      "searchButton": "Buscar",
+      "noRestriction": "Sem restrição em vigor",
+      "suspendedUntil": "Suspensa até {date}",
+      "banned": "Banida",
+      "manage": "Sanções",
+      "manageAria": "Abrir sanções de {name}",
+      "listTitle": "Contas com restrição",
+      "listDescription": "Suspensões e banimentos em vigor. Advertências aparecem no histórico de cada conta.",
+      "empty": "Nenhuma conta suspensa ou banida.",
+      "emptyPage": "Nenhuma conta nesta página.",
+      "accountColumn": "Conta",
+      "restrictionColumn": "Restrição",
+      "pagination": "Paginação das contas",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "goToPage": "Ir para a página {page}",
+      "failed": "Não foi possível concluir agora. Tente de novo."
+    },
     "moderadores": {
       "pageTitle": "Moderadores",
       "sectionTitle": "Equipe de moderação",
