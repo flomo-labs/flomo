@@ -11,6 +11,10 @@ import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createRatingRepository } from "@/infra/db/rating-repository";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e atualiza a página do título. A regra fica em
@@ -19,7 +23,7 @@ import { getCurrentUser } from "../_auth/session";
 
 export type RatingActionResult = Result<
   Record<string, never>,
-  RateErrorCode | "UNAUTHENTICATED"
+  RateErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
 >;
 
 type UseCase = (
@@ -39,14 +43,16 @@ async function run(
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase(
-      {
-        ratings: createRatingRepository(tx),
-        library: createLibraryRepository(tx),
-      },
-      { id: user.id },
-      input,
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        {
+          ratings: createRatingRepository(tx),
+          library: createLibraryRepository(tx),
+        },
+        { id: user.id },
+        input,
+      ),
     ),
   );
   if (!result.ok) return result;

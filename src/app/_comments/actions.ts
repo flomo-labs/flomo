@@ -126,7 +126,10 @@ export async function loadTitleComments(
 
 export type CommentLikeResult = Result<
   CommentLikes,
-  CommentErrorCode | "UNAUTHENTICATED" | "RATE_LIMITED"
+  | CommentErrorCode
+  | "UNAUTHENTICATED"
+  | "RATE_LIMITED"
+  | typeof ACCOUNT_RESTRICTED
 >;
 
 // Curtir e descurtir (#397). Devolvem a contagem atual para a tela se acertar
@@ -147,8 +150,14 @@ async function runLike(
   if (!checkLikeRate(user.id, Date.now()).allowed) {
     return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
-  return withUser(user.claims, (tx) =>
-    useCase({ comments: createCommentRepository(tx) }, { id: user.id }, input),
+  return guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        { comments: createCommentRepository(tx) },
+        { id: user.id },
+        input,
+      ),
+    ),
   );
 }
 
