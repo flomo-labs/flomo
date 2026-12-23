@@ -5,7 +5,6 @@ import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { CaptchaField } from "@/components/auth/captcha-field";
 import {
   CAPTCHA_FAILED_MESSAGE,
-  CAPTCHA_PENDING_MESSAGE,
   useCaptcha,
 } from "@/components/auth/use-captcha";
 import { Icon } from "@/components/icon";
@@ -37,7 +36,6 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
     FormData
   >(requestPasswordReset, {});
   const captcha = useCaptcha();
-  const [captchaPending, setCaptchaPending] = useState(false);
   const resetCaptcha = captcha.reset;
   // O token vale uma vez: cada resposta do servidor pede outro.
   useEffect(() => resetCaptcha(), [state, resetCaptcha]);
@@ -85,9 +83,11 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
             event.currentTarget
               .querySelector<HTMLInputElement>('input[type="email"]')
               ?.focus();
-          } else if (!captcha.ready) {
-            event.preventDefault();
-            setCaptchaPending(true);
+          } else {
+            const form = event.currentTarget;
+            if (captcha.hold(() => form.requestSubmit())) {
+              event.preventDefault();
+            }
           }
         }}
         className="flex flex-col gap-3"
@@ -112,14 +112,14 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
         </FormField>
         <CaptchaField {...captcha.fieldProps} />
         <FieldError>
-          {captchaPending && !captcha.ready
-            ? CAPTCHA_PENDING_MESSAGE
-            : state.error
-              ? ERRORS[state.error]
-              : null}
+          {captcha.message ?? (state.error ? ERRORS[state.error] : null)}
         </FieldError>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Enviando..." : "Enviar link"}
+        <Button type="submit" size="lg" disabled={pending || captcha.waiting}>
+          {captcha.waiting
+            ? "Verificando..."
+            : pending
+              ? "Enviando..."
+              : "Enviar link"}
         </Button>
       </form>
       <p className="text-sm text-muted-foreground">

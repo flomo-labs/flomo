@@ -36,7 +36,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** verificação anti-robô (Cloudflare Turnstile) em todo formulário que manda senha ou pede e-mail de senha. Usar com o hook `useCaptcha` (`auth/use-captcha.ts`).
 - **Visual:** invisível e fora do fluxo. Só aparece quando o Turnstile precisa de um toque, na largura do formulário, acima do `FieldError`, no tema do app.
-- **Comportamento:** enviar antes do token mostra "Aguarde a verificação de segurança terminar e tente de novo." no `FieldError`, sem desabilitar o botão.
+- **Comportamento:** quem envia antes do token vê o botão em "Verificando..." (desabilitado) e o envio sai sozinho quando o token chega. Sem token em 30 s, o `FieldError` pede para recarregar a página.
 
 ### `Poster`
 
