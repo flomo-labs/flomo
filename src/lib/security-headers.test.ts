@@ -36,6 +36,14 @@ describe("securityHeaders", () => {
     );
   });
 
+  it("libera o script e o iframe do Turnstile", () => {
+    const csp = reportOnlyCsp("production").split("; ");
+    for (const directive of ["script-src", "frame-src"]) {
+      const value = csp.find((d) => d.startsWith(`${directive} `));
+      expect(value?.split(" ")).toContain("https://challenges.cloudflare.com");
+    }
+  });
+
   it("libera a Vercel Toolbar no preview", () => {
     const csp = reportOnlyCsp("preview");
     for (const [directive, source] of [
@@ -67,7 +75,7 @@ describe("securityHeaders", () => {
       const values = securityHeaders(environment)
         .map((h) => h.value)
         .join(" ");
-      expect(values).not.toMatch(/vercel\.(live|com)|pusher|frame-src/);
+      expect(values).not.toMatch(/vercel\.(live|com)|pusher/);
     },
   );
 });

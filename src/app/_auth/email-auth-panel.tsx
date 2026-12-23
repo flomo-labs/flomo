@@ -2,10 +2,17 @@
 
 import {
   useActionState,
+  useEffect,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
+import { CaptchaField } from "@/components/auth/captcha-field";
+import {
+  CAPTCHA_FAILED_MESSAGE,
+  CAPTCHA_PENDING_MESSAGE,
+  useCaptcha,
+} from "@/components/auth/use-captcha";
 import { PageHeader } from "@/components/page-header";
 import {
   validateAuthFields,
@@ -48,6 +55,7 @@ const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
     "Use um e-mail válido e uma senha com pelo menos 8 caracteres.",
   RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
   EMAIL_TAKEN: "Não foi possível concluir. Tente de novo.",
+  CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 };
 
@@ -79,6 +87,11 @@ export function EmailAuthPanel({
     signUpWithEmail,
     {},
   );
+  const captcha = useCaptcha();
+  const [captchaPending, setCaptchaPending] = useState(false);
+  const resetCaptcha = captcha.reset;
+  // O token vale uma vez: cada resposta do servidor pede outro.
+  useEffect(() => resetCaptcha(), [signInState, signUpState, resetCaptcha]);
   const [dismissed, setDismissed] = useState<EmailFormState | null>(null);
   const isSignUp = mode === "signUp";
   const state = isSignUp ? signUpState : signInState;
@@ -100,7 +113,12 @@ export function EmailAuthPanel({
     );
   }
 
-  const error = state.error ? ERROR_MESSAGES[state.error] : googleError;
+  const error =
+    captchaPending && !captcha.ready
+      ? CAPTCHA_PENDING_MESSAGE
+      : state.error
+        ? ERROR_MESSAGES[state.error]
+        : googleError;
 
   function clearError(field: keyof AuthFieldErrors) {
     setFieldErrors((current) =>
@@ -131,6 +149,9 @@ export function EmailAuthPanel({
       (
         event.currentTarget.elements.namedItem(first) as HTMLElement | null
       )?.focus();
+    } else if (!captcha.ready) {
+      event.preventDefault();
+      setCaptchaPending(true);
     }
   }
 
@@ -206,6 +227,7 @@ export function EmailAuthPanel({
             </FormField>
           ) : null}
         </div>
+        <CaptchaField {...captcha.fieldProps} />
         <FieldError>{error}</FieldError>
         <Button
           type="submit"

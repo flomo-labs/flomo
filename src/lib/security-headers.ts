@@ -31,6 +31,9 @@ export function cspEnvironment(env: {
   return env.VERCEL_ENV === "preview" ? "preview" : "production";
 }
 
+// Verificação anti-robô (#338): o script e o iframe vêm da Cloudflare.
+const TURNSTILE = "https://challenges.cloudflare.com";
+
 // Origens da Vercel Toolbar (comentários), que a Vercel injeta só nos previews.
 // Lista em vercel.com/docs/vercel-toolbar/managing-toolbar.
 const TOOLBAR_SOURCES = {
@@ -60,6 +63,7 @@ export function reportOnlyCsp(environment: CspEnvironment): string {
       ...(environment === "development"
         ? ["'unsafe-eval'", "https://va.vercel-scripts.com"]
         : []),
+      TURNSTILE,
       ...(toolbar?.script ?? []),
     ),
     directive(
@@ -78,8 +82,7 @@ export function reportOnlyCsp(environment: CspEnvironment): string {
     ),
     directive("font-src", "'self'", ...(toolbar?.font ?? [])),
     directive("connect-src", "'self'", ...(toolbar?.connect ?? [])),
-    // Fora do preview não há `frame-src`: vale o `default-src`.
-    ...(toolbar ? [directive("frame-src", "'self'", ...toolbar.frame)] : []),
+    directive("frame-src", "'self'", TURNSTILE, ...(toolbar?.frame ?? [])),
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
