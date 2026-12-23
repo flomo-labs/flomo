@@ -139,6 +139,42 @@ describe("conta banida", () => {
     });
   });
 
+  it("ainda apaga o histórico inteiro", async () => {
+    await inRollback(async (tx) => {
+      const user = await person(tx);
+      const titleId = await title(tx);
+      await as(tx, user, (utx) =>
+        utx
+          .insert(userTitles)
+          .values({ userId: user, titleId, status: "watchlist" }),
+      );
+      await sanction(tx, user, "ban");
+      await as(tx, user, (utx) =>
+        utx.execute(sql`select app.clear_my_history()`),
+      );
+      const left = await tx
+        .select()
+        .from(userTitles)
+        .where(eq(userTitles.userId, user));
+      expect(left).toHaveLength(0);
+    });
+  });
+
+  it("perde os papéis de administração e moderação", async () => {
+    await inRollback(async (tx) => {
+      const admin = await person(tx, "admin");
+      const roles = () =>
+        as(tx, admin, (utx) =>
+          utx.execute<{ admin: boolean; moderator: boolean }>(
+            sql`select app.is_admin() as admin, app.is_moderator() as moderator`,
+          ),
+        );
+      expect((await roles())[0]).toEqual({ admin: true, moderator: true });
+      await sanction(tx, admin, "ban");
+      expect((await roles())[0]).toEqual({ admin: false, moderator: false });
+    });
+  });
+
   it("não modera, mesmo mantendo o papel", async () => {
     await inRollback(async (tx) => {
       const moderator = await person(tx, "moderator");

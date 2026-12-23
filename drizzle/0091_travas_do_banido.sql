@@ -4,9 +4,12 @@
 -- SN001) criar e alterar conteúdo quando quem age está banido, e vale por
 -- qualquer caminho (app ou API do Supabase). Os gatilhos olham quem age, não o
 -- dono da linha: a moderação segue agindo sobre o conteúdo de quem está
--- banido, e rotinas sem login não mudam. Apagar o que é seu continua liberado.
--- `app.has_permission` passa a negar tudo a quem está banido. Compatível com o
--- código em produção: só quem recebe um banimento passa a ser recusado.
+-- banido, e rotinas sem login não mudam. Excluir continua liberado (título da
+-- biblioteca, histórico, comentários, conta). Desmarcar um episódio e desfazer
+-- uma importação recalculam o andamento, que é alteração, e são recusados.
+-- `app.has_permission`, `app.is_admin` e `app.is_moderator` passam a negar tudo
+-- a quem está banido. Compatível com o código em produção: só quem recebe um
+-- banimento passa a ser recusado.
 create function app.block_if_actor_banned()
 returns trigger
 language plpgsql
@@ -115,4 +118,34 @@ begin
         )
     );
 end;
+$$;
+--> statement-breakpoint
+-- app.is_admin (0042) e app.is_moderator (0070): o mesmo para quem só confere o
+-- papel (gestão de papéis, acesso antecipado e filas).
+create or replace function app.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select app.restriction_of(app.current_user_id()) is distinct from 'banned'
+    and exists (
+      select 1 from public.user_roles r
+      where r.user_id = app.current_user_id() and r.role = 'admin'
+    )
+$$;
+--> statement-breakpoint
+create or replace function app.is_moderator()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select app.restriction_of(app.current_user_id()) is distinct from 'banned'
+    and exists (
+      select 1 from public.user_roles r
+      where r.user_id = app.current_user_id() and r.role in ('admin', 'moderator')
+    )
 $$;
