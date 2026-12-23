@@ -43,6 +43,27 @@ export const moderationActionSchema = z.enum(MODERATION_ACTIONS);
 
 export const MODERATION_REASON_MAX_LENGTH = 500;
 
+// Limpeza de conteúdo ofensivo de um perfil denunciado (#817). O moderador
+// escolhe os campos e o registro guarda uma ação por campo, para a pessoa
+// poder contestar cada uma.
+export const PROFILE_FIELDS = [
+  "display_name",
+  "bio",
+  "avatar",
+  "handle",
+] as const;
+
+export type ProfileField = (typeof PROFILE_FIELDS)[number];
+
+export const PROFILE_CLEAR_ACTIONS = [
+  "clear_display_name",
+  "clear_bio",
+  "clear_avatar",
+  "reset_handle",
+] as const;
+
+export type ProfileClearAction = (typeof PROFILE_CLEAR_ACTIONS)[number];
+
 export const moderateReportInputSchema = z.object({
   reportId: z.uuid(),
   action: moderationActionSchema,
@@ -75,6 +96,18 @@ export const contestReviewInputSchema = z.object({
 });
 
 export type ContestReviewInput = z.infer<typeof contestReviewInputSchema>;
+
+export const clearProfileInputSchema = z.object({
+  reportId: z.uuid(),
+  fields: z
+    .array(z.enum(PROFILE_FIELDS))
+    .min(1)
+    .max(PROFILE_FIELDS.length)
+    .refine((v) => new Set(v).size === v.length, "Campo repetido."),
+  reason: z.string().trim().min(1).max(MODERATION_REASON_MAX_LENGTH),
+});
+
+export type ClearProfileInput = z.infer<typeof clearProfileInputSchema>;
 
 export type ContestStatus = "open" | "upheld" | "reversed";
 

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
@@ -26,6 +27,7 @@ import {
   itemReactions,
   ratings,
   reportAttempts,
+  profileContentRemovals,
   recentSearches,
   seasons,
   titles,
@@ -183,6 +185,13 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(earlyAccessAttempts).values({ userId });
   // Tentativas de denúncia (#795); as denúncias em si não têm FK (retenção).
   await tx.insert(reportAttempts).values({ userId });
+  // Valor tirado pela moderação (#817): dado pessoal, sai com a conta.
+  await tx.insert(profileContentRemovals).values({
+    actionId: randomUUID(),
+    userId,
+    field: "bio",
+    previousValue: "texto",
+  });
   // Notificações (#823): a pessoa como dona (inserção direta, sem passar pela
   // função de criação). O caso dela como quem agiu fica no teste, que precisa
   // de uma segunda pessoa.
