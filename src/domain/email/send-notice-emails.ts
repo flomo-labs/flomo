@@ -48,7 +48,8 @@ export async function sendNoticeEmails(
     } catch (error) {
       failed += 1;
       console.error(
-        `Falha ao enviar o aviso ${audience.noticeId}:`,
+        "Falha ao enviar o aviso %s:",
+        audience.noticeId,
         error instanceof Error ? error.message : error,
       );
       await repository.release(audience.noticeId, recipient.userId);
