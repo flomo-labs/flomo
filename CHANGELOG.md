@@ -6,12 +6,22 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.17.0] - 2026-12-22
+
 ### Adicionado
 
+- Compartilhar story: num filme ou episódio marcado como assistido, o menu "…" gera uma imagem para o story do Instagram, nos modelos "Holofote" e "Tela cheia", com prévia e opção de esconder a nota e a data. No celular ela vai pelo menu de compartilhar do aparelho, e também dá para baixar (#957).
+- Duas novas reações para episódios e filmes: "amei" e "gostei", que se juntam às 10 que já existiam (12 no total). A lista passa a vir do mais positivo ao mais negativo, e as reações que você já marcou continuam como estavam (#765).
+- Em "O que vem por aí no Flomo", agora dá para votar nas ideias da comunidade e sugerir novas. O que está em desenvolvimento aparece no topo, com o progresso, e quem está logado vê as próprias sugestões em análise. Quem não tem conta vê tudo e é levado a entrar ao tentar votar (#266).
 - Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
+- Quem já tem conta, é maior de 18 anos e informou a data de nascimento recebe um e-mail único avisando que a biblioteca agora aparece no perfil. Todo e-mail de aviso traz um link para deixar de receber esse tipo de mensagem, e os e-mails da conta, como a redefinição de senha, não são afetados (#783).
 
 ### Alterado
 
+- Desmarcar um filme ou episódio como assistido agora apaga a nota que você deu, e ela deixa de contar nas médias. Se sobra outro registro (item revisto), a nota fica. Notas que restavam em itens já desmarcados também são apagadas (#142).
+- A tela de detalhes de séries e filmes foi redesenhada: cabeçalho com a imagem do título ao fundo e pôster maior, uma ação principal em destaque, as médias do Flomo e do TMDB lado a lado, sinopse com "Ver mais" e, no computador, uma coluna ao lado com as notas, os amigos e onde assistir. No filme, marcar como visto funciona como no episódio (data, registros, ver de novo e desmarcar com confirmação) e, depois de marcado, aparecem a sua nota, as reações e o voto no personagem favorito. Desmarcar o filme avisa que as reações e o voto saem junto quando não sobra nenhum registro (#928).
+- A Política de Privacidade passa a descrever os avisos de novidades por e-mail (base legal, opção de não receber, por quanto tempo guardamos o registro) e a transferência internacional de dados para a Resend. Os e-mails de aviso ganham, no rodapé, o link da política e o contato (#783).
+- Os e-mails de confirmação de cadastro, redefinição de senha e troca de e-mail ganham o visual atual do Flomo: logo, cores do app, botão em pílula e versão clara e escura conforme o seu aparelho (#790).
 - Quando a conta está suspensa ou banida, comentar, seguir, denunciar e editar o perfil agora mostram "Sua conta está suspensa até {data}" com um link para os avisos da moderação, em vez de um erro genérico (#814).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
@@ -338,7 +348,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.16.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.17.0...HEAD
+[0.17.0]: https://github.com/flomo-labs/flomo/compare/0.16.0...0.17.0
 [0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0

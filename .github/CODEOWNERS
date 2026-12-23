@@ -1,0 +1,23 @@
+# Dono dos arquivos que definem como o projeto é verificado e entregue.
+# Hoje é informativo: o ruleset da main não exige revisão de code owner, e o dono é o autor
+# dos PRs. Para os arquivos de processo irem em PR própria, vale a regra do AGENTS.md.
+/.github/ @renatohmc
+/.claude/ @renatohmc
+/AGENTS.md @renatohmc
+/CLAUDE.md @renatohmc
+/REVIEW.md @renatohmc
+/eslint.config.mjs @renatohmc
+/scripts/check.sh @renatohmc
+/scripts/ci/ @renatohmc
+/scripts/release/ @renatohmc
+/drizzle/ @renatohmc
+/src/infra/db/migrations-grants.test.ts @renatohmc
+/package.json @renatohmc
+/tsconfig.json @renatohmc
+/vercel.json @renatohmc
+
+# Configuração de testes e testes de aceitação (E2E)
+/vitest.config.mts @renatohmc
+/vitest.integration.config.mts @renatohmc
+/playwright.config.ts @renatohmc
+/e2e/ @renatohmc

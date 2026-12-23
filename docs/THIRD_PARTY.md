@@ -20,6 +20,12 @@ Regras que o Flomo segue:
 
 Quando o calendário de episódios usar o [TVmaze](https://www.tvmaze.com/), os dados dele (licença CC BY-SA 4.0) terão link de crédito e não serão expostos misturados numa API pública do Flomo.
 
+## Fontes da imagem do story
+
+`src/app/_story/fonts/` traz recortes estáticos de [Inter](https://github.com/rsms/inter) e [Archivo](https://github.com/Omnibus-Type/Archivo) (Expanded ExtraBold), gerados a partir dos arquivos variáveis do Google Fonts. As duas usam a SIL Open Font License 1.1, com o texto na mesma pasta.
+
+Título ou nome com caracteres fora dessas fontes (japonês ou coreano, por exemplo) faz o gerador buscar a fonte no Google Fonts, enviando só os caracteres a desenhar.
+
 ## Código de terceiros
 
 Nenhum trecho de código de terceiros copiado até agora. Se algum for copiado (por exemplo, do MediaTracker, licença MIT), registrar aqui o projeto, a licença e os arquivos afetados.

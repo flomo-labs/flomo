@@ -575,6 +575,48 @@
       "when": 1797353588452,
       "tag": "0081_apagar_historico",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1797780197047,
+      "tag": "0082_ideias_em_breve",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797573512463,
+      "tag": "0083_titulos_para_atualizar",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797829165142,
+      "tag": "0084_reacoes_amei_gostei",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797883950327,
+      "tag": "0085_emails_avisos",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797923748366,
+      "tag": "0086_desmarcar_apaga_nota",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797979471309,
+      "tag": "0087_em_breve_story_lancado",
+      "breakpoints": true
     }
   ]
 }

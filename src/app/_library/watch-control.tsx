@@ -206,7 +206,7 @@ export function WatchControl({
   const isEpisode = kind === "episode";
   const showBody = !isEpisode || watched !== undefined || error !== null;
 
-  const pageLayout = isEpisode && layout === "page";
+  const pageLayout = layout === "page";
 
   return (
     <>
@@ -220,7 +220,7 @@ export function WatchControl({
                 size="lg"
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
+                className="h-14! min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
                 <span className="truncate">
@@ -234,7 +234,7 @@ export function WatchControl({
               size="lg"
               disabled={pending}
               onClick={mark}
-              className="h-14 w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
+              className="h-14! w-full gap-2 px-4 text-base font-bold shadow-elevation-1 sm:px-8"
             >
               <Icon name="check" className="size-6" />
               {labels.markWatched}
@@ -386,7 +386,10 @@ export function WatchControl({
               disabled={pending}
               onClick={() => {
                 setChoosing(false);
-                unmark();
+                // O filme pede confirmação: a folha avisa das reações e do
+                // voto que saem junto.
+                if (isEpisode) unmark();
+                else setConfirmingUnmark(true);
               }}
             >
               {labels.unmark}

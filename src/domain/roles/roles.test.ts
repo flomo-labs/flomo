@@ -142,6 +142,7 @@ describe("permissões de moderação (#671)", () => {
       "reports",
       "curation",
       "sanctions",
+      "ideas",
     ]);
     const mod = world({ [ME]: "moderator" });
     expect(await loadPermissions(mod.deps, { id: ME })).toEqual([]);

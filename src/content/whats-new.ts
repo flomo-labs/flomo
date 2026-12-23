@@ -157,6 +157,60 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.17.0",
+    items: [
+      {
+        id: "compartilhar-story",
+        kind: "new",
+        title: "Compartilhar no story",
+        description:
+          "Num filme ou episódio assistido, o menu \"…\" gera uma imagem para o story do Instagram. Dá para baixar ou enviar pelo compartilhar do aparelho.",
+      },
+      {
+        id: "reacoes-amei-gostei",
+        kind: "new",
+        title: "Amei e gostei",
+        description:
+          "Duas reações novas para episódios e filmes, somadas às que já existiam.",
+      },
+      {
+        id: "ideias-votacao",
+        kind: "new",
+        title: "Vote nas ideias",
+        description:
+          "Em \"O que vem por aí no Flomo\", vote nas ideias da comunidade e sugira as suas. Quem está logado acompanha as próprias sugestões.",
+      },
+      {
+        id: "apagar-historico",
+        kind: "new",
+        title: "Apagar meu histórico",
+        description:
+          "Em Configurações > Conta, limpe sua biblioteca e o que você assistiu sem apagar sua conta. A tela mostra antes o que sai e o que continua.",
+      },
+      {
+        id: "tela-titulo",
+        kind: "new",
+        title: "Tela de título redesenhada",
+        description:
+          "Cabeçalho com a imagem do título, nota do Flomo e do TMDB lado a lado e sinopse com \"Ver mais\". No computador, as notas, os amigos e onde assistir ficam numa coluna ao lado.",
+      },
+      {
+        id: "estatisticas-eixos",
+        kind: "new",
+        title: "Gráficos de estatísticas",
+        description:
+          "Os gráficos mostram os rótulos do período escolhido, como dias da semana, meses ou anos, e o detalhe de tempo assistido ganhou um gráfico de linha acumulado.",
+      },
+      {
+        id: "episodios-sem-traducao",
+        kind: "fix",
+        title: "Nomes de episódios",
+        description:
+          "Episódios sem tradução em português mostram o nome em inglês, em vez de \"Episódio 1\", \"Episódio 2\" etc.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.

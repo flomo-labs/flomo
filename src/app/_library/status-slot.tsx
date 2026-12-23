@@ -5,7 +5,13 @@ import { StatusControl, type StatusControlLabels } from "./status-control";
 
 // Botão de biblioteca na página do título. Sem login não mostra nada: o
 // convite para entrar fica no botão de marcar.
-export async function StatusSlot({ titleId }: { titleId: string }) {
+export async function StatusSlot({
+  titleId,
+  prominence,
+}: {
+  titleId: string;
+  prominence?: "primary" | "secondary";
+}) {
   const t = await getTranslations("Library");
   const tp = await getTranslations("LibraryPage");
   const view = await getLibraryState(titleId);
@@ -19,6 +25,7 @@ export async function StatusSlot({ titleId }: { titleId: string }) {
       titleId={titleId}
       status={view.state.status ?? undefined}
       hidden={view.state.hidden}
+      prominence={prominence}
       labels={{
         add: t("addToLibrary"),
         inLibrary: t("inLibrary"),
