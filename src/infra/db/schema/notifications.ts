@@ -71,7 +71,7 @@ export const notifications = pgTable(
     ),
     check(
       "notifications_no_actor_for_moderation",
-      sql`${t.type} not in ('moderation_notice', 'moderation_sanction', 'report_outcome') or ${t.actorId} is null`,
+      sql`${t.type} not in ('moderation_notice', 'moderation_sanction', 'report_outcome', 'contest_outcome') or ${t.actorId} is null`,
     ),
     index("notifications_user_created_idx").on(
       t.userId,
