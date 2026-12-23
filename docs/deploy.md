@@ -422,7 +422,7 @@ O cadastro, a entrada com senha e a redefinição de senha mandam um token do Tu
 
 A ordem importa: ligar no Supabase antes de o site mandar o token derruba toda entrada com senha.
 
-1. No painel da Cloudflare, em **Turnstile**, crie um widget no modo **Managed** com os domínios `flomo.com.br` e o `*.vercel.app` de produção. Copie a chave do site e a chave secreta.
+1. No painel da Cloudflare, em **Turnstile**, crie um widget no modo **Managed** com os domínios `flomo.com.br` (vale também para o `www`) e o endereço `.vercel.app` de produção, sem curinga. Copie a chave do site e a chave secreta.
 2. Na Vercel, cadastre `NEXT_PUBLIC_TURNSTILE_SITE_KEY` **só em Production** e faça **Redeploy** (variável `NEXT_PUBLIC_*` entra no build).
 3. No site publicado, abra `/entrar` e confira no código da página que o campo `captchaToken` recebe um valor.
 4. No Supabase `flomo-prod`, em **Authentication > Attack Protection**, ligue **Enable CAPTCHA protection**, escolha **Turnstile**, cole a chave secreta e salve.
