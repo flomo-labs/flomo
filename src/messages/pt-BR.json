@@ -792,7 +792,17 @@
       "commentKind": "Comentário",
       "profileKind": "Perfil",
       "commentGone": "O comentário denunciado já não existe.",
-      "profileNote": "Perfil denunciado: dá para dispensar ou aplicar uma sanção.",
+      "profileNote": "Limpar tira o conteúdo do perfil. Conferir antes de decidir.",
+      "fieldsLegend": "O que limpar",
+      "fields": {
+        "display_name": "Nome de exibição",
+        "bio": "Bio",
+        "avatar": "Foto",
+        "handle": "Nome de usuário"
+      },
+      "emptyField": "Sem conteúdo",
+      "nothingToClear": "Os campos escolhidos já estão vazios.",
+      "avatarFileKept": "A foto saiu do perfil, mas o arquivo não foi apagado. Apagar no Storage (ver o manual de moderação).",
       "spoilerBadge": "Spoiler",
       "hiddenBadge": "Oculto",
       "removedBadge": "Removido",
@@ -809,23 +819,26 @@
         "hide": "Ocultar",
         "remove": "Remover",
         "mark_spoiler": "Marcar spoiler",
-        "dismiss": "Dispensar"
+        "dismiss": "Dispensar",
+        "clear_profile": "Limpar perfil"
       },
       "actionAria": "{action} denúncia sobre {name}",
       "dialogTitle": {
         "hide": "Ocultar comentário",
         "remove": "Remover comentário",
         "mark_spoiler": "Marcar comentário como spoiler",
-        "dismiss": "Dispensar denúncia"
+        "dismiss": "Dispensar denúncia",
+        "clear_profile": "Limpar conteúdo do perfil"
       },
       "dialogDescription": {
         "hide": "O comentário some para todos, menos para a equipe, e pode ser reexibido depois.",
         "remove": "A remoção é definitiva: o comentário não volta.",
         "mark_spoiler": "O comentário passa a aparecer com aviso de spoiler e o autor não consegue tirar.",
-        "dismiss": "A denúncia é encerrada sem mexer no conteúdo."
+        "dismiss": "A denúncia é encerrada sem mexer no conteúdo.",
+        "clear_profile": "O que for marcado sai do perfil e a pessoa é avisada. A foto é apagada de vez e o nome de usuário vira um provisório."
       },
       "reasonLabel": "Motivo",
-      "reasonHint": "Obrigatório, até 500 caracteres. Fica registrado e, em ocultar, remover e spoiler, a pessoa moderada lê este motivo: escreva para ela.",
+      "reasonHint": "Obrigatório, até 500 caracteres. Fica registrado e, fora ao dispensar, a pessoa moderada lê este motivo: escreva para ela.",
       "confirm": "Confirmar",
       "cancel": "Cancelar",
       "done": "Denúncia tratada.",
