@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Alterado
+
+- Conta banida continua entrando para ver o aviso, contestar, exportar os dados e excluir a conta, mas não cria nem altera mais nada no Flomo (biblioteca, episódios, notas, reações, curtidas, ideias e moderação). Apagar o que é seu continua liberado (#815).
+
 ### Adicionado
 
 - Seção "Ideias" na administração (/admin/ideias), para quem tem a permissão de ideias: publicar, recusar com motivo ou fundir as sugestões em análise, mudar o andamento das publicadas e definir a ordem delas em /em-breve.

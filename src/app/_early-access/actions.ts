@@ -18,6 +18,10 @@ import { createEarlyAccessRepository } from "@/infra/db/early-access-repository"
 import { withUser } from "@/infra/db/client";
 import { getCurrentUser, type CurrentUser } from "../_auth/session";
 import { loadRoles } from "./admin";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004): resolve o usuário, confere o cargo quando a ação é de
 // administração (antes do caso de uso, que confere de novo, e do banco, que
@@ -26,7 +30,7 @@ import { loadRoles } from "./admin";
 
 export type EarlyAccessActionResult<T = Record<string, never>> = Result<
   T,
-  EarlyAccessErrorCode | "UNAUTHENTICATED"
+  EarlyAccessErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
 >;
 
 const ADMIN_PATH = "/admin/acesso-antecipado";
@@ -46,8 +50,10 @@ async function run<T>(
   if (options.admin && !(await loadRoles()).includes("admin")) {
     return fail("FORBIDDEN", "Só quem administra pode fazer isto.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase({ earlyAccess: createEarlyAccessRepository(tx) }, user),
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase({ earlyAccess: createEarlyAccessRepository(tx) }, user),
+    ),
   );
   if (result.ok) for (const path of options.revalidate) revalidatePath(path);
   return result;

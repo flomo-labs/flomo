@@ -27,6 +27,10 @@ import { fail, ok, type Result } from "@/domain/result";
 import { getDb, withUser } from "@/infra/db/client";
 import { createIdeaRepository } from "@/infra/db/idea-repository";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004): resolve o usuário e chama o caso de uso. Leitura
 // pública (lista e detalhe) funciona sem login; o resto confere o login por
@@ -37,7 +41,10 @@ type Unauthenticated = "UNAUTHENTICATED";
 const EXPIRED = "Sua sessão expirou. Entre de novo.";
 const ROUTE = "/em-breve";
 
-export type IdeaActionResult<T> = Result<T, IdeaErrorCode | Unauthenticated>;
+export type IdeaActionResult<T> = Result<
+  T,
+  IdeaErrorCode | Unauthenticated | typeof ACCOUNT_RESTRICTED
+>;
 
 export async function listIdeasAction(
   input: unknown,
@@ -96,8 +103,10 @@ export async function suggestIdeaAction(
 ): Promise<IdeaActionResult<{ id: string; created: boolean }>> {
   const user = await getCurrentUser();
   if (!user) return fail("UNAUTHENTICATED", EXPIRED);
-  const result = await withUser(user.claims, (tx) =>
-    suggestIdea({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      suggestIdea({ ideas: createIdeaRepository(tx) }, { id: user.id }, input),
+    ),
   );
   if (result.ok) revalidatePath(ROUTE);
   return result;
@@ -109,8 +118,10 @@ async function vote(
 ): Promise<IdeaActionResult<VoteState>> {
   const user = await getCurrentUser();
   if (!user) return fail("UNAUTHENTICATED", EXPIRED);
-  return withUser(user.claims, (tx) =>
-    action({ ideas: createIdeaRepository(tx) }, { id: user.id }, id),
+  return guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      action({ ideas: createIdeaRepository(tx) }, { id: user.id }, id),
+    ),
   );
 }
 
