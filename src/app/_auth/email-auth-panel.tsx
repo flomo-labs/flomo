@@ -10,7 +10,6 @@ import {
 import { CaptchaField } from "@/components/auth/captcha-field";
 import {
   CAPTCHA_FAILED_MESSAGE,
-  CAPTCHA_PENDING_MESSAGE,
   useCaptcha,
 } from "@/components/auth/use-captcha";
 import { PageHeader } from "@/components/page-header";
@@ -88,7 +87,6 @@ export function EmailAuthPanel({
     {},
   );
   const captcha = useCaptcha();
-  const [captchaPending, setCaptchaPending] = useState(false);
   const resetCaptcha = captcha.reset;
   // O token vale uma vez: cada resposta do servidor pede outro.
   useEffect(() => resetCaptcha(), [signInState, signUpState, resetCaptcha]);
@@ -114,11 +112,8 @@ export function EmailAuthPanel({
   }
 
   const error =
-    captchaPending && !captcha.ready
-      ? CAPTCHA_PENDING_MESSAGE
-      : state.error
-        ? ERROR_MESSAGES[state.error]
-        : googleError;
+    captcha.message ??
+    (state.error ? ERROR_MESSAGES[state.error] : googleError);
 
   function clearError(field: keyof AuthFieldErrors) {
     setFieldErrors((current) =>
@@ -149,9 +144,9 @@ export function EmailAuthPanel({
       (
         event.currentTarget.elements.namedItem(first) as HTMLElement | null
       )?.focus();
-    } else if (!captcha.ready) {
-      event.preventDefault();
-      setCaptchaPending(true);
+    } else {
+      const form = event.currentTarget;
+      if (captcha.hold(() => form.requestSubmit())) event.preventDefault();
     }
   }
 
@@ -233,15 +228,17 @@ export function EmailAuthPanel({
           type="submit"
           size="lg"
           className="md:h-12 md:text-base"
-          disabled={pending}
+          disabled={pending || captcha.waiting}
         >
-          {pending
-            ? isSignUp
-              ? "Criando..."
-              : "Entrando..."
-            : isSignUp
-              ? "Criar conta"
-              : "Entrar"}
+          {captcha.waiting
+            ? "Verificando..."
+            : pending
+              ? isSignUp
+                ? "Criando..."
+                : "Entrando..."
+              : isSignUp
+                ? "Criar conta"
+                : "Entrar"}
         </Button>
       </form>
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -265,6 +262,7 @@ export function EmailAuthPanel({
         className="-mt-2 md:h-12 md:text-base"
         onClick={() => {
           setFieldErrors({});
+          captcha.cancel();
           setMode(isSignUp ? "signIn" : "signUp");
         }}
       >
