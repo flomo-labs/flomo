@@ -46,6 +46,7 @@ import {
   featureIdeaVotes,
   ideaAttempts,
   emailNoticeSends,
+  notificationEmailSends,
   emailPreferences,
 } from "./schema";
 
@@ -215,6 +216,9 @@ async function seedEverything(tx: Tx, userId: string) {
   // E-mails do app (#783): reserva do aviso e escolha de não receber.
   await tx.insert(emailNoticeSends).values({ noticeId: "aviso-teste", userId });
   await tx.insert(emailPreferences).values({ userId, announcements: false });
+  await tx
+    .insert(notificationEmailSends)
+    .values({ userId, type: "follow_request", sourceId: randomUUID() });
   // Preferências de notificação (#825).
   await tx
     .insert(notificationPreferences)

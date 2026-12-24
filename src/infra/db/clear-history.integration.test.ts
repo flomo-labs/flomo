@@ -87,6 +87,7 @@ const KEPT = new Set([
   "follows",
   "idea_attempts",
   "moderation_notice_views",
+  "notification_email_sends",
   "notification_preferences",
   "notifications",
   "profile_content_removals",

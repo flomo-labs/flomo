@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  index,
   pgTable,
   primaryKey,
   text,
@@ -49,5 +50,33 @@ export const emailNoticeSends = pgTable(
       "email_notice_sends_notice_id_format",
       sql`${t.noticeId} ~ '^[a-z0-9][a-z0-9-]{0,63}$'`,
     ),
+  ],
+).enableRLS();
+
+// E-mail das notificações essenciais (#828). Um registro por pessoa, tipo e
+// origem, gravado ANTES do envio: impede o reenvio e conta o limite diário do
+// pedido de seguir. `source_id` é o id da notificação (moderação) ou de quem
+// pediu para seguir, sem chave estrangeira. Interna, como as tabelas acima: só
+// as funções `app.notification_email_*` a usam.
+export const notificationEmailSends = pgTable(
+  "notification_email_sends",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({
+      name: "notification_email_sends_pk",
+      columns: [t.userId, t.type, t.sourceId],
+    }),
+    check(
+      "notification_email_sends_type",
+      sql`${t.type} in ('follow_request', 'moderation_notice', 'moderation_sanction', 'contest_outcome')`,
+    ),
+    index("notification_email_sends_type_sent_idx").on(t.type, t.sentAt),
   ],
 ).enableRLS();
