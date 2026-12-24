@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.18.0] - 2026-12-24
+
 ### Alterado
 
 - Nas Estatísticas, o botão de filtro passa a ser o mesmo "Filtros" das outras telas, com destaque magenta e contagem quando "Incluir importados" está desligado, e a frase "Sem importados." vira um chip com "×" que volta a incluir. No Descobrir, Tipo, Ordenar e Filtros ficam à direita, o total de resultados fica à esquerda e aparece uma vez só, e o "Limpar" ganha fundo e passa para depois dos filtros ativos (#987).
@@ -372,7 +374,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.17.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.18.0...HEAD
+[0.18.0]: https://github.com/flomo-labs/flomo/compare/0.17.0...0.18.0
 [0.17.0]: https://github.com/flomo-labs/flomo/compare/0.16.0...0.17.0
 [0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
