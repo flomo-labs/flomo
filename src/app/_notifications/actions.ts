@@ -33,7 +33,7 @@ export async function loadNotificationsAction(
   const user = await getCurrentUser();
   if (!user) return { ok: false };
   try {
-    const { page, targets, pending } = await withUser(
+    const { page, targets, ideas, pending } = await withUser(
       user.claims,
       async (tx) => {
         const page = await createNotificationRepository(tx).list(
@@ -44,6 +44,11 @@ export async function loadNotificationsAction(
             .filter((n) => n.type === "comment_like" && n.targetId)
             .map((n) => n.targetId as string),
         );
+        const ideas = await createNotificationRepository(tx).ideaTargets(
+          page.items
+            .filter((n) => n.type === "idea_status" && n.targetId)
+            .map((n) => n.targetId as string),
+        );
         const hasRequest = page.items.some((n) => n.type === "follow_request");
         const pending = hasRequest
           ? new Set(
@@ -52,7 +57,7 @@ export async function loadNotificationsAction(
               ),
             )
           : new Set<string>();
-        return { page, targets, pending };
+        return { page, targets, ideas, pending };
       },
     );
     const t = await getTranslations("Notificacoes.types");
@@ -60,14 +65,20 @@ export async function loadNotificationsAction(
       ok: true,
       page: {
         items: page.items.map((n) => {
-          const key = notificationTextKey(n);
+          const idea = n.targetId ? ideas.get(n.targetId) : undefined;
+          const key = notificationTextKey(n, idea);
           return {
             id: n.id,
             type: n.type,
             actorName: actorDisplayName(n.actor),
             actorHandle: n.actor?.handle ?? null,
             actorAvatarUrl: n.actor?.avatarUrl ?? null,
-            text: t(key, { count: Math.max(n.actorCount - 1, 0) }),
+            text: t(key, {
+              count: Math.max(n.actorCount - 1, 0),
+              title: idea?.title ?? "",
+              reason: idea?.declineReason ?? "",
+              target: idea?.mergedIntoTitle ?? "",
+            }),
             href: notificationHref(n, targets, profilePath),
             followRequesterId:
               n.type === "follow_request" &&

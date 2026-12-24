@@ -125,6 +125,37 @@ export function createNotificationRepository(tx: Tx): NotificationRepository {
       return map;
     },
 
+    async ideaTargets(ids) {
+      const map = new Map<
+        string,
+        {
+          title: string;
+          declineReason: string | null;
+          mergedIntoTitle: string | null;
+        }
+      >();
+      if (ids.length === 0) return map;
+      const list = sql.join(
+        ids.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      );
+      const rows = await tx.execute<{
+        id: string;
+        title: string;
+        decline_reason: string | null;
+        merged_into_title: string | null;
+      }>(
+        sql`select id, title, decline_reason, merged_into_title from app.ideas_mine() where id in (${list})`,
+      );
+      for (const r of rows)
+        map.set(r.id, {
+          title: r.title,
+          declineReason: r.decline_reason,
+          mergedIntoTitle: r.merged_into_title,
+        });
+      return map;
+    },
+
     async setPreference(type, enabled) {
       await tx.execute(
         sql`select app.notification_preference_set(${type}, ${enabled}::boolean)`,

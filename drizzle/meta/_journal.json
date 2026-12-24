@@ -617,6 +617,48 @@
       "when": 1797979471309,
       "tag": "0087_em_breve_story_lancado",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797986104399,
+      "tag": "0088_contas_para_sancao",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797993435981,
+      "tag": "0089_moderar_perfil",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798005096783,
+      "tag": "0090_ordem_e_aviso_de_ideias",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1798062493751,
+      "tag": "0091_travas_do_banido",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798067666138,
+      "tag": "0092_resultado_contestacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798071062016,
+      "tag": "0093_limite_comentarios",
+      "breakpoints": true
     }
   ]
 }

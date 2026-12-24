@@ -1,11 +1,14 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import {
   actOnReport,
+  clearReportedProfile,
   loadOpenContests,
   loadReportQueue,
   markNoticesSeen,
+  removeModeratedAvatar,
   reviewContest,
   submitContest,
   type ContestErrorCode,
@@ -15,18 +18,22 @@ import type {
   OpenContest,
   OpenSanctionContest,
   QueuedReport,
+  SanctionAccount,
   SanctionHistoryItem,
 } from "@/domain/moderation/ports";
 import {
   applySanction,
+  findSanctionAccount,
   liftSanction,
   loadOpenSanctionContests,
+  loadRestrictedAccounts,
   loadSanctionHistory,
   type SanctionErrorCode,
 } from "@/domain/moderation/sanctions";
-import { fail, type Result } from "@/domain/result";
+import { fail, ok, type Result } from "@/domain/result";
 import { withUser } from "@/infra/db/client";
 import { createModerationRepository } from "@/infra/db/moderation-repository";
+import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { getCurrentUser } from "../_auth/session";
 import { loadRoles } from "../_early-access/admin";
 
@@ -54,6 +61,41 @@ export async function moderateReport(
   );
   if (result.ok) revalidatePath("/admin/denuncias");
   return result;
+}
+
+// Limpa conteúdo ofensivo do perfil denunciado (#817). `avatarFileKept` avisa
+// que a foto saiu do perfil mas o arquivo não pôde ser apagado (ver
+// docs/moderacao-manual.md).
+export async function moderateProfile(
+  input: unknown,
+): Promise<
+  Result<{ avatarFileKept: boolean }, ModerationErrorCode | "UNAUTHENTICATED">
+> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
+  }
+  if (!(await loadRoles()).includes("moderator")) {
+    return fail("FORBIDDEN", "Você não tem permissão para isto.");
+  }
+  const result = await withUser(user.claims, (tx) =>
+    clearReportedProfile({ moderation: createModerationRepository(tx) }, input),
+  );
+  if (!result.ok) return result;
+  let avatarFileKept = false;
+  const { avatarOwnerId } = result.value;
+  if (avatarOwnerId) {
+    const file = await removeModeratedAvatar(
+      createAvatarStorage(),
+      avatarOwnerId,
+    );
+    if (!file.removed) {
+      avatarFileKept = true;
+      Sentry.captureException(file.error);
+    }
+  }
+  revalidatePath("/admin/denuncias");
+  return ok({ avatarFileKept });
 }
 
 // Fila de denúncias abertas; `null` quando a pessoa não tem a permissão
@@ -158,6 +200,12 @@ function denied(error: "UNAUTHENTICATED" | "FORBIDDEN") {
     : fail("FORBIDDEN", "Você não tem permissão para isto.");
 }
 
+// Aplicar e desfazer mudam a fila de denúncias e as contas restritas (#964).
+function revalidateSanctionScreens() {
+  revalidatePath("/admin/denuncias");
+  revalidatePath("/admin/contas");
+}
+
 export async function sanctionUser(
   input: unknown,
 ): Promise<SanctionActionResult> {
@@ -167,7 +215,7 @@ export async function sanctionUser(
   const result = await withUser(user.claims, (tx) =>
     applySanction({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) revalidateSanctionScreens();
   return result;
 }
 
@@ -180,7 +228,7 @@ export async function liftUserSanction(
   const result = await withUser(user.claims, (tx) =>
     liftSanction({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) revalidateSanctionScreens();
   return result;
 }
 
@@ -213,4 +261,37 @@ export async function loadSanctionContestQueue(): Promise<{
   return result.ok
     ? { contests: result.value.contests, currentUserId: user.id }
     : null;
+}
+
+// Sanção sem denúncia (#963): acha a conta pelo nome de usuário. O banco
+// confere a permissão `sanctions`.
+export async function findAccountToSanction(
+  handle: unknown,
+): Promise<
+  Result<
+    { account: SanctionAccount },
+    "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND" | "UNAUTHENTICATED"
+  >
+> {
+  const actor = await sanctionActor();
+  if (!actor.user) return denied(actor.error);
+  return withUser(actor.user.claims, (tx) =>
+    findSanctionAccount({ moderation: createModerationRepository(tx) }, handle),
+  );
+}
+
+// Contas com suspensão ou banimento em vigor, uma página por vez; `null` sem a
+// permissão `sanctions`.
+export async function loadRestrictedAccountList(
+  offset: unknown = 0,
+): Promise<{ accounts: SanctionAccount[]; hasMore: boolean } | null> {
+  const actor = await sanctionActor();
+  if (!actor.user) return null;
+  const result = await withUser(actor.user.claims, (tx) =>
+    loadRestrictedAccounts(
+      { moderation: createModerationRepository(tx) },
+      offset,
+    ),
+  );
+  return result.ok ? result.value : null;
 }

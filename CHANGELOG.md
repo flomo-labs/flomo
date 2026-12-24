@@ -6,9 +6,19 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Alterado
+
+- Conta banida continua entrando para ver o aviso, contestar, exportar os dados e excluir a conta, mas não cria nem altera mais nada no Flomo (biblioteca, episódios, notas, reações, curtidas, ideias e moderação). Apagar o que é seu continua liberado (#815).
+
 ### Adicionado
 
+- Seção "Ideias" na administração (/admin/ideias), para quem tem a permissão de ideias: publicar, recusar com motivo ou fundir as sugestões em análise, mudar o andamento das publicadas e definir a ordem delas em /em-breve.
+- Seção "Contas" na administração (/admin/contas), para quem tem a permissão de sanções: buscar uma conta pelo nome de usuário e advertir, suspender ou banir sem precisar de denúncia, ver as contas suspensas ou banidas e desfazer sanções (#964).
+- Na fila de denúncias, a moderação vê o conteúdo do perfil denunciado e pode limpar o nome de exibição, a bio, a foto ou o nome de usuário, com motivo. A pessoa é avisada e pode contestar (#818).
+- Quem sugeriu uma ideia em /em-breve recebe uma notificação quando ela é publicada, entra em estudo, é planejada, entra em desenvolvimento, é lançada, recusada ou juntada a outra. Dá para desligar em Configurações > Notificações (#933).
+- Quem contesta um aviso ou uma sanção da moderação recebe uma notificação com o resultado, que leva aos avisos da moderação. Ela não pode ser desligada (#835).
 - Verificação contra robôs (Cloudflare Turnstile) ao criar conta, entrar com senha e pedir a redefinição de senha. Na maioria das vezes ela acontece sem nenhum toque (#338).
+- Limite de comentários publicados em pouco tempo, com um aviso na tela ao passar dele (#820).
 
 ## [0.17.0] - 2026-12-22
 
@@ -26,6 +36,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - A tela de detalhes de séries e filmes foi redesenhada: cabeçalho com a imagem do título ao fundo e pôster maior, uma ação principal em destaque, as médias do Flomo e do TMDB lado a lado, sinopse com "Ver mais" e, no computador, uma coluna ao lado com as notas, os amigos e onde assistir. No filme, marcar como visto funciona como no episódio (data, registros, ver de novo e desmarcar com confirmação) e, depois de marcado, aparecem a sua nota, as reações e o voto no personagem favorito. Desmarcar o filme avisa que as reações e o voto saem junto quando não sobra nenhum registro (#928).
 - A Política de Privacidade passa a descrever os avisos de novidades por e-mail (base legal, opção de não receber, por quanto tempo guardamos o registro) e a transferência internacional de dados para a Resend. Os e-mails de aviso ganham, no rodapé, o link da política e o contato (#783).
 - Os e-mails de confirmação de cadastro, redefinição de senha e troca de e-mail ganham o visual atual do Flomo: logo, cores do app, botão em pílula e versão clara e escura conforme o seu aparelho (#790).
+- Quando a conta está suspensa ou banida, comentar, seguir, denunciar e editar o perfil agora mostram "Sua conta está suspensa até {data}" com um link para os avisos da moderação, em vez de um erro genérico (#814).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).

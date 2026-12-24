@@ -32,6 +32,13 @@ export const VOTABLE_IDEA_STATUSES = [
   "in_development",
 ] as const;
 
+// Fila da moderação (#933): um status ou "published" (os publicados, na ordem
+// da página). `IDEA_ORDER_MAX` é o tamanho máximo da ordem manual.
+export const IDEA_QUEUE_STATUSES = ["published", ...IDEA_STATUSES] as const;
+export type IdeaQueueStatus = (typeof IDEA_QUEUE_STATUSES)[number];
+export const IDEA_QUEUE_PAGE_SIZE = 100;
+export const IDEA_ORDER_MAX = 200;
+
 export const IDEA_ORIGINS = ["community", "team"] as const;
 export type IdeaOrigin = (typeof IDEA_ORIGINS)[number];
 
@@ -118,4 +125,18 @@ export type ReviewIdeaInput = z.infer<typeof reviewIdeaInputSchema>;
 export const mergeIdeaInputSchema = z.object({
   id: z.uuid(),
   intoId: z.uuid(),
+});
+
+export const ideaQueueInputSchema = z.object({
+  status: z.enum(IDEA_QUEUE_STATUSES),
+  offset: z.number().int().min(0).default(0),
+});
+export type IdeaQueueInput = z.infer<typeof ideaQueueInputSchema>;
+
+// A ordem inteira, da primeira à última; vazia limpa a ordem manual.
+export const reorderIdeasInputSchema = z.object({
+  ids: z
+    .array(z.uuid())
+    .max(IDEA_ORDER_MAX)
+    .refine((ids) => new Set(ids).size === ids.length),
 });

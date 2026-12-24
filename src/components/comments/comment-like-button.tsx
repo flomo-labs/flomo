@@ -51,7 +51,8 @@ export function CommentLikeButton({
         setState(previous);
         // Limite de pedidos: a mensagem do servidor diz para esperar um instante.
         setError(
-          result.error.code === "RATE_LIMITED"
+          result.error.code === "RATE_LIMITED" ||
+            result.error.code === "ACCOUNT_RESTRICTED"
             ? result.error.message
             : labels.failed,
         );

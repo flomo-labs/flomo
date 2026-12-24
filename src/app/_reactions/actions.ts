@@ -15,6 +15,10 @@ import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createReactionRepository } from "@/infra/db/reaction-repository";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e atualiza as páginas. A regra fica em
@@ -23,7 +27,7 @@ import { getCurrentUser } from "../_auth/session";
 
 export type ReactionActionResult = Result<
   Record<string, never>,
-  ReactionErrorCode | "UNAUTHENTICATED"
+  ReactionErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
 >;
 
 type UseCase = (
@@ -44,24 +48,26 @@ async function run(
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase(
-      {
-        reactions: createReactionRepository(tx),
-        library: createLibraryRepository(tx),
-        findCast: async (scope) => {
-          const cast = await getCast(scope).catch(() => null);
-          return cast?.ok
-            ? cast.value.map((m) => ({
-                personId: m.personId,
-                personName: m.name,
-                character: m.character,
-              }))
-            : null;
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        {
+          reactions: createReactionRepository(tx),
+          library: createLibraryRepository(tx),
+          findCast: async (scope) => {
+            const cast = await getCast(scope).catch(() => null);
+            return cast?.ok
+              ? cast.value.map((m) => ({
+                  personId: m.personId,
+                  personName: m.name,
+                  character: m.character,
+                }))
+              : null;
+          },
         },
-      },
-      { id: user.id },
-      input,
+        { id: user.id },
+        input,
+      ),
     ),
   );
   if (!result.ok) return result;

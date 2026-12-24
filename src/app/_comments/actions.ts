@@ -18,6 +18,10 @@ import { createCommentRepository } from "@/infra/db/comment-repository";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e atualiza a página do título. A regra fica em
@@ -26,7 +30,7 @@ import { getCurrentUser } from "../_auth/session";
 
 export type CommentActionResult = Result<
   Record<string, never>,
-  CommentErrorCode | "UNAUTHENTICATED"
+  CommentErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
 >;
 
 // Freios por usuário (#405) nas ações de curtir e de ler comentários: cada
@@ -65,14 +69,16 @@ async function run(
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase(
-      {
-        comments: createCommentRepository(tx),
-        library: createLibraryRepository(tx),
-      },
-      { id: user.id },
-      input,
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        {
+          comments: createCommentRepository(tx),
+          library: createLibraryRepository(tx),
+        },
+        { id: user.id },
+        input,
+      ),
     ),
   );
   if (!result.ok) return result;
@@ -120,7 +126,10 @@ export async function loadTitleComments(
 
 export type CommentLikeResult = Result<
   CommentLikes,
-  CommentErrorCode | "UNAUTHENTICATED" | "RATE_LIMITED"
+  | CommentErrorCode
+  | "UNAUTHENTICATED"
+  | "RATE_LIMITED"
+  | typeof ACCOUNT_RESTRICTED
 >;
 
 // Curtir e descurtir (#397). Devolvem a contagem atual para a tela se acertar
@@ -141,8 +150,14 @@ async function runLike(
   if (!checkLikeRate(user.id, Date.now()).allowed) {
     return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
-  return withUser(user.claims, (tx) =>
-    useCase({ comments: createCommentRepository(tx) }, { id: user.id }, input),
+  return guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        { comments: createCommentRepository(tx) },
+        { id: user.id },
+        input,
+      ),
+    ),
   );
 }
 

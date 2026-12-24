@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   actOnReport,
+  clearReportedProfile,
+  removeModeratedAvatar,
   loadOpenContests,
   loadReportQueue,
   reviewContest,
@@ -8,6 +10,8 @@ import {
 } from "./moderation";
 import type {
   ActOnReportOutcome,
+  ClearProfileOutcome,
+  ModerationRepository,
   ContestReviewOutcome,
   ContestSubmitOutcome,
   ModerationDeps,
@@ -19,6 +23,9 @@ function deps(outcome: ActOnReportOutcome = "ok") {
   const calls: unknown[][] = [];
   const d: ModerationDeps = {
     moderation: {
+      async clearProfile() {
+        return { outcome: "ok", targetUserId: REPORT_ID };
+      },
       async act(...args) {
         calls.push(args);
         return outcome;
@@ -53,6 +60,12 @@ function deps(outcome: ActOnReportOutcome = "ok") {
       },
       async myRestriction() {
         return null;
+      },
+      async findSanctionAccount() {
+        return null;
+      },
+      async listRestrictedAccounts() {
+        return [];
       },
       async listMySanctionNotices() {
         return [];
@@ -221,6 +234,62 @@ describe("loadOpenContests", () => {
     });
     expect(await loadOpenContests(deps("forbidden").d)).toMatchObject({
       error: { code: "FORBIDDEN" },
+    });
+  });
+});
+
+describe("clearReportedProfile", () => {
+  const input = {
+    reportId: "7f2b9a52-8f0e-4a51-9d1c-2b7f3f6b9c10",
+    fields: ["bio", "avatar"],
+    reason: "Ofensivo",
+  };
+  const clearDeps = (outcome: ClearProfileOutcome) => ({
+    moderation: {
+      clearProfile: vi.fn(async () => ({ outcome, targetUserId: "u1" })),
+    } as unknown as ModerationRepository,
+  });
+
+  it("devolve o dono da foto só quando a foto foi escolhida", async () => {
+    expect(await clearReportedProfile(clearDeps("ok"), input)).toEqual({
+      ok: true,
+      value: { avatarOwnerId: "u1" },
+    });
+    expect(
+      await clearReportedProfile(clearDeps("ok"), {
+        ...input,
+        fields: ["bio"],
+      }),
+    ).toEqual({ ok: true, value: { avatarOwnerId: null } });
+  });
+
+  it("recusa entrada inválida antes do banco", async () => {
+    for (const fields of [[], ["email"], ["bio", "bio"]]) {
+      const d = clearDeps("ok");
+      expect(await clearReportedProfile(d, { ...input, fields })).toMatchObject(
+        { ok: false, error: { code: "INVALID_INPUT" } },
+      );
+      expect(d.moderation.clearProfile).not.toHaveBeenCalled();
+    }
+  });
+
+  it("traduz a recusa do banco", async () => {
+    expect(
+      await clearReportedProfile(clearDeps("nothing_to_clear"), input),
+    ).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+  });
+});
+
+describe("removeModeratedAvatar", () => {
+  it("não lança quando o armazenamento falha", async () => {
+    const error = new Error("fora do ar");
+    const avatars = {
+      put: vi.fn(),
+      removeAll: vi.fn(async () => Promise.reject(error)),
+    };
+    expect(await removeModeratedAvatar(avatars, "u1")).toEqual({
+      removed: false,
+      error,
     });
   });
 });

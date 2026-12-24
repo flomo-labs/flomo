@@ -45,7 +45,16 @@ export function NoticeList({
                 <p className="text-sm break-words">
                   {fill(labels.reasonLine, { reason: notice.reason })}
                 </p>
-                {notice.comment ? (
+                {notice.removed ? (
+                  // A foto apagada não tem o que mostrar.
+                  notice.removed.field !== "avatar" && (
+                    <p className="text-sm break-words">
+                      {fill(labels.removedLine, {
+                        value: notice.removed.value,
+                      })}
+                    </p>
+                  )
+                ) : notice.comment ? (
                   <blockquote className="flex flex-col gap-1 rounded-field bg-field-fill p-3 text-sm">
                     <span className="text-xs text-muted-foreground">
                       {labels.commentLabel}

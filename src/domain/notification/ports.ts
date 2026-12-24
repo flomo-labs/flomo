@@ -30,6 +30,13 @@ export type Notification = {
 
 export type CommentTarget = { titleId: string; episodeId: string | null };
 
+// A sugestão de quem recebe o aviso `idea_status` (#933).
+export type IdeaTarget = {
+  title: string;
+  declineReason: string | null;
+  mergedIntoTitle: string | null;
+};
+
 export type NotificationPage = {
   items: Notification[];
   nextCursor: NotificationCursor | null;
@@ -48,11 +55,13 @@ export interface NotificationRepository {
   markAllRead(): Promise<number>;
   // Valor que vale hoje para cada tipo opcional (sem escolha gravada = ligado).
   getPreferences(): Promise<NotificationPreferences>;
-  // Liga ou desliga um tipo opcional (só no app). Desligar não apaga as já
-  // criadas; só impede as próximas.
   // Título (e episódio) de cada comentário curtido, para o destino da
   // notificação (#826). Só os que a pessoa pode ler; os demais ficam de fora.
   commentTargets(ids: string[]): Promise<Map<string, CommentTarget>>;
+  // Sugestões da própria pessoa citadas nos avisos, por id (#933).
+  ideaTargets(ids: string[]): Promise<Map<string, IdeaTarget>>;
+  // Liga ou desliga um tipo opcional (só no app). Desligar não apaga as já
+  // criadas; só impede as próximas.
   setPreference(
     type: OptionalNotificationType,
     enabled: boolean,

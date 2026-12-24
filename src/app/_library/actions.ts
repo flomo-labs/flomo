@@ -36,6 +36,10 @@ import { allowProviderFetch, createCatalogDeps } from "@/infra/catalog";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 import { libraryRefsDeps } from "./library-refs-deps";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
@@ -45,7 +49,10 @@ import { libraryRefsDeps } from "./library-refs-deps";
 
 export type LibraryActionResult = Result<
   Record<string, never>,
-  MarkWatchedErrorCode | SetStatusErrorCode | "UNAUTHENTICATED"
+  | MarkWatchedErrorCode
+  | SetStatusErrorCode
+  | "UNAUTHENTICATED"
+  | typeof ACCOUNT_RESTRICTED
 >;
 
 type UseCase = (
@@ -63,17 +70,25 @@ async function runWithValue<T>(
   ) => Promise<Result<T, MarkWatchedErrorCode | SetStatusErrorCode>>,
   input: unknown,
 ): Promise<
-  Result<T, MarkWatchedErrorCode | SetStatusErrorCode | "UNAUTHENTICATED">
+  Result<
+    T,
+    | MarkWatchedErrorCode
+    | SetStatusErrorCode
+    | "UNAUTHENTICATED"
+    | typeof ACCOUNT_RESTRICTED
+  >
 > {
   const user = await getCurrentUser();
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await withUser(user.claims, (tx) =>
-    useCase(
-      { library: createLibraryRepository(tx), now: () => new Date() },
-      { id: user.id },
-      input,
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      useCase(
+        { library: createLibraryRepository(tx), now: () => new Date() },
+        { id: user.id },
+        input,
+      ),
     ),
   );
   if (!result.ok) return result;
@@ -102,7 +117,10 @@ export async function markSeason(
 ): Promise<
   Result<
     MarkSeasonResult,
-    MarkWatchedErrorCode | SetStatusErrorCode | "UNAUTHENTICATED"
+    | MarkWatchedErrorCode
+    | SetStatusErrorCode
+    | "UNAUTHENTICATED"
+    | typeof ACCOUNT_RESTRICTED
   >
 > {
   return runWithValue(markSeasonWatched, input);
@@ -161,30 +179,40 @@ export async function removeFromLibrary(input: unknown) {
 // O catálogo é gravado fora da transação do usuário, que só abre depois.
 export async function addTitleByRef(
   input: unknown,
-): Promise<Result<AddByRefResult, AddByRefErrorCode | "UNAUTHENTICATED">> {
+): Promise<
+  Result<
+    AddByRefResult,
+    AddByRefErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
+  >
+> {
   const user = await getCurrentUser();
   if (!user) {
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
-  const result = await addTitleToLibraryByRef(
-    {
-      catalog: createCatalogDeps((task) =>
-        after(async () => {
-          try {
-            await task();
-          } catch (error) {
-            console.error("Falha ao atualizar o cache do catálogo:", error);
-          }
-        }),
-      ),
-      inLibrary: (run) =>
-        withUser(user.claims, (tx) =>
-          run({ library: createLibraryRepository(tx), now: () => new Date() }),
+  const result = await guardRestriction(user, () =>
+    addTitleToLibraryByRef(
+      {
+        catalog: createCatalogDeps((task) =>
+          after(async () => {
+            try {
+              await task();
+            } catch (error) {
+              console.error("Falha ao atualizar o cache do catálogo:", error);
+            }
+          }),
         ),
-      allowProviderFetch,
-    },
-    { id: user.id },
-    input,
+        inLibrary: (run) =>
+          withUser(user.claims, (tx) =>
+            run({
+              library: createLibraryRepository(tx),
+              now: () => new Date(),
+            }),
+          ),
+        allowProviderFetch,
+      },
+      { id: user.id },
+      input,
+    ),
   );
   if (!result.ok) return result;
   revalidatePath("/titulo/[id]", "page");

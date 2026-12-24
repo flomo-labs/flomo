@@ -190,6 +190,24 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** Configurações > Acesso antecipado
 - **Detalhes:** Campo do código com ajuda `text-sm muted` que vira erro `role="alert"` `text-destructive` (mensagem única para código recusado); o cartão mostra o estado do pedido ou o botão de pedir
 
+### `AccountSanctions`, `AccountSearch`, `RestrictedAccountList`, `RestrictionBadge` (`moderation/`, #964)
+
+- **Para quê:** `/admin/contas`, sanção sem denúncia e desfazer sanções
+- **Detalhes:**
+  - `AccountSanctions` monta duas `SettingsSection` (busca e contas com restrição) e um único `SanctionDialog` para as duas.
+  - `AccountSearch`: campo e botão `lg` na mesma linha a partir de `sm`; o erro (`FieldError`) fica abaixo da linha, para o botão não sair do alinhamento. O resultado mostra `PersonIdentity`, a situação e o botão "Sanções"; no celular a pessoa fica numa linha e a situação com o botão na outra.
+  - `RestrictedAccountList`: `DataTable` (conta e restrição) com `onRowClick` e `mobileActionsInTitle`; `PaginationNav` quando há mais de 100 contas (o total não é conhecido, então só a página seguinte é oferecida).
+  - `RestrictionBadge`: "Suspensa até ..." (`outline`), "Banida" (`destructive`) ou "Sem restrição em vigor" em `muted`; sempre com texto.
+
+### `IdeaModeration`, `PendingIdeaList`, `PublishedIdeaList`, `IdeaActionDialog` (`moderation/`, #934)
+
+- **Para quê:** `/admin/ideias`, fila, andamento e ordem das ideias de /em-breve
+- **Detalhes:**
+  - `IdeaModeration` monta três `SettingsSection` (em análise, publicadas e lançadas) com listas em `DataTable`, e `IdeaSummary` (título e descrição) na célula principal.
+  - `PendingIdeaList`: Publicar à vista e um menu "…" com Fundir e Recusar (destrutiva).
+  - `PublishedIdeaList`: subir e descer (`IconButton`) no lugar de arrastar, e "Alterar" para o andamento. Sem ordenação por coluna, para a tela mostrar a ordem da página.
+  - `IdeaActionDialog`: casca dos diálogos (`IdeaDeclineDialog`, `IdeaMergeDialog`, `IdeaStatusDialog`, `IdeaOrderReset`).
+
 ### `AdminNav` (`admin/`, #450)
 
 - **Para quê:** menu de `/admin`

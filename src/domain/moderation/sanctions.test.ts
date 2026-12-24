@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { applySanction, liftSanction, loadSanctionHistory } from "./sanctions";
+import {
+  applySanction,
+  findSanctionAccount,
+  liftSanction,
+  loadRestrictedAccounts,
+  loadSanctionHistory,
+} from "./sanctions";
 import type {
   ApplySanctionOutcome,
   LiftSanctionOutcome,
   ModerationDeps,
+  SanctionAccount,
 } from "./ports";
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -136,6 +143,65 @@ describe("loadSanctionHistory", () => {
     });
     expect(await loadSanctionHistory(deps().d, USER)).toMatchObject({
       ok: true,
+    });
+  });
+});
+
+describe("sanção sem denúncia", () => {
+  const account: SanctionAccount = {
+    userId: USER,
+    handle: "pessoa",
+    displayName: null,
+    avatarUrl: null,
+    restriction: null,
+  };
+
+  function accounts(found: SanctionAccount | null | "forbidden") {
+    const queries: string[] = [];
+    const d = {
+      moderation: {
+        async findSanctionAccount(handle: string) {
+          queries.push(handle);
+          return found;
+        },
+        async listRestrictedAccounts() {
+          return found === "forbidden" ? found : [];
+        },
+      },
+    } as unknown as ModerationDeps;
+    return { d, queries };
+  }
+
+  it("valida a entrada antes de chamar o banco", async () => {
+    const { d, queries } = accounts(account);
+    for (const input of [null, 1, "", "   ", "a".repeat(51)]) {
+      expect(await findSanctionAccount(d, input)).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_INPUT" },
+      });
+    }
+    expect(queries).toHaveLength(0);
+  });
+
+  it("traduz conta achada, conta inexistente e falta de permissão", async () => {
+    const found = accounts(account);
+    expect(await findSanctionAccount(found.d, " pessoa ")).toEqual({
+      ok: true,
+      value: { account },
+    });
+    expect(found.queries).toEqual(["pessoa"]);
+    expect(
+      await findSanctionAccount(accounts(null).d, "ninguem"),
+    ).toMatchObject({ error: { code: "NOT_FOUND" } });
+    const denied = accounts("forbidden").d;
+    expect(await findSanctionAccount(denied, "pessoa")).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await loadRestrictedAccounts(denied)).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await loadRestrictedAccounts(found.d, -1)).toMatchObject({
+      error: { code: "INVALID_INPUT" },
     });
   });
 });

@@ -164,11 +164,11 @@ export default function PrivacidadePage() {
         <p>
           Dentro do app, o Flomo avisa você de coisas como um novo seguidor, um
           pedido para seguir o seu perfil, um pedido aceito, uma curtida num
-          comentário seu e avisos ou decisões da moderação. Cada aviso fica
-          ligado só à sua conta, e quem o causou aparece apenas com o nome de
-          exibição, o nome de usuário e a foto que já são visíveis a quem tem
-          conta. Avisos da moderação nunca mostram quem moderou nem quem
-          denunciou.
+          comentário seu, a mudança de situação de uma ideia que você sugeriu e
+          avisos ou decisões da moderação. Cada aviso fica ligado só à sua
+          conta, e quem o causou aparece apenas com o nome de exibição, o nome
+          de usuário e a foto que já são visíveis a quem tem conta. Avisos da
+          moderação nunca mostram quem moderou nem quem denunciou.
         </p>
         <p>
           Em Configurações, no grupo Notificações, você desliga cada tipo de

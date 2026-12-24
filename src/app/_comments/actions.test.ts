@@ -18,6 +18,10 @@ vi.mock("@/infra/db/comment-repository", () => ({
 vi.mock("@/infra/db/library-repository", () => ({
   createLibraryRepository: vi.fn(),
 }));
+vi.mock("../_moderation/restriction-guard", () => ({
+  ACCOUNT_RESTRICTED: "ACCOUNT_RESTRICTED",
+  guardRestriction: (_user: unknown, write: () => unknown) => write(),
+}));
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
 vi.mock("@/domain/comment/comments", () => ({
   createComment: vi.fn(),
