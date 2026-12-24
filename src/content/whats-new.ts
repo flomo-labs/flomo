@@ -211,6 +211,67 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.18.0",
+    items: [
+      {
+        id: "filtros-padrao",
+        kind: "new",
+        title: "Filtros iguais em todo o app",
+        description:
+          "O botão Filtros é o mesmo no Descobrir, na Buscar, na Biblioteca, nos Seguintes, nas Estatísticas e nas ideias, com contagem quando há filtro ativo.",
+      },
+      {
+        id: "descobrir-chips",
+        kind: "new",
+        title: "Filtros aplicados à vista",
+        description:
+          "No Descobrir, cada filtro aparece como um chip com \"×\" para tirar só aquele, e o total de títulos fica ao lado do botão.",
+      },
+      {
+        id: "descobrir-fixar",
+        kind: "new",
+        title: "Filtros fixados no computador",
+        description:
+          "Em telas largas, dá para fixar o painel de filtros à esquerda da grade do Descobrir. A escolha fica salva neste navegador.",
+      },
+      {
+        id: "ideias-avisos",
+        kind: "new",
+        title: "Avisos das ideias",
+        description:
+          "Quem sugeriu uma ideia recebe um aviso quando ela avança em \"O que vem por aí no Flomo\". Dá para desligar em Configurações > Notificações.",
+      },
+      {
+        id: "contestacao-resultado",
+        kind: "new",
+        title: "Resultado de contestação",
+        description:
+          "Quem contesta um aviso ou uma sanção da moderação recebe o resultado por notificação.",
+      },
+      {
+        id: "verificacao-robos",
+        kind: "new",
+        title: "Verificação contra robôs",
+        description:
+          "Ao criar conta, entrar ou redefinir a senha, uma verificação rápida protege o Flomo. Na maioria das vezes ela passa sem nenhum toque.",
+      },
+      {
+        id: "limite-comentarios",
+        kind: "new",
+        title: "Limite de comentários",
+        description:
+          "Se você comentar muitas vezes em pouco tempo, um aviso na tela mostra o limite antes de publicar.",
+      },
+      {
+        id: "conta-banida",
+        kind: "fix",
+        title: "Conta banida",
+        description:
+          "Quem tem a conta banida continua entrando para ver o aviso, contestar e exportar os dados, mas não cria nem altera mais nada.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
