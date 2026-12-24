@@ -119,8 +119,9 @@ export default function PrivacidadePage() {
             de você: legítimo interesse, só para contas com e-mail confirmado e
             data de nascimento informada de quem tem 18 anos ou mais. Cada aviso
             é enviado uma única vez, e todo e-mail traz o link para deixar de
-            receber esses avisos, sem custo e sem precisar entrar na conta. Os
-            e-mails da conta não são afetados.
+            receber esses avisos, sem custo e sem precisar entrar na conta. A
+            escolha também fica em Configurações &gt; Notificações. Os e-mails
+            da conta não são afetados.
           </li>
           <li>
             <strong>Enviar e-mail sobre decisões da moderação</strong> (aviso
@@ -134,7 +135,7 @@ export default function PrivacidadePage() {
             legítimo interesse, só para quem tem data de nascimento informada e
             18 anos ou mais. São no máximo um por dia, e você pode deixar de
             receber pelo link do próprio e-mail, sem custo e sem precisar entrar
-            na conta.
+            na conta, ou em Configurações &gt; Notificações.
           </li>
           <li>
             <strong>Manter o serviço seguro e funcionando</strong>, o que inclui

@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useSavedSwitches } from "./use-saved-switches";
 
 export type ShareSwitchOption = { key: string; label: string; hint: string };
 
@@ -24,20 +23,12 @@ export function ShareSwitches({
   failed: string;
   idPrefix: string;
 }) {
-  const [values, setValues] = useState(defaults);
-  const [, startTransition] = useTransition();
-
-  function change(key: string, value: boolean) {
-    const before = values[key];
-    setValues((s) => ({ ...s, [key]: value }));
-    startTransition(async () => {
-      const result = await save(key, value);
-      if (!result.ok) {
-        setValues((s) => ({ ...s, [key]: before }));
-        toast.error(failed, { id: `${idPrefix}-erro` });
-      }
-    });
-  }
+  const { values, change } = useSavedSwitches({
+    defaults,
+    save,
+    failed,
+    idPrefix,
+  });
 
   return (
     <SettingsRows>
