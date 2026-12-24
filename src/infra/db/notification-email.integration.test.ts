@@ -186,7 +186,7 @@ describe("e-mail de notificação", () => {
     });
   });
 
-  it("conta banida no Auth e quem saiu dos avisos não recebem o pedido", async () => {
+  it("conta banida no Auth não recebe, e sair dos avisos não afeta o pedido", async () => {
     await inRollback(async (tx) => {
       const banned = await recipient(tx);
       await requestFollow(tx, banned);
@@ -201,12 +201,6 @@ describe("e-mail de notificação", () => {
       await asApp(tx, () =>
         tx.execute(
           sql`select app.email_announcements_opt_out(${optedOut}::uuid)`,
-        ),
-      );
-      expect(await pending(tx, optedOut)).toBe(0);
-      await asUser(tx, optedOut, (utx) =>
-        utx.execute(
-          sql`select app.notification_email_preference_set('follow_request', true)`,
         ),
       );
       expect(await pending(tx, optedOut)).toBe(1);

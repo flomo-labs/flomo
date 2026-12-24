@@ -17,7 +17,7 @@ Endereço de e-mail da conta, o tipo do e-mail e um registro de envio (conta, ti
 
 1. **Finalidade legítima:** sim. Quem tem perfil privado precisa saber que há um pedido esperando resposta, e o pedido é parte da função de seguir que a pessoa usa.
 2. **Necessidade:** a notificação no app só alcança quem abre o app. Usa-se só o endereço que a pessoa já deu, sem dizer quem pediu.
-3. **Balanceamento:** impacto baixo (no máximo 1 por pessoa em 24 horas, sem promoção) e salvaguardas: descadastro em um clique sem login (RFC 8058), preferência separada da do app, respeito a bloqueio e restrição, e não vai a quem se descadastrou dos avisos (a não ser que ligue este e-mail). Menores e quem não informou a data não recebem (ECA Digital).
+3. **Balanceamento:** impacto baixo (no máximo 1 por pessoa em 24 horas, sem promoção) e salvaguardas: descadastro em um clique sem login (RFC 8058), preferência separada da do app, respeito a bloqueio e restrição. A escolha sobre os avisos de novidades é outra finalidade e não desliga este e-mail, nem o contrário. Menores e quem não informou a data não recebem (ECA Digital).
 
 ## Revisão
 
