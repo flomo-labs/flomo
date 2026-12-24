@@ -70,13 +70,14 @@ describe("preferência dos avisos por e-mail", () => {
     });
   });
 
-<<<<<<< Updated upstream
   it("ligar os avisos já ligados não grava nada", async () => {
     await inRollback(async (tx) => {
       const user = await createUser(tx);
       await setAnnouncements(tx, user, true);
       expect(await followRequestRows(tx, user)).toEqual([]);
-=======
+    });
+  });
+
   it("o repositório lê e grava as duas escolhas", async () => {
     await inRollback(async (tx) => {
       const user = await createUser(tx);
@@ -89,7 +90,6 @@ describe("preferência dos avisos por e-mail", () => {
         expect(await repository.getAnnouncements()).toBe(false);
         expect(await repository.getFollowRequest()).toBe(false);
       });
->>>>>>> Stashed changes
     });
   });
 
