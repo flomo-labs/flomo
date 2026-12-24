@@ -10,7 +10,7 @@ export type ResultCountLabels = {
 
 const NUMBER = new Intl.NumberFormat("pt-BR");
 
-// Total de resultados ao lado do botão Filtros ("1.248 títulos"), em região
+// Total de resultados na linha dos filtros ("1.248 títulos"), em região
 // `aria-live` educada para o leitor de tela anunciar a mudança (#896).
 export function ResultCount({
   count,
