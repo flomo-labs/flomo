@@ -659,6 +659,27 @@
       "when": 1798071062016,
       "tag": "0093_limite_comentarios",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798092133230,
+      "tag": "0094_emails_notificacoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798094717181,
+      "tag": "0095_preferencia_avisos_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798130956665,
+      "tag": "0096_emails_independentes",
+      "breakpoints": true
     }
   ]
 }
