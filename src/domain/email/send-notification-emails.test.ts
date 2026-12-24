@@ -21,12 +21,12 @@ const build = (r: NotificationEmailRecipient): OutgoingEmail => ({
 });
 
 describe("sendNotificationEmails", () => {
-  it("desfaz só a reserva de quem falhou e segue com os demais", async () => {
+  it("desfaz só a reserva de quem falhou e segue, mesmo sem conseguir desfazer", async () => {
     const repository: NotificationEmailRepository = {
       claim: vi
         .fn()
         .mockResolvedValue([recipient("a"), recipient("b"), recipient("c")]),
-      release: vi.fn().mockResolvedValue(undefined),
+      release: vi.fn().mockRejectedValue(new Error("banco fora do ar")),
       optOutOfFollowRequests: vi.fn(),
     };
     const send = vi

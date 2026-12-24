@@ -43,7 +43,17 @@ export async function sendNotificationEmails(
         recipient.type,
         error instanceof Error ? error.message : error,
       );
-      await repository.release(recipient);
+      // Nem a falha ao desfazer interrompe o lote: os demais já estão
+      // reservados e, sem envio, ficariam marcados como enviados.
+      try {
+        await repository.release(recipient);
+      } catch (releaseError) {
+        console.error(
+          "Falha ao desfazer a reserva do e-mail %s:",
+          recipient.type,
+          releaseError instanceof Error ? releaseError.message : releaseError,
+        );
+      }
     }
   }
   return { sent, failed };
