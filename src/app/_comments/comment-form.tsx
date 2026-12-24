@@ -1,6 +1,10 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import {
+  RestrictionLink,
+  isRestricted,
+} from "@/components/moderation/restriction-feedback";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -44,6 +48,7 @@ export function CommentForm({
     initial?.containsSpoilers ?? false,
   );
   const [error, setError] = useState<string | null>(null);
+  const [restricted, setRestricted] = useState(false);
   const [pending, startTransition] = useTransition();
   const length = [...body].length;
   const blank = !/[^\s\u0085]/.test(body);
@@ -52,6 +57,7 @@ export function CommentForm({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setRestricted(false);
     startTransition(async () => {
       try {
         const result = await ("commentId" in target
@@ -59,6 +65,7 @@ export function CommentForm({
           : writeComment({ ...target, body, containsSpoilers }));
         if (!result.ok) {
           setError(result.error.message || labels.failed);
+          setRestricted(isRestricted(result.error));
           return;
         }
         if (!initial) {
@@ -95,7 +102,11 @@ export function CommentForm({
           {labels.spoilers}
         </Label>
         <span
-          className={tooLong ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
+          className={
+            tooLong
+              ? "text-sm text-destructive"
+              : "text-sm text-muted-foreground"
+          }
         >
           {labels.counter
             .replace("{count}", String(length))
@@ -105,6 +116,7 @@ export function CommentForm({
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
+          {restricted ? <RestrictionLink /> : null}
         </p>
       ) : null}
       <div className="flex gap-2">

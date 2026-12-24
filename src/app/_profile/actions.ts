@@ -30,9 +30,15 @@ import {
 } from "../_privacy/actions";
 import { findOwnProfile } from "@/infra/db/profile-repository";
 import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 export type HandleFormState = {
-  error?: UseCaseError<ChangeHandleErrorCode | "UNAUTHENTICATED">;
+  error?: UseCaseError<
+    ChangeHandleErrorCode | "UNAUTHENTICATED" | typeof ACCOUNT_RESTRICTED
+  >;
   savedHandle?: string;
   // O que foi digitado: o React limpa o formulário ao fim da ação, e o campo
   // volta com este valor.
@@ -57,11 +63,13 @@ async function runChangeHandle(formData: FormData) {
       },
     };
   }
-  return withUser(user.claims, (tx) =>
-    changeHandle(
-      { profiles: createProfileRepository(tx) },
-      { id: user.id },
-      { handle: formData.get("handle") },
+  return guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      changeHandle(
+        { profiles: createProfileRepository(tx) },
+        { id: user.id },
+        { handle: formData.get("handle") },
+      ),
     ),
   );
 }
@@ -163,7 +171,10 @@ export async function updateHandle(
 
 export type ProfileFormState = {
   error?: UseCaseError<
-    "INVALID_INPUT" | "PROFILE_NOT_FOUND" | "UNAUTHENTICATED"
+    | "INVALID_INPUT"
+    | "PROFILE_NOT_FOUND"
+    | "UNAUTHENTICATED"
+    | typeof ACCOUNT_RESTRICTED
   >;
   saved?: boolean;
   // O que foi enviado: o React limpa o formulário ao fim da ação.
@@ -211,11 +222,13 @@ export async function saveProfile(
       ? []
       : [{ network: n.key, username: social[n.key] }],
   );
-  const result = await withUser(user.claims, (tx) =>
-    updateProfile({ profiles: createProfileRepository(tx) }, user, {
-      ...submitted,
-      socialLinks,
-    }),
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      updateProfile({ profiles: createProfileRepository(tx) }, user, {
+        ...submitted,
+        socialLinks,
+      }),
+    ),
   );
   if (!result.ok) return { error: result.error, submitted };
   revalidatePath("/perfil/[handle]", "page");
@@ -237,7 +250,12 @@ export async function saveProfile(
 }
 
 export type AvatarFormState = {
-  error?: UseCaseError<AvatarErrorCode | "UNAUTHENTICATED" | "RATE_LIMITED">;
+  error?: UseCaseError<
+    | AvatarErrorCode
+    | "UNAUTHENTICATED"
+    | "RATE_LIMITED"
+    | typeof ACCOUNT_RESTRICTED
+  >;
   avatarUrl?: string | null;
 };
 
@@ -295,15 +313,17 @@ export async function uploadAvatar(
     photo instanceof File
       ? { bytes: new Uint8Array(await photo.arrayBuffer()) }
       : null;
-  const result = await withUser(auth.user.claims, (tx) =>
-    changeAvatar(
-      {
-        profiles: createProfileRepository(tx),
-        avatars: createAvatarStorage(),
-        processor: createAvatarProcessor(),
-      },
-      auth.user,
-      file,
+  const result = await guardRestriction(auth.user, () =>
+    withUser(auth.user.claims, (tx) =>
+      changeAvatar(
+        {
+          profiles: createProfileRepository(tx),
+          avatars: createAvatarStorage(),
+          processor: createAvatarProcessor(),
+        },
+        auth.user,
+        file,
+      ),
     ),
   );
   if (!result.ok) return { error: result.error };
@@ -314,10 +334,15 @@ export async function uploadAvatar(
 export async function removeOwnAvatar(): Promise<AvatarFormState> {
   const auth = await avatarUser();
   if ("error" in auth) return { error: auth.error };
-  const result = await withUser(auth.user.claims, (tx) =>
-    removeAvatar(
-      { profiles: createProfileRepository(tx), avatars: createAvatarStorage() },
-      auth.user,
+  const result = await guardRestriction(auth.user, () =>
+    withUser(auth.user.claims, (tx) =>
+      removeAvatar(
+        {
+          profiles: createProfileRepository(tx),
+          avatars: createAvatarStorage(),
+        },
+        auth.user,
+      ),
     ),
   );
   if (!result.ok) return { error: result.error };

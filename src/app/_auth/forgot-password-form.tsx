@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { CaptchaField } from "@/components/auth/captcha-field";
+import {
+  CAPTCHA_FAILED_MESSAGE,
+  useCaptcha,
+} from "@/components/auth/use-captcha";
 import { Icon } from "@/components/icon";
 import { validateAuthFields } from "./auth-mode";
 import { PageHeader } from "@/components/page-header";
@@ -17,6 +22,7 @@ import {
 const ERRORS = {
   INVALID_INPUT: "Digite um e-mail válido.",
   RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 } as const;
 
@@ -29,6 +35,10 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
     PasswordResetRequestState,
     FormData
   >(requestPasswordReset, {});
+  const captcha = useCaptcha();
+  const resetCaptcha = captcha.reset;
+  // O token vale uma vez: cada resposta do servidor pede outro.
+  useEffect(() => resetCaptcha(), [state, resetCaptcha]);
 
   if (state.sent) {
     return (
@@ -70,7 +80,14 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
           setEmailError(error);
           if (error) {
             event.preventDefault();
-            event.currentTarget.querySelector("input")?.focus();
+            event.currentTarget
+              .querySelector<HTMLInputElement>('input[type="email"]')
+              ?.focus();
+          } else {
+            const form = event.currentTarget;
+            if (captcha.hold(() => form.requestSubmit())) {
+              event.preventDefault();
+            }
           }
         }}
         className="flex flex-col gap-3"
@@ -93,9 +110,16 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
             />
           )}
         </FormField>
-        <FieldError>{state.error ? ERRORS[state.error] : null}</FieldError>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Enviando..." : "Enviar link"}
+        <CaptchaField {...captcha.fieldProps} />
+        <FieldError>
+          {captcha.message ?? (state.error ? ERRORS[state.error] : null)}
+        </FieldError>
+        <Button type="submit" size="lg" disabled={pending || captcha.waiting}>
+          {captcha.waiting
+            ? "Verificando..."
+            : pending
+              ? "Enviando..."
+              : "Enviar link"}
         </Button>
       </form>
       <p className="text-sm text-muted-foreground">

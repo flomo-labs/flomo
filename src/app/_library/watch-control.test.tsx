@@ -75,4 +75,26 @@ describe("WatchControl no layout de página (#561)", () => {
     expect(screen.getByRole("button", { name: "watchAgain" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desmarcar" })).toBeTruthy();
   });
+
+  it("filme: o mesmo controle grande e Desmarcar pede confirmação com o aviso", async () => {
+    render(
+      <WatchControl
+        {...base}
+        kind="movie"
+        targetId="t1"
+        labels={
+          new Proxy(labels, {
+            get: (t, key: string) =>
+              key === "unmarkConfirm" ? "AVISO" : t[key as keyof typeof t],
+          })
+        }
+        watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
+      />,
+    );
+    await userEvent.click(screen.getByText("Assistido · 08/12/2026"));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Desmarcar" }),
+    );
+    expect(await screen.findByText("AVISO")).toBeTruthy();
+  });
 });

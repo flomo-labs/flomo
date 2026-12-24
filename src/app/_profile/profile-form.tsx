@@ -4,6 +4,10 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  RestrictionLink,
+  isRestricted,
+} from "@/components/moderation/restriction-feedback";
 import { FieldError } from "@/components/ui/field-error";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -147,7 +151,14 @@ export function ProfileForm({ defaults, labels }: Props) {
         {labels.private}
       </Label>
       <p className="text-xs text-muted-foreground">{labels.privateHint}</p>
-      <FieldError id={errorId}>{state.error?.message}</FieldError>
+      <FieldError id={errorId}>
+        {state.error ? (
+          <>
+            {state.error.message}
+            {isRestricted(state.error) ? <RestrictionLink /> : null}
+          </>
+        ) : null}
+      </FieldError>
       <Button type="submit" size="lg" disabled={pending || !changed}>
         {pending ? labels.saving : labels.submit}
       </Button>

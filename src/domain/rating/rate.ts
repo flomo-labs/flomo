@@ -57,7 +57,7 @@ export async function setRating(
   return ok({});
 }
 
-// Apagar vale sempre (também com o item desmarcado) e não falha se não há nota.
+// Apagar não exige o item assistido e não falha se não há nota.
 export async function deleteRating(
   deps: RatingDeps,
   user: AuthenticatedUser,

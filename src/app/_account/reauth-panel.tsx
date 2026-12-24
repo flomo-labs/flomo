@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { CaptchaField } from "@/components/auth/captcha-field";
+import {
+  CAPTCHA_FAILED_MESSAGE,
+  useCaptcha,
+} from "@/components/auth/use-captcha";
 import { GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +30,7 @@ const PASSWORD_ERRORS: Record<
 > = {
   INVALID_PASSWORD: "Senha incorreta. Tente de novo.",
   RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",
   UNKNOWN: "Não foi possível confirmar. Tente de novo.",
 };
@@ -56,13 +62,16 @@ export function ReauthPanel({
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const captcha = useCaptcha();
   const hasPassword = methods.includes("email");
   const hasGoogle = methods.includes("google") || !hasPassword;
 
   // Senha confirmada: a sessão foi renovada, então repete a ação.
-  function confirmWithPassword() {
+  function confirmWithPassword(token = captcha.token) {
+    if (!token && captcha.hold(confirmWithPassword)) return;
     startTransition(async () => {
-      const reauth = await reauthenticateWithPassword(password);
+      const reauth = await reauthenticateWithPassword(password, token);
+      captcha.reset();
       if (reauth.error) {
         setPasswordError(PASSWORD_ERRORS[reauth.error]);
         return;
@@ -95,7 +104,11 @@ export function ReauthPanel({
               confirmWithPassword();
             }}
           >
-            <FormField id={fieldId} label="Senha" error={passwordError}>
+            <FormField
+              id={fieldId}
+              label="Senha"
+              error={captcha.message ?? passwordError}
+            >
               {(control) => (
                 <Input
                   type="password"
@@ -107,6 +120,7 @@ export function ReauthPanel({
                 />
               )}
             </FormField>
+            <CaptchaField {...captcha.fieldProps} />
           </form>
         ) : null}
         {hasGoogle ? (
@@ -123,9 +137,13 @@ export function ReauthPanel({
             type="submit"
             form={`${fieldId}-form`}
             variant="destructive"
-            disabled={password.length === 0 || pending}
+            disabled={password.length === 0 || pending || captcha.waiting}
           >
-            {pending ? "Confirmando…" : "Confirmar e continuar"}
+            {captcha.waiting
+              ? "Verificando…"
+              : pending
+                ? "Confirmando…"
+                : "Confirmar e continuar"}
           </Button>
         ) : null}
         {hasGoogle ? (

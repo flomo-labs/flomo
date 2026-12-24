@@ -37,6 +37,14 @@ describe("createComment", () => {
     ]);
   });
 
+  it("devolve RATE_LIMITED quando o banco recusa pelo limite", async () => {
+    const s = setup();
+    s.deps.comments.insert = async () => "rate_limited";
+    expect(
+      await createComment(s.deps, USER, { titleId: MOVIE, body: "Mais um." }),
+    ).toMatchObject({ ok: false, error: { code: "RATE_LIMITED" } });
+  });
+
   it("recusa título inexistente, texto vazio e texto grande demais", async () => {
     const s = setup();
     expect(await createComment(s.deps, USER, { titleId: MISSING, body: "Oi" })).toMatchObject({

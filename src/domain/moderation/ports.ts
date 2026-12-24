@@ -4,6 +4,8 @@ import type {
   SanctionKind,
   ContestStatus,
   ModerationAction,
+  ProfileClearAction,
+  ProfileField,
 } from "@/contracts/moderation";
 import type { ReportReason, ReportTargetType } from "@/contracts/report";
 import type { ProfileSummary } from "../early-access/ports";
@@ -41,7 +43,23 @@ export type QueuedReport = {
   comment: ReportedComment | null;
   // `null` se a conta já não tem perfil.
   targetProfile: ProfileSummary | null;
+  // Bio do perfil denunciado (#817); `null` fora de denúncia de perfil.
+  targetBio: string | null;
 };
+
+// O que a moderação tirou de um perfil: o campo e o valor anterior.
+export type RemovedProfileContent = { field: ProfileField; value: string };
+
+export type ClearProfileOutcome =
+  | "ok"
+  | "forbidden"
+  | "not_found"
+  | "already_handled"
+  | "self"
+  | "protected"
+  | "not_applicable"
+  | "target_gone"
+  | "nothing_to_clear";
 
 export type ContestSubmitOutcome = "ok" | "not_found" | "already_contested";
 
@@ -55,15 +73,25 @@ export type ContestReviewOutcome =
   | "protected"
   | "ban_requires_admin";
 
+// Ações sobre conteúdo que a pessoa moderada contesta nesta fila (sanção tem
+// fila própria).
+export type ContestableAction =
+  | "hide"
+  | "remove"
+  | "mark_spoiler"
+  | ProfileClearAction;
+
 // Aviso de moderação para a pessoa moderada (#799). Nunca traz quem agiu nem
 // quem denunciou.
 export type ModerationNotice = {
   actionId: string;
-  action: "hide" | "remove" | "mark_spoiler";
+  action: ContestableAction;
   reason: string;
   createdAt: Date;
-  // `null` se o comentário já não existe.
+  // `null` se o comentário já não existe ou a ação é sobre o perfil.
   comment: { id: string; titleId: string; body: string } | null;
+  // Só nas ações sobre o perfil (#817).
+  removed: RemovedProfileContent | null;
   contest: {
     id: string;
     status: ContestStatus;
@@ -81,7 +109,7 @@ export type OpenContest = {
   id: string;
   message: string;
   createdAt: Date;
-  action: "hide" | "remove" | "mark_spoiler";
+  action: ContestableAction;
   actionReason: string;
   actionAt: Date;
   // Quem agiu na ação original: a tela esconde a decisão de quem é essa pessoa.
@@ -94,6 +122,8 @@ export type OpenContest = {
     containsSpoilers: boolean;
     moderationStatus: "published" | "hidden" | "removed";
   } | null;
+  // Só nas ações sobre o perfil (#817).
+  removed: RemovedProfileContent | null;
 };
 
 export type ApplySanctionOutcome =
@@ -167,6 +197,16 @@ export type OpenSanctionContest = {
   liftedAt: Date | null;
 };
 
+// Conta que a moderação pode sancionar sem denúncia (#963): só o que a
+// identifica e a restrição em vigor.
+export type SanctionAccount = {
+  userId: string;
+  handle: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  restriction: MyRestriction;
+};
+
 // Porta da moderação, implementada em infra/ (ADR-001). A decisão final é do
 // banco (`app.moderation_act`, RLS de `reports`): permissão, autoajuda,
 // proteção de admin e auditoria.
@@ -179,6 +219,13 @@ export interface ModerationRepository {
   // Denúncias abertas, as mais antigas primeiro; `forbidden` sem a permissão
   // `reports`.
   listOpenReports(limit: number): Promise<QueuedReport[] | "forbidden">;
+
+  // Limpa campos do perfil denunciado (#817). `targetUserId` vem só no "ok".
+  clearProfile(
+    reportId: string,
+    fields: ProfileField[],
+    reason: string,
+  ): Promise<{ outcome: ClearProfileOutcome; targetUserId: string | null }>;
 
   // Aviso e contestação (#799). O banco decide quem pode o quê.
   listMyNotices(): Promise<ModerationNotice[]>;
@@ -210,6 +257,14 @@ export interface ModerationRepository {
   ): Promise<LiftSanctionOutcome>;
   sanctionHistory(userId: string): Promise<SanctionHistoryItem[] | "forbidden">;
   myRestriction(): Promise<MyRestriction>;
+  // `null` = não há conta com este nome de usuário.
+  findSanctionAccount(
+    handle: string,
+  ): Promise<SanctionAccount | null | "forbidden">;
+  listRestrictedAccounts(
+    limit: number,
+    offset: number,
+  ): Promise<SanctionAccount[] | "forbidden">;
   listMySanctionNotices(): Promise<SanctionNotice[]>;
   listOpenSanctionContests(
     limit: number,

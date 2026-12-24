@@ -12,7 +12,7 @@ const labels = Object.fromEntries(
 ) as Record<Reaction, string>;
 
 describe("ReactionChips (#615)", () => {
-  it("mostra as 10 reações, com as escolhidas marcadas e a contagem", () => {
+  it("mostra as 12 reações, com as escolhidas marcadas e a contagem", () => {
     render(
       <ReactionChips
         selected={["tenso", "triste"]}
@@ -23,7 +23,7 @@ describe("ReactionChips (#615)", () => {
       />,
     );
     const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(10);
+    expect(buttons).toHaveLength(12);
     const pressed = buttons.filter(
       (b) => b.getAttribute("aria-pressed") === "true",
     );

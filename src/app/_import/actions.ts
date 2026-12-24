@@ -40,6 +40,10 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
 import { searchCatalog } from "../_catalog/gateway";
 import { featureEnabled } from "../_early-access/feature";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
 // (o arquivo bruto nunca chega aqui), casa com o catálogo e devolve o
@@ -104,7 +108,8 @@ type ImportWriteError =
   | ImportErrorCode
   | "UNAUTHENTICATED"
   | "FEATURE_DISABLED"
-  | "RATE_LIMITED";
+  | "RATE_LIMITED"
+  | typeof ACCOUNT_RESTRICTED;
 
 const noteCatalogFailure = (error: unknown) =>
   console.error("Falha ao atualizar o cache do catálogo:", error);
@@ -205,18 +210,20 @@ async function applyImportBatchRun(
     true,
   );
   if (!prepared.ok) return prepared;
-  const result = await withUser(user.claims, (tx) =>
-    commitImport(
-      importDeps(tx),
-      { id: user.id },
-      {
-        batchId: parsed.data.batchId,
-        source: parsed.data.source,
-        fileFormat: parsed.data.fileFormat,
-        prepared: prepared.value.prepared,
-        pending: [...split.value.pending, ...prepared.value.pending],
-        skipped: split.value.skipped,
-      },
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      commitImport(
+        importDeps(tx),
+        { id: user.id },
+        {
+          batchId: parsed.data.batchId,
+          source: parsed.data.source,
+          fileFormat: parsed.data.fileFormat,
+          prepared: prepared.value.prepared,
+          pending: [...split.value.pending, ...prepared.value.pending],
+          skipped: split.value.skipped,
+        },
+      ),
     ),
   );
   if (result.ok) revalidateLibrary();
@@ -260,8 +267,10 @@ export async function finishImportBatch(
   const parsed = importFinishInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
   const user = g.value;
-  return withUser(user.claims, (tx) =>
-    finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+  return guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+    ),
   );
 }
 
@@ -273,8 +282,10 @@ export async function undoImportBatch(
   const parsed = importUndoInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
   const user = g.value;
-  const result = await withUser(user.claims, (tx) =>
-    undoImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, (tx) =>
+      undoImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
+    ),
   );
   if (result.ok) revalidateLibrary();
   return result;
@@ -340,19 +351,21 @@ export async function resolveImportPending(
   }
 
   if (action === "ignore") {
-    await withUser(user.claims, async (tx) => {
-      const imports = createImportRepository(tx);
-      const fresh = await imports.findPending(user.id, id);
-      if (fresh?.resolution !== "pending") return;
-      await imports.setPendingResolution(user.id, id, "ignored");
-      await imports.addBatchCounts(user.id, row.batchId, {
-        imported: 0,
-        merged: 0,
-        ignored: 1,
-        unmatched: -1,
+    return guardRestriction(user, async () => {
+      await withUser(user.claims, async (tx) => {
+        const imports = createImportRepository(tx);
+        const fresh = await imports.findPending(user.id, id);
+        if (fresh?.resolution !== "pending") return;
+        await imports.setPendingResolution(user.id, id, "ignored");
+        await imports.addBatchCounts(user.id, row.batchId, {
+          imported: 0,
+          merged: 0,
+          ignored: 1,
+          unmatched: -1,
+        });
       });
+      return ok({ resolved: "ignored" as const });
     });
-    return ok({ resolved: "ignored" });
   }
 
   const chosen = pickCandidate(row, ref, action === "confirm_other");
@@ -368,41 +381,43 @@ export async function resolveImportPending(
   if (prepared.value.pending.length > 0) {
     return fail("NOT_FOUND", "O catálogo não conhece esse título.");
   }
-  const result = await withUser(user.claims, async (tx) => {
-    const deps = importDeps(tx);
-    const fresh = await deps.imports.findPending(user.id, id);
-    if (fresh?.resolution !== "pending") {
-      return fail(
-        "PENDING_RESOLVED" as const,
-        "Esta pendência já foi resolvida.",
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, async (tx) => {
+      const deps = importDeps(tx);
+      const fresh = await deps.imports.findPending(user.id, id);
+      if (fresh?.resolution !== "pending") {
+        return fail(
+          "PENDING_RESOLVED" as const,
+          "Esta pendência já foi resolvida.",
+        );
+      }
+      const batch = await deps.imports.lockBatch(user.id, row.batchId);
+      if (!batch)
+        return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
+      const committed = await commitImport(
+        deps,
+        { id: user.id },
+        {
+          batchId: row.batchId,
+          source: batch.source as "tvtime" | "letterboxd",
+          fileFormat: batch.fileFormat,
+          prepared: prepared.value.prepared,
+          pending: [],
+          skipped: 0,
+          recordPending: false,
+        },
       );
-    }
-    const batch = await deps.imports.lockBatch(user.id, row.batchId);
-    if (!batch)
-      return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
-    const committed = await commitImport(
-      deps,
-      { id: user.id },
-      {
-        batchId: row.batchId,
-        source: batch.source as "tvtime" | "letterboxd",
-        fileFormat: batch.fileFormat,
-        prepared: prepared.value.prepared,
-        pending: [],
-        skipped: 0,
-        recordPending: false,
-      },
-    );
-    if (!committed.ok) return committed;
-    await deps.imports.setPendingResolution(user.id, id, "confirmed");
-    await deps.imports.addBatchCounts(user.id, row.batchId, {
-      imported: 0,
-      merged: 0,
-      ignored: 0,
-      unmatched: -1,
-    });
-    return ok({ resolved: "confirmed" as const });
-  });
+      if (!committed.ok) return committed;
+      await deps.imports.setPendingResolution(user.id, id, "confirmed");
+      await deps.imports.addBatchCounts(user.id, row.batchId, {
+        imported: 0,
+        merged: 0,
+        ignored: 0,
+        unmatched: -1,
+      });
+      return ok({ resolved: "confirmed" as const });
+    }),
+  );
   if (result.ok) revalidateLibrary();
   return result;
 }
@@ -506,32 +521,34 @@ export async function resolveImportPendingGroup(
   }
 
   if (action === "ignore") {
-    const done = await withUser(user.claims, async (tx) => {
-      const imports = createImportRepository(tx);
-      // Relê dentro da transação: clique duplo ou duas abas não contam duas vezes.
-      if (!(await imports.lockBatch(user.id, row.batchId))) return false;
-      const open = await imports.listPending(user.id, row.batchId, "pending");
-      const openIds = new Set(open.map((p) => p.id));
-      if (group.some((p) => !openIds.has(p.id))) return false;
-      for (const p of group) {
-        await imports.setPendingResolution(user.id, p.id, "ignored");
-      }
-      await imports.addBatchCounts(user.id, row.batchId, {
-        imported: 0,
-        merged: 0,
-        ignored: group.length,
-        unmatched: -group.length,
+    return guardRestriction(user, async () => {
+      const done = await withUser(user.claims, async (tx) => {
+        const imports = createImportRepository(tx);
+        // Relê dentro da transação: clique duplo ou duas abas não contam duas vezes.
+        if (!(await imports.lockBatch(user.id, row.batchId))) return false;
+        const open = await imports.listPending(user.id, row.batchId, "pending");
+        const openIds = new Set(open.map((p) => p.id));
+        if (group.some((p) => !openIds.has(p.id))) return false;
+        for (const p of group) {
+          await imports.setPendingResolution(user.id, p.id, "ignored");
+        }
+        await imports.addBatchCounts(user.id, row.batchId, {
+          imported: 0,
+          merged: 0,
+          ignored: group.length,
+          unmatched: -group.length,
+        });
+        return true;
       });
-      return true;
-    });
-    if (!done) {
-      return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
-    }
-    revalidateLibrary();
-    return ok({
-      resolved: "ignored",
-      count: group.length,
-      ignored: group.length,
+      if (!done) {
+        return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
+      }
+      revalidateLibrary();
+      return ok({
+        resolved: "ignored" as const,
+        count: group.length,
+        ignored: group.length,
+      });
     });
   }
 
@@ -548,31 +565,33 @@ export async function resolveImportPendingGroup(
   if (prepared.value.pending.length > 0) {
     return fail("NOT_FOUND", "O catálogo não conhece esse título.");
   }
-  const result = await withUser(user.claims, async (tx) => {
-    const deps = importDeps(tx);
-    const imports = deps.imports;
-    // Relê dentro da transação: só vale o que ainda está aberto.
-    const batch = await imports.lockBatch(user.id, row.batchId);
-    if (!batch)
-      return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
-    const open = await imports.listPending(user.id, row.batchId, "pending");
-    const openIds = new Set(open.map((p) => p.id));
-    if (group.some((p) => !openIds.has(p.id))) {
-      return fail(
-        "PENDING_RESOLVED" as const,
-        "Esta pendência já foi resolvida.",
+  const result = await guardRestriction(user, () =>
+    withUser(user.claims, async (tx) => {
+      const deps = importDeps(tx);
+      const imports = deps.imports;
+      // Relê dentro da transação: só vale o que ainda está aberto.
+      const batch = await imports.lockBatch(user.id, row.batchId);
+      if (!batch)
+        return fail("BATCH_NOT_FOUND" as const, "Importação não encontrada.");
+      const open = await imports.listPending(user.id, row.batchId, "pending");
+      const openIds = new Set(open.map((p) => p.id));
+      if (group.some((p) => !openIds.has(p.id))) {
+        return fail(
+          "PENDING_RESOLVED" as const,
+          "Esta pendência já foi resolvida.",
+        );
+      }
+      return confirmPendingGroup(
+        deps,
+        { id: user.id },
+        {
+          batch,
+          rows: group,
+          prepared: prepared.value.prepared,
+        },
       );
-    }
-    return confirmPendingGroup(
-      deps,
-      { id: user.id },
-      {
-        batch,
-        rows: group,
-        prepared: prepared.value.prepared,
-      },
-    );
-  });
+    }),
+  );
   if (!result.ok) return result;
   revalidateLibrary();
   return ok({

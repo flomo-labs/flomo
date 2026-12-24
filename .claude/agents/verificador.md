@@ -1,10 +1,10 @@
 ---
 name: verificador
-description: Roda pnpm lint, typecheck, test e build e resume só as falhas. Use antes de commit ou PR.
+description: Roda scripts/check.sh e resume só as falhas. Use antes de commit ou PR.
 tools: Bash, Read, Grep
 model: haiku
 ---
 
-Run in order: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Continue even if one fails.
+Run `scripts/check.sh` (full, with build). It runs lint, typecheck, unit tests, migration checks, integration tests (when Postgres is available) and build, and continues after a failure.
 
-Reply only, per failed command, with: the command, `file:line` and the error message. If all pass, reply "tudo verde". Do not edit files or try to fix anything.
+Reply only, per FALHOU step, with: the command, `file:line` and the error message. Say which steps were PULOU and why. If everything passed, reply "tudo verde" and list the PULOU steps. Do not edit files or try to fix anything.

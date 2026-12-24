@@ -114,6 +114,15 @@ export default function PrivacidadePage() {
             cadastro e recuperação de senha: execução do serviço.
           </li>
           <li>
+            <strong>Enviar avisos de novidades por e-mail</strong>, como o
+            lançamento de uma funcionalidade que muda o que outras pessoas veem
+            de você: legítimo interesse, só para contas com e-mail confirmado e
+            data de nascimento informada de quem tem 18 anos ou mais. Cada aviso
+            é enviado uma única vez, e todo e-mail traz o link para deixar de
+            receber esses avisos, sem custo e sem precisar entrar na conta. Os
+            e-mails da conta não são afetados.
+          </li>
+          <li>
             <strong>Manter o serviço seguro e funcionando</strong>, o que inclui
             limitar abusos, investigar erros e moderar conteúdo denunciado:
             legítimo interesse, sempre com o mínimo de dados.
@@ -140,15 +149,14 @@ export default function PrivacidadePage() {
           Quem tem conta no Flomo vê o seu nome de exibição, o nome de usuário e
           a foto, e as contagens de seguidores e de seguindo. Num perfil
           público, a biblioteca, os cinco números do perfil (séries, filmes,
-          episódios, horas e notas dadas) e os comentários também ficam
-          visíveis a outros usuários. Num perfil privado, isso só aparece para
-          quem você aceitou como seguidor. A tela de Estatísticas, com os
-          gráficos e o detalhe por período, é só sua e não aparece para mais
-          ninguém. As suas notas são só suas: outras
-          pessoas veem apenas médias que somam todos os usuários, sem
-          identificar ninguém. Você pode bloquear alguém para deixar de ver e de
-          ser visto por essa pessoa. O histórico importado não gera atividade
-          para os seus amigos.
+          episódios, horas e notas dadas) e os comentários também ficam visíveis
+          a outros usuários. Num perfil privado, isso só aparece para quem você
+          aceitou como seguidor. A tela de Estatísticas, com os gráficos e o
+          detalhe por período, é só sua e não aparece para mais ninguém. As suas
+          notas são só suas: outras pessoas veem apenas médias que somam todos
+          os usuários, sem identificar ninguém. Você pode bloquear alguém para
+          deixar de ver e de ser visto por essa pessoa. O histórico importado
+          não gera atividade para os seus amigos.
         </p>
       </ProseSection>
 
@@ -156,25 +164,24 @@ export default function PrivacidadePage() {
         <p>
           Dentro do app, o Flomo avisa você de coisas como um novo seguidor, um
           pedido para seguir o seu perfil, um pedido aceito, uma curtida num
-          comentário seu e avisos ou decisões da moderação. Cada aviso fica
-          ligado só à sua conta, e quem o causou aparece apenas com o nome de
-          exibição, o nome de usuário e a foto que já são visíveis a quem tem
-          conta. Avisos da moderação nunca mostram quem moderou nem quem
-          denunciou.
+          comentário seu, a mudança de situação de uma ideia que você sugeriu e
+          avisos ou decisões da moderação. Cada aviso fica ligado só à sua
+          conta, e quem o causou aparece apenas com o nome de exibição, o nome
+          de usuário e a foto que já são visíveis a quem tem conta. Avisos da
+          moderação nunca mostram quem moderou nem quem denunciou.
         </p>
         <p>
           Em Configurações, no grupo Notificações, você desliga cada tipo de
           aviso opcional. Os avisos da moderação não se desligam, porque tratam
           de decisões sobre a sua conta. Desligar um tipo impede que novos
-          avisos dele sejam criados, e os que já existem continuam na sua
-          lista.
+          avisos dele sejam criados, e os que já existem continuam na sua lista.
         </p>
         <p>
           Guardamos as notificações por 90 dias. Depois disso elas deixam de
           aparecer e são apagadas aos poucos, quando chega um aviso novo para
           você. Ao excluir a conta, as suas notificações e as que a sua conta
-          causou para outras pessoas são apagadas. Por enquanto, as
-          notificações só existem dentro do app e não enviamos e-mail por elas.
+          causou para outras pessoas são apagadas. Por enquanto, as notificações
+          só existem dentro do app e não enviamos e-mail por elas.
         </p>
       </ProseSection>
 
@@ -226,8 +233,23 @@ export default function PrivacidadePage() {
             das requisições e guarda registros de acesso;
           </li>
           <li>
-            Resend, para o envio dos e-mails do serviço, como confirmação de
-            cadastro e recuperação de senha (recebe o seu endereço de e-mail);
+            Cloudflare (empresa dos Estados Unidos), com o Turnstile, que
+            verifica se quem cria a conta, entra com senha ou pede uma senha
+            nova é uma pessoa e não um robô. Nessas telas o seu navegador envia
+            à Cloudflare o endereço IP e dados técnicos do navegador, usados só
+            para essa verificação e para proteger o serviço, conforme o{" "}
+            <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+              aviso de privacidade do Turnstile
+            </a>
+            ;
+          </li>
+          <li>
+            Resend (empresa dos Estados Unidos, com envio pela infraestrutura da
+            Amazon em São Paulo), para o envio dos e-mails do serviço, como
+            confirmação de cadastro e recuperação de senha, e dos avisos de
+            novidades (recebe o seu endereço de e-mail e o texto de cada
+            mensagem). É uma transferência internacional de dados, feita com
+            base em cláusulas contratuais;
           </li>
           <li>
             Apple (iCloud), para receber as mensagens que você enviar ao nosso
@@ -258,10 +280,10 @@ export default function PrivacidadePage() {
       <ProseSection title="Transferência para outros países">
         <p>
           O banco de dados e as funções do site ficam no Brasil. Alguns dos
-          serviços listados acima, como Google, Sentry (União Europeia) e o
-          servidor de imagens do TMDB, podem tratar dados fora do país. Nesses
-          casos, contamos com as garantias de cada fornecedor para a proteção
-          dos dados, como exige a LGPD.
+          serviços listados acima, como Google, Cloudflare, Sentry (União
+          Europeia) e o servidor de imagens do TMDB, podem tratar dados fora do
+          país. Nesses casos, contamos com as garantias de cada fornecedor para
+          a proteção dos dados, como exige a LGPD.
         </p>
       </ProseSection>
 
@@ -289,9 +311,12 @@ export default function PrivacidadePage() {
         <p>
           Enquanto a sua conta existir. Ao excluir a conta, o perfil, a
           biblioteca, o progresso, o histórico, as notas, os comentários, as
-          notificações e o registro das importações são apagados, sem volta. Podemos guardar por
-          mais tempo apenas o que a lei exigir, como registros de acesso (6
-          meses, conforme o Marco Civil da Internet) e registros de moderação.
+          notificações e o registro das importações são apagados, sem volta.
+          Podemos guardar por mais tempo apenas o que a lei exigir, como
+          registros de acesso (6 meses, conforme o Marco Civil da Internet) e
+          registros de moderação. O registro de cada aviso por e-mail enviado e
+          a sua escolha de não receber avisos ficam enquanto a conta existir e
+          são apagados com ela.
         </p>
       </ProseSection>
 

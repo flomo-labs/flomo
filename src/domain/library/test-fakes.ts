@@ -2,6 +2,7 @@ import type { MediaType, TitleStatus } from "../catalog/types";
 import type {
   LibraryEpisode,
   FollowingItem,
+  UpcomingItem,
   LibraryItem,
   LibraryRepository,
   NewWatchEvent,
@@ -162,6 +163,75 @@ export function createFakeLibrary(catalog: {
         });
       }
       return out.slice(0, limit);
+    },
+    async listUpcoming(userId, _locale, today, { limit, after }) {
+      const out: UpcomingItem[] = [];
+      for (const [k, status] of statuses) {
+        const [owner, titleId] = k.split(":");
+        if (owner !== userId || hiddenTitles.has(k)) continue;
+        const mediaType = titles[titleId];
+        if (mediaType === "movie") {
+          const date = catalog.releaseDates?.[titleId];
+          if (status === "watchlist" && date && date >= today) {
+            out.push({
+              titleId,
+              mediaType,
+              title: titleId,
+              posterPath: null,
+              date,
+              next: null,
+            });
+          }
+          continue;
+        }
+        if (mediaType !== "tv") continue;
+        if (status !== "watching" && status !== "watchlist") continue;
+        const regular = episodes
+          .filter((e) => e.titleId === titleId && e.seasonNumber > 0)
+          .sort(
+            (a, b) =>
+              a.seasonNumber - b.seasonNumber ||
+              a.episodeNumber - b.episodeNumber,
+          );
+        const last = regular
+          .filter((e) => progress.has(key(userId, e.id)))
+          .at(-1);
+        const next = regular.find(
+          (e) =>
+            e.airDate !== null &&
+            e.airDate >= today &&
+            (!last ||
+              e.seasonNumber > last.seasonNumber ||
+              (e.seasonNumber === last.seasonNumber &&
+                e.episodeNumber > last.episodeNumber)),
+        );
+        if (!next || next.airDate === null) continue;
+        out.push({
+          titleId,
+          mediaType,
+          title: titleId,
+          posterPath: null,
+          date: next.airDate,
+          next: {
+            episodeId: next.id,
+            seasonNumber: next.seasonNumber,
+            episodeNumber: next.episodeNumber,
+            episodeName: null,
+          },
+        });
+      }
+      return out
+        .sort(
+          (a, b) =>
+            a.date.localeCompare(b.date) || a.titleId.localeCompare(b.titleId),
+        )
+        .filter(
+          (i) =>
+            !after ||
+            i.date > after.date ||
+            (i.date === after.date && i.titleId > after.titleId),
+        )
+        .slice(0, limit);
     },
     async getTitleState(userId, titleId) {
       const items = new Map<string | null, WatchedItem>();

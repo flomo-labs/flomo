@@ -26,7 +26,10 @@ beforeEach(() => {
 describe("requestPasswordReset", () => {
   it("pede o link com a volta informada", async () => {
     auth.resetPasswordForEmail.mockResolvedValue({ error: null });
-    const result = await adapter().requestPasswordReset("a@b.com", "http://x/y");
+    const result = await adapter().requestPasswordReset(
+      "a@b.com",
+      "http://x/y",
+    );
     expect(result).toEqual({ ok: true });
     expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("a@b.com", {
       redirectTo: "http://x/y",
@@ -99,6 +102,21 @@ describe("addEmailAndPassword", () => {
     expect(await adapter().addEmailAndPassword("a@b.com", "x", "u")).toEqual({
       ok: false,
       code: "WEAK_PASSWORD",
+    });
+  });
+});
+
+describe("verificação anti-robô (#338)", () => {
+  it("repassa o token e traduz a recusa", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({
+      error: { code: "captcha_failed" },
+    });
+    expect(
+      await adapter().requestPasswordReset("a@b.com", "u", "token"),
+    ).toEqual({ ok: false, code: "CAPTCHA_FAILED" });
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("a@b.com", {
+      redirectTo: "u",
+      captchaToken: "token",
     });
   });
 });

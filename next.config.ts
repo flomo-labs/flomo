@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { version } from "./package.json";
-import { securityHeaders } from "./src/lib/security-headers";
+import { cspEnvironment, securityHeaders } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders(process.env.NODE_ENV === "development"),
+        headers: securityHeaders(cspEnvironment(process.env)),
       },
     ];
   },

@@ -11,6 +11,12 @@ export const NOTIFICATION_TYPES = [
   "moderation_notice",
   "moderation_sanction",
   "report_outcome",
+  // Mudança de status de uma ideia sugerida pela pessoa (#933). O banco grava
+  // o status novo em `target_type` (`idea_<status>`), sem quem moderou.
+  "idea_status",
+  // Resultado da contestação de um aviso ou sanção (#835). O banco grava a
+  // decisão em `target_type` (`contest_<status>`), sem quem decidiu.
+  "contest_outcome",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -21,6 +27,7 @@ export const ANONYMOUS_NOTIFICATION_TYPES = [
   "moderation_notice",
   "moderation_sanction",
   "report_outcome",
+  "contest_outcome",
 ] as const;
 
 export const NOTIFICATIONS_PAGE_SIZE = 30;
@@ -47,13 +54,13 @@ export const OPTIONAL_NOTIFICATION_TYPES = [
   "new_follower",
   "follow_accepted",
   "comment_like",
+  "idea_status",
 ] as const satisfies readonly NotificationType[];
 
 export type OptionalNotificationType =
   (typeof OPTIONAL_NOTIFICATION_TYPES)[number];
 
-// Fixos: não podem ser desligados. `contest_outcome` (resultado da contestação,
-// #835) ainda não é gerado, mas já é recusado como preferência.
+// Fixos: não podem ser desligados.
 export const FIXED_NOTIFICATION_TYPES = [
   "moderation_notice",
   "moderation_sanction",

@@ -33,8 +33,8 @@ import { daysText, fill, formatDate, type SanctionLabels } from "./labels";
 
 type Target = { userId: string; name: string; reportId: string | null };
 
-// Aplicar uma sanção (#801) a partir de uma denúncia: tipo, prazo (só na
-// suspensão) e motivo obrigatório, com o histórico da pessoa à vista para
+// Aplicar uma sanção (#801), a partir de uma denúncia ou direto na conta
+// (`reportId` nulo, #964): tipo, prazo (só na suspensão) e motivo obrigatório, com o histórico da pessoa à vista para
 // decidir a próxima. Banimento só aparece para `admin`; o banco confere de
 // novo. Controlado por quem o usa, como o diálogo de ação.
 export function SanctionDialog({

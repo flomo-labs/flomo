@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CaptchaField } from "@/components/auth/captcha-field";
+import { useCaptcha } from "@/components/auth/use-captcha";
 import { FieldError } from "@/components/ui/field-error";
 import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ export function ChangePasswordDialog() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const captcha = useCaptcha();
   const [pending, startTransition] = useTransition();
 
   function onOpenChange(next: boolean) {
@@ -36,16 +39,19 @@ export function ChangePasswordDialog() {
       setPassword("");
       setConfirm("");
       setError(null);
+      captcha.cancel();
     }
   }
 
-  function submit() {
+  function submit(token = captcha.token) {
     if (!passwordsMatch(password, confirm)) {
       setError(PASSWORD_ERRORS.PASSWORD_MISMATCH);
       return;
     }
+    if (!token && captcha.hold(submit)) return;
     startTransition(async () => {
-      const result = await changePassword(current, password, confirm);
+      const result = await changePassword(current, password, confirm, token);
+      captcha.reset();
       if (result.error) {
         setError(
           result.error === "INVALID_PASSWORD" && password.length >= 8
@@ -113,7 +119,8 @@ export function ChangePasswordDialog() {
                 setError(null);
               }}
             />
-            <FieldError>{error}</FieldError>
+            <CaptchaField {...captcha.fieldProps} />
+            <FieldError>{captcha.message ?? error}</FieldError>
           </DialogBody>
           <DialogFooter>
             <Button
@@ -124,8 +131,12 @@ export function ChangePasswordDialog() {
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Salvando..." : "Salvar senha"}
+            <Button type="submit" disabled={pending || captcha.waiting}>
+              {captcha.waiting
+                ? "Verificando..."
+                : pending
+                  ? "Salvando..."
+                  : "Salvar senha"}
             </Button>
           </DialogFooter>
         </form>
