@@ -7,6 +7,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import { createNotificationEmailRepository } from "./notification-email-repository";
 
 // E-mail das notificações essenciais (migration 0094, #828): quem recebe, sem
 // reenvio, limites do pedido de seguir, preferência e fechamento ao cliente.
@@ -71,6 +72,27 @@ async function pending(tx: Tx, user: string) {
 }
 
 describe("e-mail de notificação", () => {
+  it("o repositório reserva, libera e descadastra", async () => {
+    await inRollback(async (tx) => {
+      const user = await recipient(tx);
+      await requestFollow(tx, user);
+      const repository = createNotificationEmailRepository(tx);
+      const mine = async () =>
+        (await asApp(tx, () => repository.claim(200))).filter(
+          (r) => r.userId === user,
+        );
+      const [first] = await mine();
+      expect(first.type).toBe("follow_request");
+      await asApp(tx, () => repository.release(first));
+      expect(await mine()).toHaveLength(1);
+      await asApp(tx, () => repository.release(first));
+      expect(
+        await asApp(tx, () => repository.optOutOfFollowRequests(user)),
+      ).toBe(true);
+      expect(await mine()).toHaveLength(0);
+    });
+  });
+
   it("moderação chega sem data de nascimento, a menor e uma única vez", async () => {
     await inRollback(async (tx) => {
       for (const birthDate of [null, "2020-01-01"]) {

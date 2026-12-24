@@ -8,7 +8,10 @@ const content = {
   paragraphs: ["Primeiro.", "Segundo com <script>alert(1)</script>."],
   button: { label: "Ver", url: "https://www.flomo.com.br/x?a=1&b=2" },
   reason: "Você recebeu este e-mail porque tem uma conta no Flomo.",
-  unsubscribeUrl: "https://www.flomo.com.br/emails/descadastrar?token=t",
+  unsubscribe: {
+    url: "https://www.flomo.com.br/emails/descadastrar?token=t",
+    label: "Não quero receber avisos por e-mail",
+  },
 };
 
 describe("modelo de e-mail do app", () => {
@@ -27,7 +30,13 @@ describe("modelo de e-mail do app", () => {
   it("gera a versão em texto com os dois links", () => {
     const text = renderEmailText(content);
     expect(text).toContain("Ver: https://www.flomo.com.br/x?a=1&b=2");
-    expect(text).toContain(content.unsubscribeUrl);
+    expect(text).toContain(content.unsubscribe.url);
     expect(text).toContain("https://www.flomo.com.br/privacidade");
+  });
+
+  it("não traz link de descadastro no e-mail fixo", () => {
+    const fixed = { ...content, unsubscribe: undefined };
+    expect(renderEmailHtml(fixed)).not.toContain("descadastrar");
+    expect(renderEmailText(fixed)).not.toContain("descadastrar");
   });
 });

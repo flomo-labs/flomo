@@ -6,6 +6,14 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- E-mail para o que é essencial: pedido para seguir o seu perfil (para maiores de 18 anos, no máximo um por dia, com link para deixar de receber) e, sempre, aviso da moderação, medida aplicada à conta e resultado de contestação (#828).
+
+### Alterado
+
+- A Política de Privacidade passa a descrever os e-mails de notificação, com a base legal de cada um e por quanto tempo o registro de envio é guardado (#828).
+
 ## [0.18.0] - 2026-12-24
 
 ### Alterado
