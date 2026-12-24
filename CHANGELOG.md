@@ -18,6 +18,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Quem sugeriu uma ideia em /em-breve recebe uma notificação quando ela é publicada, entra em estudo, é planejada, entra em desenvolvimento, é lançada, recusada ou juntada a outra. Dá para desligar em Configurações > Notificações (#933).
 - Quem contesta um aviso ou uma sanção da moderação recebe uma notificação com o resultado, que leva aos avisos da moderação. Ela não pode ser desligada (#835).
 - Verificação contra robôs (Cloudflare Turnstile) ao criar conta, entrar com senha e pedir a redefinição de senha. Na maioria das vezes ela acontece sem nenhum toque (#338).
+- Limite de comentários publicados em pouco tempo, com um aviso na tela ao passar dele (#820).
 
 ## [0.17.0] - 2026-12-22
 

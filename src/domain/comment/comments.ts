@@ -26,7 +26,8 @@ export type CommentErrorCode =
   | "INVALID_INPUT"
   | "TITLE_NOT_FOUND"
   | "COMMENT_NOT_FOUND"
-  | "TARGET_NOT_FOUND";
+  | "TARGET_NOT_FOUND"
+  | "RATE_LIMITED";
 
 // As mensagens padrão do Zod são em inglês; só as nossas (texto vazio ou
 // grande demais) chegam ao usuário.
@@ -69,9 +70,20 @@ export async function createComment(
   if (scope && !(await scopeBelongsToTitle(deps, scope, titleId))) {
     return fail("TARGET_NOT_FOUND", "Temporada ou episódio não encontrado.");
   }
-  return ok(
-    await deps.comments.insert(user.id, titleId, scope, body, containsSpoilers),
+  const created = await deps.comments.insert(
+    user.id,
+    titleId,
+    scope,
+    body,
+    containsSpoilers,
   );
+  if (created === "rate_limited") {
+    return fail(
+      "RATE_LIMITED",
+      "Você publicou muitos comentários em pouco tempo. Tente de novo mais tarde.",
+    );
+  }
+  return ok(created);
 }
 
 // Edita o texto e o aviso de spoiler do próprio comentário.

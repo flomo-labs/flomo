@@ -1,6 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { createComment } from "@/domain/comment/comments";
 import { type Tx } from "./client";
+import { createCommentRepository } from "./comment-repository";
+import { createLibraryRepository } from "./library-repository";
 import {
   asUser,
   closeTestDb,
@@ -84,6 +87,24 @@ describe("limite de publicações de comentários no banco", () => {
       );
       await remove(tx, me, second.id);
       await expect(publish(tx, me, title)).rejects.toMatchObject(refused);
+    }));
+
+  it("o caso de uso devolve RATE_LIMITED e a transação segue utilizável", () =>
+    inRollback(async (tx) => {
+      await setCommentLimits(tx, [[3600, 1]]);
+      const me = await createUser(tx);
+      const titleId = await createTitle(tx);
+      await publish(tx, me, titleId);
+      await asUser(tx, me, async (t) => {
+        const deps = {
+          comments: createCommentRepository(t),
+          library: createLibraryRepository(t),
+        };
+        expect(
+          await createComment(deps, { id: me }, { titleId, body: "Outro" }),
+        ).toMatchObject({ error: { code: "RATE_LIMITED" } });
+        expect(await deps.comments.listMine(me, titleId)).toHaveLength(1);
+      });
     }));
 
   it("cada pessoa tem o próprio limite", () =>
