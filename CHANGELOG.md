@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Nas Estatísticas, o botão de filtro passa a ser o mesmo "Filtros" das outras telas, com destaque magenta e contagem quando "Incluir importados" está desligado. No Descobrir, o "Limpar" da barra ganha fundo, como as outras ações secundárias (#987).
 - Em "O que vem por aí no Flomo", o botão de filtros das ideias passa a ser o mesmo "Filtros" das outras telas, com contagem quando há filtro ou ordem fora do padrão (#900).
 - Na biblioteca de outra pessoa, o botão "Filtros" passa a ser o mesmo da sua Biblioteca, com destaque magenta e contagem. Visualização (Por situação, Pôsteres, Lista), tipo (Tudo, Séries, Filmes) e situação ficam no menu do botão, que fica na linha do título, e o seletor ao lado deixa de existir (#898).
 - Na Buscar, o filtro de tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo das outras telas (#899).

@@ -371,7 +371,7 @@ export function DiscoverFilterBar({
       <ResultCount count={countTotal} labels={labels.count} />
       {filtered ? (
         <Button
-          variant="ghost"
+          variant="outline"
           className="gap-1 px-3 max-md:hidden"
           onClick={clearAll}
         >
