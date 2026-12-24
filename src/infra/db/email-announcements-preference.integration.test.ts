@@ -40,7 +40,7 @@ async function followRequestRows(tx: Tx, user: string) {
 }
 
 describe("preferência dos avisos por e-mail", () => {
-  it("começa ligada, muda só a própria e nunca liga o pedido de seguir", async () => {
+  it("começa ligada e muda só a própria, sem tocar no pedido de seguir", async () => {
     await inRollback(async (tx) => {
       const user = await createUser(tx);
       const other = await createUser(tx);
@@ -53,27 +53,6 @@ describe("preferência dos avisos por e-mail", () => {
 
       await setAnnouncements(tx, user, true);
       expect(await announcements(tx, user)).toBe(true);
-      expect(await followRequestRows(tx, user)).toEqual([false]);
-    });
-  });
-
-  it("religar os avisos não religa o pedido de seguir de quem se descadastrou", async () => {
-    await inRollback(async (tx) => {
-      const user = await createUser(tx);
-      // Como o link de descadastro deixa: só a linha dos avisos.
-      await tx.execute(
-        sql`insert into public.email_preferences (user_id, announcements)
-            values (${user}, false)`,
-      );
-      await setAnnouncements(tx, user, true);
-      expect(await followRequestRows(tx, user)).toEqual([false]);
-    });
-  });
-
-  it("ligar os avisos já ligados não grava nada", async () => {
-    await inRollback(async (tx) => {
-      const user = await createUser(tx);
-      await setAnnouncements(tx, user, true);
       expect(await followRequestRows(tx, user)).toEqual([]);
     });
   });

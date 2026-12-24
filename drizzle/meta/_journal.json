@@ -673,6 +673,13 @@
       "when": 1798094717181,
       "tag": "0095_preferencia_avisos_email",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798130956665,
+      "tag": "0096_emails_independentes",
+      "breakpoints": true
     }
   ]
 }

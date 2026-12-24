@@ -16,7 +16,7 @@ function repository(
 const TODAY = "2026-12-24";
 
 describe("preferências de e-mail", () => {
-  it("sem escolha própria, o pedido de seguir acompanha os avisos", async () => {
+  it("sem escolha própria, o pedido de seguir vale ligado, com ou sem avisos", async () => {
     const view = await getEmailPreferences(
       { preferences: repository(false) },
       "1990-01-01",
@@ -24,17 +24,17 @@ describe("preferências de e-mail", () => {
     );
     expect(view.values).toEqual({
       announcements: false,
-      follow_request: false,
+      follow_request: true,
     });
   });
 
-  it("a escolha própria vale mais que os avisos", async () => {
+  it("respeita quem desligou o pedido de seguir", async () => {
     const view = await getEmailPreferences(
-      { preferences: repository(false, true) },
+      { preferences: repository(true, false) },
       "1990-01-01",
       TODAY,
     );
-    expect(view.values.follow_request).toBe(true);
+    expect(view.values.follow_request).toBe(false);
   });
 
   it("só maior de idade com data informada tem o que desligar", async () => {

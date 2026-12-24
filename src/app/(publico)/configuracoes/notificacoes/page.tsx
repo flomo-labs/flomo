@@ -96,9 +96,6 @@ async function OptionalSection() {
         />
       )}
       <NotificationChannelSwitches
-        // Desligar as novidades pode mudar outro interruptor: recria a lista
-        // quando o servidor devolve valores de e-mail diferentes.
-        key={JSON.stringify(view.values)}
         app={prefs}
         email={view.eligible ? view.values : null}
         labels={{

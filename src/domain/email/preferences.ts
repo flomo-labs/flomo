@@ -15,8 +15,8 @@ export type EmailPreferencesView = {
   values: EmailPreferences;
 };
 
-// O que vale hoje (#829). Sem escolha própria, o pedido de seguir acompanha os
-// avisos, como no envio.
+// O que vale hoje (#829). As duas escolhas são independentes, e sem escolha
+// própria o pedido de seguir vale como ligado.
 export async function getEmailPreferences(
   deps: Deps,
   birthDate: string | null,
@@ -29,7 +29,7 @@ export async function getEmailPreferences(
     eligible: isAdult(birthDate, today),
     values: {
       announcements,
-      follow_request: followRequest ?? announcements,
+      follow_request: followRequest ?? true,
     },
   };
 }

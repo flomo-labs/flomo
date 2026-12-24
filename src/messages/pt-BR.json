@@ -665,7 +665,7 @@
     },
     "failed": "Não foi possível salvar agora. Tente de novo.",
     "announcements": "Novidades do Flomo",
-    "announcementsHint": "Avisos sobre mudanças importantes no app. Desligar também desliga o e-mail de pedidos para seguir, se você não tiver escolhido nele.",
+    "announcementsHint": "Avisos sobre mudanças importantes no app.",
     "channelApp": "No app",
     "channelEmail": "E-mail",
     "appOnly": "Só no app",
