@@ -39,7 +39,7 @@ async function followRequestRows(tx: Tx, user: string) {
 }
 
 describe("preferência dos avisos por e-mail", () => {
-  it("começa ligada, muda só a própria e preserva o pedido de seguir", async () => {
+  it("começa ligada, muda só a própria e nunca liga o pedido de seguir", async () => {
     await inRollback(async (tx) => {
       const user = await createUser(tx);
       const other = await createUser(tx);
@@ -48,11 +48,11 @@ describe("preferência dos avisos por e-mail", () => {
       await setAnnouncements(tx, user, false);
       expect(await announcements(tx, user)).toBe(false);
       expect(await announcements(tx, other)).toBe(true);
-      expect(await followRequestRows(tx, user)).toEqual([true]);
+      expect(await followRequestRows(tx, user)).toEqual([]);
 
       await setAnnouncements(tx, user, true);
       expect(await announcements(tx, user)).toBe(true);
-      expect(await followRequestRows(tx, user)).toEqual([true]);
+      expect(await followRequestRows(tx, user)).toEqual([false]);
     });
   });
 
@@ -66,6 +66,14 @@ describe("preferência dos avisos por e-mail", () => {
       );
       await setAnnouncements(tx, user, true);
       expect(await followRequestRows(tx, user)).toEqual([false]);
+    });
+  });
+
+  it("ligar os avisos já ligados não grava nada", async () => {
+    await inRollback(async (tx) => {
+      const user = await createUser(tx);
+      await setAnnouncements(tx, user, true);
+      expect(await followRequestRows(tx, user)).toEqual([]);
     });
   });
 

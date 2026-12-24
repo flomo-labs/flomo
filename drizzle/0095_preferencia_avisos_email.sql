@@ -24,9 +24,10 @@ begin
 end;
 $$;
 --> statement-breakpoint
--- Liga ou desliga os avisos. Na tela, cada interruptor vale só para si: antes
--- de mudar, grava o valor que o e-mail de pedido de seguir tem hoje, porque sem
--- linha própria ele acompanha os avisos (0094).
+-- Liga ou desliga os avisos. Sem linha própria, o e-mail de pedido de seguir
+-- acompanha esta escolha (0094). Desligar o leva junto, como no descadastro por
+-- link. Religar os avisos não o religa: grava desligado antes. Nunca grava
+-- ligado, porque a linha ligada valeria contra um descadastro posterior.
 create function app.email_announcements_preference_set(p_enabled boolean)
 returns void
 language plpgsql
@@ -42,14 +43,11 @@ begin
   if p_enabled is null then
     raise exception 'invalid preference' using errcode = '22023';
   end if;
-  insert into public.notification_preferences (user_id, type, channel, enabled)
-  values (
-    v_user,
-    'follow_request',
-    'email',
-    app.email_announcements_preference_get()
-  )
-  on conflict (user_id, type, channel) do nothing;
+  if p_enabled and not app.email_announcements_preference_get() then
+    insert into public.notification_preferences (user_id, type, channel, enabled)
+    values (v_user, 'follow_request', 'email', false)
+    on conflict (user_id, type, channel) do nothing;
+  end if;
   insert into public.email_preferences (user_id, announcements, updated_at)
   values (v_user, p_enabled, now())
   on conflict (user_id) do update
