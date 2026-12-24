@@ -10,6 +10,7 @@ import { axisLabel, bucketFullLabel } from "./bucket-label";
 import { ChartLegend } from "./chart-legend";
 import { GenreList } from "./genre-list";
 import { MetricCard, type MetricDelta } from "./metric-card";
+import { StatsImportedChip } from "./stats-controls";
 import { watchedTimeLabel } from "./watched-time-label";
 
 // Detalhe de um bloco das Estatísticas (#860): barras por período com a
@@ -78,7 +79,13 @@ export async function StatsDetail({ view }: { view: StatsDetailView }) {
   return (
     <div className="flex flex-col gap-3">
       {view.includeImported ? null : (
-        <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
+        <StatsImportedChip
+          labels={{
+            group: t("activeFilters"),
+            chip: t("noImportedChip"),
+            remove: t("removeFilter", { name: t("noImportedChip") }),
+          }}
+        />
       )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {view.total !== null ? (

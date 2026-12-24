@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { setIncludeImported } from "@/app/_stats/actions";
+import { ActiveFilterChips } from "@/components/catalog/active-filter-chips";
+import { FilterButton } from "@/components/catalog/filter-button";
 import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { IconButton } from "@/components/ui/icon-button";
@@ -51,11 +53,10 @@ export function StatsRangeSelect({
   );
 }
 
-// Botão de filtro do cabeçalho (mesmo ícone do `FilterMenu`) que abre um
-// popover com o interruptor "Incluir importados": um ajuste binário que vale
-// na hora, então interruptor (HIG) e não item de menu com marca. Ligado por
-// padrão, o ponto no botão avisa quando está desligado. A escolha vai para um
-// cookie deste aparelho.
+// Filtro do cabeçalho no padrão único (`FilterButton`), que abre um popover com
+// o interruptor "Incluir importados": um ajuste binário que vale na hora, então
+// interruptor (HIG) e não item de menu com marca. Ligado por padrão, desligado
+// conta como um filtro ativo. A escolha vai para um cookie deste aparelho.
 export function StatsFilterMenu({
   includeImported,
   labels,
@@ -68,16 +69,8 @@ export function StatsFilterMenu({
   return (
     <Popover>
       <PopoverTrigger
-        render={<IconButton aria-label={labels.filter} className="relative" />}
-      >
-        <Icon name="filterOutline" />
-        {checked ? null : (
-          <span
-            aria-hidden
-            className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-background bg-primary"
-          />
-        )}
-      </PopoverTrigger>
+        render={<FilterButton label={labels.filter} count={checked ? 0 : 1} />}
+      />
       <PopoverContent
         align="end"
         sideOffset={8}
@@ -97,6 +90,39 @@ export function StatsFilterMenu({
         </label>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Filtro ativo à vista, no mesmo chip do Descobrir: "Sem importados" com "×",
+// que volta a incluir os importados. Só é desenhado com o interruptor desligado.
+export function StatsImportedChip({
+  labels,
+}: {
+  labels: { group: string; chip: string; remove: string };
+}) {
+  const [, startTransition] = useTransition();
+  const [removed, setRemoved] = useOptimistic(false);
+  return (
+    <ActiveFilterChips
+      label={labels.group}
+      chips={
+        removed
+          ? []
+          : [
+              {
+                key: "imported",
+                label: labels.chip,
+                removeLabel: labels.remove,
+              },
+            ]
+      }
+      onRemove={() =>
+        startTransition(async () => {
+          setRemoved(true);
+          await setIncludeImported(true);
+        })
+      }
+    />
   );
 }
 

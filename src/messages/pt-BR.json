@@ -473,7 +473,6 @@
     },
     "grid": {
       "label": "Resultados do Descobrir",
-      "count": "{count, plural, one {# título} other {# títulos}}",
       "emptyTitle": "Nenhum título com esses filtros",
       "emptyDescription": "Nada combina com {filters}. Tire algum filtro ou troque o tipo para ver mais títulos.",
       "emptyDescriptionAllTypes": "Nada combina com {filters}. Tire algum filtro para ver mais títulos.",
@@ -1364,7 +1363,7 @@
       "year": "Ano",
       "all": "Tudo"
     },
-    "filter": "Filtros das estatísticas",
+    "filter": "Filtros",
     "includeImported": "Incluir importados",
     "withoutImported": "sem importados",
     "viewLabel": {
@@ -1416,7 +1415,9 @@
     "countColumn": "Visualizações",
     "app": "No Flomo",
     "imported": "Importados",
-    "noImportedNote": "Sem importados.",
+    "noImportedChip": "Sem importados",
+    "activeFilters": "Filtros ativos",
+    "removeFilter": "Remover filtro {name}",
     "undatedNote": "{count, plural, one {1 registro sem data não entra} other {# registros sem data não entram}} nos gráficos por período.",
     "undatedAllNote": "Itens sem data entram no total, mas não nos gráficos por período.",
     "emptyTitle": "Suas estatísticas aparecem aqui",

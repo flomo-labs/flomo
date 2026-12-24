@@ -281,104 +281,102 @@ export function DiscoverFilterBar({
       aria-busy={pending}
       className="flex flex-wrap items-center gap-x-3 gap-y-3"
     >
-      <FilterSelect
-        label={labels.media}
-        ariaLabel={labels.mediaAria}
-        allLabel={labels.mediaAll}
-        options={[
-          { value: "series", label: labels.mediaSeries },
-          { value: "filmes", label: labels.mediaMovies },
-          { value: "novelas", label: labels.mediaNovelas },
-          { value: "animes", label: labels.mediaAnimes },
-        ]}
-        value={state.media === "tudo" ? null : state.media}
-        onChange={(media) => go({ media: (media ?? "tudo") as DiscoverMedia })}
+      <ResultCount
+        count={countTotal}
+        labels={labels.count}
+        className="mr-auto"
       />
-      <FilterSelect
-        label={labels.sort}
-        ariaLabel={labels.sortAria}
-        allLabel={labels.sorts.votes}
-        options={DISCOVER_SORTS.filter((s) => s !== "votes").map((s) => ({
-          value: s,
-          label: labels.sorts[s],
-        }))}
-        value={state.sort === "votes" ? null : state.sort}
-        onChange={(sort) => go({ sort: (sort ?? "votes") as DiscoverSort })}
-      />
-      {desktop ? (
-        <Popover open={panelOpen} onOpenChange={setPanelOpen}>
-          <PopoverTrigger render={trigger} />
-          <PopoverContent
-            align="start"
-            aria-label={sheet.title}
-            className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
-          >
-            <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
-              <div className="mb-2 flex items-center justify-end gap-2">
-                {clearButton}
-                <IconButton
-                  size="sm"
-                  aria-label={labels.pin.pin}
-                  aria-pressed={false}
-                  className="max-xl:hidden"
-                  onClick={togglePinned}
-                >
-                  <Icon name="pin" />
-                </IconButton>
-              </div>
-              {panel}
-            </div>
-          </PopoverContent>
-        </Popover>
-      ) : (
-        <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
-          <DialogTrigger render={trigger} />
-          <DialogContent showCloseButton={false}>
-            <DialogHeader
-              showCloseButton={false}
-              actions={
-                <>
-                  {count > 0 ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full px-4 text-sm"
-                      onClick={clearPanel}
-                    >
-                      {labels.clear}
-                    </Button>
-                  ) : null}
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+        <FilterSelect
+          label={labels.media}
+          ariaLabel={labels.mediaAria}
+          allLabel={labels.mediaAll}
+          options={[
+            { value: "series", label: labels.mediaSeries },
+            { value: "filmes", label: labels.mediaMovies },
+            { value: "novelas", label: labels.mediaNovelas },
+            { value: "animes", label: labels.mediaAnimes },
+          ]}
+          value={state.media === "tudo" ? null : state.media}
+          onChange={(media) =>
+            go({ media: (media ?? "tudo") as DiscoverMedia })
+          }
+        />
+        <FilterSelect
+          label={labels.sort}
+          ariaLabel={labels.sortAria}
+          allLabel={labels.sorts.votes}
+          options={DISCOVER_SORTS.filter((s) => s !== "votes").map((s) => ({
+            value: s,
+            label: labels.sorts[s],
+          }))}
+          value={state.sort === "votes" ? null : state.sort}
+          onChange={(sort) => go({ sort: (sort ?? "votes") as DiscoverSort })}
+        />
+        {desktop ? (
+          <Popover open={panelOpen} onOpenChange={setPanelOpen}>
+            <PopoverTrigger render={trigger} />
+            <PopoverContent
+              align="end"
+              aria-label={sheet.title}
+              className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
+            >
+              <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+                <div className="mb-2 flex items-center justify-end gap-2">
+                  {clearButton}
                   <IconButton
                     size="sm"
-                    aria-label={sheet.confirm}
-                    className="bg-primary text-primary-foreground hover:bg-primary/80"
-                    onClick={() => setPanelOpen(false)}
+                    aria-label={labels.pin.pin}
+                    aria-pressed={false}
+                    className="max-xl:hidden"
+                    onClick={togglePinned}
                   >
-                    <Icon name="check" />
+                    <Icon name="pin" />
                   </IconButton>
-                </>
-              }
-            >
-              <DialogTitle>{sheet.title}</DialogTitle>
-              <DialogDescription className="sr-only">
-                {sheet.description}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogBody>{panel}</DialogBody>
-          </DialogContent>
-        </Dialog>
-      )}
-      <ResultCount count={countTotal} labels={labels.count} />
-      {filtered ? (
-        <Button
-          variant="ghost"
-          className="gap-1 px-3 max-md:hidden"
-          onClick={clearAll}
-        >
-          <Icon name="close" className="size-3.5" />
-          {labels.clear}
-        </Button>
-      ) : null}
+                </div>
+                {panel}
+              </div>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
+            <DialogTrigger render={trigger} />
+            <DialogContent showCloseButton={false}>
+              <DialogHeader
+                showCloseButton={false}
+                actions={
+                  <>
+                    {count > 0 ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full px-4 text-sm"
+                        onClick={clearPanel}
+                      >
+                        {labels.clear}
+                      </Button>
+                    ) : null}
+                    <IconButton
+                      size="sm"
+                      aria-label={sheet.confirm}
+                      className="bg-primary text-primary-foreground hover:bg-primary/80"
+                      onClick={() => setPanelOpen(false)}
+                    >
+                      <Icon name="check" />
+                    </IconButton>
+                  </>
+                }
+              >
+                <DialogTitle>{sheet.title}</DialogTitle>
+                <DialogDescription className="sr-only">
+                  {sheet.description}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogBody>{panel}</DialogBody>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
     </div>
   );
 
@@ -386,11 +384,23 @@ export function DiscoverFilterBar({
     <div ref={rootRef} className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         {bar}
-        <ActiveFilterChips
-          chips={chips}
-          onRemove={removeChip}
-          label={labels.active.group}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <ActiveFilterChips
+            chips={chips}
+            onRemove={removeChip}
+            label={labels.active.group}
+          />
+          {filtered ? (
+            <Button
+              variant="outline"
+              className="gap-1 px-3 max-md:hidden"
+              onClick={clearAll}
+            >
+              <Icon name="close" className="size-3.5" />
+              {labels.clear}
+            </Button>
+          ) : null}
+        </div>
       </div>
       <div className="flex items-start gap-6">
         {pinned ? (
