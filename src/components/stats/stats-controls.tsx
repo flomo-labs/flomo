@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { setIncludeImported } from "@/app/_stats/actions";
+import { ActiveFilterChips } from "@/components/catalog/active-filter-chips";
 import { FilterButton } from "@/components/catalog/filter-button";
 import { Icon } from "@/components/icon";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -89,6 +90,39 @@ export function StatsFilterMenu({
         </label>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Filtro ativo à vista, no mesmo chip do Descobrir: "Sem importados" com "×",
+// que volta a incluir os importados. Só é desenhado com o interruptor desligado.
+export function StatsImportedChip({
+  labels,
+}: {
+  labels: { group: string; chip: string; remove: string };
+}) {
+  const [, startTransition] = useTransition();
+  const [removed, setRemoved] = useOptimistic(false);
+  return (
+    <ActiveFilterChips
+      label={labels.group}
+      chips={
+        removed
+          ? []
+          : [
+              {
+                key: "imported",
+                label: labels.chip,
+                removeLabel: labels.remove,
+              },
+            ]
+      }
+      onRemove={() =>
+        startTransition(async () => {
+          setRemoved(true);
+          await setIncludeImported(true);
+        })
+      }
+    />
   );
 }
 

@@ -394,7 +394,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** tela `/estatisticas` (entrada pelo Perfil, só do próprio usuário): resumo em cartões `MetricCard`, um por assunto.
 - **Visual:** `PageHeader` com `BackLink` e o botão de filtro à direita, `SegmentedControl` Semana, Mês, Ano e Tudo, o navegador de períodos `StatsPeriodNav` (setas `IconButton sm` em links `?deslocamento=N` com o nome da janela, "dezembro de 2026", seta de avançar desligada no período atual, sem navegador em Tudo) e a grade de cartões (uma coluna no celular, duas a partir de `md`, com Tempo assistido ocupando a linha toda): Tempo assistido (`Sparkline`), Episódios e Filmes (`BarChart compact`), Notas (distribuição de meia estrela a cinco) e Biblioteca (`StackedBar`, verde só em Concluído).
-- **Filtro:** `StatsFilterMenu` usa o `FilterButton` do padrão de [Filtros](#filtros-padrão-único) e abre um `Popover` com uma linha "Incluir importados" e um `Switch` (ajuste binário que vale na hora, HIG; ligado por padrão, desligado o botão fica em magenta com "Filtros · 1"). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
+- **Filtro:** `StatsFilterMenu` usa o `FilterButton` do padrão de [Filtros](#filtros-padrão-único) e abre um `Popover` com uma linha "Incluir importados" e um `Switch` (ajuste binário que vale na hora, HIG; ligado por padrão, desligado o botão fica em magenta com "Filtros · 1" e o resumo e o detalhe mostram o chip "Sem importados ×" (`StatsImportedChip`, sobre `ActiveFilterChips`), que volta a incluir). A escolha vai para um cookie do aparelho; o período vai na URL (`?periodo=`).
 - **Estados:** vazio (`EmptyState` com "Descobrir títulos"), erro de leitura e esqueleto. Variação com seta e texto, só com dados nos dois períodos.
 - **Reaproveitado:** `PageHeader`, `BackLink`, `SegmentedControl`, `MetricCard`, gráficos da #563, `EmptyState`, `ListGroup` e `ListRow` (link no perfil). O detalhe por bloco está na seção seguinte.
 
@@ -632,7 +632,8 @@ Vale para toda tela que filtra ou ordena uma lista (#893).
   - Ajuste binário: nas Estatísticas, o `FilterButton` abre um `Popover` com o interruptor "Incluir importados" (`StatsFilterMenu`).
 - **Fora do painel:** Tipo e Ordenar ficam à vista na barra do Descobrir (`FilterSelect`), por serem o que mais se troca.
 - **Aplicação imediata:** sem botão "Aplicar". Descobrir e Buscar guardam os filtros na URL, assim como a biblioteca de outra pessoa. Na Biblioteca só o tipo vai para a URL, e em Seguintes e nas ideias o filtro é estado da tela.
-- **Só no Descobrir:** contagem de resultados (`ResultCount`), um chip com "×" por filtro ativo (`ActiveFilterChips`) e "Limpar", que aparece só com filtro ativo. Os menus têm poucas opções e voltam ao padrão pelo próprio item.
+- **Chip de filtro ativo (`ActiveFilterChips`):** um chip com "×" por filtro, no Descobrir e nas Estatísticas ("Sem importados").
+- **Só no Descobrir:** contagem de resultados (`ResultCount`) e "Limpar", que aparece só com filtro ativo. Os menus têm poucas opções e voltam ao padrão pelo próprio item.
 - **Segmentado:** `SegmentedControl` serve só para trocar de visão, nunca para filtrar.
 
 **Escolhas com base no HIG**
