@@ -663,7 +663,26 @@
       "contest": "Resultado de contestações",
       "contestHint": "A resposta a uma decisão da moderação que você contestou."
     },
-    "failed": "Não foi possível salvar agora. Tente de novo."
+    "failed": "Não foi possível salvar agora. Tente de novo.",
+    "email": {
+      "title": "Por e-mail",
+      "description": "O que o Flomo também envia para o e-mail da sua conta. A mudança é salva na hora. Os e-mails da moderação não podem ser desligados.",
+      "descriptionFixedOnly": "O que o Flomo também envia para o e-mail da sua conta. Os e-mails da moderação não podem ser desligados.",
+      "reminder": "Informe sua data de nascimento para ajustar suas preferências de e-mail.",
+      "reminderLink": "Informar em Conta",
+      "followRequest": "Pedidos para seguir, por e-mail",
+      "followRequestHint": "No máximo um e-mail por dia, mesmo com mais de um pedido.",
+      "announcements": "Novidades do Flomo",
+      "announcementsHint": "Avisos sobre mudanças importantes no app. Desligar também desliga o de pedidos para seguir, se você não tiver escolhido nele.",
+      "fixed": {
+        "notice": "Avisos da moderação",
+        "noticeHint": "Quando um conteúdo seu é ocultado, removido ou marcado como spoiler.",
+        "sanction": "Sanções da conta",
+        "sanctionHint": "Quando a sua conta recebe uma advertência, suspensão ou banimento.",
+        "contest": "Resultado de contestações",
+        "contestHint": "A resposta a uma decisão da moderação que você contestou."
+      }
+    }
   },
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",

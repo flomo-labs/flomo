@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/page-header";
+import { TextLink } from "@/components/text-link";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -98,6 +99,13 @@ async function DescadastrarContent({
           <PageHeader title="Pronto" />
           <Icon name="mail" className="size-7 text-accent-text" />
           <p className="text-sm text-muted-foreground">{copy.done}</p>
+          <p className="text-sm text-muted-foreground">
+            Para voltar a receber, abra{" "}
+            <TextLink href="/configuracoes/notificacoes">
+              Configurações &gt; Notificações
+            </TextLink>
+            .
+          </p>
           <Button
             variant="outline"
             render={<Link href="/" />}

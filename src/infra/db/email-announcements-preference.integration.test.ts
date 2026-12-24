@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Tx } from "./client";
+import { createEmailPreferenceRepository } from "./email-preference-repository";
 import {
   asUser,
   closeTestDb,
@@ -69,11 +70,26 @@ describe("preferência dos avisos por e-mail", () => {
     });
   });
 
+<<<<<<< Updated upstream
   it("ligar os avisos já ligados não grava nada", async () => {
     await inRollback(async (tx) => {
       const user = await createUser(tx);
       await setAnnouncements(tx, user, true);
       expect(await followRequestRows(tx, user)).toEqual([]);
+=======
+  it("o repositório lê e grava as duas escolhas", async () => {
+    await inRollback(async (tx) => {
+      const user = await createUser(tx);
+      await asUser(tx, user, async () => {
+        const repository = createEmailPreferenceRepository(tx);
+        expect(await repository.getAnnouncements()).toBe(true);
+        expect(await repository.getFollowRequest()).toBeNull();
+        await repository.setFollowRequest(false);
+        await repository.setAnnouncements(false);
+        expect(await repository.getAnnouncements()).toBe(false);
+        expect(await repository.getFollowRequest()).toBe(false);
+      });
+>>>>>>> Stashed changes
     });
   });
 

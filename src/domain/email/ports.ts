@@ -63,3 +63,12 @@ export type NoticeEmailRepository = {
   // Devolve falso se a conta não existe mais.
   optOutOfAnnouncements(userId: string): Promise<boolean>;
 };
+
+// Preferências de e-mail da pessoa logada (#829).
+export type EmailPreferenceRepository = {
+  getAnnouncements(): Promise<boolean>;
+  // Nulo quando a pessoa nunca escolheu.
+  getFollowRequest(): Promise<boolean | null>;
+  setAnnouncements(enabled: boolean): Promise<void>;
+  setFollowRequest(enabled: boolean): Promise<void>;
+};
