@@ -652,6 +652,13 @@
       "when": 1798067666138,
       "tag": "0092_resultado_contestacao",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798071062016,
+      "tag": "0093_limite_comentarios",
+      "breakpoints": true
     }
   ]
 }

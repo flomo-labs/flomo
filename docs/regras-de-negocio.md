@@ -178,6 +178,7 @@ Funcionalidade nova entra na `main` desligada e é liberada primeiro a quem est�
 - Bloqueio: quem bloqueia e quem é bloqueado deixam de ver o conteúdo um do outro; o bloqueado não segue, não comenta e não menciona.
 - Silenciar esconde o conteúdo de alguém só para quem silenciou.
 - Há limite de publicações e denúncias por usuário (o valor não é público).
+- **Limite de publicações (#820):** há um limite de comentários publicados por pessoa em pouco tempo, e o valor não é público. Vale para comentário no título, na temporada e no episódio, conta também o ciclo comentar e apagar, e não conta edição. É aplicado pelo banco (gatilho `comments_rate_limit`), que recusa o que passa do limite (SQLSTATE `CL001`). Os valores ficam na tabela `comment_limits`, gravada à mão em cada ambiente, nunca no repositório. Diferente dos outros limites, sem valor gravado os comentários continuam sem limite, porque a função já existia antes. Verificar com `select count(*) from public.comment_limits` (deve ser maior que zero) em cada ambiente. O limite de denúncias está acima. [`drizzle/0093_limite_comentarios.sql`](../drizzle/0093_limite_comentarios.sql), testes em [`src/infra/db/comment-rate-limit.integration.test.ts`](../src/infra/db/comment-rate-limit.integration.test.ts)
 - Papéis de moderador e admin. [ADR-003, seção 8](adr/ADR-003-rls-drizzle-conexoes-e-perfil.md)
 
 ## Notificações (#87, épica `epic/notificacoes`)

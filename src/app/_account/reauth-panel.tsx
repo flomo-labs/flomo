@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { CaptchaField } from "@/components/auth/captcha-field";
 import {
   CAPTCHA_FAILED_MESSAGE,
-  CAPTCHA_PENDING_MESSAGE,
   useCaptcha,
 } from "@/components/auth/use-captcha";
 import { GoogleButton } from "@/components/google-button";
@@ -67,13 +66,10 @@ export function ReauthPanel({
   const hasGoogle = methods.includes("google") || !hasPassword;
 
   // Senha confirmada: a sessão foi renovada, então repete a ação.
-  function confirmWithPassword() {
-    if (!captcha.ready) {
-      setPasswordError(CAPTCHA_PENDING_MESSAGE);
-      return;
-    }
+  function confirmWithPassword(token = captcha.token) {
+    if (!token && captcha.hold(confirmWithPassword)) return;
     startTransition(async () => {
-      const reauth = await reauthenticateWithPassword(password, captcha.token);
+      const reauth = await reauthenticateWithPassword(password, token);
       captcha.reset();
       if (reauth.error) {
         setPasswordError(PASSWORD_ERRORS[reauth.error]);
@@ -106,7 +102,11 @@ export function ReauthPanel({
             confirmWithPassword();
           }}
         >
-          <FormField id={fieldId} label="Senha" error={passwordError}>
+          <FormField
+            id={fieldId}
+            label="Senha"
+            error={captcha.message ?? passwordError}
+          >
             {(control) => (
               <Input
                 type="password"
@@ -134,9 +134,13 @@ export function ReauthPanel({
             type="submit"
             form={`${fieldId}-form`}
             variant="destructive"
-            disabled={password.length === 0 || pending}
+            disabled={password.length === 0 || pending || captcha.waiting}
           >
-            {pending ? "Confirmando…" : "Confirmar e continuar"}
+            {captcha.waiting
+              ? "Verificando…"
+              : pending
+                ? "Confirmando…"
+                : "Confirmar e continuar"}
           </Button>
         ) : null}
         {hasGoogle ? (
