@@ -2,25 +2,38 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { SettingsSection } from "@/components/settings-section";
-import { FixedSettingsRows } from "@/components/settings/fixed-settings-rows";
+import {
+  ChannelCellText,
+  ChannelSettingsRows,
+} from "@/components/settings/channel-settings-rows";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { requireUser } from "@/app/_auth/session";
-import { EmailPreferenceSwitches } from "@/app/_email/email-preference-switches";
 import { loadEmailPreferences } from "@/app/_email/preferences-queries";
 import { BirthDateReminder } from "@/app/_privacy/birth-date-reminder";
-import { NotificationPreferenceSwitches } from "@/app/_notifications/notification-preference-switches";
+import { NotificationChannelSwitches } from "@/app/_notifications/notification-channel-switches";
 import { loadNotificationPreferences } from "@/app/_notifications/preferences-queries";
 
 export const metadata: Metadata = {
   title: "Notificações · Configurações · Flomo",
 };
 
-const FIXED = ["moderation", "report", "contest"] as const;
-const FIXED_EMAIL = ["notice", "sanction", "contest"] as const;
+// Os fixos e se cada um também chega por e-mail (#828).
+const FIXED = [
+  { key: "moderation", email: true },
+  { key: "report", email: false },
+  { key: "contest", email: true },
+] as const;
 
 export default async function NotificacoesPage() {
   const t = await getTranslations("notificacoesPreferencias");
+  const columns = [t("channelApp"), t("channelEmail")];
+  const always = (channel: string) => (
+    <ChannelCellText
+      text={t("alwaysOn")}
+      spoken={`${channel}: ${t("alwaysOn")}`}
+    />
+  );
   return (
     <div className="flex flex-col gap-6">
       <Suspense
@@ -38,121 +51,72 @@ export default async function NotificacoesPage() {
         title={t("fixedTitle")}
         description={t("fixedDescription")}
       >
-        <FixedSettingsRows
-          status={t("alwaysOn")}
-          items={FIXED.map((key) => ({
+        <ChannelSettingsRows
+          columns={columns}
+          rows={FIXED.map(({ key, email }) => ({
             key,
             label: t(`fixed.${key}`),
             hint: t(`fixed.${key}Hint`),
+            cells: [
+              always(columns[0]),
+              email ? (
+                always(columns[1])
+              ) : (
+                <ChannelCellText key="dash" text="—" spoken={t("appOnly")} />
+              ),
+            ],
           }))}
         />
       </SettingsSection>
-      <Suspense
-        fallback={
-          <SettingsSection title={t("email.title")}>
-            <LoadingRegion>
-              <FormSkeleton fields={2} />
-            </LoadingRegion>
-          </SettingsSection>
-        }
-      >
-        <EmailSection />
-      </Suspense>
     </div>
   );
 }
 
 async function OptionalSection() {
   const user = await requireUser("/configuracoes/notificacoes");
-  const [prefs, t] = await Promise.all([
+  const [prefs, view, t] = await Promise.all([
     loadNotificationPreferences(user),
+    loadEmailPreferences(user),
     getTranslations("notificacoesPreferencias"),
   ]);
+  const option = (label: string, hint: string) => ({
+    label: t(label),
+    hint: t(hint),
+  });
   return (
     <SettingsSection
       title={t("optionalTitle")}
       description={t("optionalDescription")}
     >
-      <NotificationPreferenceSwitches
-        defaults={prefs}
-        labels={{
-          options: {
-            follow_request: {
-              label: t("followRequest"),
-              hint: t("followRequestHint"),
-            },
-            new_follower: {
-              label: t("newFollower"),
-              hint: t("newFollowerHint"),
-            },
-            follow_accepted: {
-              label: t("followAccepted"),
-              hint: t("followAcceptedHint"),
-            },
-            comment_like: {
-              label: t("commentLike"),
-              hint: t("commentLikeHint"),
-            },
-            idea_status: {
-              label: t("ideaStatus"),
-              hint: t("ideaStatusHint"),
-            },
-          },
-          failed: t("failed"),
-        }}
-      />
-    </SettingsSection>
-  );
-}
-
-async function EmailSection() {
-  const user = await requireUser("/configuracoes/notificacoes");
-  const [view, t] = await Promise.all([
-    loadEmailPreferences(user),
-    getTranslations("notificacoesPreferencias"),
-  ]);
-  return (
-    <SettingsSection
-      title={t("email.title")}
-      description={t(
-        view.eligible ? "email.description" : "email.descriptionFixedOnly",
-      )}
-    >
       {view.hasBirthDate ? null : (
         <BirthDateReminder
-          text={t("email.reminder")}
-          linkText={t("email.reminderLink")}
+          text={t("emailReminder")}
+          linkText={t("emailReminderLink")}
           href="/configuracoes/conta"
         />
       )}
-      {view.eligible ? (
-        <EmailPreferenceSwitches
-          // Desligar as novidades pode mudar o outro interruptor: recria a
-          // lista quando o servidor devolve valores diferentes.
-          key={JSON.stringify(view.values)}
-          defaults={view.values}
-          labels={{
-            options: {
-              follow_request: {
-                label: t("email.followRequest"),
-                hint: t("email.followRequestHint"),
-              },
-              announcements: {
-                label: t("email.announcements"),
-                hint: t("email.announcementsHint"),
-              },
-            },
-            failed: t("failed"),
-          }}
-        />
-      ) : null}
-      <FixedSettingsRows
-        status={t("alwaysOn")}
-        items={FIXED_EMAIL.map((key) => ({
-          key,
-          label: t(`email.fixed.${key}`),
-          hint: t(`email.fixed.${key}Hint`),
-        }))}
+      <NotificationChannelSwitches
+        // Desligar as novidades pode mudar outro interruptor: recria a lista
+        // quando o servidor devolve valores de e-mail diferentes.
+        key={JSON.stringify(view.values)}
+        app={prefs}
+        email={view.eligible ? view.values : null}
+        labels={{
+          app: t("channelApp"),
+          email: t("channelEmail"),
+          options: {
+            follow_request: option("followRequest", "followRequestHint"),
+            new_follower: option("newFollower", "newFollowerHint"),
+            follow_accepted: option("followAccepted", "followAcceptedHint"),
+            comment_like: option("commentLike", "commentLikeHint"),
+            idea_status: option("ideaStatus", "ideaStatusHint"),
+            announcements: option("announcements", "announcementsHint"),
+          },
+          appOnly: t("appOnly"),
+          emailOnly: t("emailOnly"),
+          unavailable: t("emailUnavailable"),
+          failed: t("failed"),
+        }}
       />
     </SettingsSection>
   );
