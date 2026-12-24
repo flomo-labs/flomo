@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.19.0] - 2026-12-24
+
 ### Adicionado
 
 - E-mail para o que é essencial: pedido para seguir o seu perfil (para maiores de 18 anos, no máximo um por dia, com link para deixar de receber) e, sempre, aviso da moderação, medida aplicada à conta e resultado de contestação (#828).
@@ -384,7 +386,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.18.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.19.0...HEAD
+[0.19.0]: https://github.com/flomo-labs/flomo/compare/0.18.0...0.19.0
 [0.18.0]: https://github.com/flomo-labs/flomo/compare/0.17.0...0.18.0
 [0.17.0]: https://github.com/flomo-labs/flomo/compare/0.16.0...0.17.0
 [0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0

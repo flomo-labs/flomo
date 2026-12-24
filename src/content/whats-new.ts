@@ -272,6 +272,25 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.19.0",
+    items: [
+      {
+        id: "emails-essenciais",
+        kind: "new",
+        title: "E-mails de notificação",
+        description:
+          "Receba por e-mail o pedido para seguir o seu perfil, no máximo um por dia, e os avisos da moderação sobre a sua conta. Os avisos da moderação chegam sempre. O pedido para seguir traz um link para deixar de receber.",
+      },
+      {
+        id: "emails-preferencias",
+        kind: "new",
+        title: "Preferências de e-mail",
+        description:
+          "Em Configurações > Notificações, a coluna E-mail liga ou desliga cada aviso, ao lado da coluna No app.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
