@@ -63,13 +63,15 @@ export async function renderStory(card: StoryCard): Promise<ArrayBuffer> {
   const Layout = full ? StoryTelaCheia : StoryHolofote;
   fonts ??= loadFonts();
   const image = new ImageResponse(
-    <Layout
-      card={card}
-      name={name}
-      initials={profileInitials(name, card.profile.handle)}
-      poster={poster}
-      avatar={avatar}
-    />,
+    (
+      <Layout
+        card={card}
+        name={name}
+        initials={profileInitials(name, card.profile.handle)}
+        poster={poster}
+        avatar={avatar}
+      />
+    ),
     { ...STORY_SIZE, fonts: await fonts },
   );
   return image.arrayBuffer();
