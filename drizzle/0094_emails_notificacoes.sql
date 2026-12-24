@@ -67,6 +67,7 @@ as $$
       and u.email_confirmed_at is not null
       and u.deleted_at is null
       and coalesce(u.is_anonymous, false) = false
+      and (u.banned_until is null or u.banned_until <= now())
       and a.birth_date <= (current_date - interval '18 years')::date
       and (p_only_user is null or u.id = p_only_user)
       and app.restriction_of(f.followee_id) is distinct from 'banned'
@@ -76,6 +77,19 @@ as $$
         select 1 from public.notification_preferences p
         where p.user_id = u.id and p.type = 'follow_request'
           and p.channel = 'email' and not p.enabled
+      )
+      -- Quem se descadastrou dos avisos (0085) só recebe se tiver ligado
+      -- este e-mail de propósito.
+      and (
+        not exists (
+          select 1 from public.email_preferences e
+          where e.user_id = u.id and not e.announcements
+        )
+        or exists (
+          select 1 from public.notification_preferences p
+          where p.user_id = u.id and p.type = 'follow_request'
+            and p.channel = 'email' and p.enabled
+        )
       )
       and not exists (
         select 1 from public.notification_email_sends s

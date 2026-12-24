@@ -156,9 +156,38 @@ describe("e-mail de notificação", () => {
       );
       expect(await pending(tx, user)).toBe(0);
       const prefs = await asUser(tx, user, (utx) =>
-        utx.execute(sql`select * from app.notification_email_preferences_get()`),
+        utx.execute(
+          sql`select * from app.notification_email_preferences_get()`,
+        ),
       );
       expect([...prefs]).toEqual([{ type: "follow_request", enabled: false }]);
+    });
+  });
+
+  it("conta banida no Auth e quem saiu dos avisos não recebem o pedido", async () => {
+    await inRollback(async (tx) => {
+      const banned = await recipient(tx);
+      await requestFollow(tx, banned);
+      await tx.execute(
+        sql`update auth.users set banned_until = now() + interval '1 day'
+            where id = ${banned}`,
+      );
+      expect(await pending(tx, banned)).toBe(0);
+
+      const optedOut = await recipient(tx);
+      await requestFollow(tx, optedOut);
+      await asApp(tx, () =>
+        tx.execute(
+          sql`select app.email_announcements_opt_out(${optedOut}::uuid)`,
+        ),
+      );
+      expect(await pending(tx, optedOut)).toBe(0);
+      await asUser(tx, optedOut, (utx) =>
+        utx.execute(
+          sql`select app.notification_email_preference_set('follow_request', true)`,
+        ),
+      );
+      expect(await pending(tx, optedOut)).toBe(1);
     });
   });
 
