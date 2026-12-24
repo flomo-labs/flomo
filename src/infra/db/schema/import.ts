@@ -111,6 +111,9 @@ export const importUnmatched = pgTable(
     // catálogo, nunca dado do arquivo).
     candidates: jsonb("candidates"),
     preselected: jsonb("preselected"),
+    // Vezes assistidas além da primeira (#1001), que fica em `watched_at`:
+    // lista de datas com precisão. Sem repetição, fica vazio.
+    extraWatches: jsonb("extra_watches"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -157,6 +160,10 @@ export const importUnmatched = pgTable(
     check(
       "import_unmatched_candidates",
       sql`(${t.candidates} is null or jsonb_typeof(${t.candidates}) = 'array') and (${t.preselected} is null or jsonb_typeof(${t.preselected}) = 'object')`,
+    ),
+    check(
+      "import_unmatched_extra_watches",
+      sql`${t.extraWatches} is null or jsonb_typeof(${t.extraWatches}) = 'array'`,
     ),
     // Fila de revisão da pessoa: pendentes do lote.
     // Apagar o lote leva as pendências em cascata.

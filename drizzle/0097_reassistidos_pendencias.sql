@@ -1,0 +1,2 @@
+ALTER TABLE "import_unmatched" ADD COLUMN "extra_watches" jsonb;--> statement-breakpoint
+ALTER TABLE "import_unmatched" ADD CONSTRAINT "import_unmatched_extra_watches" CHECK ("import_unmatched"."extra_watches" is null or jsonb_typeof("import_unmatched"."extra_watches") = 'array');

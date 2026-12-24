@@ -680,6 +680,13 @@
       "when": 1798130956665,
       "tag": "0096_emails_independentes",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798155831161,
+      "tag": "0097_reassistidos_pendencias",
+      "breakpoints": true
     }
   ]
 }
