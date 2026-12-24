@@ -258,4 +258,45 @@ describe("notificações: moderação", () => {
       expect(n.actorId).toBeNull();
     });
   });
+
+  it.each([
+    ["uphold", "contest_upheld"],
+    ["reverse", "contest_reversed"],
+  ])(
+    "contestação decidida (%s) avisa quem contestou, sem guardar quem decidiu",
+    async (decision, targetType) => {
+      await inRollback(async (tx) => {
+        const { autor, mod, reportId } = await cenario(tx);
+        const revisor = await person(tx, { role: "moderator" });
+        await act(tx, mod, reportId, "hide");
+        const [aviso] = await of(tx, autor);
+        const [enviada] = await asUser(tx, autor, (utx) =>
+          utx.execute<{ r: string }>(
+            sql`select app.moderation_contest_submit(${aviso.targetId}::uuid, 'Engano') as r`,
+          ),
+        );
+        expect(enviada.r).toBe("ok");
+        const [{ id }] = await tx.execute<{ id: string }>(
+          sql`select id from public.moderation_contests where action_id = ${aviso.targetId}::uuid`,
+        );
+        const [decidida] = await asUser(tx, revisor, (utx) =>
+          utx.execute<{ r: string }>(
+            sql`select app.moderation_contest_review(${id}::uuid, ${decision}, 'Motivo') as r`,
+          ),
+        );
+        expect(decidida.r).toBe("ok");
+        const retornos = (await of(tx, autor)).filter(
+          (n) => n.type === "contest_outcome",
+        );
+        expect(retornos).toHaveLength(1);
+        expect(retornos[0]).toMatchObject({
+          actorId: null,
+          actorIds: [],
+          targetType,
+          targetId: aviso.targetId,
+        });
+        expect(await of(tx, revisor)).toHaveLength(0);
+      });
+    },
+  );
 });

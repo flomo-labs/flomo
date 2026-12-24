@@ -645,6 +645,13 @@
       "when": 1798062493751,
       "tag": "0091_travas_do_banido",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798067666138,
+      "tag": "0092_resultado_contestacao",
+      "breakpoints": true
     }
   ]
 }
