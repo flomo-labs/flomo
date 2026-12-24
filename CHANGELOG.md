@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Filme e episódio reassistidos mostram quantas vezes foram assistidos ("Assistido 3× · data"), e o cabeçalho da temporada mostra quantos episódios foram reassistidos (#1003).
+
 ## [0.19.0] - 2026-12-24
 
 ### Adicionado

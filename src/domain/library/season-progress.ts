@@ -12,6 +12,8 @@ export type SeasonProgress = {
   // Episódios vistos da temporada e total da temporada.
   watched: number;
   total: number;
+  // Episódios vistos mais de uma vez.
+  rewatched: number;
   // Lançados ainda não vistos. Zero = nada a marcar na temporada.
   missing: number;
   // Lançados que já estavam vistos.
@@ -28,6 +30,8 @@ export function computeSeasonProgress(
   seasons: readonly SeasonProgressInput[],
   watched: ReadonlySet<string>,
   today: string,
+  // Ids com mais de um registro no histórico.
+  rewatched: ReadonlySet<string> = new Set(),
 ): SeasonProgress[] {
   let missingThrough = 0;
   let watchedReleasedThrough = 0;
@@ -44,6 +48,7 @@ export function computeSeasonProgress(
       seasonNumber,
       watched: watchedIds.length,
       total: episodes.length,
+      rewatched: episodes.filter((e) => rewatched.has(e.id)).length,
       missing,
       watchedReleased,
       watchedIds,
