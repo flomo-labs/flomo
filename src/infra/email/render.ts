@@ -36,8 +36,8 @@ export type EmailContent = {
   button: { label: string; url: string };
   // Frases fixas do rodapé (por que a pessoa recebeu).
   reason: string;
-  // Link para não receber mais avisos.
-  unsubscribeUrl: string;
+  // Link para não receber mais este e-mail. Ausente nos e-mails fixos.
+  unsubscribe?: { url: string; label: string };
 };
 
 export function escapeHtml(value: string): string {
@@ -99,7 +99,7 @@ export function renderEmailHtml(c: EmailContent): string {
     </td></tr>
     <tr><td class="apoio" style="padding:20px 4px 0 4px;font-family:${fonte};font-size:12px;line-height:18px;color:${claro.apoio};">
       ${escapeHtml(c.reason)}<br>
-      <a class="link" href="${escapeHtml(c.unsubscribeUrl)}" style="color:${claro.link};">Não quero receber avisos por e-mail</a><br>
+      ${c.unsubscribe ? `<a class="link" href="${escapeHtml(c.unsubscribe.url)}" style="color:${claro.link};">${escapeHtml(c.unsubscribe.label)}</a><br>` : ""}
       <a class="apoio" href="${EMAIL_SITE}/privacidade" style="color:${claro.apoio};">Política de Privacidade</a> &middot; <a class="apoio" href="mailto:contato@flomo.com.br" style="color:${claro.apoio};">contato@flomo.com.br</a><br>
       Flomo &middot; <a class="apoio" href="${EMAIL_SITE}" style="color:${claro.apoio};">www.flomo.com.br</a>
     </td></tr>
@@ -120,7 +120,7 @@ export function renderEmailText(c: EmailContent): string {
     "",
     "--",
     c.reason,
-    `Não quero receber avisos por e-mail: ${c.unsubscribeUrl}`,
+    ...(c.unsubscribe ? [`${c.unsubscribe.label}: ${c.unsubscribe.url}`] : []),
     `Política de Privacidade: ${EMAIL_SITE}/privacidade`,
     "Contato: contato@flomo.com.br",
     `Flomo · ${EMAIL_SITE}`,

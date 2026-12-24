@@ -19,7 +19,7 @@ export type NoticeEmailPlan = {
 };
 
 // Endereço público do site para os links do e-mail (o mesmo do app).
-function siteUrl(env: Record<string, string | undefined>): string {
+export function siteUrl(env: Record<string, string | undefined>): string {
   return (env.NEXT_PUBLIC_SITE_URL || EMAIL_SITE).replace(/\/+$/, "");
 }
 
@@ -68,7 +68,10 @@ export function planNoticeEmail(
         button: { label: email.buttonLabel, url: `${site}${notice.href}` },
         reason:
           "Você recebeu este e-mail porque tem uma conta no Flomo. Este aviso é enviado uma única vez.",
-        unsubscribeUrl,
+        unsubscribe: {
+          url: unsubscribeUrl,
+          label: "Não quero receber avisos por e-mail",
+        },
       };
       return {
         to: recipient.email,

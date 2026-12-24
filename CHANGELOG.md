@@ -6,6 +6,16 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- E-mail para o que é essencial: pedido para seguir o seu perfil (para maiores de 18 anos, no máximo um por dia, com link para deixar de receber) e, sempre, aviso da moderação, medida aplicada à conta e resultado de contestação (#828).
+- Coluna "E-mail" em Configurações > Notificações, ao lado de "No app", para ligar ou desligar o e-mail de pedido para seguir e o de novidades (#829).
+- Aviso no app sobre a atualização da Política de Privacidade (#829).
+
+### Alterado
+
+- A Política de Privacidade passa a descrever os e-mails de notificação, com a base legal de cada um e por quanto tempo o registro de envio é guardado (#828).
+
 ## [0.18.0] - 2026-12-24
 
 ### Alterado

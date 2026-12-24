@@ -23,4 +23,12 @@ export const notices: readonly Notice[] = [
     href: "/configuracoes/privacidade",
     actionLabel: "Ver privacidade",
   },
+  {
+    id: "emails-de-notificacao",
+    title: "Política de Privacidade atualizada",
+    description:
+      "Alguns avisos passam a chegar também por e-mail. A política descreve quais são, e em Configurações > Notificações dá para ver e ajustar.",
+    href: "/privacidade",
+    actionLabel: "Ver a política",
+  },
 ];

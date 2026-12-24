@@ -36,6 +36,7 @@ import { createModerationRepository } from "@/infra/db/moderation-repository";
 import { createAvatarStorage } from "@/infra/storage/supabase/avatars";
 import { getCurrentUser } from "../_auth/session";
 import { loadRoles } from "../_early-access/admin";
+import { scheduleNotificationEmails } from "../_email/notification-emails";
 
 // Camada fina (ADR-004): resolve o usuário, confere o cargo (Server Actions
 // aceitam POST direto) e chama o caso de uso dentro do `withUser` (RLS). A
@@ -59,7 +60,10 @@ export async function moderateReport(
   const result = await withUser(user.claims, (tx) =>
     actOnReport({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) {
+    revalidatePath("/admin/denuncias");
+    scheduleNotificationEmails();
+  }
   return result;
 }
 
@@ -95,6 +99,7 @@ export async function moderateProfile(
     }
   }
   revalidatePath("/admin/denuncias");
+  scheduleNotificationEmails();
   return ok({ avatarFileKept });
 }
 
@@ -147,7 +152,10 @@ export async function decideContest(
   const result = await withUser(user.claims, (tx) =>
     reviewContest({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidatePath("/admin/denuncias");
+  if (result.ok) {
+    revalidatePath("/admin/denuncias");
+    scheduleNotificationEmails();
+  }
   return result;
 }
 
@@ -215,7 +223,10 @@ export async function sanctionUser(
   const result = await withUser(user.claims, (tx) =>
     applySanction({ moderation: createModerationRepository(tx) }, input),
   );
-  if (result.ok) revalidateSanctionScreens();
+  if (result.ok) {
+    revalidateSanctionScreens();
+    scheduleNotificationEmails();
+  }
   return result;
 }
 

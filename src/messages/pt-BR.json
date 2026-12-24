@@ -641,9 +641,9 @@
   },
   "notificacoesPreferencias": {
     "optionalTitle": "Avisos que você pode desligar",
-    "optionalDescription": "Escolha o que avisa você no Flomo. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu e só impede as próximas.",
+    "optionalDescription": "Escolha o que avisa você no Flomo e por e-mail. A mudança é salva na hora. Desligar não apaga as notificações que você já recebeu e só impede as próximas.",
     "followRequest": "Pedidos para seguir você",
-    "followRequestHint": "Quando alguém pede para seguir seu perfil privado.",
+    "followRequestHint": "Quando alguém pede para seguir seu perfil privado. Por e-mail, no máximo um por dia.",
     "newFollower": "Novos seguidores",
     "newFollowerHint": "Quando alguém começa a seguir você.",
     "followAccepted": "Pedidos aceitos",
@@ -653,8 +653,8 @@
     "ideaStatus": "Andamento das suas ideias",
     "ideaStatusHint": "Quando uma ideia que você sugeriu muda de situação.",
     "fixedTitle": "Avisos que não podem ser desligados",
-    "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligadas.",
-    "alwaysOn": "Sempre ativa",
+    "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligados.",
+    "alwaysOn": "Sempre",
     "fixed": {
       "moderation": "Avisos e sanções da moderação",
       "moderationHint": "Quando uma ação da moderação afeta sua conta ou o que você publicou.",
@@ -663,7 +663,16 @@
       "contest": "Resultado de contestações",
       "contestHint": "A resposta a uma decisão da moderação que você contestou."
     },
-    "failed": "Não foi possível salvar agora. Tente de novo."
+    "failed": "Não foi possível salvar agora. Tente de novo.",
+    "announcements": "Novidades do Flomo",
+    "announcementsHint": "Avisos sobre mudanças importantes no app.",
+    "channelApp": "No app",
+    "channelEmail": "E-mail",
+    "appOnly": "Só no app",
+    "emailOnly": "Só por e-mail",
+    "emailUnavailable": "E-mail não disponível",
+    "emailReminder": "Informe sua data de nascimento para ajustar suas preferências de e-mail.",
+    "emailReminderLink": "Informar em Conta"
   },
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",

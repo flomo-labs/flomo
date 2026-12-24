@@ -119,8 +119,23 @@ export default function PrivacidadePage() {
             de você: legítimo interesse, só para contas com e-mail confirmado e
             data de nascimento informada de quem tem 18 anos ou mais. Cada aviso
             é enviado uma única vez, e todo e-mail traz o link para deixar de
-            receber esses avisos, sem custo e sem precisar entrar na conta. Os
-            e-mails da conta não são afetados.
+            receber esses avisos, sem custo e sem precisar entrar na conta. A
+            escolha também fica em Configurações &gt; Notificações. Os e-mails
+            da conta não são afetados.
+          </li>
+          <li>
+            <strong>Enviar e-mail sobre decisões da moderação</strong> (aviso
+            sobre um conteúdo seu, medida aplicada à conta e resultado de uma
+            contestação): execução do serviço e cumprimento de obrigação legal
+            de informar quem foi moderado. Vai a toda conta com e-mail
+            confirmado e não se desliga.
+          </li>
+          <li>
+            <strong>Enviar e-mail quando alguém pede para seguir você</strong>:
+            legítimo interesse, só para quem tem data de nascimento informada e
+            18 anos ou mais. São no máximo um por dia, e você pode deixar de
+            receber pelo link do próprio e-mail, sem custo e sem precisar entrar
+            na conta, ou em Configurações &gt; Notificações.
           </li>
           <li>
             <strong>Manter o serviço seguro e funcionando</strong>, o que inclui
@@ -180,8 +195,14 @@ export default function PrivacidadePage() {
           Guardamos as notificações por 90 dias. Depois disso elas deixam de
           aparecer e são apagadas aos poucos, quando chega um aviso novo para
           você. Ao excluir a conta, as suas notificações e as que a sua conta
-          causou para outras pessoas são apagadas. Por enquanto, as notificações
-          só existem dentro do app e não enviamos e-mail por elas.
+          causou para outras pessoas são apagadas.
+        </p>
+        <p>
+          Algumas notificações também chegam por e-mail: o pedido para seguir o
+          seu perfil, que você pode desligar, e os avisos, as medidas e o
+          resultado de contestação da moderação, que não se desligam. O e-mail
+          não diz quem pediu para seguir nem reproduz o conteúdo moderado: esses
+          detalhes só aparecem no app. Os demais avisos ficam só no app.
         </p>
       </ProseSection>
 
@@ -246,10 +267,10 @@ export default function PrivacidadePage() {
           <li>
             Resend (empresa dos Estados Unidos, com envio pela infraestrutura da
             Amazon em São Paulo), para o envio dos e-mails do serviço, como
-            confirmação de cadastro e recuperação de senha, e dos avisos de
-            novidades (recebe o seu endereço de e-mail e o texto de cada
-            mensagem). É uma transferência internacional de dados, feita com
-            base em cláusulas contratuais;
+            confirmação de cadastro e recuperação de senha, dos avisos de
+            novidades e dos e-mails de notificação (recebe o seu endereço de
+            e-mail e o texto de cada mensagem). É uma transferência
+            internacional de dados, feita com base em cláusulas contratuais;
           </li>
           <li>
             Apple (iCloud), para receber as mensagens que você enviar ao nosso
@@ -316,7 +337,9 @@ export default function PrivacidadePage() {
           registros de acesso (6 meses, conforme o Marco Civil da Internet) e
           registros de moderação. O registro de cada aviso por e-mail enviado e
           a sua escolha de não receber avisos ficam enquanto a conta existir e
-          são apagados com ela.
+          são apagados com ela. O registro de cada e-mail de notificação enviado
+          fica por cerca de 90 dias, para não repetir o envio, e é apagado antes
+          se a conta for excluída.
         </p>
       </ProseSection>
 

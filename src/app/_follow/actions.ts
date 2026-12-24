@@ -16,6 +16,7 @@ import { withUser } from "@/infra/db/client";
 import { createFollowRepository } from "@/infra/db/follow-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
+import { scheduleNotificationEmails } from "../_email/notification-emails";
 import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
@@ -57,7 +58,10 @@ async function run<T>(
 }
 
 export async function follow(input: unknown) {
-  return run(followUser, input);
+  const result = await run(followUser, input);
+  // Perfil privado gera um pedido, que tem e-mail (#828).
+  if (result.ok) scheduleNotificationEmails();
+  return result;
 }
 
 export async function unfollow(input: unknown) {
