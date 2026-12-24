@@ -216,7 +216,7 @@ Pontos importantes:
 
 #### B.2.2 Atualização diária dos títulos (Vercel Cron)
 
-A rota `/api/cron/atualizar-titulos` atualiza as datas de lançamento dos títulos que estão em bibliotecas (#740). O `vercel.json` a agenda uma vez por dia (07:00 UTC). A Vercel manda sozinha o cabeçalho `Authorization: Bearer <CRON_SECRET>` quando a variável existe, e a rota responde 401 sem ela. Cadastre `CRON_SECRET` só em Production, com **Sensitive**, e faça **Redeploy**. Em Preview não há cron. Para testar à mão, com o valor em mãos: `curl -H "Authorization: Bearer <valor>" https://<domínio>/api/cron/atualizar-titulos` devolve as contagens da execução. O plano Hobby permite um cron por dia, no máximo. Se o agendador mudar, só o agendamento muda (`docs/troca-de-ferramentas.md`, seção 3.10).
+A rota `/api/cron/atualizar-titulos` atualiza as datas de lançamento dos títulos que estão em bibliotecas (#740). O `vercel.json` a agenda uma vez por dia (07:00 UTC). A Vercel manda sozinha o cabeçalho `Authorization: Bearer <CRON_SECRET>` quando a variável existe, e a rota responde 401 sem ela. Cadastre `CRON_SECRET` só em Production, com **Sensitive**, e faça **Redeploy**. Em Preview não há cron. Para testar à mão, com o valor em mãos: `curl -H "Authorization: Bearer <valor>" https://<domínio>/api/cron/atualizar-titulos` devolve as contagens da execução. No plano Hobby cada cron roda no máximo uma vez por dia. Se o agendador mudar, só o agendamento muda (`docs/troca-de-ferramentas.md`, seção 3.10).
 
 ### B.3 Primeiro deploy
 
@@ -413,6 +413,7 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 7. Quem pede para não receber (link do e-mail ou botão "cancelar inscrição" do app de e-mail) deixa de receber avisos por e-mail. Os e-mails da conta (confirmação, redefinição de senha) não são afetados.
 8. Quem recebe: conta criada antes da data de corte do aviso, com e-mail confirmado, data de nascimento informada e 18 anos ou mais. Menores e quem não informou a data veem só o banner.
 9. Operadores de dados: a Resend recebe o endereço de e-mail e o texto de cada envio. Confira que a política de privacidade cita a Resend (H.3).
+10. **E-mails de notificação (#828):** usam as mesmas variáveis e `CRON_SECRET`, sem passo manual. Saem logo após a ação e, o que sobrar, na rotina diária `/api/cron/enviar-emails` (12:00 UTC, no `vercel.json`). Sem `RESEND_API_KEY` e `EMAIL_UNSUBSCRIBE_SECRET` nada sai.
 
 ---
 
