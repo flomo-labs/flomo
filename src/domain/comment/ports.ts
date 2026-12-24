@@ -1,7 +1,4 @@
-import type {
-  CommentListCursor,
-  ModerationStatus,
-} from "@/contracts/comment";
+import type { CommentListCursor, ModerationStatus } from "@/contracts/comment";
 import type { LibraryRepository } from "../library/ports";
 
 // Porta dos comentários, implementada em infra/ (ADR-001). Dentro do
@@ -48,13 +45,14 @@ export type PublicComment = Omit<CommentRecord, "moderationStatus"> &
   };
 
 export interface CommentRepository {
+  // "rate_limited" quando a pessoa passou do limite de publicações (#820).
   insert(
     userId: string,
     titleId: string,
     scope: CommentScope | null,
     body: string,
     containsSpoilers: boolean,
-  ): Promise<CommentRecord>;
+  ): Promise<CommentRecord | "rate_limited">;
   // `undefined` se o comentário não existe ou não é do usuário.
   update(
     userId: string,
