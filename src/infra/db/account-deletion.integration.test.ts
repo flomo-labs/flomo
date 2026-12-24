@@ -13,6 +13,7 @@ import {
   accountPrivacy,
   appVersionSeen,
   blocks,
+  commentAttempts,
   characterVotes,
   commentLikes,
   comments,
@@ -185,6 +186,8 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(earlyAccessAttempts).values({ userId });
   // Tentativas de denúncia (#795); as denúncias em si não têm FK (retenção).
   await tx.insert(reportAttempts).values({ userId });
+  // Tentativas de publicação de comentário (#820).
+  await tx.insert(commentAttempts).values({ userId });
   // Valor tirado pela moderação (#817): dado pessoal, sai com a conta.
   await tx.insert(profileContentRemovals).values({
     actionId: randomUUID(),

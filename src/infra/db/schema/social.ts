@@ -399,6 +399,42 @@ export const followAttempts = pgTable(
   ],
 ).enableRLS();
 
+// Limite de publicações de comentários (#820). Mesmo desenho do limite de
+// seguir: só o gatilho `comments_rate_limit` (security definer, migration 0093)
+// lê e grava.
+//
+// - `comment_limits`: uma linha por janela (`window_seconds` → `max_count`). Os
+//   valores NUNCA ficam no repositório: cada ambiente os grava por SQL. Sem
+//   nenhuma linha, comentar não tem limite, porque a função já existia antes.
+// - `comment_attempts`: um registro por comentário criado, apagado pela própria
+//   função quando passa da maior janela. Como o registro sobrevive ao `delete`
+//   do comentário, o ciclo comentar e apagar também conta.
+export const commentLimits = pgTable(
+  "comment_limits",
+  {
+    windowSeconds: integer("window_seconds").primaryKey(),
+    maxCount: integer("max_count").notNull(),
+  },
+  (t) => [
+    check("comment_limits_window_positive", sql`${t.windowSeconds} > 0`),
+    check("comment_limits_max_positive", sql`${t.maxCount} > 0`),
+  ],
+).enableRLS();
+
+export const commentAttempts = pgTable(
+  "comment_attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("comment_attempts_user_created_idx").on(t.userId, t.createdAt)],
+).enableRLS();
+
 // Preferências da tela Descobrir (Fase 2.10, #111): uma linha por usuário, só
 // com o que ele mudou. `order_ids` e `hidden_ids` são listas de ids estáveis
 // das listas do Descobrir (`src/contracts/discover-preferences.ts`); o banco só
