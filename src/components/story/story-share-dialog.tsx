@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -190,54 +191,56 @@ function StoryShare({ target, hasRating, labels }: Props) {
       <DialogHeader>
         <DialogTitle>{labels.title}</DialogTitle>
       </DialogHeader>
-      <div className="flex justify-center">
-        <SegmentedControl
-          ariaLabel={labels.model}
-          value={model}
-          onChange={setModel}
-          options={STORY_MODELS.map((value) => ({
-            value,
-            label: modelLabels[value],
-          }))}
-        />
-      </div>
-      <div className="relative mx-auto flex aspect-[9/16] h-[clamp(12rem,calc(90dvh-25rem),42dvh)] items-center justify-center overflow-hidden rounded-poster bg-muted">
-        {image ? (
-          <Image
-            src={image.url}
-            alt={labels.preview}
-            fill
-            unoptimized
-            className="object-contain"
+      <DialogBody>
+        <div className="flex justify-center">
+          <SegmentedControl
+            ariaLabel={labels.model}
+            value={model}
+            onChange={setModel}
+            options={STORY_MODELS.map((value) => ({
+              value,
+              label: modelLabels[value],
+            }))}
           />
-        ) : error ? (
-          <div className="flex flex-col items-center gap-3 p-3 text-center">
-            <p role="alert" className="text-muted-foreground">
-              {error}
-            </p>
-            <Button type="button" variant="outline" onClick={retry}>
-              {labels.retry}
-            </Button>
-          </div>
-        ) : (
-          <Spinner aria-label={labels.loading} />
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        {toggles.map((toggle) => (
-          <div
-            key={toggle.key}
-            className="flex min-h-touch items-center justify-between gap-3"
-          >
-            <Label htmlFor={`${id}-${toggle.key}`}>{toggle.label}</Label>
-            <Switch
-              id={`${id}-${toggle.key}`}
-              checked={toggle.checked}
-              onCheckedChange={toggle.onChange}
+        </div>
+        <div className="relative mx-auto flex aspect-[9/16] h-[clamp(12rem,calc(90dvh-25rem),42dvh)] items-center justify-center overflow-hidden rounded-poster bg-muted">
+          {image ? (
+            <Image
+              src={image.url}
+              alt={labels.preview}
+              fill
+              unoptimized
+              className="object-contain"
             />
-          </div>
-        ))}
-      </div>
+          ) : error ? (
+            <div className="flex flex-col items-center gap-3 p-3 text-center">
+              <p role="alert" className="text-muted-foreground">
+                {error}
+              </p>
+              <Button type="button" variant="outline" onClick={retry}>
+                {labels.retry}
+              </Button>
+            </div>
+          ) : (
+            <Spinner aria-label={labels.loading} />
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          {toggles.map((toggle) => (
+            <div
+              key={toggle.key}
+              className="flex min-h-touch items-center justify-between gap-3"
+            >
+              <Label htmlFor={`${id}-${toggle.key}`}>{toggle.label}</Label>
+              <Switch
+                id={`${id}-${toggle.key}`}
+                checked={toggle.checked}
+                onCheckedChange={toggle.onChange}
+              />
+            </div>
+          ))}
+        </div>
+      </DialogBody>
       <DialogFooter>
         {canShare ? (
           <Button

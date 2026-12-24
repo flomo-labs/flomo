@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -44,9 +45,11 @@ export function IdeaActionDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        {children}
+        <DialogBody>
+          <DialogDescription>{description}</DialogDescription>
+          {children}
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {cancelLabel}

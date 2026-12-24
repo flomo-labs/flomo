@@ -12,6 +12,7 @@ import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
 import { watchedTimeLabel } from "./watched-time-label";
 import { StackedBar, StackedBarLegend } from "./stacked-bar";
+import { StatsImportedChip } from "./stats-controls";
 
 // Verde só em "Concluído" (design system).
 const LIBRARY_TONES: Record<LibraryStatus, ChartTone> = {
@@ -125,7 +126,13 @@ export async function StatsSummary({
   return (
     <div className="flex flex-col gap-3">
       {view.includeImported ? null : (
-        <p className="text-sm text-muted-foreground">{t("noImportedNote")}</p>
+        <StatsImportedChip
+          labels={{
+            group: t("activeFilters"),
+            chip: t("noImportedChip"),
+            remove: t("removeFilter", { name: t("noImportedChip") }),
+          }}
+        />
       )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <MetricCard

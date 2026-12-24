@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -137,8 +138,10 @@ export function TitleMenu({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{labels.remove}</DialogTitle>
-            <DialogDescription>{labels.removeHint}</DialogDescription>
           </DialogHeader>
+          <DialogBody>
+            <DialogDescription>{labels.removeHint}</DialogDescription>
+          </DialogBody>
           <DialogFooter>
             <DialogClose
               render={

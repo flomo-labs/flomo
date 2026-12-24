@@ -17,6 +17,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
@@ -135,42 +136,44 @@ export function ReportDialog({
           <DialogTitle>{fill(labels.title, name)}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
-        <RadioGroup
-          aria-label={labels.reasonsLabel}
-          value={reason ?? ""}
-          onValueChange={(value) => setReason(value as ReportReason)}
-          disabled={pending}
-        >
-          {REPORT_REASONS.map((value) => {
-            const id = `${baseId}-${value}`;
-            return (
-              <div key={value} className="flex items-center gap-3">
-                <RadioGroupItem id={id} value={value} />
-                <Label
-                  htmlFor={id}
-                  className="flex-1 cursor-pointer font-normal"
-                >
-                  {labels.reasons[value]}
-                </Label>
-              </div>
-            );
-          })}
-        </RadioGroup>
-        <FormField
-          id={`${baseId}-details`}
-          label={labels.detailsLabel}
-          hint={labels.detailsHint}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={details}
-              maxLength={REPORT_DETAILS_MAX_LENGTH}
-              disabled={pending}
-              onChange={(e) => setDetails(e.target.value)}
-            />
-          )}
-        </FormField>
+        <DialogBody>
+          <RadioGroup
+            aria-label={labels.reasonsLabel}
+            value={reason ?? ""}
+            onValueChange={(value) => setReason(value as ReportReason)}
+            disabled={pending}
+          >
+            {REPORT_REASONS.map((value) => {
+              const id = `${baseId}-${value}`;
+              return (
+                <div key={value} className="flex items-center gap-3">
+                  <RadioGroupItem id={id} value={value} />
+                  <Label
+                    htmlFor={id}
+                    className="flex-1 cursor-pointer font-normal"
+                  >
+                    {labels.reasons[value]}
+                  </Label>
+                </div>
+              );
+            })}
+          </RadioGroup>
+          <FormField
+            id={`${baseId}-details`}
+            label={labels.detailsLabel}
+            hint={labels.detailsHint}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={details}
+                maxLength={REPORT_DETAILS_MAX_LENGTH}
+                disabled={pending}
+                onChange={(e) => setDetails(e.target.value)}
+              />
+            )}
+          </FormField>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}

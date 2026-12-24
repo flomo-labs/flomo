@@ -1,6 +1,7 @@
-// Visual de um filtro do Descobrir (gatilho de Select, menu de gêneros e campo
-// de ano exato): pílula `rounded-full` com fundo `field-fill`, sem borda (40px, 44px no toque); com valor escolhido fica em
-// magenta suave (`bg-accent-text/12`), como os chips do desenho aprovado.
+// Visual de um chip de filtro do Descobrir (Tipo, Ordenar, gatilho "Filtros" e
+// filtros ativos): pílula `rounded-full` com fundo `field-fill`, sem borda
+// (40px, 44px no toque); com valor escolhido fica em magenta suave
+// (`bg-accent-text/12`), como os chips do desenho aprovado.
 export function filterChipClass(active: boolean): string {
   return active
     ? "h-control-lg rounded-full border-transparent bg-accent-text/12 px-4 font-medium text-accent-text pointer-coarse:h-touch"

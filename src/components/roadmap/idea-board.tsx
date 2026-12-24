@@ -235,8 +235,8 @@ export function IdeaBoard({
                 className="w-40 sm:w-56"
               />
               <FilterMenu
-                ariaLabel={labels.filterLabel}
-                active={sort !== "top" || filter !== "all"}
+                label={labels.filterLabel}
+                count={Number(sort !== "top") + Number(filter !== "all")}
                 groups={[
                   {
                     label: labels.sortGroup,

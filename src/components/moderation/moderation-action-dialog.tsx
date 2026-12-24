@@ -13,6 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
@@ -112,44 +113,46 @@ export function ModerationActionDialog({
             {action ? labels.dialogDescription[action] : ""}
           </DialogDescription>
         </DialogHeader>
-        {clearing ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 text-sm font-medium">
-              {labels.fieldsLegend}
-            </legend>
-            {fields.map((field) => (
-              <Label key={field} className="gap-2 font-normal">
-                <Checkbox
-                  checked={selected.includes(field)}
-                  disabled={pending}
-                  onCheckedChange={(checked) =>
-                    setSelected((current) =>
-                      checked
-                        ? [...current, field]
-                        : current.filter((f) => f !== field),
-                    )
-                  }
-                />
-                {labels.fields[field]}
-              </Label>
-            ))}
-          </fieldset>
-        ) : null}
-        <FormField
-          id={`${baseId}-reason`}
-          label={labels.reasonLabel}
-          hint={labels.reasonHint}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={reason}
-              maxLength={MODERATION_REASON_MAX_LENGTH}
-              disabled={pending}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          )}
-        </FormField>
+        <DialogBody>
+          {clearing ? (
+            <fieldset className="flex flex-col gap-3">
+              <legend className="mb-3 text-sm font-medium">
+                {labels.fieldsLegend}
+              </legend>
+              {fields.map((field) => (
+                <Label key={field} className="gap-2 font-normal">
+                  <Checkbox
+                    checked={selected.includes(field)}
+                    disabled={pending}
+                    onCheckedChange={(checked) =>
+                      setSelected((current) =>
+                        checked
+                          ? [...current, field]
+                          : current.filter((f) => f !== field),
+                      )
+                    }
+                  />
+                  {labels.fields[field]}
+                </Label>
+              ))}
+            </fieldset>
+          ) : null}
+          <FormField
+            id={`${baseId}-reason`}
+            label={labels.reasonLabel}
+            hint={labels.reasonHint}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={reason}
+                maxLength={MODERATION_REASON_MAX_LENGTH}
+                disabled={pending}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </FormField>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}

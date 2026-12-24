@@ -9,6 +9,7 @@ import {
 import { GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import {
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -93,39 +94,41 @@ export function ReauthPanel({
             : `Por segurança, ${subject} exige uma entrada recente. Entre com o Google e confirme de novo.`}
         </DialogDescription>
       </DialogHeader>
-      {hasPassword ? (
-        <form
-          id={`${fieldId}-form`}
-          className="flex flex-col gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            confirmWithPassword();
-          }}
-        >
-          <FormField
-            id={fieldId}
-            label="Senha"
-            error={captcha.message ?? passwordError}
+      <DialogBody>
+        {hasPassword ? (
+          <form
+            id={`${fieldId}-form`}
+            className="flex flex-col gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              confirmWithPassword();
+            }}
           >
-            {(control) => (
-              <Input
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                {...control}
-              />
-            )}
-          </FormField>
-          <CaptchaField {...captcha.fieldProps} />
-        </form>
-      ) : null}
-      {hasGoogle ? (
-        <form id={`${fieldId}-google`} action={reauthenticateWithGoogle}>
-          <input type="hidden" name="next" value={returnPath} />
-        </form>
-      ) : null}
+            <FormField
+              id={fieldId}
+              label="Senha"
+              error={captcha.message ?? passwordError}
+            >
+              {(control) => (
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  {...control}
+                />
+              )}
+            </FormField>
+            <CaptchaField {...captcha.fieldProps} />
+          </form>
+        ) : null}
+        {hasGoogle ? (
+          <form id={`${fieldId}-google`} action={reauthenticateWithGoogle}>
+            <input type="hidden" name="next" value={returnPath} />
+          </form>
+        ) : null}
+      </DialogBody>
       {/* Um rodapé só: os botões ficam fora dos formulários e os acionam
           pelo atributo `form`. */}
       <DialogFooter className="sm:flex-wrap">

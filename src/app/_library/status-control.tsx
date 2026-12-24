@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogBody,
 } from "@/components/ui/dialog";
 import type { LibraryStatus } from "@/domain/library/values";
 import {
@@ -171,52 +172,54 @@ export function StatusControl({
             {labels.currentStatus}: {labels.status[status]}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-full"
-            disabled={pending}
-            onClick={() =>
-              run(() => changeTitleHidden({ titleId, hidden: !hidden }))
-            }
-          >
-            {hidden ? labels.unhide : labels.hide}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-full"
-            disabled={pending || status === "paused"}
-            onClick={() => setStatus("paused")}
-          >
-            {labels.watchLater}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-full"
-            disabled={pending || status === "dropped"}
-            onClick={() => setStatus("dropped")}
-          >
-            {labels.stopWatching}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            className="rounded-full"
-            disabled={pending}
-            onClick={() => run(() => removeFromLibrary({ titleId }))}
-          >
-            {labels.remove}
-          </Button>
-          <p className="text-xs text-muted-foreground">{labels.removeHint}</p>
-        </div>
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+        <DialogBody>
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-full"
+              disabled={pending}
+              onClick={() =>
+                run(() => changeTitleHidden({ titleId, hidden: !hidden }))
+              }
+            >
+              {hidden ? labels.unhide : labels.hide}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-full"
+              disabled={pending || status === "paused"}
+              onClick={() => setStatus("paused")}
+            >
+              {labels.watchLater}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-full"
+              disabled={pending || status === "dropped"}
+              onClick={() => setStatus("dropped")}
+            >
+              {labels.stopWatching}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="rounded-full"
+              disabled={pending}
+              onClick={() => run(() => removeFromLibrary({ titleId }))}
+            >
+              {labels.remove}
+            </Button>
+            <p className="text-xs text-muted-foreground">{labels.removeHint}</p>
+          </div>
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </DialogBody>
         <DialogFooter>
           <DialogClose
             render={

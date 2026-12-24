@@ -8,6 +8,16 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Nas Estatísticas, o botão de filtro passa a ser o mesmo "Filtros" das outras telas, com destaque magenta e contagem quando "Incluir importados" está desligado, e a frase "Sem importados." vira um chip com "×" que volta a incluir. No Descobrir, Tipo, Ordenar e Filtros ficam à direita, o total de resultados fica à esquerda e aparece uma vez só, e o "Limpar" ganha fundo e passa para depois dos filtros ativos (#987).
+- Em "O que vem por aí no Flomo", o botão de filtros das ideias passa a ser o mesmo "Filtros" das outras telas, com contagem quando há filtro ou ordem fora do padrão (#900).
+- Na biblioteca de outra pessoa, o botão "Filtros" passa a ser o mesmo da sua Biblioteca, com destaque magenta e contagem. Visualização (Por situação, Pôsteres, Lista), tipo (Tudo, Séries, Filmes) e situação ficam no menu do botão, que fica na linha do título, e o seletor ao lado deixa de existir (#898).
+- Na Buscar, o filtro de tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo das outras telas (#899).
+- Nos Seguintes, o filtro por tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo da Biblioteca e do Descobrir, com destaque magenta e contagem quando há filtro. O seletor Para assistir / Em breve continua como está (#899).
+- Na sua Biblioteca, o botão de filtros passa a ser o mesmo "Filtros" do Descobrir, com destaque magenta e contagem quando há filtro. A visão (Por situação, Pôsteres, Lista e Ocultos) e o tipo (Tudo, Séries, Filmes) ficam no menu do botão, e o seletor ao lado deixa de existir (#897, #899).
+- No Descobrir, o total de resultados ("1.248 títulos") aparece ao lado do botão Filtros e cada filtro aplicado vira um chip com "×", para tirar só aquele sem abrir o painel. Os dois são anunciados por leitores de tela quando mudam (#896).
+- Todas as folhas de baixo e diálogos do app passam a ter o mesmo desenho: cabeçalho fixo com título e botão de fechar, corpo que rola sozinho e, quando há ações, rodapé fixo na base. No "O que há de novo", por exemplo, o fechar e o "Entendi" não saem mais da tela quando a lista é longa (#903, #714).
+- No Descobrir, em telas largas (a partir de cerca de 1280 px), o painel de filtros ganhou um botão de alfinete: ao fixar, ele vira uma coluna à esquerda da grade, sempre à vista, e as escolhas atualizam a grade na hora. Com a coluna fixada a grade passa de 6 para 5 pôsteres por linha. O botão de alfinete da coluna volta ao painel junto ao botão Filtros, e a escolha fica salva neste navegador (#895).
+- No Descobrir, os filtros de gênero, serviço, ano e nota ficam todos atrás de um botão "Filtros", que mostra quantos estão ativos. No celular abre uma folha com ✓ e no computador um painel junto ao botão, com as mesmas opções. Tipo e Ordenar continuam à vista na barra. O ano exato agora abre num diálogo curto (#894).
 - Conta banida continua entrando para ver o aviso, contestar, exportar os dados e excluir a conta, mas não cria nem altera mais nada no Flomo (biblioteca, episódios, notas, reações, curtidas, ideias e moderação). Apagar o que é seu continua liberado (#815).
 
 ### Adicionado

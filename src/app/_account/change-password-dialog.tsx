@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -78,47 +79,49 @@ export function ChangePasswordDialog() {
           </DialogDescription>
         </DialogHeader>
         <form
-          className="flex flex-col gap-3"
+          className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
-          <PasswordField
-            id="senha-atual"
-            label="Senha atual"
-            autoComplete="current-password"
-            required
-            value={current}
-            onChange={(event) => {
-              setCurrent(event.target.value);
-              setError(null);
-            }}
-          />
-          <PasswordField
-            id="senha-nova-troca"
-            label="Senha nova"
-            hint={PASSWORD_HINT}
-            required
-            minLength={8}
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setError(null);
-            }}
-          />
-          <PasswordField
-            id="confirmar-senha-troca"
-            label="Confirmar senha nova"
-            required
-            value={confirm}
-            onChange={(event) => {
-              setConfirm(event.target.value);
-              setError(null);
-            }}
-          />
-          <CaptchaField {...captcha.fieldProps} />
-          <FieldError>{captcha.message ?? error}</FieldError>
+          <DialogBody className="gap-3">
+            <PasswordField
+              id="senha-atual"
+              label="Senha atual"
+              autoComplete="current-password"
+              required
+              value={current}
+              onChange={(event) => {
+                setCurrent(event.target.value);
+                setError(null);
+              }}
+            />
+            <PasswordField
+              id="senha-nova-troca"
+              label="Senha nova"
+              hint={PASSWORD_HINT}
+              required
+              minLength={8}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError(null);
+              }}
+            />
+            <PasswordField
+              id="confirmar-senha-troca"
+              label="Confirmar senha nova"
+              required
+              value={confirm}
+              onChange={(event) => {
+                setConfirm(event.target.value);
+                setError(null);
+              }}
+            />
+            <CaptchaField {...captcha.fieldProps} />
+            <FieldError>{captcha.message ?? error}</FieldError>
+          </DialogBody>
           <DialogFooter>
             <Button
               type="button"

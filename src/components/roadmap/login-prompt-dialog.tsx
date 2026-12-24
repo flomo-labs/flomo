@@ -4,6 +4,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -35,8 +36,10 @@ export function LoginPromptDialog({
               ? labels.login.suggestTitle
               : labels.login.voteTitle}
           </DialogTitle>
-          <DialogDescription>{labels.login.description}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
+          <DialogDescription>{labels.login.description}</DialogDescription>
+        </DialogBody>
         <DialogFooter>
           <DialogClose
             render={

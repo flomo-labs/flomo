@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  DiscoverCountProvider,
+  DiscoverCountReporter,
+} from "./discover-result-count";
 import { parseDiscoverParams } from "@/lib/discover-url";
 import {
   DiscoverFilterBar,
@@ -23,15 +27,19 @@ const labels: DiscoverFilterLabels = {
   mediaMovies: "Filmes",
   mediaNovelas: "Novelas",
   mediaAnimes: "Animes",
-  genre: "Gênero",
-  genreAria: "Gênero (até 2)",
+  genre: "Gênero (até 2)",
   provider: "Serviço",
-  providerAria: "Serviço de streaming",
   providerAll: "Todos",
   year: "Ano",
-  yearAria: "Faixa de anos",
   yearAll: "Todos",
-  yearExact: "Ano exato",
+  yearExactItem: "Ano exato…",
+  yearExact: {
+    title: "Ano exato",
+    description: "Digite os 4 dígitos.",
+    field: "Ano exato",
+    invalid: "Digite um ano entre 1900 e 2027.",
+    confirm: "Aplicar",
+  },
   yearBands: {
     "2020s": "2020s",
     "2010s": "2010s",
@@ -39,7 +47,6 @@ const labels: DiscoverFilterLabels = {
     before2000: "Antes de 2000",
   },
   rating: "Nota",
-  ratingAria: "Nota mínima",
   ratingAll: "Todas",
   ratingSteps: { "3": "3+", "3.5": "3,5+", "4": "4+" },
   sort: "Ordenar",
@@ -50,15 +57,30 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
+  count: { one: "1 título", other: "{count} títulos" },
+  active: { group: "Filtros ativos", remove: "Remover filtro {name}" },
+  pin: {
+    pin: "Fixar filtros",
+    unpin: "Desafixar filtros",
+    aside: "Filtros fixados",
+  },
   sheet: {
     open: "Filtros",
     title: "Filtros",
     description: "Escolhas valem na hora.",
-    apply: "Ver resultados",
-    applyCount: "Ver {count} resultados",
-    applyOne: "Ver 1 resultado",
+    confirm: "Concluir",
   },
 };
+
+let desktop = false;
+beforeEach(() => {
+  desktop = false;
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: desktop && query.includes("768"),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
 
 afterEach(() => {
   cleanup();
@@ -149,28 +171,10 @@ describe("DiscoverFilterBar", () => {
     expect(replace).toHaveBeenCalledWith("/descobrir", { scroll: false });
   });
 
-  it("ano exato válido vai para a URL e inválido não", async () => {
-    render(
-      <DiscoverFilterBar
-        state={parseDiscoverParams({ servico: "8" })}
-        labels={labels}
-        maxYear={2027}
-      />,
-    );
-    const field = screen.getByLabelText("Ano exato");
-    await userEvent.type(field, "1800");
-    expect(replace).not.toHaveBeenCalled();
-    await userEvent.clear(field);
-    await userEvent.type(field, "2015");
-    expect(replace).toHaveBeenCalledWith("/descobrir?servico=8&ano=2015", {
-      scroll: false,
-    });
-  });
-
-  it("o botão da folha mostra quantos filtros estão ativos, sem contar o tipo", () => {
+  it("o botão de filtros mostra quantos filtros do painel estão ativos, sem contar tipo e ordem", () => {
     const { rerender } = render(
       <DiscoverFilterBar
-        state={parseDiscoverParams({ tipo: "series" })}
+        state={parseDiscoverParams({ tipo: "series", ordem: "rating" })}
         labels={labels}
         maxYear={2027}
       />,
@@ -190,7 +194,7 @@ describe("DiscoverFilterBar", () => {
     expect(screen.getByRole("button", { name: "Filtros · 3" })).toBeTruthy();
   });
 
-  it("a folha reaproveita os controles, aplica pela URL e fecha em 'Ver resultados'", async () => {
+  it("no celular a folha aplica pela URL e fecha no ✓", async () => {
     render(
       <DiscoverFilterBar
         state={parseDiscoverParams({})}
@@ -200,17 +204,191 @@ describe("DiscoverFilterBar", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toBeTruthy();
-    await userEvent.click(
-      within(dialog).getByRole("combobox", { name: "Nota mínima" }),
-    );
-    await userEvent.click(await screen.findByRole("option", { name: "4+" }));
+    await userEvent.click(within(dialog).getByRole("radio", { name: "4+" }));
     expect(push).toHaveBeenCalledWith("/descobrir?nota=4", { scroll: false });
     await userEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Ver resultados",
-      }),
+      within(dialog).getByRole("button", { name: "Concluir" }),
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("no desktop os mesmos filtros abrem num painel ancorado", async () => {
+    desktop = true;
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("radio", { name: "Netflix" }),
+    );
+    expect(push).toHaveBeenCalledWith("/descobrir?servico=8", {
+      scroll: false,
+    });
+  });
+
+  it("gênero aceita até 2 e desabilita o 3º", async () => {
+    desktop = true;
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ genero: "drama,comedia" })}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros · 1" }));
+    const boxes = await screen.findAllByRole("checkbox");
+    expect(boxes.filter((b) => (b as HTMLButtonElement).disabled).length).toBe(
+      boxes.length - 2,
+    );
+  });
+
+  it("Limpar do painel tira só os filtros do painel e mantém o tipo", async () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ tipo: "series", servico: "8" })}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros · 1" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Limpar" }),
+    );
+    expect(replace).toHaveBeenCalledWith("/descobrir?tipo=series", {
+      scroll: false,
+    });
+  });
+
+  it("ano exato abre um diálogo, vale ao completar o 4º dígito e inválido não", async () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ servico: "8" })}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Filtros · 1" }));
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Ano exato…/ }),
+    );
+    const field = await screen.findByRole("textbox", { name: "Ano exato" });
+    await userEvent.type(field, "1800");
+    expect(replace).not.toHaveBeenCalled();
+    await userEvent.clear(field);
+    await userEvent.type(field, "2015");
+    expect(replace).toHaveBeenCalledWith("/descobrir?servico=8&ano=2015", {
+      scroll: false,
+    });
+  });
+
+  it("fixado mostra a coluna com landmark e desafixar grava a escolha", async () => {
+    const onPinnedChange = vi.fn();
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+        pinned
+        onPinnedChange={onPinnedChange}
+      >
+        <p>grade</p>
+      </DiscoverFilterBar>,
+    );
+    const aside = screen.getByLabelText("Filtros fixados", {
+      selector: "aside",
+    });
+    expect(
+      within(aside).getByRole("group", { name: "Gênero (até 2)" }),
+    ).toBeTruthy();
+    expect(screen.getByText("grade")).toBeTruthy();
+    const unpin = within(aside).getByRole("button", {
+      name: "Desafixar filtros",
+    });
+    expect(unpin.getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(unpin);
+    expect(onPinnedChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByLabelText("Filtros fixados")).toBeNull();
+  });
+
+  it("sem fixar não há coluna e o painel ancorado oferece Fixar", async () => {
+    desktop = true;
+    const onPinnedChange = vi.fn();
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+        onPinnedChange={onPinnedChange}
+      />,
+    );
+    expect(screen.queryByLabelText("Filtros fixados")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Fixar filtros" }),
+    );
+    expect(onPinnedChange).toHaveBeenCalledWith(true);
+    expect(
+      screen.getByLabelText("Filtros fixados", { selector: "aside" }),
+    ).toBeTruthy();
+  });
+
+  it("mostra a contagem e acompanha o total da grade", () => {
+    render(
+      <DiscoverCountProvider>
+        <DiscoverFilterBar
+          state={parseDiscoverParams({})}
+          labels={labels}
+          maxYear={2027}
+        />
+        <DiscoverCountReporter count={1248} />
+      </DiscoverCountProvider>,
+    );
+    expect(screen.getByText("1.248 títulos")).toBeTruthy();
+  });
+
+  it("sem o total não mostra texto de contagem", () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    expect(screen.queryByText(/títulos?$/)).toBeNull();
+  });
+
+  it("remove um filtro ativo por vez pelo chip", async () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ servico: "8", nota: "4" })}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    const region = screen.getByRole("list", { name: "Filtros ativos" });
+    expect(within(region).getAllByRole("button")).toHaveLength(2);
+    await userEvent.click(
+      within(region).getByRole("button", { name: "Remover filtro 4+" }),
+    );
+    expect(replace).toHaveBeenCalledWith("/descobrir?servico=8", {
+      scroll: false,
+    });
+  });
+
+  it("sem filtro ativo não há chips", () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    const region = screen.getByRole("list", { name: "Filtros ativos" });
+    expect(within(region).queryAllByRole("button")).toHaveLength(0);
   });
 });

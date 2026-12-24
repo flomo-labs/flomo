@@ -122,9 +122,6 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
   return (
     <section aria-label={t("grid.label")} className="flex flex-col gap-4">
       <DiscoverCountReporter count={totalResults} />
-      <p className="text-sm text-muted-foreground">
-        {t("grid.count", { count: totalResults })}
-      </p>
       <ul className={POSTER_GRID_CLASS}>
         {items.map((item) => (
           <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>

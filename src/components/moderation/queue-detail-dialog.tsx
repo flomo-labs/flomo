@@ -9,6 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 
 // Detalhe de uma linha das filas da moderação (#852): o diálogo que abre ao
@@ -40,7 +41,9 @@ export function QueueDetailDialog({
             <DialogDescription>{description}</DialogDescription>
           ) : null}
         </DialogHeader>
-        <div className="flex flex-col gap-3 text-sm">{children}</div>
+        <DialogBody>
+          <div className="flex flex-col gap-3 text-sm">{children}</div>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
             {closeLabel}

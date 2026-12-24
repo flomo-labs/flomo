@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -72,11 +73,13 @@ export function AddEmailPasswordDialog() {
           <>
             <DialogHeader>
               <DialogTitle>Confira seu e-mail</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
               <DialogDescription>
                 Se {sentTo} puder ser usado, enviamos um link para confirmá-lo.
                 Depois de abrir o link, você poderá entrar com e-mail e senha.
               </DialogDescription>
-            </DialogHeader>
+            </DialogBody>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Entendi</Button>
             </DialogFooter>
@@ -91,52 +94,54 @@ export function AddEmailPasswordDialog() {
               </DialogDescription>
             </DialogHeader>
             <form
-              className="flex flex-col gap-3"
+              className="flex min-h-0 flex-1 flex-col"
               onSubmit={(event) => {
                 event.preventDefault();
                 submit();
               }}
             >
-              <FormField id="email-novo" label="E-mail">
-                {(control) => (
-                  <Input
-                    type="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    required
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      setError(null);
-                    }}
-                    {...control}
-                  />
-                )}
-              </FormField>
-              <PasswordField
-                id="senha-nova-email"
-                label="Senha"
-                hint={PASSWORD_HINT}
-                required
-                minLength={8}
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setError(null);
-                }}
-              />
-              <PasswordField
-                id="confirmar-senha-email"
-                label="Confirmar senha"
-                required
-                value={confirm}
-                onChange={(event) => {
-                  setConfirm(event.target.value);
-                  setError(null);
-                }}
-              />
-              <FieldError>{error}</FieldError>
+              <DialogBody className="gap-3">
+                <FormField id="email-novo" label="E-mail">
+                  {(control) => (
+                    <Input
+                      type="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      value={email}
+                      onChange={(event) => {
+                        setEmail(event.target.value);
+                        setError(null);
+                      }}
+                      {...control}
+                    />
+                  )}
+                </FormField>
+                <PasswordField
+                  id="senha-nova-email"
+                  label="Senha"
+                  hint={PASSWORD_HINT}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setError(null);
+                  }}
+                />
+                <PasswordField
+                  id="confirmar-senha-email"
+                  label="Confirmar senha"
+                  required
+                  value={confirm}
+                  onChange={(event) => {
+                    setConfirm(event.target.value);
+                    setError(null);
+                  }}
+                />
+                <FieldError>{error}</FieldError>
+              </DialogBody>
               <DialogFooter>
                 <Button
                   type="button"

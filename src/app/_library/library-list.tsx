@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/app/_auth/session";
@@ -49,9 +50,12 @@ export async function LibraryViews({
   ]);
   if (all === null || hidden === null) {
     return (
-      <p role="alert" className="text-destructive">
-        {t("unavailable")}
-      </p>
+      <>
+        <PageHeader title={t("title")} />
+        <p role="alert" className="text-destructive">
+          {t("unavailable")}
+        </p>
+      </>
     );
   }
   const lists = Object.fromEntries(
@@ -83,14 +87,16 @@ export async function LibraryViews({
       typePaths={LIBRARY_TYPE_PATH}
       lists={lists}
       labels={{
+        title: t("title"),
         filter: t("filter"),
+        views: t("views"),
+        types: t("types"),
         view: {
           grouped: t("view.grouped"),
           posters: t("view.posters"),
           list: t("view.list"),
           hidden: t("view.hidden"),
         },
-        types: t("types"),
         type: { all: t("type.all"), tv: t("series"), movie: t("movies") },
       }}
     />

@@ -33,7 +33,7 @@
     "suggestionsEmptyPeople": "Nenhum usuário encontrado para “{query}”.",
     "suggestionsEmptyTitles": "Nenhum título encontrado para “{query}”.",
     "suggestionsFailed": "Não foi possível buscar agora. Tente de novo.",
-    "mediaLabel": "Tipo de título",
+    "mediaLabel": "Filtros",
     "mediaAll": "Tudo",
     "mediaSeries": "Séries",
     "mediaMovies": "Filmes",
@@ -304,13 +304,14 @@
     "title": "Biblioteca",
     "description": "Tudo o que você acompanha no Flomo.",
     "filter": "Filtros",
+    "views": "Visualização",
     "view": {
       "grouped": "Por situação",
       "posters": "Pôsteres",
       "list": "Lista",
       "hidden": "Ocultos"
     },
-    "types": "Tipo de título",
+    "types": "Tipo",
     "type": {
       "all": "Tudo"
     },
@@ -356,7 +357,7 @@
     "queue": "Para assistir",
     "soon": "Em breve",
     "soonHint": "Os lançamentos das suas séries ainda não estão disponíveis.",
-    "filters": "Filtrar por tipo",
+    "filters": "Filtros",
     "kind": {
       "both": "Tudo",
       "tv": "Séries",
@@ -422,9 +423,15 @@
       "genreAria": "Gênero (até 2)",
       "provider": "Serviço",
       "year": "Ano",
-      "yearAria": "Faixa de anos",
       "yearAll": "Todos",
-      "yearExact": "Ano exato",
+      "yearExactItem": "Ano exato…",
+      "yearExact": {
+        "title": "Ano exato",
+        "description": "Digite os 4 dígitos do ano de lançamento.",
+        "field": "Ano exato",
+        "invalid": "Digite um ano entre {min} e {max}.",
+        "confirm": "Aplicar"
+      },
       "yearBands": {
         "2020s": "2020s",
         "2010s": "2010s",
@@ -432,7 +439,6 @@
         "before2000": "Antes de 2000"
       },
       "rating": "Nota",
-      "ratingAria": "Nota mínima",
       "ratingAll": "Todas",
       "ratingStep": "{stars}+ estrelas",
       "sort": "Ordenar",
@@ -443,20 +449,30 @@
         "popularity": "Popularidade"
       },
       "clear": "Limpar",
+      "count": {
+        "one": "1 título",
+        "other": "{count} títulos"
+      },
+      "active": {
+        "group": "Filtros ativos",
+        "remove": "Remover filtro {name}"
+      },
+      "pin": {
+        "pin": "Fixar filtros",
+        "unpin": "Desafixar filtros",
+        "aside": "Filtros fixados"
+      },
       "clearAll": "Limpar filtros",
       "media": "Tipo",
       "sheet": {
         "open": "Filtros",
         "title": "Filtros",
-        "description": "Gênero, serviço, ano, nota e ordenação. As escolhas valem na hora.",
-        "apply": "Ver resultados",
-        "applyCount": "Ver {count} resultados",
-        "applyOne": "Ver 1 resultado"
+        "description": "Gênero, serviço, ano e nota. As escolhas valem na hora.",
+        "confirm": "Concluir"
       }
     },
     "grid": {
       "label": "Resultados do Descobrir",
-      "count": "{count, plural, one {# título} other {# títulos}}",
       "emptyTitle": "Nenhum título com esses filtros",
       "emptyDescription": "Nada combina com {filters}. Tire algum filtro ou troque o tipo para ver mais títulos.",
       "emptyDescriptionAllTypes": "Nada combina com {filters}. Tire algum filtro para ver mais títulos.",
@@ -1347,7 +1363,7 @@
       "year": "Ano",
       "all": "Tudo"
     },
-    "filter": "Filtros das estatísticas",
+    "filter": "Filtros",
     "includeImported": "Incluir importados",
     "withoutImported": "sem importados",
     "viewLabel": {
@@ -1399,7 +1415,9 @@
     "countColumn": "Visualizações",
     "app": "No Flomo",
     "imported": "Importados",
-    "noImportedNote": "Sem importados.",
+    "noImportedChip": "Sem importados",
+    "activeFilters": "Filtros ativos",
+    "removeFilter": "Remover filtro {name}",
     "undatedNote": "{count, plural, one {1 registro sem data não entra} other {# registros sem data não entram}} nos gráficos por período.",
     "undatedAllNote": "Itens sem data entram no total, mas não nos gráficos por período.",
     "emptyTitle": "Suas estatísticas aparecem aqui",

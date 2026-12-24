@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import { rateItem, removeRating, type RatingActionResult } from "./actions";
 
@@ -144,29 +145,31 @@ export function RatingControl({
           <DialogHeader className="max-sm:text-center">
             <DialogTitle>{labels.stars.group}</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col items-center gap-3">
-            <StarRating
-              size="lg"
-              value={draft}
-              disabled={pending}
-              onChange={canRate ? setDraft : undefined}
-              labels={labels.stars}
-            />
-            {value !== null ? (
-              <Button
-                type="button"
-                variant="destructive"
-                className="rounded-full"
+          <DialogBody>
+            <div className="flex flex-col items-center gap-3">
+              <StarRating
+                size="lg"
+                value={draft}
                 disabled={pending}
-                onClick={() => {
-                  setOpen(false);
-                  remove();
-                }}
-              >
-                {labels.remove}
-              </Button>
-            ) : null}
-          </div>
+                onChange={canRate ? setDraft : undefined}
+                labels={labels.stars}
+              />
+              {value !== null ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="rounded-full"
+                  disabled={pending}
+                  onClick={() => {
+                    setOpen(false);
+                    remove();
+                  }}
+                >
+                  {labels.remove}
+                </Button>
+              ) : null}
+            </div>
+          </DialogBody>
           <DialogFooter>
             <DialogClose
               render={

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { DISCOVER_PIN_COOKIE } from "@/app/_catalog/discover-pin";
+import { setDiscoverFiltersPinned } from "@/app/_catalog/discover-pin-actions";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
 import { DiscoverShelves } from "@/app/_catalog/discover-shelves";
 import { ShelfSkeleton } from "@/components/catalog/shelf";
@@ -14,6 +17,7 @@ import { DiscoverCountProvider } from "@/components/catalog/discover-result-coun
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import {
+  DISCOVER_MIN_YEAR,
   DISCOVER_RATING_STEPS,
   DISCOVER_SORTS,
   DISCOVER_YEAR_BANDS,
@@ -65,6 +69,7 @@ async function DiscoverBody({
   const now = new Date();
   const state = parseDiscoverParams(params, now);
   const grid = hasGridFilters(state);
+  const pinned = (await cookies()).get(DISCOVER_PIN_COOKIE)?.value === "1";
 
   const labels: DiscoverFilterLabels = {
     group: t("filters.group"),
@@ -75,20 +80,26 @@ async function DiscoverBody({
     mediaMovies: t("media.filmes"),
     mediaNovelas: t("media.novelas"),
     mediaAnimes: t("media.animes"),
-    genre: t("filters.genre"),
-    genreAria: t("filters.genreAria"),
+    genre: t("filters.genreAria"),
     provider: t("filters.provider"),
-    providerAria: t("providerNav"),
     providerAll: t("allProviders"),
     year: t("filters.year"),
-    yearAria: t("filters.yearAria"),
     yearAll: t("filters.yearAll"),
-    yearExact: t("filters.yearExact"),
+    yearExactItem: t("filters.yearExactItem"),
+    yearExact: {
+      title: t("filters.yearExact.title"),
+      description: t("filters.yearExact.description"),
+      field: t("filters.yearExact.field"),
+      invalid: t("filters.yearExact.invalid", {
+        min: DISCOVER_MIN_YEAR,
+        max: currentYearLimit(now),
+      }),
+      confirm: t("filters.yearExact.confirm"),
+    },
     yearBands: Object.fromEntries(
       DISCOVER_YEAR_BANDS.map((b) => [b, t(`filters.yearBands.${b}`)]),
     ) as DiscoverFilterLabels["yearBands"],
     rating: t("filters.rating"),
-    ratingAria: t("filters.ratingAria"),
     ratingAll: t("filters.ratingAll"),
     ratingSteps: Object.fromEntries(
       DISCOVER_RATING_STEPS.map((s) => [
@@ -102,13 +113,24 @@ async function DiscoverBody({
       DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
     ) as DiscoverFilterLabels["sorts"],
     clear: t("filters.clear"),
+    count: {
+      one: t.raw("filters.count.one") as string,
+      other: t.raw("filters.count.other") as string,
+    },
+    active: {
+      group: t("filters.active.group"),
+      remove: t.raw("filters.active.remove") as string,
+    },
+    pin: {
+      pin: t("filters.pin.pin"),
+      unpin: t("filters.pin.unpin"),
+      aside: t("filters.pin.aside"),
+    },
     sheet: {
       open: t("filters.sheet.open"),
       title: t("filters.sheet.title"),
       description: t("filters.sheet.description"),
-      apply: t("filters.sheet.apply"),
-      applyCount: t("filters.sheet.applyCount", { count: "{count}" }),
-      applyOne: t("filters.sheet.applyOne"),
+      confirm: t("filters.sheet.confirm"),
     },
   };
 
@@ -118,12 +140,15 @@ async function DiscoverBody({
         state={state}
         labels={labels}
         maxYear={currentYearLimit(now)}
-      />
-      {grid ? (
-        <DiscoverGrid state={state} />
-      ) : (
-        <DiscoverShelves state={state} />
-      )}
+        pinned={pinned}
+        onPinnedChange={setDiscoverFiltersPinned}
+      >
+        {grid ? (
+          <DiscoverGrid state={state} />
+        ) : (
+          <DiscoverShelves state={state} />
+        )}
+      </DiscoverFilterBar>
     </DiscoverCountProvider>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { PosterRow } from "@/components/catalog/poster-row";
 import { EmptyState } from "@/components/empty-state";
-import { SegmentedControl } from "@/components/segmented-control";
+import { FilterMenu } from "@/components/filter-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
@@ -57,8 +57,8 @@ const HOLD_MS = 600;
 // se o carregamento já terminou (`done`: mostra o check).
 type Held = { row: FollowingRow; index: number; done: boolean };
 
-// Lista "Seguintes" com o menu Tudo / Séries / Filmes, à direita das
-// seções (`sections`), como na Biblioteca. A escolha vive só na tela (fora da
+// Lista "Seguintes" com o botão "Filtros" (`FilterMenu`, o mesmo da
+// Biblioteca) com Tudo / Séries / Filmes, à direita das seções (`sections`). A escolha vive só na tela (fora da
 // URL, sem memória: reabrir volta para "Tudo").
 //
 // Ao marcar, a lista nova chega junto com a resposta: a série troca de
@@ -133,17 +133,22 @@ export function FollowingList({
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {sections}
-        <SegmentedControl
-          value={kind}
-          onChange={(next) => {
-            setKind(next);
-            setPages(1);
-          }}
-          ariaLabel={labels.filters}
-          options={FOLLOWING_KINDS.map((k) => ({
-            value: k,
-            label: labels.kinds[k],
-          }))}
+        <FilterMenu
+          label={labels.filters}
+          count={kind !== "both" ? 1 : 0}
+          groups={[
+            {
+              value: kind,
+              onChange: (next) => {
+                setKind(next as FollowingKind);
+                setPages(1);
+              },
+              options: FOLLOWING_KINDS.map((k) => ({
+                value: k,
+                label: labels.kinds[k],
+              })),
+            },
+          ]}
         />
       </div>
       {shown.length === 0 ? (

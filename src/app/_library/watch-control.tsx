@@ -13,6 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogBody,
 } from "@/components/ui/dialog";
 import {
   changeWatchDate,
@@ -337,64 +338,66 @@ export function WatchControl({
             <DialogTitle>{labels.watched}</DialogTitle>
             <DialogDescription>{labels.watchedChoice}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-2">
-            {pageLayout ? (
+          <DialogBody>
+            <div className="flex flex-col gap-2">
+              {pageLayout ? (
+                <Button
+                  type="button"
+                  className="rounded-full"
+                  disabled={pending}
+                  onClick={() => {
+                    setChoosing(false);
+                    setRecordsMode("edit");
+                    setRecordsOpen(true);
+                  }}
+                >
+                  {labels.changeDate}
+                </Button>
+              ) : null}
+              {pageLayout ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full"
+                  disabled={pending}
+                  onClick={() => {
+                    setChoosing(false);
+                    setRecordsMode("list");
+                    setRecordsOpen(true);
+                  }}
+                >
+                  {labels.historyOption}
+                </Button>
+              ) : null}
               <Button
                 type="button"
+                variant={pageLayout ? "outline" : "default"}
                 className="rounded-full"
                 disabled={pending}
                 onClick={() => {
                   setChoosing(false);
-                  setRecordsMode("edit");
-                  setRecordsOpen(true);
+                  watchAgain();
                 }}
               >
-                {labels.changeDate}
+                {labels.watchAgain}
               </Button>
-            ) : null}
-            {pageLayout ? (
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 className="rounded-full"
                 disabled={pending}
                 onClick={() => {
                   setChoosing(false);
-                  setRecordsMode("list");
-                  setRecordsOpen(true);
+                  // O filme pede confirmação: a folha avisa das reações e do
+                  // voto que saem junto.
+                  if (isEpisode) unmark();
+                  else setConfirmingUnmark(true);
                 }}
               >
-                {labels.historyOption}
+                {labels.unmark}
               </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant={pageLayout ? "outline" : "default"}
-              className="rounded-full"
-              disabled={pending}
-              onClick={() => {
-                setChoosing(false);
-                watchAgain();
-              }}
-            >
-              {labels.watchAgain}
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              className="rounded-full"
-              disabled={pending}
-              onClick={() => {
-                setChoosing(false);
-                // O filme pede confirmação: a folha avisa das reações e do
-                // voto que saem junto.
-                if (isEpisode) unmark();
-                else setConfirmingUnmark(true);
-              }}
-            >
-              {labels.unmark}
-            </Button>
-          </div>
+            </div>
+          </DialogBody>
           <DialogFooter>
             <DialogClose
               render={
@@ -421,25 +424,27 @@ export function WatchControl({
             <DialogTitle>{labels.previousTitle}</DialogTitle>
             <DialogDescription>{labels.previousDescription}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              className="rounded-full"
-              disabled={pending}
-              onClick={markWithPrevious}
-            >
-              {labels.markWithPrevious}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              disabled={pending}
-              onClick={markOnlyThis}
-            >
-              {labels.markOnlyThis}
-            </Button>
-          </div>
+          <DialogBody>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={pending}
+                onClick={markWithPrevious}
+              >
+                {labels.markWithPrevious}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                disabled={pending}
+                onClick={markOnlyThis}
+              >
+                {labels.markOnlyThis}
+              </Button>
+            </div>
+          </DialogBody>
           <DialogFooter>
             <DialogClose
               render={
@@ -459,8 +464,10 @@ export function WatchControl({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{labels.unmark}</DialogTitle>
-            <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
           </DialogHeader>
+          <DialogBody>
+            <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
+          </DialogBody>
           <DialogFooter>
             <DialogClose
               render={

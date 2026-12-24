@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -113,98 +114,100 @@ export function SuggestIdeaDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit} className="grid gap-4">
-          <DialogHeader>
-            <DialogTitle>{labels.form.title}</DialogTitle>
-            <DialogDescription>{labels.form.description}</DialogDescription>
-          </DialogHeader>
-          <FormField
-            id="ideia-titulo"
-            label={labels.form.titleLabel}
-            hint={fill(labels.form.counter, {
-              count: draft.title.length,
-              max: IDEA_TITLE_MAX_LENGTH,
-            })}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                value={draft.title}
-                maxLength={IDEA_TITLE_MAX_LENGTH}
-                required
-                autoComplete="off"
-                onChange={(e) =>
-                  onDraftChange({ ...draft, title: e.target.value })
-                }
-              />
-            )}
-          </FormField>
-          {showSimilar && similar.length > 0 ? (
-            <section
-              aria-label={labels.form.similarTitle}
-              className="grid gap-2"
+        <DialogHeader>
+          <DialogTitle>{labels.form.title}</DialogTitle>
+          <DialogDescription>{labels.form.description}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+          <DialogBody>
+            <FormField
+              id="ideia-titulo"
+              label={labels.form.titleLabel}
+              hint={fill(labels.form.counter, {
+                count: draft.title.length,
+                max: IDEA_TITLE_MAX_LENGTH,
+              })}
             >
-              <p className="text-sm font-semibold">
-                {labels.form.similarTitle}
-                <span className="font-normal text-muted-foreground">
-                  {" · "}
-                  {labels.form.similarHint}
-                </span>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={draft.title}
+                  maxLength={IDEA_TITLE_MAX_LENGTH}
+                  required
+                  autoComplete="off"
+                  onChange={(e) =>
+                    onDraftChange({ ...draft, title: e.target.value })
+                  }
+                />
+              )}
+            </FormField>
+            {showSimilar && similar.length > 0 ? (
+              <section
+                aria-label={labels.form.similarTitle}
+                className="grid gap-2"
+              >
+                <p className="text-sm font-semibold">
+                  {labels.form.similarTitle}
+                  <span className="font-normal text-muted-foreground">
+                    {" · "}
+                    {labels.form.similarHint}
+                  </span>
+                </p>
+                <ul className="grid gap-2">
+                  {similar.map((idea) => {
+                    const state = voteState(idea);
+                    return (
+                      <li
+                        key={idea.id}
+                        className="flex items-center gap-3 rounded-card bg-surface-raised p-2"
+                      >
+                        <span className="min-w-0 flex-1 break-words">
+                          {idea.title}
+                        </span>
+                        <VoteButton
+                          title={idea.title}
+                          voted={state.voted}
+                          count={state.voteCount}
+                          closed={
+                            !(
+                              VOTABLE_IDEA_STATUSES as readonly string[]
+                            ).includes(idea.status)
+                          }
+                          onToggle={() => onToggleVote(idea)}
+                          labels={labels}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            <FormField
+              id="ideia-detalhes"
+              label={labels.form.detailsLabel}
+              hint={fill(labels.form.counter, {
+                count: draft.details.length,
+                max: IDEA_DESCRIPTION_MAX_LENGTH,
+              })}
+            >
+              {(control) => (
+                <Textarea
+                  {...control}
+                  value={draft.details}
+                  maxLength={IDEA_DESCRIPTION_MAX_LENGTH}
+                  rows={3}
+                  onChange={(e) =>
+                    onDraftChange({ ...draft, details: e.target.value })
+                  }
+                />
+              )}
+            </FormField>
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
               </p>
-              <ul className="grid gap-2">
-                {similar.map((idea) => {
-                  const state = voteState(idea);
-                  return (
-                    <li
-                      key={idea.id}
-                      className="flex items-center gap-3 rounded-card bg-surface-raised p-2"
-                    >
-                      <span className="min-w-0 flex-1 break-words">
-                        {idea.title}
-                      </span>
-                      <VoteButton
-                        title={idea.title}
-                        voted={state.voted}
-                        count={state.voteCount}
-                        closed={
-                          !(
-                            VOTABLE_IDEA_STATUSES as readonly string[]
-                          ).includes(idea.status)
-                        }
-                        onToggle={() => onToggleVote(idea)}
-                        labels={labels}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-          <FormField
-            id="ideia-detalhes"
-            label={labels.form.detailsLabel}
-            hint={fill(labels.form.counter, {
-              count: draft.details.length,
-              max: IDEA_DESCRIPTION_MAX_LENGTH,
-            })}
-          >
-            {(control) => (
-              <Textarea
-                {...control}
-                value={draft.details}
-                maxLength={IDEA_DESCRIPTION_MAX_LENGTH}
-                rows={3}
-                onChange={(e) =>
-                  onDraftChange({ ...draft, details: e.target.value })
-                }
-              />
-            )}
-          </FormField>
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
+            ) : null}
+          </DialogBody>
           <DialogFooter>
             <Button
               type="button"

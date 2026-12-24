@@ -2,14 +2,15 @@
 
 import { type ReactNode, useState } from "react";
 import { FilterMenu } from "@/components/filter-menu";
-import { SegmentedControl } from "@/components/segmented-control";
+import { PageHeader } from "@/components/page-header";
 
-// Visões e recortes por tipo da Biblioteca: segmentado Tudo/Séries/Filmes e,
-// ao lado, o botão de filtro com as visões (mesmo layout da biblioteca de
-// outra pessoa). As listas de todas as combinações
-// chegam de uma vez, então trocar é instantâneo. A visão vive só nesta tela
-// (ao reabrir, volta para a primeira); o tipo começa pelo da rota e a URL
-// acompanha a troca, sem navegar.
+// Visão e recorte por tipo da Biblioteca, os dois no botão "Filtros" (o mesmo
+// do Descobrir): menu com um grupo Visualização (Por situação, Pôsteres, Lista,
+// Ocultos) e um grupo Tipo (Tudo/Séries/Filmes), com ✓ no item atual. As listas
+// de todas as combinações chegam de uma vez, então trocar é instantâneo. A visão
+// vive só nesta tela (ao reabrir, volta para a primeira); o tipo começa pelo da
+// rota e a URL acompanha a troca, sem navegar. O botão fica na linha do título
+// (`PageHeader`, à direita), sem linha própria.
 export function LibraryFilters<V extends string, T extends string>({
   views,
   types,
@@ -24,9 +25,11 @@ export function LibraryFilters<V extends string, T extends string>({
   typePaths: Record<T, string>;
   lists: Record<`${V}:${T}`, ReactNode>;
   labels: {
+    title: string;
     filter: string;
-    view: Record<V, string>;
+    views: string;
     types: string;
+    view: Record<V, string>;
     type: Record<T, string>;
   };
 }) {
@@ -65,25 +68,35 @@ export function LibraryFilters<V extends string, T extends string>({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <SegmentedControl
-          value={type}
-          onChange={selectType}
-          ariaLabel={labels.types}
-          options={types.map((t) => ({ value: t, label: labels.type[t] }))}
-        />
-        <FilterMenu
-          ariaLabel={labels.filter}
-          active={view !== views[0]}
-          groups={[
-            {
-              value: view,
-              onChange: (next) => setView(next as V),
-              options: views.map((v) => ({ value: v, label: labels.view[v] })),
-            },
-          ]}
-        />
-      </div>
+      <PageHeader
+        title={labels.title}
+        action={
+          <FilterMenu
+            label={labels.filter}
+            count={(view !== views[0] ? 1 : 0) + (type !== types[0] ? 1 : 0)}
+            groups={[
+              {
+                label: labels.views,
+                value: view,
+                onChange: (next) => setView(next as V),
+                options: views.map((v) => ({
+                  value: v,
+                  label: labels.view[v],
+                })),
+              },
+              {
+                label: labels.types,
+                value: type,
+                onChange: (next) => selectType(next as T),
+                options: types.map((t) => ({
+                  value: t,
+                  label: labels.type[t],
+                })),
+              },
+            ]}
+          />
+        }
+      />
       <div onClickCapture={onListClick}>{lists[`${view}:${type}`]}</div>
     </>
   );
