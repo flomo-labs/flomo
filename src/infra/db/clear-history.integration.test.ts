@@ -78,11 +78,18 @@ const KEPT = new Set([
   "early_access_members",
   "early_access_redemptions",
   "early_access_requests",
+  "email_notice_sends",
+  "comment_attempts",
+  "email_preferences",
+  "feature_idea_votes",
+  "feature_ideas",
   "follow_attempts",
   "follows",
+  "idea_attempts",
   "moderation_notice_views",
   "notification_preferences",
   "notifications",
+  "profile_content_removals",
   "profiles",
   "recent_searches",
   "report_attempts",
@@ -195,8 +202,12 @@ async function seedHistory(
     await utx
       .insert(recentSearches)
       .values({ userId, kind: "person", profileId: friend });
-    await utx.insert(follows).values({ followerId: userId, followeeId: friend });
-    await utx.insert(blocks).values({ blockerId: userId, blockedId: blockedUser });
+    await utx
+      .insert(follows)
+      .values({ followerId: userId, followeeId: friend });
+    await utx
+      .insert(blocks)
+      .values({ blockerId: userId, blockedId: blockedUser });
   });
   await tx.insert(notifications).values({ userId, type: "moderation_notice" });
 }
@@ -253,9 +264,7 @@ describe("apagar meu histórico", () => {
           expect(await count(tx, t, "user_id", other), t).toBeGreaterThan(0);
         }
         for (const [t, col] of KEPT_COLUMNS) {
-          expect(await count(tx, t, col, me), `mantém ${t}`).toBeGreaterThan(
-            0,
-          );
+          expect(await count(tx, t, col, me), `mantém ${t}`).toBeGreaterThan(0);
         }
       }),
     30_000,

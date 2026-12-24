@@ -6,12 +6,9 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
-### Adicionado
-
-- Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
-
 ### Alterado
 
+- Em "O que vem por aí no Flomo", o botão de filtros das ideias passa a ser o mesmo "Filtros" das outras telas, com contagem quando há filtro ou ordem fora do padrão (#900).
 - Na biblioteca de outra pessoa, o botão "Filtros" passa a ser o mesmo da sua Biblioteca, com destaque magenta e contagem. Visualização (Por situação, Pôsteres, Lista), tipo (Tudo, Séries, Filmes) e situação ficam no menu do botão, que fica na linha do título, e o seletor ao lado deixa de existir (#898).
 - Na Buscar, o filtro de tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo das outras telas (#899).
 - Nos Seguintes, o filtro por tipo (Tudo, Séries, Filmes) passa para o botão "Filtros", o mesmo da Biblioteca e do Descobrir, com destaque magenta e contagem quando há filtro. O seletor Para assistir / Em breve continua como está (#899).
@@ -20,6 +17,35 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Todas as folhas de baixo e diálogos do app passam a ter o mesmo desenho: cabeçalho fixo com título e botão de fechar, corpo que rola sozinho e, quando há ações, rodapé fixo na base. No "O que há de novo", por exemplo, o fechar e o "Entendi" não saem mais da tela quando a lista é longa (#903, #714).
 - No Descobrir, em telas largas (a partir de cerca de 1280 px), o painel de filtros ganhou um botão de alfinete: ao fixar, ele vira uma coluna à esquerda da grade, sempre à vista, e as escolhas atualizam a grade na hora. Com a coluna fixada a grade passa de 6 para 5 pôsteres por linha. O botão de alfinete da coluna volta ao painel junto ao botão Filtros, e a escolha fica salva neste navegador (#895).
 - No Descobrir, os filtros de gênero, serviço, ano e nota ficam todos atrás de um botão "Filtros", que mostra quantos estão ativos. No celular abre uma folha com ✓ e no computador um painel junto ao botão, com as mesmas opções. Tipo e Ordenar continuam à vista na barra. O ano exato agora abre num diálogo curto (#894).
+- Conta banida continua entrando para ver o aviso, contestar, exportar os dados e excluir a conta, mas não cria nem altera mais nada no Flomo (biblioteca, episódios, notas, reações, curtidas, ideias e moderação). Apagar o que é seu continua liberado (#815).
+
+### Adicionado
+
+- Seção "Ideias" na administração (/admin/ideias), para quem tem a permissão de ideias: publicar, recusar com motivo ou fundir as sugestões em análise, mudar o andamento das publicadas e definir a ordem delas em /em-breve.
+- Seção "Contas" na administração (/admin/contas), para quem tem a permissão de sanções: buscar uma conta pelo nome de usuário e advertir, suspender ou banir sem precisar de denúncia, ver as contas suspensas ou banidas e desfazer sanções (#964).
+- Na fila de denúncias, a moderação vê o conteúdo do perfil denunciado e pode limpar o nome de exibição, a bio, a foto ou o nome de usuário, com motivo. A pessoa é avisada e pode contestar (#818).
+- Quem sugeriu uma ideia em /em-breve recebe uma notificação quando ela é publicada, entra em estudo, é planejada, entra em desenvolvimento, é lançada, recusada ou juntada a outra. Dá para desligar em Configurações > Notificações (#933).
+- Quem contesta um aviso ou uma sanção da moderação recebe uma notificação com o resultado, que leva aos avisos da moderação. Ela não pode ser desligada (#835).
+- Verificação contra robôs (Cloudflare Turnstile) ao criar conta, entrar com senha e pedir a redefinição de senha. Na maioria das vezes ela acontece sem nenhum toque (#338).
+- Limite de comentários publicados em pouco tempo, com um aviso na tela ao passar dele (#820).
+
+## [0.17.0] - 2026-12-22
+
+### Adicionado
+
+- Compartilhar story: num filme ou episódio marcado como assistido, o menu "…" gera uma imagem para o story do Instagram, nos modelos "Holofote" e "Tela cheia", com prévia e opção de esconder a nota e a data. No celular ela vai pelo menu de compartilhar do aparelho, e também dá para baixar (#957).
+- Duas novas reações para episódios e filmes: "amei" e "gostei", que se juntam às 10 que já existiam (12 no total). A lista passa a vir do mais positivo ao mais negativo, e as reações que você já marcou continuam como estavam (#765).
+- Em "O que vem por aí no Flomo", agora dá para votar nas ideias da comunidade e sugerir novas. O que está em desenvolvimento aparece no topo, com o progresso, e quem está logado vê as próprias sugestões em análise. Quem não tem conta vê tudo e é levado a entrar ao tentar votar (#266).
+- Em Configurações > Conta, nova opção "Apagar meu histórico": limpa sua biblioteca, o que você assistiu, notas, reações, personagens favoritos e importações, e mantém sua conta, perfil, seguidores, comentários e preferências. Antes de apagar, a tela mostra exatamente o que sai e o que continua; não tem volta e pede uma entrada recente (#878).
+- Quem já tem conta, é maior de 18 anos e informou a data de nascimento recebe um e-mail único avisando que a biblioteca agora aparece no perfil. Todo e-mail de aviso traz um link para deixar de receber esse tipo de mensagem, e os e-mails da conta, como a redefinição de senha, não são afetados (#783).
+
+### Alterado
+
+- Desmarcar um filme ou episódio como assistido agora apaga a nota que você deu, e ela deixa de contar nas médias. Se sobra outro registro (item revisto), a nota fica. Notas que restavam em itens já desmarcados também são apagadas (#142).
+- A tela de detalhes de séries e filmes foi redesenhada: cabeçalho com a imagem do título ao fundo e pôster maior, uma ação principal em destaque, as médias do Flomo e do TMDB lado a lado, sinopse com "Ver mais" e, no computador, uma coluna ao lado com as notas, os amigos e onde assistir. No filme, marcar como visto funciona como no episódio (data, registros, ver de novo e desmarcar com confirmação) e, depois de marcado, aparecem a sua nota, as reações e o voto no personagem favorito. Desmarcar o filme avisa que as reações e o voto saem junto quando não sobra nenhum registro (#928).
+- A Política de Privacidade passa a descrever os avisos de novidades por e-mail (base legal, opção de não receber, por quanto tempo guardamos o registro) e a transferência internacional de dados para a Resend. Os e-mails de aviso ganham, no rodapé, o link da política e o contato (#783).
+- Os e-mails de confirmação de cadastro, redefinição de senha e troca de e-mail ganham o visual atual do Flomo: logo, cores do app, botão em pílula e versão clara e escura conforme o seu aparelho (#790).
+- Quando a conta está suspensa ou banida, comentar, seguir, denunciar e editar o perfil agora mostram "Sua conta está suspensa até {data}" com um link para os avisos da moderação, em vez de um erro genérico (#814).
 - Os menus de três pontos, da foto de perfil e de filtros ficam mais fáceis de tocar no celular: itens de 44 px, mais espaço em volta, sem encostar na borda da tela e com altura que aproveita a área disponível (#784).
 - Na sua Biblioteca, a barra de andamento das séries agora fica dentro do pôster e colorida, como na biblioteca dos amigos. A contagem de episódios aparece ao passar o mouse sobre o pôster e na visão em Lista (#889).
 - As contagens de reações e de personagem favorito de um episódio ou filme só aparecem depois que você reage ou vota nele, para a ordem dos mais votados não influenciar o voto (#885).
@@ -345,7 +371,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.16.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.17.0...HEAD
+[0.17.0]: https://github.com/flomo-labs/flomo/compare/0.16.0...0.17.0
 [0.16.0]: https://github.com/flomo-labs/flomo/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/flomo-labs/flomo/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/flomo-labs/flomo/compare/0.13.0...0.14.0

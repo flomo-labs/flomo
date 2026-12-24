@@ -85,6 +85,10 @@ async function OptionalSection() {
               label: t("commentLike"),
               hint: t("commentLikeHint"),
             },
+            idea_status: {
+              label: t("ideaStatus"),
+              hint: t("ideaStatusHint"),
+            },
           },
           failed: t("failed"),
         }}

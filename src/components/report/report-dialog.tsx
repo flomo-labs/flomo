@@ -4,6 +4,10 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { reportContent } from "@/app/_report/actions";
+import {
+  isRestricted,
+  toastActionError,
+} from "@/components/moderation/restriction-feedback";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -113,7 +117,11 @@ export function ReportDialog({
             toast.error(labels.rateLimited);
             return;
           default:
-            toast.error(labels.failed);
+            if (isRestricted(result.error)) {
+              toastActionError(result.error, labels.failed, router);
+            } else {
+              toast.error(labels.failed);
+            }
         }
       } catch {
         toast.error(labels.failed);

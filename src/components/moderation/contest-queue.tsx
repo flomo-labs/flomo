@@ -128,7 +128,13 @@ export function ContestQueue({
                 reason: detail.actionReason,
               })}
             </p>
-            {detail.comment ? (
+            {detail.removed ? (
+              detail.removed.field !== "avatar" && (
+                <p className="break-words">
+                  {fill(labels.removedLine, { value: detail.removed.value })}
+                </p>
+              )
+            ) : detail.comment ? (
               <blockquote className="rounded-field bg-field-fill p-3 break-words whitespace-pre-wrap">
                 {detail.comment.body}
               </blockquote>

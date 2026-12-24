@@ -88,6 +88,25 @@ describe("ReportDialog", () => {
     await waitFor(() => expect(error).toHaveBeenCalledWith("Falhou."));
   });
 
+  it("conta suspensa mostra a mensagem do servidor", async () => {
+    reportContent.mockResolvedValue({
+      ok: false,
+      error: {
+        code: "ACCOUNT_RESTRICTED",
+        message: "Sua conta está suspensa até 20/12/2026, 12:00.",
+      },
+    });
+    const { user } = setup();
+    await user.click(screen.getByRole("radio", { name: "Spam" }));
+    await user.click(screen.getByRole("button", { name: "Enviar denúncia" }));
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        "Sua conta está suspensa até 20/12/2026, 12:00.",
+        expect.anything(),
+      ),
+    );
+  });
+
   it("visitante vai para o login", async () => {
     reportContent.mockResolvedValue({
       ok: false,

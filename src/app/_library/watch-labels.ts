@@ -27,7 +27,7 @@ export async function getWatchControlLabels({
     }),
     cancel: t("cancel"),
     watchAgain: t("watchAgain"),
-    watchedChoice: t("watchedChoice"),
+    watchedChoice: t(kind === "movie" ? "watchedChoiceMovie" : "watchedChoice"),
     back: t("back"),
     done: t("done"),
     editRecord: t("editRecord"),

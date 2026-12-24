@@ -1,12 +1,19 @@
 import { asc, eq, sql } from "drizzle-orm";
-import type { ContestStatus } from "@/contracts/moderation";
-import type { SanctionKind } from "@/contracts/moderation";
+import type {
+  ContestStatus,
+  ProfileField,
+  SanctionKind,
+} from "@/contracts/moderation";
 import type {
   ApplySanctionOutcome,
   ContestReviewOutcome,
+  ClearProfileOutcome,
+  ContestableAction,
   ContestSubmitOutcome,
   LiftSanctionOutcome,
   ModerationRepository,
+  RemovedProfileContent,
+  SanctionAccount,
 } from "@/domain/moderation/ports";
 import type { ProfileSummary } from "@/domain/early-access/ports";
 import type { ReportReason, ReportTargetType } from "@/contracts/report";
@@ -20,6 +27,56 @@ function pgCode(error: unknown): string | undefined {
   const e = error as { code?: unknown; cause?: { code?: unknown } };
   const code = e.cause?.code ?? e.code;
   return typeof code === "string" ? code : undefined;
+}
+
+type AccountRow = {
+  user_id: string;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  restriction: "suspended" | "banned" | null;
+  ends_at: Date | null;
+};
+
+function toAccount(r: AccountRow): SanctionAccount {
+  return {
+    userId: r.user_id,
+    handle: r.handle,
+    displayName: r.display_name,
+    avatarUrl: r.avatar_url,
+    restriction: r.restriction
+      ? {
+          kind: r.restriction,
+          endsAt: r.ends_at ? new Date(r.ends_at) : null,
+        }
+      : null,
+  };
+}
+
+// O valor tirado de cada ação sobre perfil (`app.moderation_profile_removals`,
+// migration 0089): o banco só devolve as próprias ou tudo para `reports`.
+async function loadRemovals(
+  tx: Tx,
+  actionIds: string[],
+): Promise<Map<string, RemovedProfileContent>> {
+  if (actionIds.length === 0) return new Map();
+  const rows = await tx.execute<{
+    action_id: string;
+    field: ProfileField;
+    previous_value: string;
+  }>(
+    sql`select * from app.moderation_profile_removals(${uuidArray(actionIds)})`,
+  );
+  return new Map(
+    rows.map((r) => [r.action_id, { field: r.field, value: r.previous_value }]),
+  );
+}
+
+function uuidArray(ids: string[]) {
+  return sql`array[${sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  )}]::uuid[]`;
 }
 
 type Outcome = Awaited<ReturnType<ModerationRepository["act"]>>;
@@ -43,10 +100,35 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
       }
     },
 
+    async clearProfile(reportId, fields, reason) {
+      try {
+        const [row] = await tx.transaction((sp) =>
+          sp.execute<{
+            result: Exclude<ClearProfileOutcome, "forbidden">;
+            target_user_id: string | null;
+          }>(
+            sql`select * from app.moderation_profile_clear(${reportId}::uuid, array[${sql.join(
+              fields.map((f) => sql`${f}`),
+              sql`, `,
+            )}]::text[], ${reason})`,
+          ),
+        );
+        return {
+          outcome: row?.result ?? "not_found",
+          targetUserId: row?.target_user_id ?? null,
+        };
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) {
+          return { outcome: "forbidden", targetUserId: null };
+        }
+        throw error;
+      }
+    },
+
     async listMyNotices() {
       const rows = await tx.execute<{
         action_id: string;
-        action: "hide" | "remove" | "mark_spoiler";
+        action: ContestableAction;
         reason: string;
         created_at: Date;
         comment_id: string | null;
@@ -59,7 +141,12 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
         contest_created_at: Date | null;
         contest_reviewed_at: Date | null;
       }>(sql`select * from app.my_moderation_notices()`);
+      const removals = await loadRemovals(
+        tx,
+        rows.map((r) => r.action_id),
+      );
       return rows.map((r) => ({
+        removed: removals.get(r.action_id) ?? null,
         actionId: r.action_id,
         action: r.action,
         reason: r.reason,
@@ -106,10 +193,11 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
       try {
         const rows = await tx.transaction((sp) =>
           sp.execute<{
+            action_id: string;
             contest_id: string;
             message: string;
             created_at: Date;
-            action: "hide" | "remove" | "mark_spoiler";
+            action: ContestableAction;
             reason: string;
             actor_id: string;
             action_created_at: Date;
@@ -123,11 +211,16 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
             sql`select * from app.moderation_open_contests(${limit}::integer)`,
           ),
         );
+        const removals = await loadRemovals(
+          tx,
+          rows.map((r) => r.action_id),
+        );
         return rows.map((r) => ({
           id: r.contest_id,
           message: r.message,
           createdAt: new Date(r.created_at),
           action: r.action,
+          removed: removals.get(r.action_id) ?? null,
           actionReason: r.reason,
           actionAt: new Date(r.action_created_at),
           actorId: r.actor_id,
@@ -243,6 +336,34 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
         : null;
     },
 
+    async findSanctionAccount(handle) {
+      try {
+        const [row] = await tx.transaction((sp) =>
+          sp.execute<AccountRow>(
+            sql`select * from app.moderation_account_find(${handle})`,
+          ),
+        );
+        return row ? toAccount(row) : null;
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
+    async listRestrictedAccounts(limit, offset) {
+      try {
+        const rows = await tx.transaction((sp) =>
+          sp.execute<AccountRow>(
+            sql`select * from app.moderation_restricted_accounts(${limit}::integer, ${offset}::integer)`,
+          ),
+        );
+        return rows.map(toAccount);
+      } catch (error) {
+        if (pgCode(error) === INSUFFICIENT_PRIVILEGE) return "forbidden";
+        throw error;
+      }
+    },
+
     async listMySanctionNotices() {
       const rows = await tx.execute<{
         action_id: string;
@@ -352,6 +473,11 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
       );
       const commentByReport = new Map(comments.map((c) => [c.report_id, c]));
 
+      const bios = await tx.execute<{ report_id: string; bio: string | null }>(
+        sql`select * from app.moderation_reported_profiles(${uuidArray(rows.map((r) => r.id))})`,
+      );
+      const bioByReport = new Map(bios.map((b) => [b.report_id, b.bio]));
+
       const ids = [...new Set(rows.map((r) => r.targetUserId))];
       const summaries = await tx.execute<{
         id: string;
@@ -396,6 +522,7 @@ export function createModerationRepository(tx: Tx): ModerationRepository {
               }
             : null,
           targetProfile: profileById.get(r.targetUserId) ?? null,
+          targetBio: bioByReport.get(r.id) ?? null,
         };
       });
     },

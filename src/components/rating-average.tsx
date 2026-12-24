@@ -61,8 +61,8 @@ async function AverageCard({
     return (
       <Card
         variant="raised"
-        padding="sm"
-        className="flex min-w-0 flex-col justify-center gap-1"
+        padding="lg"
+        className="flex min-h-20 min-w-0 flex-col justify-center gap-1"
       >
         <p className="text-sm text-muted-foreground">{t("noRatings")}</p>
         <p className="text-xs text-muted-foreground">{t("flomoLabel")}</p>
@@ -73,15 +73,15 @@ async function AverageCard({
   return (
     <Card
       variant="raised"
-      padding="sm"
-      className="flex min-w-0 items-center gap-3"
+      padding="lg"
+      className="flex min-h-20 min-w-0 items-center gap-2.5"
     >
       <span aria-hidden="true" className="text-3xl leading-none font-bold">
         {stars}
       </span>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <StarRating
-          size="md"
+          size="sm"
           starClassName="text-accent-text"
           value={average.average}
           labels={await getStarLabels(

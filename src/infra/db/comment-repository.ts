@@ -24,6 +24,9 @@ function toRecord(row: typeof comments.$inferSelect): CommentRecord {
   };
 }
 
+// Gatilho `comments_rate_limit` (migration 0093).
+const COMMENT_RATE_LIMITED = "CL001";
+
 // Roda dentro do `withUser`. Escrever e apagar é só nos próprios comentários
 // (RLS), mas desde a migration 0032 ler também alcança os publicados de
 // outras pessoas: o filtro por `userId` é obrigatório nas consultas "meus".
@@ -97,18 +100,28 @@ export function createCommentRepository(tx: Tx): CommentRepository {
     },
     async insert(userId, titleId, scope, body, containsSpoilers) {
       // O trigger da 0032 acerta `title_id` pelo alvo; aqui já vem o certo.
-      const [row] = await tx
-        .insert(comments)
-        .values({
-          userId,
-          titleId,
-          seasonId: scope && "seasonId" in scope ? scope.seasonId : null,
-          episodeId: scope && "episodeId" in scope ? scope.episodeId : null,
-          body,
-          containsSpoilers,
-        })
-        .returning();
-      return toRecord(row);
+      // Num savepoint, para a recusa do limite não abortar a transação do
+      // chamador.
+      try {
+        const [row] = await tx.transaction((sp) =>
+          sp
+            .insert(comments)
+            .values({
+              userId,
+              titleId,
+              seasonId: scope && "seasonId" in scope ? scope.seasonId : null,
+              episodeId: scope && "episodeId" in scope ? scope.episodeId : null,
+              body,
+              containsSpoilers,
+            })
+            .returning(),
+        );
+        return toRecord(row);
+      } catch (error) {
+        const code = (error as { cause?: { code?: string } }).cause?.code;
+        if (code === COMMENT_RATE_LIMITED) return "rate_limited" as const;
+        throw error;
+      }
     },
     async update(userId, commentId, body, containsSpoilers) {
       const [row] = await tx

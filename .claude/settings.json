@@ -6,7 +6,9 @@
       "Bash(pnpm typecheck *)",
       "Bash(pnpm test *)",
       "Bash(pnpm build *)",
-      "Bash(git --no-pager *)",
+      "Bash(git --no-pager log *)",
+      "Bash(git --no-pager diff *)",
+      "Bash(git --no-pager show *)",
       "Bash(git status *)",
       "Bash(gh pr view *)",
       "Bash(pnpm test:integration *)",
@@ -19,7 +21,9 @@
       "PowerShell(pnpm typecheck *)",
       "PowerShell(pnpm test *)",
       "PowerShell(pnpm build *)",
-      "PowerShell(git --no-pager *)",
+      "PowerShell(git --no-pager log *)",
+      "PowerShell(git --no-pager diff *)",
+      "PowerShell(git --no-pager show *)",
       "PowerShell(git status *)",
       "PowerShell(gh pr view *)",
       "PowerShell(pnpm test:integration *)",
@@ -43,7 +47,32 @@
       "Bash(git rebase *)",
       "PowerShell(git push --force *)",
       "PowerShell(git push -f *)",
-      "PowerShell(git rebase *)"
+      "PowerShell(git rebase *)",
+      "Bash(git push *--force*)",
+      "PowerShell(git push *--force*)",
+      "Bash(git push * +*)",
+      "PowerShell(git push * +*)",
+      "Bash(git push * main)",
+      "PowerShell(git push * main)",
+      "Bash(git push origin main*)",
+      "PowerShell(git push origin main*)",
+      "Bash(git * --hard*)",
+      "PowerShell(git * --hard*)",
+      "Bash(git clean *)",
+      "PowerShell(git clean *)",
+      "Bash(git stash drop *)",
+      "PowerShell(git stash drop *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "PowerShell(gh api *merge*)",
+      "Bash(gh workflow run *)",
+      "PowerShell(gh workflow run *)",
+      "Read(./.env.production)",
+      "Read(./.env.development)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/scripts/check.sh)"
     ]
   },
   "hooks": {
@@ -54,7 +83,23 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-edited.mjs"]
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-edited.mjs"
+            ]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ],
+            "timeout": 600
           }
         ]
       }

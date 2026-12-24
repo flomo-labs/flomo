@@ -5,13 +5,6 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -25,26 +18,22 @@ type Option<T extends string> = {
   hint?: string;
 };
 
-// Filtro em pílula: trilha cinza arredondada, opção ativa preenchida em
+// Troca de visão em pílula (filtro de lista vai no `FilterMenu`): trilha cinza arredondada, opção ativa preenchida em
 // magenta com texto branco. A pílula magenta é um indicador que desliza até a
 // opção escolhida (sem animação com `prefers-reduced-motion`). O foco do
 // teclado aparece como anel na trilha, não na opção: o anel da opção ocuparia
 // a folga de 3px entre a pílula e a trilha. A escolha vive
 // em quem usa (estado da tela), este componente só desenha e avisa a troca.
-// Com `compactOnMobile`, abaixo de `md` vira um `Select` com as mesmas opções
-// (para filtros com muitas opções, que não cabem na largura do celular).
 export function SegmentedControl<T extends string>({
   value,
   onChange,
   options,
   ariaLabel,
-  compactOnMobile = false,
 }: {
   value: T;
   onChange: (value: T) => void;
   options: readonly Option<T>[];
   ariaLabel: string;
-  compactOnMobile?: boolean;
 }) {
   // Quando as opções não cabem na largura, a trilha rola na horizontal (sem
   // barra) e um degradê na borda direita avisa que há mais; a opção escolhida
@@ -72,14 +61,13 @@ export function SegmentedControl<T extends string>({
       ?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
   }, [value]);
 
-  const pills = (
+  return (
     <div
       ref={scroller}
       className={cn(
         "max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         more &&
           "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]",
-        compactOnMobile && "max-md:hidden",
       )}
     >
       <Tabs
@@ -125,35 +113,5 @@ export function SegmentedControl<T extends string>({
         </TabsList>
       </Tabs>
     </div>
-  );
-
-  if (!compactOnMobile) return pills;
-
-  return (
-    <>
-      <Select
-        value={value}
-        items={options.map((o) => ({ value: o.value, label: o.label }))}
-        onValueChange={(next) => {
-          const option = options.find((o) => o.value === next);
-          if (option) onChange(option.value);
-        }}
-      >
-        <SelectTrigger
-          aria-label={ariaLabel}
-          className="h-control gap-2 rounded-full border-0 bg-muted px-4 text-sm font-medium md:hidden"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent align="end">
-          {options.map((o) => (
-            <SelectItem key={o.value} value={o.value} disabled={o.disabled}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {pills}
-    </>
   );
 }

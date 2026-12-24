@@ -45,7 +45,7 @@ export async function WatchSlot({
     // mesmo círculo de marcar do logado, sem texto visível, que leva a entrar.
     // `mt-0!` anula o espaçamento que a lista aplica a filhos que não são
     // `button`.
-    if (kind === "episode" && layout === "page") {
+    if (layout === "page") {
       return (
         <Link
           href={loginHref}

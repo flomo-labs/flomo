@@ -162,7 +162,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 - Ícone sem texto leva rótulo acessível (`aria-label` ou `sr-only`). Ícone decorativo leva `aria-hidden`.
 - Campo de formulário: rótulo, ajuda e erro sempre pelo `FormField`/`FieldError` (`role="alert"`, `aria-describedby`, `aria-invalid`); ver `design-system/componentes.md`.
 - Abas (Seguintes: círculo com play; Descobrir: bússola no celular e no desktop (a busca tem a lupa do cabeçalho no celular); Biblioteca: marcador; Perfil: pessoa em círculo). No celular a navegação flutuante já usa esses ícones (`NAV_ICONS` em `shell/nav-icons.ts`), os mesmos da pílula do cabeçalho do desktop (#548).
-- Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 10 reações (chocado, emocionado, entretido, assustado, entediado, empolgado, confuso, tenso, triste, com raiva), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
+- Emoji não é ícone nem ornamento. Só entra na escolha de reação do episódio (decisão de 2026-12-07, #559): 12 reações (amei, gostei, entretido, empolgado, emocionado, chocado, assustado, tenso, confuso, triste, com raiva, entediado, nessa ordem e sem títulos de grupo), sempre com rótulo de texto; escolha múltipla. A folha do episódio abre ao clicar no card (fora do botão de marcar como visto); as reações e o voto no personagem aparecem depois de marcar como visto. Entrega nas issues de back e front da reação (#614 e #615).
 
 ### Estados dos componentes
 Todo componente interativo cobre os estados abaixo, no escuro e no claro:
@@ -200,7 +200,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 | Tema claro | o claro quente (fundo cinza, cartões brancos) está implementado e validado em telas reais (#462 fechada) |
 | Estado vazio | **decidido (2026-12-07, #557): preenchido**; aplicação na #613 |
 | Fonte e nome do logo | **decidido (2026-12-07, #556): "Flomo" em Archivo Expanded ExtraBold**; aplicado na #556 (`Logo`) |
-| Reação com emoji no episódio | **decidido (2026-12-07, #559): 10 reações, folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
+| Reação com emoji no episódio | **decidido (2026-12-07, #559): 12 reações (#765, #928), folha aberta pelo card, depois de marcar como visto**; entrega nas #614 (back) e #615 (front, depende da #561) |
 | Barra de navegação de vidro | começa na versão translúcida sem desfoque; o vidro só entra se medido em aparelho fraco, nos dois temas |
 | Estatísticas e bloco "A seguir" do episódio | estrutura a validar com usuários |
 
@@ -214,6 +214,23 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 - PR que muda token, componente compartilhado, variante ou padrão atualiza o arquivo certo desta documentação: fundamentos aqui, componentes em `design-system/componentes.md`, telas em `design-system/padroes-de-tela.md`. Em entrada nova de componente, separar **Visual** (tokens, tamanhos, estados) de **Comportamento** (interação, acessibilidade, dados) e manter cada parágrafo curto.
 - Remover a marca "Em transição" da regra no mesmo PR que a entrega.
 
+## E-mails de autenticação
+
+Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura única: logo, cartão, rodapé). E-mail não lê o CSS do app, então os tokens viram hex fixos:
+
+| Papel | Token | Claro | Escuro |
+| --- | --- | --- | --- |
+| Fundo | `background` | `#f6f2f2` | `#070606` |
+| Cartão | `surface` | `#ffffff` | `#161313` |
+| Texto | `foreground` | `#131111` | `#fafafa` |
+| Texto de apoio | `muted-foreground` | `#5d5d5d` | `#a1a1a1` |
+| Link | `accent-text` | `#af004e` | `#ff6897` |
+| Botão | `primary` / `primary-foreground` | `#d30e63` / `#ffffff` | igual |
+
+- Claro por padrão, escuro por `prefers-color-scheme` (clientes sem suporte mostram o claro).
+- Logo em imagem (`public/emails/flomo-claro.png` e `flomo-escuro.png`, Archivo Expanded ExtraBold + símbolo atual) com `alt="Flomo"`: clientes de e-mail não carregam fonte da web. Trocar o símbolo = regerar os dois PNGs.
+- Inter com fallbacks do sistema, cartão com raio de 20px sem borda, botão em pílula, título 24px bold, apoio em `muted`. Texto em pt-BR, "você", sem exclamação, "e-mail" com hífen.
+
 ## 5. Componentes e padrões de tela
 
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
@@ -224,7 +241,7 @@ Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem tex
 - **Sem borda, só fundo.** Campo (`Input`, `Textarea`, `Select`, `DateField`), botão `outline`, botão de ícone `filled` e chip de filtro usam o mesmo fundo `field-fill` (véu branco 12% no escuro, preto 8% no claro), como o app da Apple. O botão do Google usa o tema neutro da marca (sem borda, `rounded-full`).
 - **Uma escala de altura.** Campo, select, botão `lg` e botão de ícone padrão têm 40px no mouse e 44px no toque; o botão de 36px (`default`) fica para barras de ferramentas. Todo botão de enviar de formulário é `lg`, para alinhar com o campo ao lado.
 - **Botão sem fundo não existe fora de ícone em barra.** Ação secundária tem fundo (`outline`) e ação destrutiva usa `destructive` (fundo `destructive/10`, texto vermelho, sem borda); "Remover foto" é `destructive`. `ghost` fica só para ícones em barras.
-- **Chip de filtro:** `field-fill` sem borda; com valor escolhido, acento suave (`accent-text/12`).
+- **Chip de filtro** (Tipo e Ordenar do Descobrir, gatilho "Filtros" e filtros ativos): `field-fill` sem borda; com valor escolhido, acento suave (`accent-text/12`). Quando usar cada controle: [Filtros](design-system/componentes.md#filtros-padrão-único).
 - **Acessibilidade.** O contorno dos campos fica abaixo de 3:1 por decisão de design (o HIG também usa contraste baixo); o placeholder passa de 4,5:1 em página e cartão, mas fica em 3,9:1 (escuro) e 4,4:1 (claro) sobre cartão elevado (pendente). A garantia de 3:1 virá com a opção de alto contraste em Configurações > Aparência (issue própria). `globals-contrast.test.ts` cobre o placeholder.
 - **Segmented que não cabe:** rola na horizontal com degradê (provisório); a solução definitiva é a lista de serviços de importação (issue própria).
 

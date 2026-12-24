@@ -15,6 +15,8 @@ import {
 import { authenticatedRole } from "drizzle-orm/supabase";
 import {
   MODERATION_ACTIONS,
+  PROFILE_CLEAR_ACTIONS,
+  PROFILE_FIELDS,
   SANCTION_KINDS,
   SUSPENSION_DAYS,
 } from "@/contracts/moderation";
@@ -145,7 +147,11 @@ export const moderationActions = pgTable(
   (t) => [
     check(
       "moderation_actions_action",
-      sql`${t.action} in (${list([...MODERATION_ACTIONS, ...SANCTION_KINDS])})`,
+      sql`${t.action} in (${list([
+        ...MODERATION_ACTIONS,
+        ...SANCTION_KINDS,
+        ...PROFILE_CLEAR_ACTIONS,
+      ])})`,
     ),
     check(
       "moderation_actions_actor_role",
@@ -257,5 +263,31 @@ export const accountSanctions = pgTable(
       to: authenticatedRole,
       using: sql`${t.userId} = ${currentUserId} or ${canModerate("sanctions")}`,
     }),
+  ],
+).enableRLS();
+
+// O que a moderação tirou de um perfil (#817): o valor anterior, para a pessoa
+// ver no aviso, para desfazer pela contestação e para o banco recusar que ela
+// grave o mesmo valor de novo. Alcançada só por funções security definer. É
+// dado pessoal: some junto com a conta.
+export const profileContentRemovals = pgTable(
+  "profile_content_removals",
+  {
+    actionId: uuid("action_id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    field: text("field").notNull(),
+    previousValue: text("previous_value").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "profile_content_removals_field",
+      sql`${t.field} in (${list(PROFILE_FIELDS)})`,
+    ),
+    index("profile_content_removals_user_idx").on(t.userId),
   ],
 ).enableRLS();

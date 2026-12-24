@@ -1,18 +1,22 @@
 import { z } from "zod";
 
-// As 10 reações de um episódio ou filme (decisão do Renato, #559). O id é o
-// que vai para o banco; o rótulo e o emoji ficam na tela.
+// As 12 reações de um episódio ou filme (decisão do Renato, #559, com "amei" e
+// "gostei" na #765). O id é o que vai para o banco; o rótulo e o emoji ficam
+// na tela. A ordem da lista é a ordem de exibição e das contagens: do mais
+// positivo ao mais negativo.
 export const REACTIONS = [
-  "chocado",
-  "emocionado",
+  "amei",
+  "gostei",
   "entretido",
-  "assustado",
-  "entediado",
   "empolgado",
-  "confuso",
+  "emocionado",
+  "chocado",
+  "assustado",
   "tenso",
+  "confuso",
   "triste",
   "com_raiva",
+  "entediado",
 ] as const;
 
 export const reactionSchema = z.enum(REACTIONS);

@@ -2,7 +2,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import {
   markEpisodeWatched,
   markMovieWatched,
+  rewatchEpisode,
+  rewatchMovie,
   unmarkEpisodeWatched,
+  unmarkMovieWatched,
 } from "@/domain/library/mark-watched";
 import {
   deleteRating,
@@ -116,44 +119,103 @@ describe("notas no banco", () => {
       expect(after).toEqual({ ok: true, value: [] });
     }));
 
-  it("nota de episódio exige o episódio visto e sobrevive a desmarcar", () =>
+  it("nota de episódio exige o episódio visto e some ao desmarcar", () =>
     inRollback(async (tx) => {
-      const user = await createUser(tx);
+      const [user, other] = [await createUser(tx), await createUser(tx)];
       const c = await createCatalog(tx);
-      const e1 = c.ep.S1E1;
+      const { S1E1: e1, S1E2: e2 } = c.ep;
 
       const early = await run(tx, user, (d, u) =>
         setRating(d, u, { episodeId: e1, halfStars: 8 }),
       );
       expect(early).toMatchObject({ error: { code: "NOT_WATCHED" } });
 
-      await run(tx, user, (d, u) =>
-        markEpisodeWatched(d, u, { episodeId: e1 }),
-      );
-      await run(tx, user, (d, u) =>
-        setRating(d, u, { episodeId: e1, halfStars: 8 }),
-      );
+      for (const [who, episodeId, halfStars] of [
+        [user, e1, 8],
+        [user, e2, 6],
+        [other, e1, 4],
+      ] as const) {
+        await run(tx, who, (d, u) => markEpisodeWatched(d, u, { episodeId }));
+        await run(tx, who, (d, u) => setRating(d, u, { episodeId, halfStars }));
+      }
       await run(tx, user, (d, u) =>
         unmarkEpisodeWatched(d, u, { episodeId: e1 }),
       );
+
       const mine = await run(tx, user, (d, u) =>
         getMyRatings(d, u, { titleId: c.seriesId }),
       );
       expect(mine).toEqual({
         ok: true,
-        value: [{ episodeId: e1, halfStars: 8 }],
+        value: [{ episodeId: e2, halfStars: 6 }],
+      });
+      // A média perde só a nota apagada; a de outra pessoa continua.
+      const summary = await run(tx, user, (d) =>
+        getTitleRatingSummary(d, { titleId: c.seriesId }),
+      );
+      expect(summary).toMatchObject({
+        value: {
+          overall: { average: 5, count: 2 },
+          bySeason: { 1: { average: 5, count: 2 } },
+          byEpisode: { [e1]: { average: 4, count: 1 } },
+        },
       });
 
-      // Desmarcado, não dá para trocar a nota, mas dá para apagá-la.
-      const swap = await run(tx, user, (d, u) =>
-        setRating(d, u, { episodeId: e1, halfStars: 2 }),
+      await run(tx, user, (d, u) =>
+        markEpisodeWatched(d, u, { episodeId: e1 }),
       );
-      expect(swap).toMatchObject({ error: { code: "NOT_WATCHED" } });
-      await run(tx, user, (d, u) => deleteRating(d, u, { episodeId: e1 }));
-      const after = await run(tx, user, (d, u) =>
+      const again = await run(tx, user, (d, u) =>
         getMyRatings(d, u, { titleId: c.seriesId }),
       );
-      expect(after).toEqual({ ok: true, value: [] });
+      expect(again).toEqual(mine);
+    }));
+
+  it("item revisto mantém a nota até sair o último registro", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const episodeId = c.ep.S1E1;
+      await run(tx, user, (d, u) => markEpisodeWatched(d, u, { episodeId }));
+      await run(tx, user, (d, u) => rewatchEpisode(d, u, { episodeId }));
+      await run(tx, user, (d, u) =>
+        markMovieWatched(d, u, { titleId: c.movieId }),
+      );
+      await run(tx, user, (d, u) => rewatchMovie(d, u, { titleId: c.movieId }));
+      await run(tx, user, (d, u) =>
+        setRating(d, u, { episodeId, halfStars: 8 }),
+      );
+      await run(tx, user, (d, u) =>
+        setRating(d, u, { titleId: c.movieId, halfStars: 9 }),
+      );
+
+      const ratingsNow = async () => [
+        await run(tx, user, (d, u) =>
+          getMyRatings(d, u, { titleId: c.seriesId }),
+        ),
+        await run(tx, user, (d, u) =>
+          getMyRatings(d, u, { titleId: c.movieId }),
+        ),
+      ];
+      const unmarkBoth = async () => {
+        await run(tx, user, (d, u) =>
+          unmarkEpisodeWatched(d, u, { episodeId }),
+        );
+        await run(tx, user, (d, u) =>
+          unmarkMovieWatched(d, u, { titleId: c.movieId }),
+        );
+      };
+
+      await unmarkBoth();
+      expect(await ratingsNow()).toMatchObject([
+        { value: [{ episodeId, halfStars: 8 }] },
+        { value: [{ episodeId: null, halfStars: 9 }] },
+      ]);
+      await unmarkBoth();
+      expect(await ratingsNow()).toMatchObject([{ value: [] }, { value: [] }]);
+      const summary = await run(tx, user, (d) =>
+        getTitleRatingSummary(d, { titleId: c.movieId }),
+      );
+      expect(summary).toMatchObject({ value: { overall: null } });
     }));
 
   it("série não recebe nota", () =>

@@ -42,7 +42,7 @@ export function StarRating({
   // um pouco menores, para caber dentro de um botão em pílula.
   size?: "sm" | "xs" | "md" | "lg" | "xl";
   // Cor das estrelas preenchidas, no lugar da cor de destaque (`size` "sm"
-  // continua cinza). Usado no cartão da média do título.
+  // continua cinza sem esta classe). Usado no cartão da média do título.
   starClassName?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -76,7 +76,7 @@ export function StarRating({
             filled
             className={cn(
               box,
-              size === "sm"
+              size === "sm" && !starClassName
                 ? "text-muted-foreground"
                 : (starClassName ?? "text-accent-text"),
             )}

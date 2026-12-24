@@ -1,0 +1,2 @@
+ALTER TABLE "item_reactions" DROP CONSTRAINT "item_reactions_reaction";--> statement-breakpoint
+ALTER TABLE "item_reactions" ADD CONSTRAINT "item_reactions_reaction" CHECK ("item_reactions"."reaction" in ('amei', 'gostei', 'entretido', 'empolgado', 'emocionado', 'chocado', 'assustado', 'tenso', 'confuso', 'triste', 'com_raiva', 'entediado'));

@@ -10,6 +10,7 @@ const { getCurrentUser, featureEnabled, match, findPending, searchCatalog } =
   }));
 
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
+vi.mock("server-only", () => ({}));
 vi.mock("../_early-access/feature", () => ({ featureEnabled }));
 vi.mock("@/infra/catalog", () => ({
   createCatalogDeps: () => ({ provider: {} }),
