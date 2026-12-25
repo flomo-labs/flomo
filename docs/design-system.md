@@ -182,6 +182,7 @@ Todo componente interativo cobre os estados abaixo, no escuro e no claro:
 Estado: **Padrão** (já praticado; vale para texto novo).
 - Português do Brasil, tratamento **"você"**, frases curtas e diretas.
 - Rótulo de ação em verbo no infinitivo ("Salvar", "Vincular Google", "Marcar").
+- Contagem de vezes assistido: entra no rótulo que o controle já tem, só a partir de 2 ("Assistido 3× · data"), com o nome acessível por extenso ("Assistido 3 vezes · data"), sem selo nem linha extra. No cabeçalho da temporada, "10 de 10 · 4 reassistidos". A palavra é "reassistido" (#1003, `watchedLabel` em `src/app/_library/watched-label.ts`).
 - Filtro de tipo na ordem Tudo, Séries, Filmes ("Tudo", não "Todos" nem "Ambos").
 - O identificador público é "nome de usuário" ou "handle". O "@" antes do handle segue como já aparece nos componentes de pessoa e no endereço do perfil.
 - Erro diz o que houve e o que fazer, sem culpar e sem exclamação. Mensagens de conta não revelam se um e-mail já tem cadastro.

@@ -28,6 +28,7 @@ import {
 } from "./actions";
 import { formatDayValue } from "@/lib/watch-date-shortcuts";
 import { WatchCircleButton } from "./watch-circle-button";
+import { watchedLabel } from "./watched-label";
 import { WatchRecordsDialog } from "./watch-records-dialog";
 
 export type WatchControlLabels = {
@@ -55,6 +56,9 @@ export type WatchControlLabels = {
   deleteRecord: string;
   deleteRecordConfirm: string;
   watched: string;
+  // Com a contagem; o "{count}" é trocado no cliente (`watchedLabel`).
+  watchedTimes: string;
+  watchedTimesSpoken: string;
   unmark: string;
   unmarkConfirm: string;
   today: string;
@@ -208,25 +212,25 @@ export function WatchControl({
   const showBody = !isEpisode || watched !== undefined || error !== null;
 
   const pageLayout = layout === "page";
+  const seen = watched ? watchedLabel(labels, watched) : null;
 
   return (
     <>
       {pageLayout ? (
         <div className="flex flex-col gap-2">
-          {watched ? (
+          {seen ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
+                aria-label={seen.spoken}
                 disabled={pending}
                 onClick={() => setChoosing(true)}
                 className="h-14! min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
-                <span className="truncate">
-                  {labels.watched} · {watched.dateLabel}
-                </span>
+                <span className="truncate">{seen.text}</span>
               </Button>
             </div>
           ) : (
@@ -259,17 +263,18 @@ export function WatchControl({
       ) : null}
       {showBody && !pageLayout ? (
         <div className="flex flex-col gap-2">
-          {watched ? (
+          {seen ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
+                aria-label={seen.spoken}
                 title={labels.history}
                 disabled={pending}
                 onClick={() => setRecordsOpen(true)}
                 className="rounded-full px-4"
               >
-                {labels.watched} · {watched.dateLabel}
+                {seen.text}
               </Button>
               {isEpisode ? null : (
                 <>

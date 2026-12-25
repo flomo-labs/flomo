@@ -98,3 +98,46 @@ describe("WatchControl no layout de página (#561)", () => {
     expect(await screen.findByText("AVISO")).toBeTruthy();
   });
 });
+
+describe("contagem de vezes assistido (#1003)", () => {
+  const counted = new Proxy(labels, {
+    get: (t, key: string) =>
+      ({
+        watchedTimes: "Assistido {count}×",
+        watchedTimesSpoken: "Assistido {count} vezes",
+      })[key] ?? t[key as keyof typeof t],
+  });
+  const watched = (times: number) => ({
+    eventId: "e1",
+    dateLabel: "08/12/2026",
+    records: Array.from({ length: times }, (_, i) => ({
+      eventId: `e${i + 1}`,
+      dateLabel: "08/12/2026",
+    })),
+  });
+
+  it.each(["page", "row"] as const)(
+    "a partir de 2, mostra a contagem e lê por extenso (%s)",
+    (layout) => {
+      render(
+        <WatchControl
+          {...base}
+          layout={layout}
+          labels={counted}
+          watched={watched(3)}
+        />,
+      );
+      const button = screen.getByRole("button", {
+        name: "Assistido 3 vezes · 08/12/2026",
+      });
+      expect(button.textContent).toBe("Assistido 3× · 08/12/2026");
+    },
+  );
+
+  it("vista uma vez, o rótulo não muda", () => {
+    render(<WatchControl {...base} labels={counted} watched={watched(1)} />);
+    expect(
+      screen.getByRole("button", { name: "Assistido · 08/12/2026" }),
+    ).toBeTruthy();
+  });
+});
