@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { PosterRow } from "@/components/catalog/poster-row";
+import { PositionTag } from "@/components/catalog/position-tag";
 import { EmptyState } from "@/components/empty-state";
 import { FilterMenu } from "@/components/filter-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
+import { FollowingSections, type FollowingSection } from "./following-sections";
 import { QuickMark, type QuickMarkTarget } from "./quick-mark";
+import { UpcomingList, type UpcomingLabels } from "./upcoming-list";
 
 export const FOLLOWING_KINDS = ["both", "tv", "movie"] as const;
 export type FollowingKind = (typeof FOLLOWING_KINDS)[number];
@@ -34,6 +37,8 @@ export type FollowingRow = {
 };
 
 export type FollowingLabels = {
+  sections: ComponentProps<typeof FollowingSections>["labels"];
+  upcoming: UpcomingLabels;
   filters: string;
   kinds: Record<FollowingKind, string>;
   emptyFilter: string;
@@ -57,8 +62,12 @@ const HOLD_MS = 600;
 // se o carregamento já terminou (`done`: mostra o check).
 type Held = { row: FollowingRow; index: number; done: boolean };
 
-// Lista "Seguintes" com o botão "Filtros" (`FilterMenu`, o mesmo da
-// Biblioteca) com Tudo / Séries / Filmes, à direita das seções (`sections`). A escolha vive só na tela (fora da
+// Tela de Seguintes: as seções "Para assistir" (a fila) e "Em breve"
+// (`UpcomingList`). `fallback` ocupa o lugar da fila quando ela está vazia ou
+// não pôde ser lida, sem esconder as seções.
+//
+// Na fila, o botão "Filtros" (`FilterMenu`, o mesmo da
+// Biblioteca) com Tudo / Séries / Filmes, à direita das seções. A escolha vive só na tela (fora da
 // URL, sem memória: reabrir volta para "Tudo").
 //
 // Ao marcar, a lista nova chega junto com a resposta: a série troca de
@@ -73,12 +82,18 @@ type Held = { row: FollowingRow; index: number; done: boolean };
 export function FollowingList({
   rows,
   labels,
-  sections,
+  fallback,
 }: {
   rows: FollowingRow[];
-  sections: ReactNode;
+  fallback: ReactNode;
   labels: FollowingLabels;
 }) {
+  const [section, setSection] = useState<FollowingSection>("queue");
+  // Estado da fila em que "Em breve" foi aberta. Enquanto a fila for a mesma, a
+  // lista fica montada (escondida) e trocar de aba não a pede de novo. Marcar
+  // algo muda a fila, e a próxima abertura busca outra vez.
+  const queueKey = rows.map((r) => `${r.titleId}${r.position ?? ""}`).join();
+  const [soonKey, setSoonKey] = useState<string | null>(null);
   const [kind, setKind] = useState<FollowingKind>("both");
   const [pages, setPages] = useState(1);
   // O que acabou de ser marcado, para o leitor de tela. Fica na lista, não no
@@ -125,6 +140,8 @@ export function FollowingList({
   const desktopEnd = DESKTOP_PAGE * pages;
   const rendered = shown.slice(0, desktopEnd + 2);
   const showMore = () => setPages((current) => current + 1);
+  // Fila sem nada para mostrar: nem itens novos nem um recém-marcado.
+  const noQueue = rows.length === 0 && held.length === 0;
 
   return (
     <div className="flex flex-col gap-3">
@@ -132,26 +149,46 @@ export function FollowingList({
         {announcement}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {sections}
-        <FilterMenu
-          label={labels.filters}
-          count={kind !== "both" ? 1 : 0}
-          groups={[
-            {
-              value: kind,
-              onChange: (next) => {
-                setKind(next as FollowingKind);
-                setPages(1);
-              },
-              options: FOLLOWING_KINDS.map((k) => ({
-                value: k,
-                label: labels.kinds[k],
-              })),
-            },
-          ]}
+        <FollowingSections
+          value={section}
+          onChange={(next) => {
+            if (next === "soon") setSoonKey(queueKey);
+            setSection(next);
+          }}
+          labels={labels.sections}
         />
+        {noQueue ? null : (
+          // Em "Em breve" o filtro fica invisível, sem sair do lugar: ele é
+          // mais alto que as seções, e tirá-lo faria o controle subir.
+          <div className={cn(section === "soon" && "invisible")}>
+            <FilterMenu
+              label={labels.filters}
+              count={kind !== "both" ? 1 : 0}
+              groups={[
+                {
+                  value: kind,
+                  onChange: (next) => {
+                    setKind(next as FollowingKind);
+                    setPages(1);
+                  },
+                  options: FOLLOWING_KINDS.map((k) => ({
+                    value: k,
+                    label: labels.kinds[k],
+                  })),
+                },
+              ]}
+            />
+          </div>
+        )}
       </div>
-      {shown.length === 0 ? (
+      {section === "soon" || soonKey === queueKey ? (
+        <div hidden={section !== "soon"}>
+          <UpcomingList key={soonKey} labels={labels.upcoming} />
+        </div>
+      ) : null}
+      {section === "soon" ? null : noQueue ? (
+        fallback
+      ) : shown.length === 0 ? (
         <EmptyState title={labels.emptyFilter} />
       ) : (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
@@ -231,9 +268,7 @@ export function FollowingList({
                     </Link>
                     {row.position ? (
                       <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                        <span className="shrink-0 rounded-full bg-accent-text/12 px-2 py-0.5 text-xs font-bold text-accent-text">
-                          {row.position}
-                        </span>
+                        <PositionTag>{row.position}</PositionTag>
                         {row.episodeName ? (
                           <span className="truncate">{row.episodeName}</span>
                         ) : null}
