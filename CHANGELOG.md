@@ -9,6 +9,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Adicionado
 
 - Filme e episódio reassistidos mostram quantas vezes foram assistidos ("Assistido 3× · data"), e o cabeçalho da temporada mostra quantos episódios foram reassistidos (#1003).
+- A importação traz as vezes reassistidas do TV Time (episódios), Suite TV, Bingers e Letterboxd. Enviar de novo um arquivo já importado acrescenta só as repetições que faltam (#1002).
 
 ## [0.19.0] - 2026-12-24
 
