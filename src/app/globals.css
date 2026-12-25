@@ -63,6 +63,12 @@
   --color-rank-to: var(--rank-to);
   /* Azul claro da marca do TMDB, só no nome dele no aviso de atribuição. */
   --color-tmdb: #01b4e4;
+  /* Rewatch (#460): a cor vem do tom do bloco (`data-rewatch-tone`, abaixo). */
+  --color-rewatch: var(--rewatch-bg);
+  --color-rewatch-foreground: var(--rewatch-fg);
+  --color-rewatch-soft: var(--rewatch-fg-soft);
+  --color-rewatch-accent: var(--rewatch-fg-accent);
+  --color-rewatch-bar: var(--rewatch-bar);
   /* Tamanhos de controle (#463): compacto 28, padrão 36, principal 40 e
      toque 44 (`pointer-coarse`). Use `h-control*`/`size-control*`. */
   --spacing-control-xs: 1.75rem;
@@ -198,6 +204,38 @@
   text-transform: uppercase;
 }
 
+/* Rewatch (#460): tipografia da marca em tamanho de capa. O tamanho sai da
+   escala de espaço (`--rewatch-size` x `--spacing`), então cresce com o quadro
+   do story, e `--rewatch-fit` encolhe a palavra comprida até caber na largura
+   do bloco (o pai precisa de `@container`). */
+@utility text-rewatch-display {
+  font-family: var(--font-archivo);
+  font-size: min(
+    calc(var(--spacing) * var(--rewatch-size)),
+    calc(1cqi * var(--rewatch-fit, 100))
+  );
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+/* Texto dos stories, na mesma escala do quadro (17, 14 e 20 em 360 de largura). */
+@utility text-rewatch-body {
+  font-size: calc(var(--spacing) * 4.25);
+  line-height: 1.3;
+  font-weight: 500;
+}
+@utility text-rewatch-note {
+  font-size: calc(var(--spacing) * 3.5);
+  line-height: 1.3;
+  font-weight: 500;
+}
+@utility text-rewatch-name {
+  font-size: calc(var(--spacing) * 4.75);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
 /* Escala de títulos: página (24px no celular, 30px no desktop) e seção. */
 @utility text-page-title {
   font-size: 1.5rem;
@@ -319,6 +357,75 @@
   --elevation-card: 0 0 0 0 transparent;
   --elevation-1: 0 2px 8px oklch(0 0 0 / 40%);
   --elevation-2: 0 12px 32px oklch(0 0 0 / 60%), 0 4px 12px oklch(0 0 0 / 40%);
+}
+
+/* Rewatch (#460): cores de campanha, só na tela e nos stories dele. Cada tom
+   traz fundo, texto, texto de apoio, destaque e barra. `surface` segue o tema
+   do app e os outros são iguais no claro e no escuro. */
+[data-rewatch-tone="surface"] {
+  --rewatch-bg: var(--surface);
+  --rewatch-fg: var(--foreground);
+  --rewatch-fg-soft: var(--muted-foreground);
+  --rewatch-fg-accent: var(--accent-text);
+  --rewatch-bar: var(--surface-raised);
+}
+[data-rewatch-tone="pink"] {
+  --rewatch-bg: oklch(0.56 0.22 5);
+  --rewatch-fg: oklch(1 0 0);
+  --rewatch-fg-soft: oklch(0.965 0.018 356);
+  --rewatch-fg-accent: oklch(1 0 0);
+  --rewatch-bar: oklch(0 0 0 / 24%);
+}
+[data-rewatch-tone="ink"] {
+  --rewatch-bg: oklch(0.152 0.026 351);
+  --rewatch-fg: oklch(0.985 0 0);
+  --rewatch-fg-soft: oklch(0.716 0.005 0);
+  --rewatch-fg-accent: oklch(0.76 0.17 4);
+  --rewatch-bar: oklch(0.28 0.004 20);
+}
+[data-rewatch-tone="plum"] {
+  --rewatch-bg: oklch(0.27 0.11 340);
+  --rewatch-fg: oklch(1 0 0);
+  --rewatch-fg-soft: oklch(0.89 0.047 345);
+  --rewatch-fg-accent: oklch(1 0 0);
+  --rewatch-bar: oklch(0 0 0 / 24%);
+}
+[data-rewatch-tone="navy"] {
+  --rewatch-bg: oklch(0.22 0.07 280);
+  --rewatch-fg: oklch(1 0 0);
+  --rewatch-fg-soft: oklch(0.837 0.063 291);
+  --rewatch-fg-accent: oklch(1 0 0);
+  --rewatch-bar: oklch(1 0 0 / 12%);
+}
+[data-rewatch-tone="amber"] {
+  --rewatch-bg: oklch(0.83 0.14 75);
+  --rewatch-fg: oklch(0.152 0.026 351);
+  --rewatch-fg-soft: oklch(0.152 0.026 351);
+  --rewatch-fg-accent: oklch(0.152 0.026 351);
+  --rewatch-bar: oklch(0.152 0.026 351 / 20%);
+}
+[data-rewatch-tone="cream"] {
+  --rewatch-bg: oklch(0.951 0.016 65);
+  --rewatch-fg: oklch(0.152 0.026 351);
+  --rewatch-fg-soft: oklch(0.152 0.026 351);
+  --rewatch-fg-accent: oklch(0.56 0.22 5);
+  --rewatch-bar: oklch(0.834 0.032 60);
+}
+
+/* Quadro do story (#460): 9:16, tela cheia no celular. A escala de espaço vem
+   da largura dele (360 = 90 passos), então texto e margem crescem juntos. */
+.rewatch-stage {
+  --stage-h: 100dvh;
+  --stage-w: min(100vw, calc(var(--stage-h) * 0.5625));
+  --spacing: calc(var(--stage-w) / 90);
+  width: var(--stage-w);
+  height: var(--stage-h);
+}
+
+@media (min-width: 48rem) {
+  .rewatch-stage {
+    --stage-h: min(100dvh - 4rem, 56rem);
+  }
 }
 
 /* "Reduzir transparência": a navegação flutuante fica opaca. */
