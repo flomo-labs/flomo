@@ -32,7 +32,7 @@ function event(
     day,
     watchedAt: `${day}T15:00:00Z`,
     precision: "exact",
-    imported: false,
+    live: true,
     minutes: 40,
     rating: null,
     ...over,
@@ -63,7 +63,7 @@ describe("getYearRecap", () => {
       titles: [title("s")],
       events: [
         event("s", "2026-03-01", { episodeId: "e1" }),
-        event("s", "2026-04-01", { episodeId: "e1", imported: true }),
+        event("s", "2026-04-01", { episodeId: "e1", live: false }),
       ],
     });
     expect(r.watchTime).toEqual({ minutes: 80, episodes: 1, movies: 0 });
@@ -72,16 +72,19 @@ describe("getYearRecap", () => {
     expect(r.rewatched).toMatchObject({ episodeId: "e1", times: 2 });
   });
 
-  it("maratona e sequência ignoram importado e precisão de mês", async () => {
+  it("maratona e sequência ignoram o que não foi marcado um a um na hora", async () => {
     const days = ["2026-05-01", "2026-05-02", "2026-05-03"];
     const r = await recap({
       titles: [title("s")],
       events: [
         ...days.map((d) => event("s", d)),
         ...[1, 2, 3, 4].map((n) =>
-          event("s", "2026-06-10", { episodeId: `i${n}`, imported: true }),
+          event("s", "2026-06-10", { episodeId: `i${n}`, live: false }),
         ),
-        event("s", "2026-07-01", { precision: "month" }),
+        // Temporada marcada de uma vez: mesmo instante.
+        ...[1, 2, 3].map((n) =>
+          event("s", "2026-07-01", { episodeId: `b${n}` }),
+        ),
       ],
     });
     expect(r.marathon).toBeNull();
@@ -91,7 +94,7 @@ describe("getYearRecap", () => {
       to: "2026-05-03",
     });
     expect(r.weekday).toBeNull();
-    expect(r.bookends?.last.day).toBe("2026-06-10");
+    expect(r.bookends?.last.day).toBe("2026-07-01");
   });
 
   it("rankings, notas, reação, personagem e época", async () => {

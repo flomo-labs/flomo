@@ -12,6 +12,7 @@ import {
   episodes,
   genres,
   itemReactions,
+  ratings,
   seasons,
   titleGenres,
   titles,
@@ -19,6 +20,7 @@ import {
   watchEvents,
 } from "./schema";
 import type { Tx } from "./client";
+import { todayInSaoPaulo } from "@/domain/stats/window";
 import { createYearRecapRepository } from "./year-recap-repository";
 
 // Leitura do Resumo do ano (#459), só do próprio usuário e sob RLS.
@@ -72,6 +74,9 @@ async function seed(tx: Tx, userId: string) {
       ev(movie.id, null, "2026-01-01T02:30:00Z"),
       ev(hidden.id, null, "2026-05-01T12:00:00Z"),
     ]);
+    await utx
+      .insert(ratings)
+      .values({ userId, titleId: series.id, episodeId: ep.id, halfStars: 9 });
     await utx.insert(itemReactions).values([
       { userId, titleId: series.id, episodeId: ep.id, reaction: "chocado" },
       // Filme fora do ano: a reação não entra.
@@ -104,9 +109,9 @@ describe("resumo do ano", () => {
           day: "2026-03-09",
           watchedAt: "2026-03-10T01:30:00.000000Z",
           precision: "exact",
-          imported: false,
+          live: true,
           minutes: 50,
-          rating: null,
+          rating: 9,
         },
       ]);
       expect(data.titles).toMatchObject([
@@ -142,7 +147,7 @@ describe("resumo do ano", () => {
             .values({ commentId: comment.id, userId: liker }),
         );
       }
-      const year = new Date().getUTCFullYear();
+      const year = Number(todayInSaoPaulo(new Date()).slice(0, 4));
       const data = await asUser(tx, user, (utx) =>
         createYearRecapRepository(utx).load(year),
       );

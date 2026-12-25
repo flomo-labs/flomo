@@ -16,19 +16,24 @@ export const MIN_PUBLIC_GAP = 2.5;
 
 type Context = RecapData & {
   byId: Map<string, RecapTitle>;
-  // Registros com dia certo feitos no app: base de maratona, sequência e dia
-  // da semana, que o importado distorceria.
+  // Registros marcados um a um na hora: base de maratona, sequência e dia da
+  // semana, que o importado, o retroativo e a marcação em lote distorceriam.
   daily: RecapEvent[];
 };
 
 export function recapContext(data: RecapData): Context {
   const byId = new Map(data.titles.map((t) => [t.titleId, t]));
   const events = data.events.filter((e) => byId.has(e.titleId));
+  // Marcar a temporada de uma vez grava o mesmo instante em vários itens.
+  const atSameTime = new Map<string, number>();
+  for (const e of events) {
+    atSameTime.set(e.watchedAt, (atSameTime.get(e.watchedAt) ?? 0) + 1);
+  }
   return {
     ...data,
     events,
     byId,
-    daily: events.filter((e) => !e.imported && e.precision !== "month"),
+    daily: events.filter((e) => e.live && atSameTime.get(e.watchedAt) === 1),
   };
 }
 
@@ -58,8 +63,14 @@ const lastAt = (events: readonly RecapEvent[]) =>
 const average = (values: readonly number[]) =>
   sum(values, (v) => v) / values.length;
 
-const ratingsOf = (events: readonly RecapEvent[]) =>
-  events.flatMap((e) => (e.rating === null ? [] : [e.rating]));
+// Uma nota por item: rever não repete a nota na média.
+const ratingsOf = (events: readonly RecapEvent[]) => [
+  ...new Map(
+    events.flatMap((e) =>
+      e.rating === null ? [] : [[e.episodeId ?? e.titleId, e.rating] as const],
+    ),
+  ).values(),
+];
 
 const or = <T>(list: T[]) => (list.length > 0 ? list : null);
 
@@ -104,7 +115,9 @@ function months(c: Context) {
       minutes: minutesOf(events),
     };
   });
-  const best = list.reduce((a, b) => (b.minutes > a.minutes ? b : a));
+  const best = list.reduce((a, b) =>
+    (b.minutes - a.minutes || b.views - a.views) > 0 ? b : a,
+  );
   return { list, best: best.month };
 }
 
@@ -232,9 +245,13 @@ function weekday(c: Context) {
     .map(([day, events]) => ({
       weekday: Number(day),
       minutes: minutesOf(events),
+      views: events.length,
     }))
-    .sort((a, b) => b.minutes - a.minutes || a.weekday - b.weekday);
-  return top;
+    .sort(
+      (a, b) =>
+        b.minutes - a.minutes || b.views - a.views || a.weekday - b.weekday,
+    );
+  return { weekday: top.weekday, minutes: top.minutes };
 }
 
 // Primeiro e último registro do ano com dia certo.

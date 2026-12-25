@@ -20,7 +20,9 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
             we.watched_at,
             we.watched_at_precision as precision,
             we.source,
-            we.rating_half_stars as rating,
+            -- A nota atual do item. A coluna de nota de watch_events só é
+            -- preenchida pela importação.
+            r.half_stars as rating,
             case
               when we.episode_id is null then coalesce(t.runtime, 0)
               else coalesce(e.runtime, t.runtime, 0)
@@ -30,6 +32,10 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
             on ut.user_id = we.user_id and ut.title_id = we.title_id and not ut.hidden
           join public.titles t on t.id = we.title_id
           left join public.episodes e on e.id = we.episode_id
+          left join public.ratings r
+            on r.user_id = we.user_id
+            and r.title_id = we.title_id
+            and r.episode_id is not distinct from we.episode_id
           where we.user_id = app.current_user_id()
             and (we.source in ('live', 'backfill') or we.source like 'import\\_%')
             and (we.episode_id is not null or t.media_type = 'movie')
@@ -45,7 +51,7 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
         day: string;
         watched_at: string;
         precision: RecapEvent["precision"];
-        imported: boolean;
+        live: boolean;
         minutes: number;
         rating: number | null;
       }>(sql`
@@ -56,7 +62,7 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
           (watched_at at time zone 'America/Sao_Paulo')::date::text as day,
           to_char(watched_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as watched_at,
           precision,
-          source like 'import\\_%' as imported,
+          source = 'live' as live,
           minutes::integer as minutes,
           rating
         from watched
@@ -163,7 +169,7 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
           day: r.day,
           watchedAt: r.watched_at,
           precision: r.precision,
-          imported: r.imported,
+          live: r.live,
           minutes: r.minutes,
           rating: r.rating,
         })),

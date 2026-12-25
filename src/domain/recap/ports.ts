@@ -7,9 +7,10 @@ export type RecapEvent = {
   day: string;
   watchedAt: string;
   precision: "exact" | "day" | "month";
-  imported: boolean;
+  // Marcado na hora no app (nem retroativo nem importado).
+  live: boolean;
   minutes: number;
-  // Meias estrelas (1 a 10) da visualização.
+  // Nota atual do item (meias estrelas, 1 a 10).
   rating: number | null;
 };
 
