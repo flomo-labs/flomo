@@ -6,11 +6,16 @@ import { PosterRow } from "@/components/catalog/poster-row";
 import { PositionTag } from "@/components/catalog/position-tag";
 import { EmptyState } from "@/components/empty-state";
 import { FilterMenu } from "@/components/filter-menu";
+import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
 import { FollowingSections, type FollowingSection } from "./following-sections";
 import { QuickMark, type QuickMarkTarget } from "./quick-mark";
+import {
+  UpcomingCalendar,
+  type UpcomingCalendarLabels,
+} from "./upcoming-calendar";
 import { UpcomingList, type UpcomingLabels } from "./upcoming-list";
 
 export const FOLLOWING_KINDS = ["both", "tv", "movie"] as const;
@@ -39,6 +44,9 @@ export type FollowingRow = {
 export type FollowingLabels = {
   sections: ComponentProps<typeof FollowingSections>["labels"];
   upcoming: UpcomingLabels;
+  calendar: UpcomingCalendarLabels;
+  // Troca entre lista e calendário em "Em breve".
+  views: { label: string; list: string; calendar: string };
   filters: string;
   kinds: Record<FollowingKind, string>;
   emptyFilter: string;
@@ -62,8 +70,10 @@ const HOLD_MS = 600;
 // se o carregamento já terminou (`done`: mostra o check).
 type Held = { row: FollowingRow; index: number; done: boolean };
 
-// Tela de Seguintes: as seções "Para assistir" (a fila) e "Em breve"
-// (`UpcomingList`). `fallback` ocupa o lugar da fila quando ela está vazia ou
+type SoonView = "list" | "calendar";
+
+// Tela de Seguintes: as seções "Para assistir" (a fila) e "Em breve", em lista
+// (`UpcomingList`) ou calendário (`UpcomingCalendar`). `fallback` ocupa o lugar da fila quando ela está vazia ou
 // não pôde ser lida, sem esconder as seções.
 //
 // Na fila, o botão "Filtros" (`FilterMenu`, o mesmo da
@@ -81,19 +91,31 @@ type Held = { row: FollowingRow; index: number; done: boolean };
 // `md:`), sem detectar a tela por JavaScript: nada pisca ao carregar.
 export function FollowingList({
   rows,
+  today,
   labels,
   fallback,
 }: {
+  // O dia de hoje (AAAA-MM-DD) no fuso do catálogo.
+  today: string;
   rows: FollowingRow[];
   fallback: ReactNode;
   labels: FollowingLabels;
 }) {
   const [section, setSection] = useState<FollowingSection>("queue");
-  // Estado da fila em que "Em breve" foi aberta. Enquanto a fila for a mesma, a
-  // lista fica montada (escondida) e trocar de aba não a pede de novo. Marcar
-  // algo muda a fila, e a próxima abertura busca outra vez.
+  // Estado da fila em que cada visão de "Em breve" foi aberta (lista e
+  // calendário). Enquanto a fila for a mesma, a visão fica montada (escondida)
+  // e voltar a ela não pede os dados de novo. Marcar algo muda a fila, e a
+  // visão recomeça quando aparece, mesmo que já esteja na tela.
   const queueKey = rows.map((r) => `${r.titleId}${r.position ?? ""}`).join();
-  const [soonKey, setSoonKey] = useState<string | null>(null);
+  const [view, setView] = useState<SoonView>("list");
+  const [listKey, setListKey] = useState<string | null>(null);
+  const [calendarKey, setCalendarKey] = useState<string | null>(null);
+  if (section === "soon") {
+    if (view === "list" && listKey !== queueKey) setListKey(queueKey);
+    if (view === "calendar" && calendarKey !== queueKey) {
+      setCalendarKey(queueKey);
+    }
+  }
   const [kind, setKind] = useState<FollowingKind>("both");
   const [pages, setPages] = useState(1);
   // O que acabou de ser marcado, para o leitor de tela. Fica na lista, não no
@@ -151,39 +173,62 @@ export function FollowingList({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FollowingSections
           value={section}
-          onChange={(next) => {
-            if (next === "soon") setSoonKey(queueKey);
-            setSection(next);
-          }}
+          onChange={setSection}
           labels={labels.sections}
         />
-        {noQueue ? null : (
-          // Em "Em breve" o filtro fica invisível, sem sair do lugar: ele é
-          // mais alto que as seções, e tirá-lo faria o controle subir.
-          <div className={cn(section === "soon" && "invisible")}>
-            <FilterMenu
-              label={labels.filters}
-              count={kind !== "both" ? 1 : 0}
-              groups={[
-                {
-                  value: kind,
-                  onChange: (next) => {
-                    setKind(next as FollowingKind);
-                    setPages(1);
+        {/* O filtro e a troca de visão ocupam a mesma célula: o filtro, mais
+            alto, fica invisível em "Em breve" e o controle não sobe. */}
+        <div className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
+          {noQueue ? null : (
+            <div className={cn(section === "soon" && "invisible")}>
+              <FilterMenu
+                label={labels.filters}
+                count={kind !== "both" ? 1 : 0}
+                groups={[
+                  {
+                    value: kind,
+                    onChange: (next) => {
+                      setKind(next as FollowingKind);
+                      setPages(1);
+                    },
+                    options: FOLLOWING_KINDS.map((k) => ({
+                      value: k,
+                      label: labels.kinds[k],
+                    })),
                   },
-                  options: FOLLOWING_KINDS.map((k) => ({
-                    value: k,
-                    label: labels.kinds[k],
-                  })),
+                ]}
+              />
+            </div>
+          )}
+          {section === "soon" ? (
+            <SegmentedControl<SoonView>
+              value={view}
+              onChange={setView}
+              ariaLabel={labels.views.label}
+              options={[
+                { value: "list", label: labels.views.list, icon: "list" },
+                {
+                  value: "calendar",
+                  label: labels.views.calendar,
+                  icon: "calendar",
                 },
               ]}
             />
-          </div>
-        )}
+          ) : null}
+        </div>
       </div>
-      {section === "soon" || soonKey === queueKey ? (
-        <div hidden={section !== "soon"}>
-          <UpcomingList key={soonKey} labels={labels.upcoming} />
+      {listKey === queueKey ? (
+        <div hidden={section !== "soon" || view !== "list"}>
+          <UpcomingList key={listKey} labels={labels.upcoming} />
+        </div>
+      ) : null}
+      {calendarKey === queueKey ? (
+        <div hidden={section !== "soon" || view !== "calendar"}>
+          <UpcomingCalendar
+            key={calendarKey}
+            today={today}
+            labels={labels.calendar}
+          />
         </div>
       ) : null}
       {section === "soon" ? null : noQueue ? (

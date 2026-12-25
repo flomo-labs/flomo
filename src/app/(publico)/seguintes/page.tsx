@@ -12,6 +12,8 @@ import { FollowingList } from "@/app/_library/following-list";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
 import { Button } from "@/components/ui/button";
+import { CATALOG_COUNTRY } from "@/domain/catalog/types";
+import { todayIn } from "@/domain/library/watch-date";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Following");
@@ -69,6 +71,7 @@ async function Body() {
   return (
     <FollowingList
       rows={rows ?? []}
+      today={todayIn(CATALOG_COUNTRY, new Date())}
       labels={await followingLabels()}
       fallback={fallback}
     />

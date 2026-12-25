@@ -382,7 +382,19 @@
       "emptyTitle": "Nenhum lançamento à vista",
       "empty": "Os próximos episódios e filmes da sua biblioteca aparecem aqui quando tiverem data.",
       "failed": "Não foi possível carregar os lançamentos.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "views": {
+        "label": "Visualização",
+        "list": "Lista",
+        "calendar": "Calendário"
+      },
+      "calendar": {
+        "previousWeek": "Semana anterior",
+        "nextWeek": "Próxima semana",
+        "oneRelease": "1 lançamento",
+        "manyReleases": "{count} lançamentos",
+        "emptyDay": "Nada previsto neste dia."
+      }
     },
     "sheet": {
       "noOverview": "Sem sinopse.",

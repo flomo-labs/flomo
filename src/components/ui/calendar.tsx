@@ -78,6 +78,7 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = false,
+  components,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
   const day =
@@ -124,7 +125,11 @@ function Calendar({
         hidden: "invisible",
         ...classNames,
       }}
-      components={{ Chevron: CalendarChevron, Dropdown: CalendarDropdown }}
+      components={{
+        Chevron: CalendarChevron,
+        Dropdown: CalendarDropdown,
+        ...components,
+      }}
       {...props}
     />
   );

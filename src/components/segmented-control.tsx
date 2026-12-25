@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
+import { Icon, type IconName } from "@/components/icon";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -16,6 +17,8 @@ type Option<T extends string> = {
   // Opção desabilitada; com `hint`, uma dica explica o motivo.
   disabled?: boolean;
   hint?: string;
+  // Com ícone, só ele aparece e o `label` vira o nome para o leitor de tela.
+  icon?: IconName;
 };
 
 // Troca de visão em pílula (filtro de lista vai no `FilterMenu`): trilha cinza arredondada, opção ativa preenchida em
@@ -94,7 +97,14 @@ export function SegmentedControl<T extends string>({
                 disabled={o.disabled}
                 className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none!"
               >
-                {o.label}
+                {o.icon ? (
+                  <>
+                    <Icon name={o.icon} className="size-4" />
+                    <span className="sr-only">{o.label}</span>
+                  </>
+                ) : (
+                  o.label
+                )}
               </TabsTrigger>
             );
             // Um elemento desabilitado não recebe o mouse: o tooltip fica no
