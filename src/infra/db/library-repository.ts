@@ -81,6 +81,38 @@ async function seriesProgressByTitle(
   return result;
 }
 
+// Linha crua das consultas de lançamentos; filme vem sem os dados de episódio.
+type UpcomingRow = {
+  titleId: string;
+  mediaType: "tv" | "movie";
+  title: string;
+  posterPath: string | null;
+  date: string;
+  episodeId: string | null;
+  seasonNumber: number | null;
+  episodeNumber: number | null;
+  episodeName: string | null;
+};
+
+function toUpcomingItem(r: UpcomingRow): UpcomingItem {
+  return {
+    titleId: r.titleId,
+    mediaType: r.mediaType,
+    title: r.title,
+    posterPath: r.posterPath,
+    date: r.date,
+    next:
+      r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
+        ? {
+            episodeId: r.episodeId,
+            seasonNumber: r.seasonNumber,
+            episodeNumber: r.episodeNumber,
+            episodeName: r.episodeName,
+          }
+        : null,
+  };
+}
+
 // Recebe a transação do `withUser`, nunca o cliente direto (ADR-003): o RLS
 // limita tudo às linhas do próprio usuário.
 export function createLibraryRepository(tx: Tx): LibraryRepository {
@@ -308,23 +340,21 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         episodeNumber: number | null;
         episodeName: string | null;
       }[];
-      return rows.map(
-        (r): FollowingItem => ({
-          titleId: r.titleId,
-          mediaType: r.mediaType,
-          title: r.title,
-          posterPath: r.posterPath,
-          next:
-            r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
-              ? {
-                  episodeId: r.episodeId,
-                  seasonNumber: r.seasonNumber,
-                  episodeNumber: r.episodeNumber,
-                  episodeName: r.episodeName,
-                }
-              : null,
-        }),
-      );
+      return rows.map((r): FollowingItem => ({
+        titleId: r.titleId,
+        mediaType: r.mediaType,
+        title: r.title,
+        posterPath: r.posterPath,
+        next:
+          r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
+            ? {
+                episodeId: r.episodeId,
+                seasonNumber: r.seasonNumber,
+                episodeNumber: r.episodeNumber,
+                episodeName: r.episodeName,
+              }
+            : null,
+      }));
     },
 
     // Por série, o próximo episódio regular depois do mais avançado visto
@@ -397,35 +427,59 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         }
         order by "date"::date, "titleId"
         limit ${limit}
-      `)) as unknown as {
-        titleId: string;
-        mediaType: "tv" | "movie";
-        title: string;
-        posterPath: string | null;
-        date: string;
-        episodeId: string | null;
-        seasonNumber: number | null;
-        episodeNumber: number | null;
-        episodeName: string | null;
-      }[];
-      return rows.map(
-        (r): UpcomingItem => ({
-          titleId: r.titleId,
-          mediaType: r.mediaType,
-          title: r.title,
-          posterPath: r.posterPath,
-          date: r.date,
-          next:
-            r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
-              ? {
-                  episodeId: r.episodeId,
-                  seasonNumber: r.seasonNumber,
-                  episodeNumber: r.episodeNumber,
-                  episodeName: r.episodeName,
-                }
-              : null,
-        }),
-      );
+      `)) as unknown as UpcomingRow[];
+      return rows.map(toUpcomingItem);
+    },
+
+    // Todos os episódios ainda não vistos do intervalo, não só o próximo de
+    // cada série, e os filmes em Quero ver lançados nele.
+    async listUpcomingRange(userId, locale, { from, to }) {
+      const rows = (await tx.execute(sql`
+        select * from (
+          select
+            ut.title_id as "titleId",
+            'tv' as "mediaType",
+            coalesce(tt.title, t.original_title) as "title",
+            tt.poster_path as "posterPath",
+            e.air_date::text as "date",
+            e.id as "episodeId",
+            s.season_number as "seasonNumber",
+            e.episode_number as "episodeNumber",
+            e.name as "episodeName"
+          from user_titles ut
+          join titles t on t.id = ut.title_id
+          left join title_translations tt
+            on tt.title_id = t.id and tt.locale = ${locale}
+          join seasons s on s.title_id = ut.title_id and s.season_number > 0
+          join episodes e
+            on e.season_id = s.id
+            and e.air_date between ${from}::date and ${to}::date
+          where ut.user_id = ${userId}
+            and ut.status in ('watching', 'watchlist')
+            and not ut.hidden
+            and t.media_type = 'tv'
+            and not exists (
+              select 1 from user_episode_progress p
+              where p.user_id = ut.user_id and p.episode_id = e.id
+            )
+          union all
+          select
+            ut.title_id, 'movie', coalesce(tt.title, t.original_title),
+            tt.poster_path, t.release_date::text, null::uuid, null::int,
+            null::int, null::text
+          from user_titles ut
+          join titles t on t.id = ut.title_id
+          left join title_translations tt
+            on tt.title_id = t.id and tt.locale = ${locale}
+          where ut.user_id = ${userId}
+            and ut.status = 'watchlist'
+            and not ut.hidden
+            and t.media_type = 'movie'
+            and t.release_date between ${from}::date and ${to}::date
+        ) releases
+        order by "date"::date, "titleId", "seasonNumber", "episodeNumber"
+      `)) as unknown as UpcomingRow[];
+      return rows.map(toUpcomingItem);
     },
 
     async getTitleState(userId, titleId) {

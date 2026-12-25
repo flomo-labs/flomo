@@ -1,5 +1,6 @@
 import {
   listUpcomingInputSchema,
+  listUpcomingRangeInputSchema,
   type UpcomingCursor,
 } from "@/contracts/library";
 import { CATALOG_COUNTRY, CATALOG_LOCALE } from "../catalog/types";
@@ -42,4 +43,25 @@ export async function listUpcoming(
         ? { date: last.date, titleId: last.titleId }
         : null,
   });
+}
+
+// Todos os lançamentos da biblioteca num intervalo (#1010), para o calendário.
+// Só de hoje em diante: o começo é puxado para hoje e um intervalo inteiro no
+// passado volta vazio.
+export async function listUpcomingRange(
+  deps: LibraryDeps,
+  user: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<UpcomingItem[], "INVALID_INPUT">> {
+  const parsed = listUpcomingRangeInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Pedido inválido.");
+  const { from, to } = parsed.data;
+  const today = todayIn(CATALOG_COUNTRY, deps.now());
+  if (to < today) return ok([]);
+  return ok(
+    await deps.library.listUpcomingRange(user.id, CATALOG_LOCALE, {
+      from: from > today ? from : today,
+      to,
+    }),
+  );
 }

@@ -5,7 +5,7 @@ import type { CatalogProvider } from "@/domain/catalog/ports";
 import type { CatalogRef } from "@/domain/catalog/types";
 import { providerTitle } from "@/domain/catalog/test-fakes";
 import { listFollowing } from "@/domain/library/following";
-import { listUpcoming } from "@/domain/library/upcoming";
+import { listUpcoming, listUpcomingRange } from "@/domain/library/upcoming";
 import {
   getTitleLibraryState,
   listRefsInLibrary,
@@ -694,6 +694,62 @@ describe("marcar como assistido no banco", () => {
         setTitleHidden(deps, u, { titleId: c.movieId, hidden: true }),
       );
       expect((await page()).items).toEqual([]);
+    }));
+
+  it("lançamentos por intervalo: todos os não vistos, filme no mês, só os próprios", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const other = await createUser(tx);
+      const c = await createCatalog(tx);
+      // S2E2 e S2E3 saem em dezembro; o especial também, mas não conta.
+      await tx
+        .update(episodes)
+        .set({ airDate: "2026-12-08" })
+        .where(eq(episodes.id, c.ep.S2E3));
+      await tx
+        .update(episodes)
+        .set({ airDate: "2026-12-01" })
+        .where(sql`${episodes.id} in (${c.ep.S2E2}, ${c.ep.S0E1})`);
+      await tx
+        .update(titles)
+        .set({ releaseDate: "2026-12-31" })
+        .where(eq(titles.id, c.movieId));
+      await tx.insert(userTitles).values([
+        { userId: user, titleId: c.seriesId, status: "watching" },
+        { userId: user, titleId: c.movieId, status: "watchlist" },
+      ]);
+
+      const month = (userId: string) =>
+        run(tx, userId, (deps, u) =>
+          listUpcomingRange(deps, u, {
+            from: "2026-12-01",
+            to: "2026-12-31",
+          }),
+        );
+
+      expect(await month(user)).toMatchObject({
+        ok: true,
+        value: [
+          { date: "2026-12-01", next: { episodeId: c.ep.S2E2 } },
+          { date: "2026-12-08", next: { episodeId: c.ep.S2E3 } },
+          { date: "2026-12-31", titleId: c.movieId, next: null },
+        ],
+      });
+      expect(await month(other)).toEqual({ ok: true, value: [] });
+
+      await tx.insert(userEpisodeProgress).values({
+        userId: user,
+        episodeId: c.ep.S2E2,
+        titleId: c.seriesId,
+      });
+      await tx
+        .update(userTitles)
+        .set({ hidden: true })
+        .where(eq(userTitles.titleId, c.movieId));
+      expect(await month(user)).toMatchObject({
+        ok: true,
+        value: [{ next: { episodeId: c.ep.S2E3 } }],
+      });
     }));
 
   it("seguintes: começa no S1E1, especial não conta e episódio sem data conta como lançado", () =>
