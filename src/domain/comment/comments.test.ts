@@ -22,14 +22,27 @@ function setup() {
 describe("createComment", () => {
   it("cria vários comentários do mesmo usuário no mesmo título, sem exigir que tenha assistido", async () => {
     const s = setup();
-    const first = await createComment(s.deps, USER, { titleId: MOVIE, body: "  Primeira impressão. " });
+    const first = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "  Primeira impressão. ",
+    });
     const second = await createComment(s.deps, USER, {
       titleId: MOVIE,
       body: "Revi e mudei de ideia.",
       containsSpoilers: true,
     });
-    expect(first).toMatchObject({ ok: true, value: { body: "Primeira impressão.", containsSpoilers: false, moderationStatus: "published" } });
-    expect(second).toMatchObject({ ok: true, value: { containsSpoilers: true } });
+    expect(first).toMatchObject({
+      ok: true,
+      value: {
+        body: "Primeira impressão.",
+        containsSpoilers: false,
+        moderationStatus: "published",
+      },
+    });
+    expect(second).toMatchObject({
+      ok: true,
+      value: { containsSpoilers: true },
+    });
     const mine = await listMyComments(s.deps, USER, { titleId: MOVIE });
     expect(mine.ok && mine.value.map((c) => c.body)).toEqual([
       "Revi e mudei de ideia.",
@@ -47,21 +60,35 @@ describe("createComment", () => {
 
   it("recusa título inexistente, texto vazio e texto grande demais", async () => {
     const s = setup();
-    expect(await createComment(s.deps, USER, { titleId: MISSING, body: "Oi" })).toMatchObject({
+    expect(
+      await createComment(s.deps, USER, { titleId: MISSING, body: "Oi" }),
+    ).toMatchObject({
       error: { code: "TITLE_NOT_FOUND" },
     });
-    expect(await createComment(s.deps, USER, { titleId: MOVIE, body: "  \n" })).toMatchObject({
+    expect(
+      await createComment(s.deps, USER, { titleId: MOVIE, body: "  \n" }),
+    ).toMatchObject({
       error: { code: "INVALID_INPUT", message: "Escreva o comentário." },
     });
-    expect(await createComment(s.deps, USER, { titleId: MOVIE, body: "a".repeat(5001) })).toMatchObject({
-      error: { code: "INVALID_INPUT", message: expect.stringContaining("5000") },
+    expect(
+      await createComment(s.deps, USER, {
+        titleId: MOVIE,
+        body: "a".repeat(5001),
+      }),
+    ).toMatchObject({
+      error: {
+        code: "INVALID_INPUT",
+        message: expect.stringContaining("5000"),
+      },
     });
     expect(s.rows).toEqual([]);
   });
 
   it("recusa entrada malformada com mensagem em português", async () => {
     const s = setup();
-    expect(await createComment(s.deps, USER, { titleId: "x", body: "Oi" })).toMatchObject({
+    expect(
+      await createComment(s.deps, USER, { titleId: "x", body: "Oi" }),
+    ).toMatchObject({
       error: { code: "INVALID_INPUT", message: "Dados inválidos." },
     });
   });
@@ -70,26 +97,38 @@ describe("createComment", () => {
 describe("updateComment", () => {
   it("edita o texto e o aviso de spoiler", async () => {
     const s = setup();
-    const created = await createComment(s.deps, USER, { titleId: MOVIE, body: "Antes." });
+    const created = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "Antes.",
+    });
     if (!created.ok) throw new Error("falhou");
     const result = await updateComment(s.deps, USER, {
       commentId: created.value.id,
       body: "Depois.",
       containsSpoilers: true,
     });
-    expect(result).toMatchObject({ ok: true, value: { body: "Depois.", containsSpoilers: true } });
-    if (result.ok) expect(result.value.updatedAt > created.value.updatedAt).toBe(true);
+    expect(result).toMatchObject({
+      ok: true,
+      value: { body: "Depois.", containsSpoilers: true },
+    });
+    if (result.ok)
+      expect(result.value.updatedAt > created.value.updatedAt).toBe(true);
   });
 
   it("não edita comentário inexistente nem de outra pessoa", async () => {
     const s = setup();
-    const created = await createComment(s.deps, USER, { titleId: MOVIE, body: "Meu." });
+    const created = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "Meu.",
+    });
     if (!created.ok) throw new Error("falhou");
     for (const [user, commentId] of [
       [OTHER_USER, created.value.id],
       [USER, MISSING],
     ] as const) {
-      expect(await updateComment(s.deps, user, { commentId, body: "Outro." })).toMatchObject({
+      expect(
+        await updateComment(s.deps, user, { commentId, body: "Outro." }),
+      ).toMatchObject({
         error: { code: "COMMENT_NOT_FOUND" },
       });
     }
@@ -98,9 +137,15 @@ describe("updateComment", () => {
 
   it("recusa texto inválido sem mexer no comentário", async () => {
     const s = setup();
-    const created = await createComment(s.deps, USER, { titleId: MOVIE, body: "Meu." });
+    const created = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "Meu.",
+    });
     if (!created.ok) throw new Error("falhou");
-    const result = await updateComment(s.deps, USER, { commentId: created.value.id, body: " " });
+    const result = await updateComment(s.deps, USER, {
+      commentId: created.value.id,
+      body: " ",
+    });
     expect(result).toMatchObject({ error: { code: "INVALID_INPUT" } });
     expect(s.rows[0].body).toBe("Meu.");
   });
@@ -109,20 +154,34 @@ describe("updateComment", () => {
 describe("deleteComment", () => {
   it("apaga só o próprio comentário e não falha se ele não existe", async () => {
     const s = setup();
-    const mine = await createComment(s.deps, USER, { titleId: MOVIE, body: "Meu." });
-    const theirs = await createComment(s.deps, OTHER_USER, { titleId: MOVIE, body: "Dele." });
+    const mine = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "Meu.",
+    });
+    const theirs = await createComment(s.deps, OTHER_USER, {
+      titleId: MOVIE,
+      body: "Dele.",
+    });
     if (!mine.ok || !theirs.ok) throw new Error("falhou");
-    expect((await deleteComment(s.deps, USER, { commentId: mine.value.id })).ok).toBe(true);
-    expect((await deleteComment(s.deps, USER, { commentId: mine.value.id })).ok).toBe(true);
-    expect((await deleteComment(s.deps, USER, { commentId: theirs.value.id })).ok).toBe(true);
+    expect(
+      (await deleteComment(s.deps, USER, { commentId: mine.value.id })).ok,
+    ).toBe(true);
+    expect(
+      (await deleteComment(s.deps, USER, { commentId: mine.value.id })).ok,
+    ).toBe(true);
+    expect(
+      (await deleteComment(s.deps, USER, { commentId: theirs.value.id })).ok,
+    ).toBe(true);
     expect(s.rows.map((r) => r.body)).toEqual(["Dele."]);
   });
 
   it("recusa entrada malformada", async () => {
     const s = setup();
-    expect(await deleteComment(s.deps, USER, { commentId: "x" })).toMatchObject({
-      error: { code: "INVALID_INPUT" },
-    });
+    expect(await deleteComment(s.deps, USER, { commentId: "x" })).toMatchObject(
+      {
+        error: { code: "INVALID_INPUT" },
+      },
+    );
   });
 });
 
@@ -157,7 +216,12 @@ function setupSeries(readable?: (viewer: string, author: string) => boolean) {
     episodes: { [EPISODE]: SERIES },
     readable,
     authors: {
-      [ANA.id]: { id: ANA.id, handle: "ana.silva", displayName: "Ana", avatarUrl: null },
+      [ANA.id]: {
+        id: ANA.id,
+        handle: "ana.silva",
+        displayName: "Ana",
+        avatarUrl: null,
+      },
     },
   });
 }
@@ -166,16 +230,35 @@ describe("comentário de temporada e de episódio", () => {
   it("grava o alvo e recusa alvo de outro título, inexistente ou os dois juntos", async () => {
     const s = setupSeries();
     expect(
-      await createComment(s.deps, USER, { titleId: SERIES, seasonId: SEASON, body: "Oi" }),
+      await createComment(s.deps, USER, {
+        titleId: SERIES,
+        seasonId: SEASON,
+        body: "Oi",
+      }),
     ).toMatchObject({ ok: true, value: { seasonId: SEASON, episodeId: null } });
     expect(
-      await createComment(s.deps, USER, { titleId: SERIES, episodeId: EPISODE, body: "Oi" }),
-    ).toMatchObject({ ok: true, value: { seasonId: null, episodeId: EPISODE } });
+      await createComment(s.deps, USER, {
+        titleId: SERIES,
+        episodeId: EPISODE,
+        body: "Oi",
+      }),
+    ).toMatchObject({
+      ok: true,
+      value: { seasonId: null, episodeId: EPISODE },
+    });
     expect(
-      await createComment(s.deps, USER, { titleId: SERIES, seasonId: OTHER_SEASON, body: "Oi" }),
+      await createComment(s.deps, USER, {
+        titleId: SERIES,
+        seasonId: OTHER_SEASON,
+        body: "Oi",
+      }),
     ).toMatchObject({ error: { code: "TARGET_NOT_FOUND" } });
     expect(
-      await createComment(s.deps, USER, { titleId: SERIES, episodeId: MISSING, body: "Oi" }),
+      await createComment(s.deps, USER, {
+        titleId: SERIES,
+        episodeId: MISSING,
+        body: "Oi",
+      }),
     ).toMatchObject({ error: { code: "TARGET_NOT_FOUND" } });
     expect(
       await createComment(s.deps, USER, {
@@ -193,18 +276,36 @@ describe("listTitleComments", () => {
   it("lista só os de outras pessoas, no escopo pedido, do mais recente para o mais antigo", async () => {
     const s = setupSeries();
     await createComment(s.deps, ANA, { titleId: SERIES, body: "do título 1" });
-    await createComment(s.deps, ANA, { titleId: SERIES, seasonId: SEASON, body: "da temporada" });
-    await createComment(s.deps, ANA, { titleId: SERIES, episodeId: EPISODE, body: "do episódio" });
-    await createComment(s.deps, BRUNO, { titleId: SERIES, body: "do título 2" });
+    await createComment(s.deps, ANA, {
+      titleId: SERIES,
+      seasonId: SEASON,
+      body: "da temporada",
+    });
+    await createComment(s.deps, ANA, {
+      titleId: SERIES,
+      episodeId: EPISODE,
+      body: "do episódio",
+    });
+    await createComment(s.deps, BRUNO, {
+      titleId: SERIES,
+      body: "do título 2",
+    });
     await createComment(s.deps, USER, { titleId: SERIES, body: "meu" });
 
     const bodies = async (input: object) => {
       const r = await listTitleComments(s.deps, USER, input);
       return r.ok ? r.value.items.map((c) => c.body) : r;
     };
-    expect(await bodies({ titleId: SERIES })).toEqual(["do título 2", "do título 1"]);
-    expect(await bodies({ titleId: SERIES, seasonId: SEASON })).toEqual(["da temporada"]);
-    expect(await bodies({ titleId: SERIES, episodeId: EPISODE })).toEqual(["do episódio"]);
+    expect(await bodies({ titleId: SERIES })).toEqual([
+      "do título 2",
+      "do título 1",
+    ]);
+    expect(await bodies({ titleId: SERIES, seasonId: SEASON })).toEqual([
+      "da temporada",
+    ]);
+    expect(await bodies({ titleId: SERIES, episodeId: EPISODE })).toEqual([
+      "do episódio",
+    ]);
   });
 
   it("traz o autor, ou nulo quando o perfil não é legível", async () => {
@@ -212,15 +313,26 @@ describe("listTitleComments", () => {
     await createComment(s.deps, ANA, { titleId: SERIES, body: "a" });
     await createComment(s.deps, BRUNO, { titleId: SERIES, body: "b" });
     const r = await listTitleComments(s.deps, USER, { titleId: SERIES });
-    expect(r.ok && r.value.items.map((c) => c.author?.handle ?? null)).toEqual([null, "ana.silva"]);
+    expect(r.ok && r.value.items.map((c) => c.author?.handle ?? null)).toEqual([
+      null,
+      "ana.silva",
+    ]);
   });
 
   it("só aparece o que a leitura permite e o publicado", async () => {
     const s = setupSeries((_viewer, author) => author !== BRUNO.id);
     await createComment(s.deps, ANA, { titleId: SERIES, body: "visível" });
-    await createComment(s.deps, BRUNO, { titleId: SERIES, body: "perfil privado" });
-    const hidden = await createComment(s.deps, ANA, { titleId: SERIES, body: "oculto" });
-    s.rows.find((r) => hidden.ok && r.id === hidden.value.id)!.moderationStatus = "hidden";
+    await createComment(s.deps, BRUNO, {
+      titleId: SERIES,
+      body: "perfil privado",
+    });
+    const hidden = await createComment(s.deps, ANA, {
+      titleId: SERIES,
+      body: "oculto",
+    });
+    s.rows.find(
+      (r) => hidden.ok && r.id === hidden.value.id,
+    )!.moderationStatus = "hidden";
     const r = await listTitleComments(s.deps, USER, { titleId: SERIES });
     expect(r.ok && r.value.items.map((c) => c.body)).toEqual(["visível"]);
   });
@@ -230,12 +342,25 @@ describe("listTitleComments", () => {
     for (let i = 1; i <= 5; i++) {
       await createComment(s.deps, ANA, { titleId: SERIES, body: `c${i}` });
     }
-    const first = await listTitleComments(s.deps, USER, { titleId: SERIES, limit: 2 });
-    expect(first.ok && first.value.items.map((c) => c.body)).toEqual(["c5", "c4"]);
+    const first = await listTitleComments(s.deps, USER, {
+      titleId: SERIES,
+      limit: 2,
+    });
+    expect(first.ok && first.value.items.map((c) => c.body)).toEqual([
+      "c5",
+      "c4",
+    ]);
     const next = first.ok && first.value.next;
     expect(next).toBeTruthy();
-    const second = await listTitleComments(s.deps, USER, { titleId: SERIES, limit: 2, after: next });
-    expect(second.ok && second.value.items.map((c) => c.body)).toEqual(["c3", "c2"]);
+    const second = await listTitleComments(s.deps, USER, {
+      titleId: SERIES,
+      limit: 2,
+      after: next,
+    });
+    expect(second.ok && second.value.items.map((c) => c.body)).toEqual([
+      "c3",
+      "c2",
+    ]);
     const third = await listTitleComments(s.deps, USER, {
       titleId: SERIES,
       limit: 2,
@@ -247,13 +372,22 @@ describe("listTitleComments", () => {
 
   it("recusa título ou alvo inexistente, alvo de outro título e entrada ruim", async () => {
     const s = setupSeries();
-    expect(await listTitleComments(s.deps, USER, { titleId: MISSING })).toMatchObject({
+    expect(
+      await listTitleComments(s.deps, USER, { titleId: MISSING }),
+    ).toMatchObject({
       error: { code: "TITLE_NOT_FOUND" },
     });
-    expect(await listTitleComments(s.deps, USER, { titleId: SERIES, seasonId: OTHER_SEASON })).toMatchObject({
+    expect(
+      await listTitleComments(s.deps, USER, {
+        titleId: SERIES,
+        seasonId: OTHER_SEASON,
+      }),
+    ).toMatchObject({
       error: { code: "TARGET_NOT_FOUND" },
     });
-    expect(await listTitleComments(s.deps, USER, { titleId: SERIES, limit: 1000 })).toMatchObject({
+    expect(
+      await listTitleComments(s.deps, USER, { titleId: SERIES, limit: 1000 }),
+    ).toMatchObject({
       error: { code: "INVALID_INPUT" },
     });
     expect(
@@ -268,7 +402,10 @@ describe("listTitleComments", () => {
 describe("likeComment e unlikeComment", () => {
   it("curte e descurte, conta de todos e mostra a própria curtida; curtir de novo não duplica", async () => {
     const s = setup();
-    const made = await createComment(s.deps, OTHER_USER, { titleId: MOVIE, body: "texto" });
+    const made = await createComment(s.deps, OTHER_USER, {
+      titleId: MOVIE,
+      body: "texto",
+    });
     if (!made.ok) throw new Error("setup");
     const id = made.value.id;
     expect(await likeComment(s.deps, USER, { commentId: id })).toEqual({
@@ -279,7 +416,9 @@ describe("likeComment e unlikeComment", () => {
       ok: true,
       value: { likeCount: 1, likedByMe: true },
     });
-    expect(await likeComment(s.deps, OTHER_USER, { commentId: id })).toMatchObject({
+    expect(
+      await likeComment(s.deps, OTHER_USER, { commentId: id }),
+    ).toMatchObject({
       ok: true,
       value: { likeCount: 2, likedByMe: true },
     });
@@ -301,13 +440,20 @@ describe("likeComment e unlikeComment", () => {
 
   it("permite curtir o próprio comentário", async () => {
     const s = setup();
-    const made = await createComment(s.deps, USER, { titleId: MOVIE, body: "meu" });
+    const made = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "meu",
+    });
     if (!made.ok) throw new Error("setup");
-    expect(await likeComment(s.deps, USER, { commentId: made.value.id })).toMatchObject({
+    expect(
+      await likeComment(s.deps, USER, { commentId: made.value.id }),
+    ).toMatchObject({
       ok: true,
       value: { likeCount: 1, likedByMe: true },
     });
-    expect(await listMyComments(s.deps, USER, { titleId: MOVIE })).toMatchObject({
+    expect(
+      await listMyComments(s.deps, USER, { titleId: MOVIE }),
+    ).toMatchObject({
       ok: true,
       value: [{ likeCount: 1, likedByMe: true }],
     });
@@ -316,25 +462,39 @@ describe("likeComment e unlikeComment", () => {
   it("recusa como inexistente o comentário que a pessoa não pode ler ou de autor que ela bloqueou", async () => {
     const s = createFakeComments({
       titles: { [MOVIE]: "movie" },
-      readable: (viewer, author) => !(viewer === USER.id && author === OTHER_USER.id),
+      readable: (viewer, author) =>
+        !(viewer === USER.id && author === OTHER_USER.id),
     });
-    const hidden = await createComment(s.deps, OTHER_USER, { titleId: MOVIE, body: "x" });
+    const hidden = await createComment(s.deps, OTHER_USER, {
+      titleId: MOVIE,
+      body: "x",
+    });
     if (!hidden.ok) throw new Error("setup");
-    expect(await likeComment(s.deps, USER, { commentId: hidden.value.id })).toMatchObject({
+    expect(
+      await likeComment(s.deps, USER, { commentId: hidden.value.id }),
+    ).toMatchObject({
       ok: false,
       error: { code: "COMMENT_NOT_FOUND" },
     });
     const blocking = createFakeComments({
       titles: { [MOVIE]: "movie" },
-      blocked: (viewer, author) => viewer === USER.id && author === OTHER_USER.id,
+      blocked: (viewer, author) =>
+        viewer === USER.id && author === OTHER_USER.id,
     });
-    const other = await createComment(blocking.deps, OTHER_USER, { titleId: MOVIE, body: "y" });
+    const other = await createComment(blocking.deps, OTHER_USER, {
+      titleId: MOVIE,
+      body: "y",
+    });
     if (!other.ok) throw new Error("setup");
-    expect(await likeComment(blocking.deps, USER, { commentId: other.value.id })).toMatchObject({
+    expect(
+      await likeComment(blocking.deps, USER, { commentId: other.value.id }),
+    ).toMatchObject({
       ok: false,
       error: { code: "COMMENT_NOT_FOUND" },
     });
-    expect(await likeComment(s.deps, USER, { commentId: MISSING })).toMatchObject({
+    expect(
+      await likeComment(s.deps, USER, { commentId: MISSING }),
+    ).toMatchObject({
       ok: false,
       error: { code: "COMMENT_NOT_FOUND" },
     });
@@ -347,7 +507,10 @@ describe("likeComment e unlikeComment", () => {
       readable: (viewer, author) =>
         visible || !(viewer === USER.id && author === OTHER_USER.id),
     });
-    const made = await createComment(s.deps, OTHER_USER, { titleId: MOVIE, body: "x" });
+    const made = await createComment(s.deps, OTHER_USER, {
+      titleId: MOVIE,
+      body: "x",
+    });
     if (!made.ok) throw new Error("setup");
     const id = made.value.id;
     await likeComment(s.deps, OTHER_USER, { commentId: id });
@@ -357,7 +520,9 @@ describe("likeComment e unlikeComment", () => {
       ok: false,
       error: { code: "COMMENT_NOT_FOUND" },
     });
-    expect(await unlikeComment(s.deps, USER, { commentId: MISSING })).toMatchObject({
+    expect(
+      await unlikeComment(s.deps, USER, { commentId: MISSING }),
+    ).toMatchObject({
       ok: false,
       error: { code: "COMMENT_NOT_FOUND" },
     });

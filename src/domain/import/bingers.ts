@@ -3,8 +3,10 @@ import type {
   ImportItem,
   ImportMovieItem,
   ImportSeriesItem,
+  ImportWatch,
 } from "@/contracts/import";
 import { parseCsv } from "./csv";
+import { IMPORT_MAX_EXTRA_WATCHES } from "@/contracts/import";
 import {
   applyPeakPolicy,
   dayBucket,
@@ -21,6 +23,12 @@ import {
   nonNegInt,
   posInt,
 } from "./normalize";
+import {
+  groupWatches,
+  mergeRows,
+  splitWatches,
+  UNDATED_WATCH,
+} from "./watches";
 
 // Bingers (exportação em CSV): `library.csv` (o que a pessoa tem e o estado),
 // `watches.csv` (vistos) e `ratings.csv` (notas). `lists.csv`, favoritos,
@@ -165,8 +173,8 @@ export function parseBingers(input: ParseBingersInput): {
   const watchedMovieIds = new Set<number>();
 
   for (const row of watches) {
-    // Reassistido (`plays` > 1) é um registro só, com a primeira vez.
     const at = toIsoUtc(row.first_watched_at, input.now);
+    const extraWatches = rewatchesOf(row, input.now);
     if (row.type === "episode") {
       const sid = seriesIdOf(row);
       const sn = nonNegInt(row.season_number, MAX_SEASON);
@@ -187,6 +195,7 @@ export function parseBingers(input: ParseBingersInput): {
         watchedAt: at,
         precision: at ? "exact" : "unknown",
         halfStars: epRatings.get(`${sid}:${sn}:${en}`) ?? null,
+        extraWatches,
       });
     } else if (row.type === "movie") {
       const tmdb = posInt(row.tmdb_id);
@@ -196,9 +205,17 @@ export function parseBingers(input: ParseBingersInput): {
         continue;
       }
       if (tmdb) watchedMovieIds.add(tmdb);
-      watchedMovies.push(
-        movie(name, null, tmdb, true, at, tmdb ? movieRatings.get(tmdb) : null),
-      );
+      watchedMovies.push({
+        ...movie(
+          name,
+          null,
+          tmdb,
+          true,
+          at,
+          tmdb ? movieRatings.get(tmdb) : null,
+        ),
+        extraWatches,
+      });
     }
   }
 
@@ -242,12 +259,27 @@ export function parseBingers(input: ParseBingersInput): {
     m.tmdb ? { ...m, year: yearByTmdb.get(m.tmdb) ?? null } : m,
   );
 
-  episodes = dedupe(episodes, (e) => `${e.seriesTvdb}:${e.season}:${e.number}`);
-  watchedMovies = dedupe(watchedMovies, (m) =>
-    m.tmdb ? `t${m.tmdb}` : `n${m.title}:${m.year ?? ""}`,
+  const episodeKey = (e: ImportEpisodeItem) =>
+    `${e.seriesTvdb}:${e.season}:${e.number}`;
+  const movieKey = (m: ImportMovieItem) =>
+    m.tmdb ? `t${m.tmdb}` : `n${m.title}:${m.year ?? ""}`;
+  // A regra de pico conta cada vez assistida.
+  episodes = groupWatches(
+    applyPeakPolicy(
+      splitWatches(mergeRows(episodes, episodeKey)),
+      minuteBucket,
+      EPISODE_PEAK_PER_MINUTE,
+    ),
+    episodeKey,
   );
-  episodes = applyPeakPolicy(episodes, minuteBucket, EPISODE_PEAK_PER_MINUTE);
-  watchedMovies = applyPeakPolicy(watchedMovies, dayBucket, MOVIE_PEAK_PER_DAY);
+  watchedMovies = groupWatches(
+    applyPeakPolicy(
+      splitWatches(mergeRows(watchedMovies, movieKey)),
+      dayBucket,
+      MOVIE_PEAK_PER_DAY,
+    ),
+    movieKey,
+  );
   return {
     items: [
       ...uniqueSeries(series),
@@ -257,6 +289,22 @@ export function parseBingers(input: ParseBingersInput): {
     ],
     stats,
   };
+}
+
+// `plays` diz quantas vezes; das repetições, só a última tem data
+// (`last_watched_at`).
+function rewatchesOf(row: Row, now: Date): ImportWatch[] {
+  const plays = Math.min(posInt(row.plays) ?? 1, IMPORT_MAX_EXTRA_WATCHES + 1);
+  if (plays < 2) return [];
+  const last = toIsoUtc(row.last_watched_at, now);
+  const dated: ImportWatch[] =
+    last && last !== toIsoUtc(row.first_watched_at, now)
+      ? [{ watchedAt: last, precision: "exact" }]
+      : [];
+  return [
+    ...dated,
+    ...Array<ImportWatch>(plays - 1 - dated.length).fill(UNDATED_WATCH),
+  ];
 }
 
 function yearOf(v: string | undefined): number | null {

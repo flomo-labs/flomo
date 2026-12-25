@@ -1,4 +1,4 @@
-import type { ImportEntry, ImportMatch } from "@/contracts/import";
+import type { ImportEntry, ImportMatch, ImportWatch } from "@/contracts/import";
 import { ensureTitleByRef, type TitleErrorCode } from "../catalog/titles";
 import type { CatalogDeps } from "../catalog/ports";
 import type { CatalogRef } from "../catalog/types";
@@ -61,6 +61,7 @@ type Resolved =
       number: number;
       watchedAt: string | null;
       precision: "exact" | "day" | "unknown";
+      extraWatches?: ImportWatch[];
       halfStars: number | null;
       rawTitle: string;
     }
@@ -71,6 +72,7 @@ type Resolved =
       watchlist: boolean;
       watchedAt: string | null;
       precision: "exact" | "day" | "unknown";
+      extraWatches?: ImportWatch[];
       halfStars: number | null;
       rawTitle: string;
       year: number | null;
@@ -114,6 +116,7 @@ function pendingFrom(
     watchedAt: null as Date | null,
     watchedAtPrecision: null as ImportPendingRow["watchedAtPrecision"],
     ratingHalfStars: null as number | null,
+    extraWatches: null as ImportWatch[] | null,
     watched: null as boolean | null,
     watchlist: null as boolean | null,
     seriesState: null as ImportPendingRow["seriesState"],
@@ -127,6 +130,14 @@ function pendingFrom(
       ? precision
       : "unknown") as ImportPendingRow["watchedAtPrecision"],
   });
+  const repeats = (list: ImportWatch[] | undefined) =>
+    list?.length
+      ? list.map((w): ImportWatch =>
+          w.watchedAt && w.precision !== "unknown"
+            ? w
+            : { watchedAt: null, precision: "unknown" },
+        )
+      : null;
   const rawTitle = r.rawTitle.slice(0, 300);
   if (r.kind === "series") {
     return { ...base, kind: "series", rawTitle, seriesState: r.state };
@@ -139,6 +150,7 @@ function pendingFrom(
       seasonNumber: r.season,
       episodeNumber: r.number,
       ratingHalfStars: r.halfStars,
+      extraWatches: repeats(r.extraWatches),
       ...when(r.watchedAt, r.precision),
     };
   }
@@ -150,6 +162,7 @@ function pendingFrom(
     watched: r.watched,
     watchlist: r.watchlist,
     ratingHalfStars: r.halfStars,
+    extraWatches: repeats(r.extraWatches),
     ...when(r.watchedAt, r.precision),
   };
 }
@@ -176,6 +189,7 @@ function itemToResolved(item: ImportEntry["item"], ref: CatalogRef): Resolved {
       number: item.number,
       watchedAt: item.watchedAt,
       precision: item.precision,
+      extraWatches: item.extraWatches,
       halfStars: item.halfStars,
       rawTitle: item.seriesTitle ?? `Série ${item.seriesTvdb}`,
     };
@@ -187,6 +201,7 @@ function itemToResolved(item: ImportEntry["item"], ref: CatalogRef): Resolved {
     watchlist: item.watchlist,
     watchedAt: item.watchedAt,
     precision: item.precision,
+    extraWatches: item.extraWatches,
     halfStars: item.halfStars,
     rawTitle: item.title,
     year: item.year ?? item.releaseYear,
@@ -313,6 +328,10 @@ async function targetsOf(
   for (const [titleId, list] of wanted) {
     episodeIds.set(titleId, await deps.imports.findEpisodeIds(titleId, list));
   }
+  const repeatsOf = (p: { extraWatches?: ImportWatch[] }) =>
+    (p.extraWatches ?? []).map((w) =>
+      resolveImportDate(w.watchedAt, w.precision, now),
+    );
   const targets: Target[] = [];
   const missing: Prepared[] = [];
   for (const p of prepared) {
@@ -331,6 +350,7 @@ async function targetsOf(
         titleId: p.titleId,
         episodeId,
         date: resolveImportDate(p.watchedAt, p.precision, now),
+        repeats: repeatsOf(p),
         halfStars: p.halfStars,
       });
     } else {
@@ -340,6 +360,7 @@ async function targetsOf(
         watched: p.watched,
         watchlist: p.watchlist,
         date: resolveImportDate(p.watchedAt, p.precision, now),
+        repeats: repeatsOf(p),
         halfStars: p.halfStars,
       });
     }
@@ -542,19 +563,21 @@ export async function commitImport(
         newValue: eventDateValue(f.watchedAt, f.precision),
       });
     }
-    if (
-      f.progress &&
-      f.episodeId &&
-      (await deps.imports.fillProgressDate(user.id, f.episodeId, f.watchedAt))
-    ) {
-      changes.push({
-        field: "progress_watched_at",
-        titleId: f.titleId,
-        episodeId: f.episodeId,
-        prevValue: null,
-        newValue: f.watchedAt.toISOString(),
-      });
-    }
+  }
+  for (const a of plan.progressAdvances) {
+    const moved = await deps.imports.advanceProgressDate(
+      user.id,
+      a.episodeId,
+      a.watchedAt,
+    );
+    if (!moved) continue;
+    changes.push({
+      field: "progress_watched_at",
+      titleId: a.titleId,
+      episodeId: a.episodeId,
+      prevValue: moved.previous?.toISOString() ?? null,
+      newValue: a.watchedAt.toISOString(),
+    });
   }
   if (plan.ratingFills.length > 0) {
     const created = await deps.imports.insertRatingsIfAbsent(
@@ -643,6 +666,7 @@ export function resolvedFromPending(
   ref: CatalogRef,
 ): Resolved {
   const date = {
+    extraWatches: row.extraWatches ?? undefined,
     watchedAt: row.watchedAt ? row.watchedAt.toISOString() : null,
     precision: (row.watchedAtPrecision === "exact" ||
     row.watchedAtPrecision === "day"

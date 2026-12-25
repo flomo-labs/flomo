@@ -2,11 +2,14 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   commitImport,
+  resolvedFromPending,
+  splitEntries,
   undoImport,
   type ImportDeps,
   type Prepared,
 } from "@/domain/import/apply";
 import type { Tx } from "./client";
+import { createEpisodeRepository } from "./episode-repository";
 import { createImportRepository } from "./import-repository";
 import {
   asUser,
@@ -452,6 +455,213 @@ describe("importação: gravação (#223)", () => {
       await asUser(tx, b, async (utx) => {
         const r = await undoImport(deps(utx), { id: b }, batchId);
         expect(!r.ok && r.error.code).toBe("BATCH_NOT_FOUND");
+      });
+    });
+  });
+});
+
+describe("importação: repetições assistidas (#1002)", () => {
+  const rewatched = (titleId: string) =>
+    ({
+      ...episode(titleId, 1, 8),
+      extraWatches: [
+        { watchedAt: "2022-05-10T12:00:00.000Z", precision: "day" as const },
+        { watchedAt: null, precision: "unknown" as const },
+      ],
+    }) satisfies Prepared;
+
+  const dates = async (utx: Tx, userId: string, episodeId: string) => {
+    const state = await createEpisodeRepository(utx).getUserState(
+      userId,
+      episodeId,
+    );
+    return state.records.map(
+      (r) => r.watchedAt?.toISOString().slice(0, 10) ?? null,
+    );
+  };
+
+  const progressDates = async (utx: Tx) =>
+    (await utx.select().from(userEpisodeProgress)).map(
+      (p) => p.watchedAt?.toISOString().slice(0, 10) ?? null,
+    );
+
+  it("um registro por vez, o mais recente como atual, e reimportar não duplica", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const items = [rewatched(c.seriesId)];
+        const first = await commitImport(deps(utx), { id: a }, params(items));
+        if (!first.ok) throw new Error("falhou");
+        expect(first.value.conflicts.rewatchesAdded).toBe(2);
+        expect(await dates(utx, a, c.ep[0])).toEqual([
+          "2022-05-10",
+          "2020-03-01",
+          null,
+        ]);
+        expect(await progressDates(utx)).toEqual(["2022-05-10"]);
+
+        const again = await commitImport(
+          deps(utx),
+          { id: a },
+          params(items, first.value.batchId),
+        );
+        expect(again.ok && again.value.conflicts.rewatchesAdded).toBe(0);
+        expect(await utx.select().from(watchEvents)).toHaveLength(3);
+      });
+    });
+  });
+
+  it("item já importado ganha só o que falta, e o desfazer volta a data", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const old = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 1, 8)]),
+        );
+        const next = await commitImport(
+          deps(utx),
+          { id: a },
+          params([rewatched(c.seriesId)]),
+        );
+        if (!old.ok || !next.ok) throw new Error("falhou");
+        expect(await utx.select().from(watchEvents)).toHaveLength(3);
+        expect(await progressDates(utx)).toEqual(["2022-05-10"]);
+
+        await undoImport(deps(utx), { id: a }, next.value.batchId);
+        expect(await dates(utx, a, c.ep[0])).toEqual(["2020-03-01"]);
+        expect(await progressDates(utx)).toEqual(["2020-03-01"]);
+        expect(await utx.select().from(ratings)).toHaveLength(1);
+      });
+    });
+  });
+
+  it("repetição mais antiga não toma o lugar do registro atual", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAt: new Date("2025-01-01T12:00:00Z"),
+          watchedAtPrecision: "day",
+          source: "live",
+        });
+        await utx
+          .insert(userEpisodeProgress)
+          .values({ userId: a, titleId: c.seriesId, episodeId: c.ep[0] });
+        await commitImport(
+          deps(utx),
+          { id: a },
+          params([rewatched(c.seriesId)]),
+        );
+        // Três vezes no arquivo e uma que já existia: entram duas.
+        expect(await dates(utx, a, c.ep[0])).toEqual([
+          "2025-01-01",
+          "2022-05-10",
+          "2020-03-01",
+        ]);
+      });
+    });
+  });
+
+  it("desfazer a primeira importação mantém o que a segunda acrescentou", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const old = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 1, null)]),
+        );
+        const next = await commitImport(
+          deps(utx),
+          { id: a },
+          params([rewatched(c.seriesId)]),
+        );
+        if (!old.ok || !next.ok) throw new Error("falhou");
+
+        await undoImport(deps(utx), { id: a }, old.value.batchId);
+        expect(await utx.select().from(watchEvents)).toHaveLength(2);
+        expect(await progressDates(utx)).toEqual(["2022-05-10"]);
+        expect(await utx.select().from(userTitles)).toHaveLength(1);
+
+        await undoImport(deps(utx), { id: a }, next.value.batchId);
+        expect(await utx.select().from(watchEvents)).toHaveLength(0);
+        expect(await utx.select().from(userEpisodeProgress)).toHaveLength(0);
+        expect(await utx.select().from(userTitles)).toHaveLength(0);
+      });
+    });
+  });
+
+  it("a pendência guarda as repetições", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        const split = splitEntries([
+          {
+            item: {
+              kind: "movie",
+              imdb: null,
+              tvdb: null,
+              title: "Filme",
+              year: 2010,
+              releaseYear: null,
+              watched: true,
+              watchlist: false,
+              watchedAt: null,
+              precision: "unknown",
+              halfStars: null,
+              extraWatches: [{ watchedAt: null, precision: "unknown" }],
+            },
+            match: {
+              status: "unmatched",
+              kind: "movie",
+              reason: "no_match",
+              candidates: [],
+              preselected: null,
+            },
+          },
+        ]);
+        if (!split.ok) throw new Error("falhou");
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          {
+            ...params([]),
+            pending: split.value.pending,
+          },
+        );
+        if (!done.ok) throw new Error("falhou");
+        const [row] = await createImportRepository(utx).listPending(
+          a,
+          done.value.batchId,
+          "pending",
+        );
+        const resolved = resolvedFromPending(row, {
+          mediaType: "movie",
+          externalId: "2",
+        });
+        const confirmed = await commitImport(
+          deps(utx),
+          { id: a },
+          {
+            ...params(
+              [{ ...resolved, titleId: c.movieId }],
+              done.value.batchId,
+            ),
+            recordPending: false,
+          },
+        );
+        expect(confirmed.ok).toBe(true);
+        expect(await utx.select().from(watchEvents)).toHaveLength(2);
       });
     });
   });

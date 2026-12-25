@@ -19,7 +19,11 @@ const EP1: FakeEpisode = {
   episodeNumber: 1,
   airDate: "2020-01-01",
 };
-const EP2: FakeEpisode = { ...EP1, id: "bbbbbbbb-0000-4000-8000-000000000102", episodeNumber: 2 };
+const EP2: FakeEpisode = {
+  ...EP1,
+  id: "bbbbbbbb-0000-4000-8000-000000000102",
+  episodeNumber: 2,
+};
 const S2EP1: FakeEpisode = {
   ...EP1,
   id: "bbbbbbbb-0000-4000-8000-000000000201",
@@ -32,9 +36,17 @@ function setup() {
     episodes: [EP1, EP2, S2EP1],
   });
   const watchMovie = (user = USER) =>
-    markMovieWatched({ library: s.library.deps.library, now: () => NOW }, user, { titleId: MOVIE });
+    markMovieWatched(
+      { library: s.library.deps.library, now: () => NOW },
+      user,
+      { titleId: MOVIE },
+    );
   const watchEpisode = (id: string, user = USER) =>
-    markEpisodeWatched({ library: s.library.deps.library, now: () => NOW }, user, { episodeId: id });
+    markEpisodeWatched(
+      { library: s.library.deps.library, now: () => NOW },
+      user,
+      { episodeId: id },
+    );
   return { ...s, watchMovie, watchEpisode };
 }
 
@@ -42,16 +54,24 @@ describe("setRating", () => {
   it("dá e troca a nota de um filme assistido", async () => {
     const s = setup();
     await s.watchMovie();
-    expect(await setRating(s.deps, USER, { titleId: MOVIE, halfStars: 7 })).toEqual({ ok: true, value: {} });
+    expect(
+      await setRating(s.deps, USER, { titleId: MOVIE, halfStars: 7 }),
+    ).toEqual({ ok: true, value: {} });
     await setRating(s.deps, USER, { titleId: MOVIE, halfStars: 9 });
     const mine = await getMyRatings(s.deps, USER, { titleId: MOVIE });
-    expect(mine).toEqual({ ok: true, value: [{ episodeId: null, halfStars: 9 }] });
+    expect(mine).toEqual({
+      ok: true,
+      value: [{ episodeId: null, halfStars: 9 }],
+    });
   });
 
   it("dá nota a um episódio visto", async () => {
     const s = setup();
     await s.watchEpisode(EP1.id);
-    const result = await setRating(s.deps, USER, { episodeId: EP1.id, halfStars: 10 });
+    const result = await setRating(s.deps, USER, {
+      episodeId: EP1.id,
+      halfStars: 10,
+    });
     expect(result.ok).toBe(true);
     expect(s.rows).toEqual([
       { userId: USER.id, titleId: SERIES, episodeId: EP1.id, halfStars: 10 },
@@ -60,26 +80,42 @@ describe("setRating", () => {
 
   it("recusa filme e episódio não assistidos", async () => {
     const s = setup();
-    const movie = await setRating(s.deps, USER, { titleId: MOVIE, halfStars: 7 });
-    const episode = await setRating(s.deps, USER, { episodeId: EP1.id, halfStars: 7 });
+    const movie = await setRating(s.deps, USER, {
+      titleId: MOVIE,
+      halfStars: 7,
+    });
+    const episode = await setRating(s.deps, USER, {
+      episodeId: EP1.id,
+      halfStars: 7,
+    });
     expect(movie).toMatchObject({ ok: false, error: { code: "NOT_WATCHED" } });
-    expect(episode).toMatchObject({ ok: false, error: { code: "NOT_WATCHED" } });
+    expect(episode).toMatchObject({
+      ok: false,
+      error: { code: "NOT_WATCHED" },
+    });
     expect(s.rows).toEqual([]);
   });
 
   it("série e temporada não recebem nota", async () => {
     const s = setup();
-    const result = await setRating(s.deps, USER, { titleId: SERIES, halfStars: 7 });
+    const result = await setRating(s.deps, USER, {
+      titleId: SERIES,
+      halfStars: 7,
+    });
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_RATABLE" } });
   });
 
   it("recusa título e episódio inexistentes", async () => {
     const s = setup();
     const missing = "cccccccc-0000-4000-8000-000000000000";
-    expect(await setRating(s.deps, USER, { titleId: missing, halfStars: 7 })).toMatchObject({
+    expect(
+      await setRating(s.deps, USER, { titleId: missing, halfStars: 7 }),
+    ).toMatchObject({
       error: { code: "TITLE_NOT_FOUND" },
     });
-    expect(await setRating(s.deps, USER, { episodeId: missing, halfStars: 7 })).toMatchObject({
+    expect(
+      await setRating(s.deps, USER, { episodeId: missing, halfStars: 7 }),
+    ).toMatchObject({
       error: { code: "EPISODE_NOT_FOUND" },
     });
   });
@@ -107,9 +143,13 @@ describe("deleteRating", () => {
     const s = setup();
     await s.watchMovie();
     await setRating(s.deps, USER, { titleId: MOVIE, halfStars: 7 });
-    expect((await deleteRating(s.deps, USER, { titleId: MOVIE })).ok).toBe(true);
+    expect((await deleteRating(s.deps, USER, { titleId: MOVIE })).ok).toBe(
+      true,
+    );
     expect(s.rows).toEqual([]);
-    expect((await deleteRating(s.deps, USER, { titleId: MOVIE })).ok).toBe(true);
+    expect((await deleteRating(s.deps, USER, { titleId: MOVIE })).ok).toBe(
+      true,
+    );
   });
 
   it("apaga mesmo com o item desmarcado e só a nota do próprio usuário", async () => {
@@ -163,8 +203,10 @@ describe("getTitleRatingSummary", () => {
 
   it("recusa título malformado", async () => {
     const s = setup();
-    expect(await getTitleRatingSummary(s.deps, { titleId: "x" })).toMatchObject({
-      error: { code: "INVALID_INPUT" },
-    });
+    expect(await getTitleRatingSummary(s.deps, { titleId: "x" })).toMatchObject(
+      {
+        error: { code: "INVALID_INPUT" },
+      },
+    );
   });
 });

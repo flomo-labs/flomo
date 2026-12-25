@@ -1,10 +1,13 @@
-import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { z } from "zod";
+import { importWatchSchema, type ImportWatch } from "@/contracts/import";
 import type { CatalogRef } from "@/domain/catalog/types";
 import { episodeRef, movieRef, type WatchedItem } from "@/domain/import/plan";
 import type {
   ImportBatchRow,
   ImportPendingRow,
   ImportRepository,
+  NewImportEvent,
 } from "@/domain/import/ports";
 import type { ImportSource } from "@/domain/import/values";
 import type {
@@ -44,6 +47,12 @@ function toBatch(r: typeof importBatches.$inferSelect): ImportBatchRow {
   };
 }
 
+// O jsonb é conferido de novo na leitura; o que não vale vira sem repetição.
+function extraWatchesOf(value: unknown): ImportWatch[] | null {
+  const parsed = z.array(importWatchSchema).safeParse(value);
+  return parsed.success && parsed.data.length > 0 ? parsed.data : null;
+}
+
 function toPending(r: typeof importUnmatched.$inferSelect): ImportPendingRow {
   return {
     id: r.id,
@@ -58,6 +67,7 @@ function toPending(r: typeof importUnmatched.$inferSelect): ImportPendingRow {
     watchedAt: r.watchedAt,
     watchedAtPrecision: r.watchedAtPrecision as WatchedAtPrecision | null,
     ratingHalfStars: r.ratingHalfStars,
+    extraWatches: extraWatchesOf(r.extraWatches),
     watched: r.watched,
     watchlist: r.watchlist,
     seriesState: r.seriesState as ImportPendingRow["seriesState"],
@@ -66,6 +76,18 @@ function toPending(r: typeof importUnmatched.$inferSelect): ImportPendingRow {
       : [],
     preselected: (r.preselected as CatalogRef | null) ?? null,
   };
+}
+
+// Instante anterior ao primeiro registro do item; `steps` mantém a ordem
+// entre os que entram juntos.
+function beforeFirstRecord(userId: string, e: NewImportEvent, steps: number) {
+  const item = e.episodeId
+    ? eq(watchEvents.episodeId, e.episodeId)
+    : and(eq(watchEvents.titleId, e.titleId), isNull(watchEvents.episodeId));
+  return sql`(
+    select min(${watchEvents.createdAt}) from ${watchEvents}
+    where ${and(eq(watchEvents.userId, userId), item)}
+  ) - make_interval(secs => ${steps}::int / 1000.0)`;
 }
 
 export function createImportRepository(tx: Tx): ImportRepository {
@@ -264,7 +286,7 @@ export function createImportRepository(tx: Tx): ImportRepository {
       await tx
         .insert(watchEvents)
         .values(
-          events.map((e) => ({
+          events.map((e, i) => ({
             userId,
             titleId: e.titleId,
             episodeId: e.episodeId,
@@ -274,7 +296,11 @@ export function createImportRepository(tx: Tx): ImportRepository {
             importBatchId: batchId,
             externalRef: e.externalRef,
             ratingHalfStars: e.halfStars,
-            createdAt: sql`clock_timestamp()`,
+            // A ordem de criação define o registro atual do item: a vez
+            // antiga entra antes de tudo o que já existe, na ordem da lista.
+            createdAt: e.beforeExisting
+              ? beforeFirstRecord(userId, e, events.length - i)
+              : sql`clock_timestamp()`,
           })),
         )
         .onConflictDoNothing();
@@ -311,7 +337,8 @@ export function createImportRepository(tx: Tx): ImportRepository {
           it = {
             dateMissing: true,
             undatedEventId: null,
-            progressDateMissing: false,
+            records: [],
+            externalRefs: [],
             hasRating: false,
             batchId: null,
           };
@@ -330,6 +357,8 @@ export function createImportRepository(tx: Tx): ImportRepository {
                 titleId: watchEvents.titleId,
                 episodeId: watchEvents.episodeId,
                 watchedAt: watchEvents.watchedAt,
+                precision: watchEvents.watchedAtPrecision,
+                externalRef: watchEvents.externalRef,
                 importBatchId: watchEvents.importBatchId,
               })
               .from(watchEvents)
@@ -354,29 +383,16 @@ export function createImportRepository(tx: Tx): ImportRepository {
         const it = item(
           e.episodeId ? episodeRef(e.episodeId) : movieRef(e.titleId),
         );
+        it.records.push({
+          watchedAt: e.watchedAt,
+          precision: e.precision as WatchedAtPrecision,
+        });
+        if (e.externalRef) it.externalRefs.push(e.externalRef);
         if (e.watchedAt !== null) it.dateMissing = false;
         else it.undatedEventId ??= e.id;
         // Só é "do lote" se todos os registros vieram de importação.
         if (e.importBatchId === null) manual.add(it);
         else if (!manual.has(it)) it.batchId ??= e.importBatchId;
-      }
-      if (episodeIds.length > 0) {
-        const progress = await tx
-          .select({
-            episodeId: userEpisodeProgress.episodeId,
-            watchedAt: userEpisodeProgress.watchedAt,
-          })
-          .from(userEpisodeProgress)
-          .where(
-            and(
-              eq(userEpisodeProgress.userId, userId),
-              inArray(userEpisodeProgress.episodeId, [...episodeIds]),
-            ),
-          );
-        for (const p of progress) {
-          item(episodeRef(p.episodeId)).progressDateMissing =
-            p.watchedAt === null;
-        }
       }
       const rated =
         episodeIds.length + movieTitleIds.length === 0
@@ -427,19 +443,19 @@ export function createImportRepository(tx: Tx): ImportRepository {
       return rows.length > 0;
     },
 
-    async fillProgressDate(userId, episodeId, watchedAt) {
-      const rows = await tx
-        .update(userEpisodeProgress)
-        .set({ watchedAt })
-        .where(
-          and(
-            eq(userEpisodeProgress.userId, userId),
-            eq(userEpisodeProgress.episodeId, episodeId),
-            isNull(userEpisodeProgress.watchedAt),
-          ),
-        )
-        .returning({ id: userEpisodeProgress.episodeId });
-      return rows.length > 0;
+    async advanceProgressDate(userId, episodeId, watchedAt) {
+      const mine = and(
+        eq(userEpisodeProgress.userId, userId),
+        eq(userEpisodeProgress.episodeId, episodeId),
+      );
+      const [row] = await tx
+        .select({ watchedAt: userEpisodeProgress.watchedAt })
+        .from(userEpisodeProgress)
+        .where(mine)
+        .for("update");
+      if (!row || (row.watchedAt && row.watchedAt >= watchedAt)) return null;
+      await tx.update(userEpisodeProgress).set({ watchedAt }).where(mine);
+      return { previous: row.watchedAt };
     },
 
     async recordChanges(userId, batchId, rows) {
@@ -473,6 +489,7 @@ export function createImportRepository(tx: Tx): ImportRepository {
           watchedAt: r.watchedAt,
           watchedAtPrecision: r.watchedAtPrecision,
           ratingHalfStars: r.ratingHalfStars,
+          extraWatches: r.extraWatches,
           watched: r.watched,
           watchlist: r.watchlist,
           seriesState: r.seriesState,
@@ -529,7 +546,9 @@ export function createImportRepository(tx: Tx): ImportRepository {
             eq(importChanges.userId, userId),
             eq(importChanges.batchId, batchId),
           ),
-        );
+        )
+        // O mais novo primeiro: mudanças seguidas no mesmo item voltam em cadeia.
+        .orderBy(desc(importChanges.createdAt));
       let reverted = 0;
       for (const ch of changes) {
         if (ch.field === "status" && ch.prevValue && ch.newValue) {
@@ -634,6 +653,26 @@ export function createImportRepository(tx: Tx): ImportRepository {
           titleId: watchEvents.titleId,
           episodeId: watchEvents.episodeId,
         });
+      // Episódio que o lote marcou e que ainda tem registro de fora dele (uma
+      // repetição importada depois, ou "Ver de novo") continua visto: a linha
+      // passa a quem sobrou e a data volta a ser a do histórico.
+      const left = sql`from ${watchEvents} w
+        where w.user_id = p.user_id and w.episode_id = p.episode_id`;
+      await tx.execute(sql`
+        update ${userEpisodeProgress} p set
+          import_batch_id = (
+            select case when bool_and(w.import_batch_id is not null)
+              then (array_agg(w.import_batch_id order by w.created_at))[1] end
+            ${left}
+          ),
+          watched_at = (
+            select max(w.watched_at) ${left}
+              and w.watched_at_precision in ('exact', 'day')
+          )
+        where p.user_id = ${userId}
+          and p.import_batch_id = ${batchId}
+          and exists (select 1 ${left})
+      `);
       const progress = await tx
         .delete(userEpisodeProgress)
         .where(
@@ -667,8 +706,8 @@ export function createImportRepository(tx: Tx): ImportRepository {
             ),
           )
           .limit(1);
-        const [ev] = await tx
-          .select({ id: watchEvents.id })
+        const events = await tx
+          .select({ batchId: watchEvents.importBatchId })
           .from(watchEvents)
           .where(
             and(
@@ -676,12 +715,17 @@ export function createImportRepository(tx: Tx): ImportRepository {
               eq(watchEvents.titleId, titleId),
             ),
           )
-          .limit(1);
-        if (ep || ev) {
-          // Ainda tem histórico de fora do lote: o título fica, sem a marca.
+          .orderBy(watchEvents.createdAt);
+        if (ep || events.length > 0) {
+          // Ainda tem histórico de fora do lote: o título fica. Se veio todo
+          // de outras importações, passa a uma delas, para sair se ela também
+          // for desfeita; senão, fica sem a marca.
+          const heir = events.every((e) => e.batchId !== null)
+            ? (events[0]?.batchId ?? null)
+            : null;
           await tx
             .update(userTitles)
-            .set({ importBatchId: null })
+            .set({ importBatchId: heir })
             .where(
               and(
                 eq(userTitles.userId, userId),
