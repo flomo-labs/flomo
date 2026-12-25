@@ -14,7 +14,7 @@ export function DayCount({
     <span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-nav-label font-semibold",
+        "pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-semibold",
         selected
           ? "bg-foreground text-background"
           : "bg-primary text-primary-foreground",
