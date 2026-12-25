@@ -24,7 +24,7 @@ export function ProfileList({
             "flex items-center gap-4 bg-rewatch text-rewatch-foreground",
           )}
         >
-          <Insignia id={id} className="size-14" />
+          <Insignia id={id} className="size-16" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="font-extrabold">

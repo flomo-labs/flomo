@@ -19,7 +19,7 @@ export function ProfileCard({
   return (
     <RewatchCard label={t("profile.label", { year })}>
       <div className="flex items-center gap-4">
-        <Insignia id={id} className="size-16" />
+        <Insignia id={id} className="size-18" />
         <div className="@container flex min-w-0 flex-1 flex-col gap-1">
           <RewatchDisplay size="sm">
             {t("profile.name", { name: t(`profile.list.${id}.name`) })}

@@ -49,7 +49,7 @@ async function RewatchProfile() {
         data-rewatch-tone="pink"
         className="flex flex-col gap-4 rounded-card bg-rewatch p-6 text-rewatch-foreground"
       >
-        <Insignia id={id} className="size-24" />
+        <Insignia id={id} size="lg" className="size-26" />
         <div className="@container flex flex-col gap-3">
           <RewatchDisplay as="h2" size="xl">
             {t("profile.name", { name: t(`profile.list.${id}.name`) })}

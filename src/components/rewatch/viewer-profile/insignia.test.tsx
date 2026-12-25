@@ -1,16 +1,15 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { VIEWER_PROFILES } from "@/domain/recap/profile";
-import { Insignia } from "./insignia";
+import { insigniaUrl } from "./insignia";
 
-describe("Insignia", () => {
+describe("insigniaUrl", () => {
   it.each(VIEWER_PROFILES.map((p) => p.id))(
-    "%s desenha sem número quebrado e com recorte próprio",
+    "%s tem o arquivo nos dois tamanhos",
     (id) => {
-      const svg = renderToStaticMarkup(<Insignia id={id} />);
-      expect(svg).not.toMatch(/NaN|undefined/);
-      expect(svg).toContain(`id="insignia-${id}"`);
-      expect(svg).toContain('aria-hidden="true"');
+      for (const size of ["sm", "lg"] as const) {
+        expect(existsSync(`public${insigniaUrl(id, size)}`)).toBe(true);
+      }
     },
   );
 });
