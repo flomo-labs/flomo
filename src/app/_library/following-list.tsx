@@ -149,25 +149,29 @@ export function FollowingList({
           onChange={setSection}
           labels={labels.sections}
         />
-        {section === "queue" && !noQueue ? (
-          <FilterMenu
-            label={labels.filters}
-            count={kind !== "both" ? 1 : 0}
-            groups={[
-              {
-                value: kind,
-                onChange: (next) => {
-                  setKind(next as FollowingKind);
-                  setPages(1);
+        {noQueue ? null : (
+          // Em "Em breve" o filtro fica invisível, sem sair do lugar: ele é
+          // mais alto que as seções, e tirá-lo faria o controle subir.
+          <div className={cn(section === "soon" && "invisible")}>
+            <FilterMenu
+              label={labels.filters}
+              count={kind !== "both" ? 1 : 0}
+              groups={[
+                {
+                  value: kind,
+                  onChange: (next) => {
+                    setKind(next as FollowingKind);
+                    setPages(1);
+                  },
+                  options: FOLLOWING_KINDS.map((k) => ({
+                    value: k,
+                    label: labels.kinds[k],
+                  })),
                 },
-                options: FOLLOWING_KINDS.map((k) => ({
-                  value: k,
-                  label: labels.kinds[k],
-                })),
-              },
-            ]}
-          />
-        ) : null}
+              ]}
+            />
+          </div>
+        )}
       </div>
       {section === "soon" ? (
         <UpcomingList labels={labels.upcoming} />
