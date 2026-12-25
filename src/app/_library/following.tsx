@@ -89,6 +89,26 @@ export async function loadFollowing(): Promise<FollowingRow[] | null> {
 export async function followingLabels(): Promise<FollowingLabels> {
   const t = await getTranslations("Following");
   return {
+    sections: {
+      sections: t("sections"),
+      queue: t("queue"),
+      soon: t("soon"),
+      soonHint: t("soonHint"),
+    },
+    upcoming: {
+      groups: {
+        today: t("upcoming.today"),
+        tomorrow: t("upcoming.tomorrow"),
+        week: t("upcoming.week"),
+        later: t("upcoming.later"),
+      },
+      emptyTitle: t("upcoming.emptyTitle"),
+      empty: t("upcoming.empty"),
+      discover: t("search"),
+      failed: t("upcoming.failed"),
+      retry: t("upcoming.retry"),
+      seeMore: t("seeMore"),
+    },
     filters: t("filters"),
     kinds: { both: t("kind.both"), tv: t("kind.tv"), movie: t("kind.movie") },
     emptyFilter: t("emptyFilter"),

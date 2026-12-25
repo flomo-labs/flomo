@@ -43,3 +43,14 @@ export async function listUpcoming(
         : null,
   });
 }
+
+export type UpcomingGroup = "today" | "tomorrow" | "week" | "later";
+
+// Grupo da data na lista "Em breve": hoje, amanhã, de 2 a 6 dias à frente
+// ("Esta semana") ou de 7 em diante. As duas datas são AAAA-MM-DD.
+export function upcomingGroup(date: string, today: string): UpcomingGroup {
+  const days = (Date.parse(date) - Date.parse(today)) / 86_400_000;
+  if (days <= 0) return "today";
+  if (days === 1) return "tomorrow";
+  return days < 7 ? "week" : "later";
+}

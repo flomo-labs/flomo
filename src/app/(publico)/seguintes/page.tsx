@@ -6,9 +6,9 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
+import { featureEnabled } from "@/app/_early-access/feature";
 import { HandleReminder } from "@/app/_profile/handle-reminder";
 import { followingLabels, loadFollowing } from "@/app/_library/following";
-import { FollowingSections } from "@/app/_library/following-sections";
 import { FollowingList } from "@/app/_library/following-list";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
@@ -47,49 +47,36 @@ async function Heading() {
 async function Body() {
   const t = await getTranslations("Following");
   await requireUser("/seguintes");
-  const rows = await loadFollowing();
+  const [rows, soonEnabled] = await Promise.all([
+    loadFollowing(),
+    // Sem conseguir ler a chave, "Em breve" fica desabilitada.
+    featureEnabled("calendario").catch(() => false),
+  ]);
 
-  const sections = (
-    <FollowingSections
-      labels={{
-        sections: t("sections"),
-        queue: t("queue"),
-        soon: t("soon"),
-        soonHint: t("soonHint"),
-      }}
-    />
-  );
+  const fallback =
+    rows === null ? (
+      <p role="alert" className="text-destructive">
+        {t("unavailable")}
+      </p>
+    ) : (
+      <EmptyState
+        icon={<EmptyTv className="size-28" />}
+        title={t("emptyTitle")}
+        description={t("empty")}
+        action={
+          <Button render={<Link href="/descobrir" />} nativeButton={false}>
+            {t("search")}
+          </Button>
+        }
+      />
+    );
 
   return (
-    <>
-      {rows === null ? (
-        <>
-          {sections}
-          <p role="alert" className="text-destructive">
-            {t("unavailable")}
-          </p>
-        </>
-      ) : rows.length === 0 ? (
-        <>
-          {sections}
-          <EmptyState
-            icon={<EmptyTv className="size-28" />}
-            title={t("emptyTitle")}
-            description={t("empty")}
-            action={
-              <Button render={<Link href="/descobrir" />} nativeButton={false}>
-                {t("search")}
-              </Button>
-            }
-          />
-        </>
-      ) : (
-        <FollowingList
-          rows={rows}
-          labels={await followingLabels()}
-          sections={sections}
-        />
-      )}
-    </>
+    <FollowingList
+      rows={rows ?? []}
+      labels={await followingLabels()}
+      soonEnabled={soonEnabled}
+      fallback={fallback}
+    />
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markEpisodeWatched } from "./mark-watched";
-import { listUpcoming } from "./upcoming";
+import { listUpcoming, upcomingGroup } from "./upcoming";
 import { createFakeLibrary, type FakeEpisode, USER } from "./test-fakes";
 
 // "Hoje" nos testes de domínio é 2026-10-16 (NOW).
@@ -107,5 +107,17 @@ describe("lançamentos futuros", () => {
     const lib = setup();
     const r = await listUpcoming(lib.deps, USER, { limit: 0 });
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("grupo da data", () => {
+  it.each([
+    ["2026-12-31", "today"],
+    ["2027-01-01", "tomorrow"],
+    ["2027-01-02", "week"],
+    ["2027-01-06", "week"],
+    ["2027-01-07", "later"],
+  ])("%s visto em 2026-12-31 é %s", (date, group) => {
+    expect(upcomingGroup(date, "2026-12-31")).toBe(group);
   });
 });
