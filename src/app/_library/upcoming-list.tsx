@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { PosterRow } from "@/components/catalog/poster-row";
-import { PositionTag } from "@/components/catalog/position-tag";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { SectionHeader } from "@/components/section-header";
@@ -11,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { UpcomingGroup } from "@/domain/library/upcoming";
 import { loadUpcoming, type UpcomingResult } from "./upcoming-actions";
+import { UpcomingCard } from "./upcoming-card";
 
 export type UpcomingLabels = {
   groups: Record<UpcomingGroup, string>;
@@ -87,24 +86,7 @@ export function UpcomingList({ labels }: { labels: UpcomingLabels }) {
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
               {rows.map((row) => (
                 <li key={row.titleId} className="min-w-0">
-                  <PosterRow
-                    href={`/titulo/${row.titleId}`}
-                    posterPath={row.posterPath}
-                    posterAlt={row.posterAlt}
-                    size="sm"
-                    centered
-                  >
-                    <span className="truncate font-semibold">{row.title}</span>
-                    <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                      <PositionTag>{row.tag}</PositionTag>
-                      {row.episodeName ? (
-                        <span className="truncate">{row.episodeName}</span>
-                      ) : null}
-                    </div>
-                    <span className="text-sm text-muted-foreground">
-                      {row.dateLabel}
-                    </span>
-                  </PosterRow>
+                  <UpcomingCard entry={row} dateLabel={row.dateLabel} />
                 </li>
               ))}
             </ul>

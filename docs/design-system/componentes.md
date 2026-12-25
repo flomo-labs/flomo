@@ -71,6 +71,12 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48/56px (`sm`), ação à direita (`trailing`).
 - **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
 
+### Calendário de lançamentos (`app/_library/upcoming-calendar.tsx`, #742)
+
+- **Para quê:** os lançamentos da biblioteca por dia, na aba "Em breve" dos Seguintes, de hoje em diante.
+- **Visual:** no desktop (`md+`), o mês (`Calendar` num cartão) à esquerda e o dia escolhido à direita. No celular, a faixa de uma semana (`WeekStrip`) com a lista do dia embaixo. Cada dia com lançamento leva a quantidade num selo (`DayCount`, até "9+"). Os itens usam o `UpcomingCard`, o mesmo da lista.
+- **Comportamento:** abre em hoje. Dias passados ficam desabilitados. Trocar de mês escolhe o dia 1 (ou hoje, no mês corrente). O nome acessível do dia traz a data por extenso e a quantidade, e o título do dia escolhido é anunciado. Cada mês é pedido uma vez, quando aparece.
+
 ### `Shelf` / `ShelfSkeleton`
 
 - **Para quê:** prateleira do Descobrir
@@ -93,12 +99,13 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `SegmentedControl`
 
-- **Para quê:** troca de visão em pílula (Para assistir / Em breve nos Seguintes, "Séries e filmes" / "Usuários" na Buscar, período das Estatísticas). Não filtra lista: filtro vai no padrão de [Filtros](#filtros-padrão-único).
+- **Para quê:** troca de visão em pílula (Para assistir / Em breve e Lista / Calendário nos Seguintes, "Séries e filmes" / "Usuários" na Buscar, período das Estatísticas). Não filtra lista: filtro vai no padrão de [Filtros](#filtros-padrão-único).
 - **Detalhes:**
   - uma opção ativa; estado fica na tela.
   - Trilha `bg-muted` `rounded-full`, ativa em `bg-primary` + `text-primary-foreground` (magenta, texto branco), inativas cinza.
   - A pílula magenta é um indicador (`Tabs.Indicator` da Base UI) que desliza até a opção escolhida e acompanha a largura dela (`duration-slow`, 350ms, `ease-out`; sem animação com `prefers-reduced-motion`).
   - Opção pode vir `disabled` com `hint` (tooltip).
+  - Opção com `icon` mostra só o ícone, e o `label` vira o nome para o leitor de tela (Lista / Calendário). Só para ícones de sentido conhecido.
   - Quando as opções não cabem na largura (ex.: serviços de importação no celular), a trilha rola na horizontal, sem barra, com degradê na borda direita enquanto houver mais à direita, e a opção escolhida é trazida para a vista. Solução provisória até a lista de serviços de importação (issue própria).
   - `Tabs` do shadcn continua só como base; telas usam o `SegmentedControl` (#122)
 
