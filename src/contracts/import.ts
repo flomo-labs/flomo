@@ -16,6 +16,19 @@ const watchedAtSchema = z.iso.datetime({ offset: true }).nullable();
 // `unknown` (sem data confiável).
 const precisionSchema = z.enum(["exact", "day", "unknown"]);
 
+// Vezes reassistidas além da primeira (`watchedAt` e `precision` do item). O
+// que passar do limite é descartado pelo parser.
+export const IMPORT_MAX_EXTRA_WATCHES = 50;
+export const importWatchSchema = z.object({
+  watchedAt: watchedAtSchema,
+  precision: precisionSchema,
+});
+export type ImportWatch = z.infer<typeof importWatchSchema>;
+const extraWatchesSchema = z
+  .array(importWatchSchema)
+  .max(IMPORT_MAX_EXTRA_WATCHES)
+  .optional();
+
 export const IMPORT_SERIES_STATES = ["watchlist", "paused", "dropped"] as const;
 
 export const importSeriesItemSchema = z.object({
@@ -36,6 +49,7 @@ export const importEpisodeItemSchema = z.object({
   watchedAt: watchedAtSchema,
   precision: precisionSchema,
   halfStars: halfStarsSchema.nullable(),
+  extraWatches: extraWatchesSchema,
 });
 
 export const importMovieItemSchema = z.object({
@@ -53,6 +67,7 @@ export const importMovieItemSchema = z.object({
   watchedAt: watchedAtSchema,
   precision: precisionSchema,
   halfStars: halfStarsSchema.nullable(),
+  extraWatches: extraWatchesSchema,
 });
 
 export const importItemSchema = z.discriminatedUnion("kind", [

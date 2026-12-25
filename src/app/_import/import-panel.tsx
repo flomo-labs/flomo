@@ -232,7 +232,10 @@ export function ImportPanel() {
             <>
               <Button
                 disabled={
-                  stage.preview.imported + stage.preview.unmatched === 0
+                  stage.preview.imported +
+                    stage.preview.unmatched +
+                    stage.preview.conflicts.rewatchesAdded ===
+                  0
                 }
                 onClick={() => void confirm(stage)}
               >

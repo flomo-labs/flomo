@@ -3,6 +3,7 @@ import type {
   ImportItem,
   ImportMovieItem,
   ImportSeriesItem,
+  ImportWatch,
 } from "@/contracts/import";
 import {
   applyPeakPolicy,
@@ -13,12 +14,17 @@ import {
 } from "./dates";
 import {
   cleanText as title,
-  dedupe,
   MAX_EPISODE,
   MAX_SEASON,
   nonNegInt,
   posInt,
 } from "./normalize";
+import {
+  groupWatches,
+  mergeRows,
+  splitWatches,
+  UNDATED_WATCH,
+} from "./watches";
 import {
   ImportFileError,
   type ParseStats,
@@ -64,6 +70,27 @@ export function epochMsToIso(raw: unknown, now: Date): string | null {
   if (Number.isNaN(d.getTime())) return null;
   if (d.getUTCFullYear() < 1900 || d.getTime() > now.getTime()) return null;
   return d.toISOString();
+}
+
+// `rewatchDates`: só conta data diferente da primeira. Data que não dá para
+// ler conta como uma vez sem data.
+function rewatchesOf(
+  raw: unknown,
+  first: string | null,
+  now: Date,
+): ImportWatch[] {
+  const seen = new Set<string>();
+  const out: ImportWatch[] = [];
+  for (const value of Array.isArray(raw) ? raw : []) {
+    const at = epochMsToIso(value, now);
+    if (at === null) {
+      out.push(UNDATED_WATCH);
+    } else if (at !== first && !seen.has(at)) {
+      seen.add(at);
+      out.push({ watchedAt: at, precision: "exact" });
+    }
+  }
+  return out;
 }
 
 const present = (v: unknown) => v !== null && v !== undefined && v !== "";
@@ -129,6 +156,7 @@ export function parseSuiteTv(input: ParseSuiteTvInput): {
         watchedAt,
         precision: watchedAt ? "exact" : "unknown",
         halfStars: ratingToHalfStars(ep.rating),
+        extraWatches: rewatchesOf(ep.rewatchDates, watchedAt, input.now),
       });
     }
   }
@@ -156,18 +184,33 @@ export function parseSuiteTv(input: ParseSuiteTvInput): {
       watchedAt,
       precision: watchedAt ? "exact" : "unknown",
       halfStars: watched ? ratingToHalfStars(m.rating) : null,
+      extraWatches: watched
+        ? rewatchesOf(m.rewatchDates, watchedAt, input.now)
+        : [],
     });
   }
 
-  // Reassistido é um registro só: repetido, fica o de data mais antiga.
-  episodes = dedupe(episodes, (e) => `${e.seriesTvdb}:${e.season}:${e.number}`);
-  movies = dedupe(
-    movies,
-    (m) => `${m.tmdb ?? ""}|${m.tvdb ?? ""}|${m.title.toLowerCase()}`,
+  const episodeKey = (e: ImportEpisodeItem) =>
+    `${e.seriesTvdb}:${e.season}:${e.number}`;
+  const movieKey = (m: ImportMovieItem) =>
+    `${m.tmdb ?? ""}|${m.tvdb ?? ""}|${m.title.toLowerCase()}`;
+  // A regra de pico conta cada vez assistida.
+  episodes = groupWatches(
+    applyPeakPolicy(
+      splitWatches(mergeRows(episodes, episodeKey)),
+      minuteBucket,
+      EPISODE_PEAK_PER_MINUTE,
+    ),
+    episodeKey,
   );
-
-  episodes = applyPeakPolicy(episodes, minuteBucket, EPISODE_PEAK_PER_MINUTE);
-  movies = applyPeakPolicy(movies, dayBucket, MOVIE_PEAK_PER_DAY);
+  movies = groupWatches(
+    applyPeakPolicy(
+      splitWatches(mergeRows(movies, movieKey)),
+      dayBucket,
+      MOVIE_PEAK_PER_DAY,
+    ),
+    movieKey,
+  );
 
   return { items: [...series, ...episodes, ...movies], stats };
 }

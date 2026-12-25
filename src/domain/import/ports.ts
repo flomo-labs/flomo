@@ -1,3 +1,4 @@
+import type { ImportWatch } from "@/contracts/import";
 import type { CatalogRef } from "../catalog/types";
 import type { WatchedItem } from "./plan";
 import type { LibraryStatus, WatchedAtPrecision } from "../library/values";
@@ -12,10 +13,7 @@ import type {
 
 // Origem gravada nos eventos de visto de um lote importado.
 export type ImportWatchSource =
-  | "import_tvtime"
-  | "import_letterboxd"
-  | "import_suitetv"
-  | "import_bingers";
+  "import_tvtime" | "import_letterboxd" | "import_suitetv" | "import_bingers";
 
 // Porta da gravação da importação (#223), implementada em infra/. Roda dentro
 // do `withUser` (RLS), numa transação só por chamada: ou grava o lote de itens
@@ -48,6 +46,9 @@ export type NewImportEvent = {
   watchedAt: Date | null;
   precision: WatchedAtPrecision;
   externalRef: string;
+  // Vez mais antiga que a atual do item: entra atrás dela na ordem dos
+  // registros, para não tomar o lugar da data mostrada.
+  beforeExisting?: boolean;
   // Nota do arquivo; é o que o desfazer usa para achar a nota criada pelo lote.
   halfStars: number | null;
 };
@@ -72,6 +73,8 @@ export type ImportPendingRow = {
   watchedAt: Date | null;
   watchedAtPrecision: WatchedAtPrecision | null;
   ratingHalfStars: number | null;
+  // Vezes reassistidas além de `watchedAt`; nulo sem repetição.
+  extraWatches: ImportWatch[] | null;
   watched: boolean | null;
   watchlist: boolean | null;
   seriesState: "watchlist" | "paused" | "dropped" | null;
@@ -190,18 +193,20 @@ export interface ImportRepository {
     rows: readonly NewImportRating[],
   ): Promise<Set<string>>;
 
-  // Preenchem só o que está vazio (`watched_at` nulo) e devolvem se mudaram.
+  // Preenche só o que está vazio (`watched_at` nulo) e devolve se mudou.
   fillEventDate(
     userId: string,
     eventId: string,
     watchedAt: Date,
     precision: WatchedAtPrecision,
   ): Promise<boolean>;
-  fillProgressDate(
+  // Leva a data do progresso para `watchedAt` se estiver vazia ou for mais
+  // antiga. Devolve a anterior, ou nulo se nada mudou.
+  advanceProgressDate(
     userId: string,
     episodeId: string,
     watchedAt: Date,
-  ): Promise<boolean>;
+  ): Promise<{ previous: Date | null } | null>;
   // Guarda o que o lote mudou em item que já existia, para o desfazer.
   recordChanges(
     userId: string,

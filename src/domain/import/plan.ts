@@ -29,6 +29,8 @@ export type Target =
       // Nulo = título ainda fora do catálogo (só na prévia).
       episodeId: string | null;
       date: ResolvedDate;
+      // Vezes reassistidas além de `date`.
+      repeats?: ResolvedDate[];
       halfStars: number | null;
     }
   | {
@@ -37,6 +39,7 @@ export type Target =
       watched: boolean;
       watchlist: boolean;
       date: ResolvedDate;
+      repeats?: ResolvedDate[];
       halfStars: number | null;
     };
 
@@ -47,8 +50,10 @@ export type WatchedItem = {
   dateMissing: boolean;
   // O registro sem data que ganha a data do arquivo (o mais recente).
   undatedEventId: string | null;
-  // Só episódio: a data do progresso está vazia.
-  progressDateMissing: boolean;
+  // Um por registro do histórico: é o total que a importação completa.
+  records: ResolvedDate[];
+  // Chaves de origem em uso pelos registros do item.
+  externalRefs: string[];
   hasRating: boolean;
   // Lote que criou o item, se foi importação: dentro do mesmo lote vale o
   // primeiro gravado, nunca preenche.
@@ -77,6 +82,8 @@ export type ImportConflicts = {
   datesFilled: number;
   ratingsFilled: number;
   seriesPromoted: number;
+  // Vezes reassistidas que entram, além da primeira de cada item novo.
+  rewatchesAdded: number;
 };
 
 export type DateFill = {
@@ -85,8 +92,12 @@ export type DateFill = {
   eventId: string;
   watchedAt: Date;
   precision: WatchedAtPrecision;
-  // Episódio: o progresso também estava sem data e ganha o dia.
-  progress: boolean;
+};
+
+export type ProgressAdvance = {
+  titleId: string;
+  episodeId: string;
+  watchedAt: Date;
 };
 
 export type ImportPlan = {
@@ -104,6 +115,8 @@ export type ImportPlan = {
   seriesToSync: string[];
   // Itens que já existiam e ganham a data do arquivo (#584).
   dateFills: DateFill[];
+  // Episódios que já existiam e ganham uma data mais recente no progresso.
+  progressAdvances: ProgressAdvance[];
   // Itens vistos sem nota que ganham a do arquivo (#584).
   ratingFills: NewImportRating[];
   // Séries em "Quero ver" que sobem para "Assistindo" (#584).
@@ -157,6 +170,50 @@ export function movieRef(titleId: string): string {
   return `mv:${titleId}`;
 }
 
+// Dia no fuso do app; nulo sem dia conhecido (sem data, só mês ou só ano).
+const DAY_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+});
+const dayOf = (d: ResolvedDate) =>
+  d.watchedAt && PROGRESS_PRECISIONS.includes(d.precision)
+    ? DAY_FORMAT.format(d.watchedAt)
+    : null;
+
+// Da mais antiga para a mais recente, com as sem data na frente: é a ordem de
+// gravação, para o registro mais recente ficar por último.
+const oldestFirst = (a: ResolvedDate, b: ResolvedDate) =>
+  (a.watchedAt?.getTime() ?? -Infinity) -
+    (b.watchedAt?.getTime() ?? -Infinity) || 0;
+
+// As vezes do arquivo que faltam: cada registro que já existe cobre uma,
+// primeiro a do mesmo dia. Assim o total nunca passa do que o arquivo diz.
+export function missingWatches(
+  file: readonly ResolvedDate[],
+  existing: readonly ResolvedDate[],
+): ResolvedDate[] {
+  const left = [...file].sort(oldestFirst);
+  let others = 0;
+  for (const record of existing) {
+    const day = dayOf(record);
+    const same = day === null ? -1 : left.findIndex((w) => dayOf(w) === day);
+    if (same >= 0) left.splice(same, 1);
+    else others += 1;
+  }
+  // Os demais registros cobrem as vezes sem data antes das datadas.
+  return left.slice(others);
+}
+
+// Última data com dia conhecido.
+function latestDay(watches: readonly ResolvedDate[]): Date | null {
+  let latest: Date | null = null;
+  for (const w of watches) {
+    if (dayOf(w) !== null && (!latest || w.watchedAt! > latest)) {
+      latest = w.watchedAt;
+    }
+  }
+  return latest;
+}
+
 // A data mais antiga conhecida fica; com data vence "sem data".
 function earliest(a: ResolvedDate, b: ResolvedDate): ResolvedDate {
   if (a.watchedAt === null) return b;
@@ -177,6 +234,7 @@ export function planImport(
     ratings: [],
     seriesToSync: [],
     dateFills: [],
+    progressAdvances: [],
     ratingFills: [],
     promotedSeries: [],
     imported: 0,
@@ -189,42 +247,93 @@ export function planImport(
       datesFilled: 0,
       ratingsFilled: 0,
       seriesPromoted: 0,
+      rewatchesAdded: 0,
     },
   };
   const c = plan.conflicts;
 
-  // Item já visto: preenche data e nota vazias com as do arquivo; o que já
-  // tem valor fica como está.
+  // Chave de origem de cada vez assistida: a do item e, nas repetições, com
+  // o número da vez, pulando as que já estão em uso.
+  const eventsOf = (
+    ref: string,
+    t: { titleId: string; episodeId: string | null },
+    watches: readonly ResolvedDate[],
+    used: ReadonlySet<string>,
+  ): NewImportEvent[] => {
+    let n = 1;
+    return watches.map((w) => {
+      let externalRef = n === 1 ? ref : `${ref}#${n}`;
+      while (used.has(externalRef)) externalRef = `${ref}#${++n}`;
+      n += 1;
+      return {
+        titleId: t.titleId,
+        episodeId: t.episodeId,
+        watchedAt: w.watchedAt,
+        precision: w.precision,
+        externalRef,
+        halfStars: null,
+      };
+    });
+  };
+
+  // Item já visto: preenche data e nota vazias com as do arquivo e acrescenta
+  // as vezes que faltam; o que já tem valor fica como está.
   const fillExisting = (
     ref: string,
     t: {
       titleId: string;
       episodeId: string | null;
-      date: ResolvedDate;
+      watches: ResolvedDate[];
       halfStars: number | null;
     },
   ) => {
     const d = snapshot.watchedDetails?.get(ref);
     const mine = d?.batchId === batchId;
-    if (
-      d &&
-      !mine &&
-      d.dateMissing &&
-      d.undatedEventId &&
-      t.date.watchedAt !== null
-    ) {
-      plan.dateFills.push({
-        titleId: t.titleId,
-        episodeId: t.episodeId,
-        eventId: d.undatedEventId,
-        watchedAt: t.date.watchedAt,
-        precision: t.date.precision,
-        progress:
-          t.episodeId !== null &&
-          d.progressDateMissing &&
-          PROGRESS_PRECISIONS.includes(t.date.precision),
-      });
-      c.datesFilled += 1;
+    if (d) {
+      // Visto sem registro no histórico conta como um sem data.
+      const records = d.records.length
+        ? [...d.records]
+        : [{ watchedAt: null, precision: "unknown" as const }];
+      const added: ResolvedDate[] = [];
+      const date = t.watches.reduce(earliest);
+      if (
+        !mine &&
+        d.dateMissing &&
+        d.undatedEventId &&
+        date.watchedAt !== null
+      ) {
+        plan.dateFills.push({
+          titleId: t.titleId,
+          episodeId: t.episodeId,
+          eventId: d.undatedEventId,
+          watchedAt: date.watchedAt,
+          precision: date.precision,
+        });
+        c.datesFilled += 1;
+        records[records.findIndex((r) => r.watchedAt === null)] = date;
+        added.push(date);
+      }
+      const missing = missingWatches(t.watches, records);
+      // Só a vez mais nova que tudo o que existe vira o registro atual.
+      const newest = Math.max(
+        -Infinity,
+        ...records.flatMap((r) => (r.watchedAt ? [r.watchedAt.getTime()] : [])),
+      );
+      const events = eventsOf(ref, t, missing, new Set(d.externalRefs));
+      for (const e of events) {
+        const isNewest = e.watchedAt !== null && e.watchedAt.getTime() > newest;
+        plan.events.push(isNewest ? e : { ...e, beforeExisting: true });
+      }
+      added.push(...missing);
+      c.rewatchesAdded += missing.length;
+      const day = latestDay(added);
+      if (t.episodeId !== null && day) {
+        plan.progressAdvances.push({
+          titleId: t.titleId,
+          episodeId: t.episodeId,
+          watchedAt: day,
+        });
+      }
     }
     if (t.halfStars === null) return;
     if (d && !mine && !d.hasRating) {
@@ -239,9 +348,51 @@ export function planImport(
     }
   };
 
-  // Reassistidos e repetidos viram um registro só, com a data mais antiga.
-  const episodes = new Map<string, Extract<Target, { kind: "episode" }>>();
-  const movies = new Map<string, Extract<Target, { kind: "movie" }>>();
+  // Item novo: um registro por vez. A nota vai só no da primeira.
+  const addNew = (
+    ref: string,
+    t: {
+      titleId: string;
+      episodeId: string | null;
+      watches: ResolvedDate[];
+      halfStars: number | null;
+    },
+  ) => {
+    const first = t.watches.reduce(earliest);
+    const ordered = [...t.watches].sort(oldestFirst);
+    const rated = ordered.indexOf(first);
+    plan.events.push(
+      ...eventsOf(ref, t, ordered, new Set()).map((e, i) =>
+        i === rated ? { ...e, halfStars: t.halfStars } : e,
+      ),
+    );
+    c.rewatchesAdded += ordered.length - 1;
+    if (t.halfStars !== null) {
+      plan.ratings.push({
+        titleId: t.titleId,
+        episodeId: t.episodeId,
+        halfStars: t.halfStars,
+      });
+    }
+  };
+
+  // Um por item do catálogo; dois itens do arquivo que caem no mesmo juntam
+  // as vezes sem contar a mesma duas vezes.
+  type Episode = Extract<Target, { kind: "episode" }> & {
+    watches: ResolvedDate[];
+  };
+  type Movie = Extract<Target, { kind: "movie" }> & {
+    watches: ResolvedDate[];
+  };
+  const episodes = new Map<string, Episode>();
+  const movies = new Map<string, Movie>();
+  // Vale a lista com mais vezes, sempre com a data mais antiga das duas.
+  const join = (a: ResolvedDate[], b: ResolvedDate[]) => {
+    const [long, short] = a.length >= b.length ? [a, b] : [b, a];
+    const first = [...long, ...short].reduce(earliest);
+    if (long.includes(first)) return long;
+    return [first, ...[...long].sort(oldestFirst).slice(1)];
+  };
   const seriesStates = new Map<string, SeriesState | null>();
   let unknownTitleItems = 0;
 
@@ -249,26 +400,30 @@ export function planImport(
     if (t.titleId === null) {
       // Título que ainda não está no catálogo (prévia): nada pode existir.
       unknownTitleItems += 1;
+      if (t.kind !== "series") c.rewatchesAdded += t.repeats?.length ?? 0;
       continue;
     }
     if (t.kind === "episode") {
       if (t.episodeId === null) {
         unknownTitleItems += 1;
+        c.rewatchesAdded += t.repeats?.length ?? 0;
         continue;
       }
+      const watches = [t.date, ...(t.repeats ?? [])];
       const prev = episodes.get(t.episodeId);
       episodes.set(
         t.episodeId,
         prev
           ? {
               ...prev,
-              date: earliest(prev.date, t.date),
+              watches: join(prev.watches, watches),
               halfStars: prev.halfStars ?? t.halfStars,
             }
-          : t,
+          : { ...t, watches },
       );
     } else if (t.kind === "movie") {
       const prev = movies.get(t.titleId);
+      const watches = t.watched ? [t.date, ...(t.repeats ?? [])] : [];
       movies.set(
         t.titleId,
         prev
@@ -276,10 +431,10 @@ export function planImport(
               ...prev,
               watched: prev.watched || t.watched,
               watchlist: prev.watchlist || t.watchlist,
-              date: earliest(prev.date, t.date),
+              watches: prev.watched ? join(prev.watches, watches) : watches,
               halfStars: prev.halfStars ?? t.halfStars,
             }
-          : t,
+          : { ...t, watches },
       );
     } else {
       seriesStates.set(
@@ -299,7 +454,7 @@ export function planImport(
       fillExisting(episodeRef(e.episodeId), {
         titleId: e.titleId,
         episodeId: e.episodeId,
-        date: e.date,
+        watches: e.watches,
         halfStars: e.halfStars,
       });
       continue;
@@ -309,29 +464,17 @@ export function planImport(
       e.titleId,
       (newEpisodesByTitle.get(e.titleId) ?? 0) + 1,
     );
-    const day = PROGRESS_PRECISIONS.includes(e.date.precision)
-      ? e.date.watchedAt
-      : null;
     plan.progress.push({
       titleId: e.titleId,
       episodeId: e.episodeId,
-      watchedAt: day,
+      watchedAt: latestDay(e.watches),
     });
-    plan.events.push({
+    addNew(episodeRef(e.episodeId), {
       titleId: e.titleId,
       episodeId: e.episodeId,
-      watchedAt: e.date.watchedAt,
-      precision: e.date.precision,
-      externalRef: episodeRef(e.episodeId),
+      watches: e.watches,
       halfStars: e.halfStars,
     });
-    if (e.halfStars !== null) {
-      plan.ratings.push({
-        titleId: e.titleId,
-        episodeId: e.episodeId,
-        halfStars: e.halfStars,
-      });
-    }
   }
 
   // Séries: o título entra na biblioteca com o estado do arquivo, ou, sem
@@ -404,23 +547,18 @@ export function planImport(
         fillExisting(movieRef(titleId), {
           titleId,
           episodeId: null,
-          date: m.date,
+          watches: m.watches,
           halfStars: m.halfStars,
         });
         continue;
       }
       plan.imported += 1;
-      plan.events.push({
+      addNew(movieRef(titleId), {
         titleId,
         episodeId: null,
-        watchedAt: m.date.watchedAt,
-        precision: m.date.precision,
-        externalRef: movieRef(titleId),
+        watches: m.watches,
         halfStars: m.halfStars,
       });
-      if (m.halfStars !== null) {
-        plan.ratings.push({ titleId, episodeId: null, halfStars: m.halfStars });
-      }
       if (existing) {
         plan.statusUpdates.push({
           titleId,
