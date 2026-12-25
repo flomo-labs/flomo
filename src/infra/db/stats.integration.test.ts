@@ -349,6 +349,65 @@ describe("topTitles (Resumo do ano)", () => {
       ]);
     }));
 
+  it("desempata filmes pela nota e depois pelo mais recente, com limite por tipo", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const movies = await tx
+        .insert(titles)
+        .values(
+          ["Sem nota antigo", "Sem nota recente", "Com nota", "Revisto"].map(
+            (originalTitle) => ({ mediaType: "movie", originalTitle }),
+          ),
+        )
+        .returning({ id: titles.id });
+      const [old, recent, rated, rewatched] = movies.map((m) => m.id);
+      const c = await createCatalog(tx);
+      await seed(tx, user, c);
+      const [all, first] = await asUser(tx, user, async (utx) => {
+        await utx.insert(userTitles).values(
+          movies.map((m) => ({
+            userId: user,
+            titleId: m.id,
+            status: "watched" as const,
+          })),
+        );
+        const ev = (titleId: string, day: string, rating?: number) => ({
+          userId: user,
+          titleId,
+          watchedAt: new Date(`2025-${day}T15:00:00Z`),
+          watchedAtPrecision: "day" as const,
+          source: "live" as const,
+          ratingHalfStars: rating,
+        });
+        await utx
+          .insert(watchEvents)
+          .values([
+            ev(old, "01-10"),
+            ev(recent, "05-10"),
+            ev(rated, "02-10", 9),
+            ev(rewatched, "01-01"),
+            ev(rewatched, "01-02"),
+          ]);
+        const repo = createStatsRepository(utx);
+        return [
+          await repo.topTitles({ year: 2025, limit: 5 }),
+          await repo.topTitles({ year: 2025, limit: 1 }),
+        ];
+      });
+      expect(all.map((r) => r.titleId)).toEqual([
+        rewatched,
+        rated,
+        recent,
+        old,
+      ]);
+      expect(first.map((r) => r.titleId)).toEqual([rewatched]);
+      // O limite vale para cada tipo: uma série e um filme.
+      const both = await asUser(tx, user, (utx) =>
+        createStatsRepository(utx).topTitles({ year: 2026, limit: 1 }),
+      );
+      expect(both.map((r) => r.titleId)).toEqual([c.seriesId, c.movieId]);
+    }));
+
   it("não lê o histórico de outra pessoa e respeita o limite", () =>
     inRollback(async (tx) => {
       const user = await createUser(tx);

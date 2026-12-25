@@ -8,11 +8,14 @@ export const RECAP_TOP_TITLES = 5;
 
 export type YearRecap = {
   year: number;
-  // Itens únicos vistos no ano e minutos de toda visualização.
+  // Itens vistos no ano, únicos por origem como nas Estatísticas (um item
+  // marcado no app e também importado conta duas vezes), e minutos de toda
+  // visualização.
   episodes: number;
   movies: number;
   minutes: number;
-  // Doze meses, de janeiro a dezembro, com zero nos meses sem registro.
+  // Doze meses, de janeiro a dezembro, com zero nos meses sem registro. Cada
+  // visualização conta, então a soma dos meses pode passar do total do ano.
   months: ({ start: string } & StatsSeriesPoint)[];
   // Gêneros mais vistos, do mais visto ao menos.
   genres: {
