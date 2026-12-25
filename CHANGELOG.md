@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Corrigido
+
+- Em Seguintes, os filtros Séries e Filmes não perdem mais títulos quando há muitos do outro tipo na fila: o limite de 50 passa a valer para cada tipo (#1019).
+
 ## [0.20.0] - 2026-12-25
 
 ### Adicionado

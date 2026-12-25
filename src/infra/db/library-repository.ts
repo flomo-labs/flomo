@@ -258,9 +258,11 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
     // lançado depois dele (`nx`, pelos índices de temporada e episódio). Antes
     // o "mais avançado visto" era recalculado para cada episódio candidato, e
     // o custo crescia com o quadrado dos episódios da série.
-    async listFollowing(userId, locale, today, limit) {
+    // O limite vale por tipo (`row_number`), para filmes não tomarem o lugar
+    // das séries nem o contrário: o filtro da tela só separa o que veio.
+    async listFollowing(userId, locale, today, limitPerType) {
       const rows = (await tx.execute(sql`
-        select * from (
+        with queue as (
           select
             ut.title_id as "titleId",
             'tv' as "mediaType",
@@ -327,9 +329,16 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             and ut.status = 'watchlist'
             and not ut.hidden
             and t.media_type = 'movie'
-        ) queue
+        )
+        select * from (
+          select *, row_number() over (
+            partition by "mediaType"
+            order by "sortKey" desc, "titleId"
+          ) as "position"
+          from queue
+        ) ranked
+        where "position" <= ${limitPerType}
         order by "sortKey" desc, "titleId"
-        limit ${limit}
       `)) as unknown as {
         titleId: string;
         mediaType: "tv" | "movie";

@@ -788,6 +788,48 @@ describe("marcar como assistido no banco", () => {
       expect(await next()).toEqual([c.ep.S2E3]);
     }));
 
+  it("seguintes: o limite vale por tipo, sem um tipo tomar o lugar do outro", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const first = await createCatalog(tx);
+      const second = await createCatalog(tx);
+      await tx.insert(userTitles).values(
+        [first.seriesId, first.movieId, second.seriesId, second.movieId].map(
+          (titleId) => ({
+            userId: user,
+            titleId,
+            status: "watchlist" as const,
+          }),
+        ),
+      );
+      // Do mais recente para o mais antigo: os dois filmes e depois as séries.
+      await tx.execute(sql`set local session_replication_role = replica`);
+      const movedAt = [
+        [first.movieId, "2026-04-02"],
+        [second.movieId, "2026-04-01"],
+        [first.seriesId, "2026-03-02"],
+        [second.seriesId, "2026-03-01"],
+      ];
+      for (const [titleId, day] of movedAt) {
+        await tx
+          .update(userTitles)
+          .set({ updatedAt: new Date(day) })
+          .where(eq(userTitles.titleId, titleId));
+      }
+
+      const queue = async (limitPerType: number) => {
+        const items = await createLibraryRepository(tx).listFollowing(
+          user,
+          "pt-BR",
+          "2026-06-01",
+          limitPerType,
+        );
+        return items.map((i) => i.titleId);
+      };
+      expect(await queue(1)).toEqual([first.movieId, first.seriesId]);
+      expect(await queue(2)).toEqual(movedAt.map(([titleId]) => titleId));
+    }));
+
   it("desmarcar apaga progresso e histórico do episódio", () =>
     inRollback(async (tx) => {
       const user = await createUser(tx);

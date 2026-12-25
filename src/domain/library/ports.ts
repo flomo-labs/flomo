@@ -136,12 +136,13 @@ export interface LibraryRepository {
   // mais avançado que o usuário viu (nada visto = o primeiro). Série em dia,
   // Pausada, Abandonada, Assistida ou oculta fica de fora. Do que subiu por
   // último para o mais antigo: o maior entre a última mudança de situação, a
-  // última marcação da série e a data de exibição do episódio.
+  // última marcação da série e a data de exibição do episódio. O limite vale
+  // para séries e para filmes separadamente, e os dois voltam intercalados.
   listFollowing(
     userId: string,
     locale: string,
     today: string,
-    limit: number,
+    limitPerType: number,
   ): Promise<FollowingItem[]>;
 
   // Lançamentos futuros (#739): para cada série em Assistindo ou Quero ver
