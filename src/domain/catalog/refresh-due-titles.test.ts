@@ -47,6 +47,8 @@ describe("refreshDueTitles", () => {
       missing: 0,
       failed: 0,
       stoppedEarly: false,
+      queueFull: false,
+      stoppedByTime: false,
     });
     expect(fetchTitle.mock.calls.map((c) => c[0].externalId)).toEqual([
       "2",
@@ -77,6 +79,7 @@ describe("refreshDueTitles", () => {
     });
 
     expect(result.selected).toBe(2);
+    expect(result.queueFull).toBe(true);
     expect(fetchTitle).toHaveBeenCalledTimes(2);
     expect(pause).toHaveBeenCalledTimes(1);
     expect(pause).toHaveBeenCalledWith(50);
@@ -122,6 +125,29 @@ describe("refreshDueTitles", () => {
 
     expect(result).toMatchObject({ refreshed: 1, failed: 1 });
     expect(result.stoppedEarly).toBe(false);
+  });
+
+  it("tempo esgotado: não começa outro título", async () => {
+    const { deps, fetchTitle } = setup();
+    for (const id of ["1", "2", "3"]) await seed(deps, id, -1);
+    let now = 0;
+    fetchTitle.mockImplementation(async (r) => {
+      now += 30;
+      return providerTitle({ ref: r });
+    });
+
+    const result = await refreshDueTitles(deps, {
+      sleep,
+      budgetMs: 50,
+      clock: () => now,
+    });
+
+    expect(result).toMatchObject({
+      selected: 3,
+      refreshed: 2,
+      stoppedByTime: true,
+    });
+    expect(fetchTitle).toHaveBeenCalledTimes(2);
   });
 
   it("limite zero não consulta o provedor", async () => {
