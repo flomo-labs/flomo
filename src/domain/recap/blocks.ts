@@ -105,7 +105,16 @@ function watchTime(c: Context) {
   };
 }
 
-// Doze meses. Cada visualização conta.
+// O título com mais tempo num grupo de registros. No empate, o mais visto.
+function champion(c: Context, events: readonly RecapEvent[]) {
+  const [top] = group(events, (e) => e.titleId).sort(
+    ([a, x], [b, y]) =>
+      minutesOf(y) - minutesOf(x) || y.length - x.length || a.localeCompare(b),
+  );
+  return top ? titleRef(c.byId.get(top[0])!) : null;
+}
+
+// Doze meses, com o campeão de cada um. Cada visualização conta.
 function months(c: Context) {
   if (c.events.length === 0) return null;
   const list = Array.from({ length: 12 }, (_, i) => {
@@ -114,6 +123,7 @@ function months(c: Context) {
       month: i + 1,
       views: events.length,
       minutes: minutesOf(events),
+      title: champion(c, events),
     };
   });
   const best = list.reduce((a, b) =>
@@ -123,19 +133,23 @@ function months(c: Context) {
 }
 
 function genres(c: Context) {
-  const top = (isMovie: boolean) => {
-    const rows = seen(c)
-      .filter((s) => s.title.isMovie === isMovie)
-      .flatMap((s) => s.title.genres);
-    return group(rows, (g) => g.id)
+  const top = (rows: readonly { title: RecapTitle }[]) =>
+    group(
+      rows.flatMap((s) => s.title.genres),
+      (g) => g.id,
+    )
       .map(([id, list]) => ({ id, name: list[0].name, titles: list.length }))
       .sort(
         (a, b) => b.titles - a.titles || a.name.localeCompare(b.name, "pt-BR"),
       )
       .slice(0, TOP_ITEMS);
+  const all = seen(c);
+  const out = {
+    all: top(all),
+    series: top(all.filter((s) => !s.title.isMovie)),
+    movies: top(all.filter((s) => s.title.isMovie)),
   };
-  const out = { series: top(false), movies: top(true) };
-  return out.series.length + out.movies.length > 0 ? out : null;
+  return out.all.length > 0 ? out : null;
 }
 
 function ranking(c: Context, isMovie: boolean) {
@@ -217,6 +231,7 @@ function marathon(c: Context) {
   return {
     day,
     views: events.length,
+    movies: events.filter((e) => e.episodeId === null).length,
     minutes: minutesOf(events),
     title: titleRef(c.byId.get(titleId)!),
   };
