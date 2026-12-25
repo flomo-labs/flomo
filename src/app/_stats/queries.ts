@@ -2,6 +2,7 @@ import type { CurrentUser } from "@/app/_auth/session";
 import { getStatsDetail, type StatsDetail } from "@/domain/stats/get-detail";
 import { getStatsOverview } from "@/domain/stats/get-stats";
 import type { StatsOverview } from "@/domain/stats/get-stats";
+import { getYearRecap, type YearRecap } from "@/domain/stats/year-recap";
 import type { StatsRange } from "@/domain/stats/values";
 import { STATS_RANGES } from "@/domain/stats/values";
 import { withUser } from "@/infra/db/client";
@@ -59,6 +60,21 @@ export async function loadStatsDetail(
     });
   } catch (error) {
     console.error("Falha ao carregar o detalhe das estatísticas:", error);
+    return null;
+  }
+}
+
+// Resumo do ano do próprio usuário (#459); `null` quando a leitura falha.
+export async function loadYearRecap(
+  user: CurrentUser,
+  year?: number,
+): Promise<YearRecap | null> {
+  try {
+    return await withUser(user.claims, (tx) =>
+      getYearRecap(createStatsRepository(tx), { year }),
+    );
+  } catch (error) {
+    console.error("Falha ao carregar o resumo do ano:", error);
     return null;
   }
 }

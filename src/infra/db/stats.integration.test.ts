@@ -310,3 +310,60 @@ describe("app.stats_*", () => {
       expect(pick("app", true)).toEqual([["Drama", 1]]);
     }));
 });
+
+describe("topTitles (Resumo do ano)", () => {
+  it("ordena por tipo, sem ocultos, sem data e fora do ano de São Paulo", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      await seed(tx, user, c);
+      const rows = await asUser(tx, user, async (utx) => {
+        // 23:30 de 31/12/2025 em São Paulo: fica fora de 2026.
+        await utx.insert(watchEvents).values({
+          userId: user,
+          titleId: c.movieId,
+          episodeId: null,
+          watchedAt: new Date("2026-01-01T02:30:00Z"),
+          watchedAtPrecision: "exact",
+          source: "live",
+        });
+        return createStatsRepository(utx).topTitles({ year: 2026, limit: 5 });
+      });
+      expect(rows).toEqual([
+        {
+          titleId: c.seriesId,
+          isMovie: false,
+          name: "Série",
+          posterPath: null,
+          views: 3,
+          minutes: 140,
+        },
+        {
+          titleId: c.movieId,
+          isMovie: true,
+          name: "Filme",
+          posterPath: null,
+          views: 1,
+          minutes: 100,
+        },
+      ]);
+    }));
+
+  it("não lê o histórico de outra pessoa e respeita o limite", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const other = await createUser(tx);
+      const c = await createCatalog(tx);
+      await seed(tx, user, c);
+      const [mine, theirs] = [
+        await asUser(tx, user, (utx) =>
+          createStatsRepository(utx).topTitles({ year: 2026, limit: 0 }),
+        ),
+        await asUser(tx, other, (utx) =>
+          createStatsRepository(utx).topTitles({ year: 2026, limit: 5 }),
+        ),
+      ];
+      expect(mine).toEqual([]);
+      expect(theirs).toEqual([]);
+    }));
+});
