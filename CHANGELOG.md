@@ -13,6 +13,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - A prévia da importação mostra quantas vezes reassistidas vão entrar (#1003).
 - Aba "Em breve" em Seguintes, com os próximos episódios e filmes da biblioteca agrupados por data (#741).
 - Calendário de lançamentos na aba "Em breve": o mês no computador e a semana no celular, com a quantidade por dia e os itens do dia escolhido (#742).
+- As datas de lançamento dos títulos que estão em bibliotecas passam a ser atualizadas sozinhas, várias vezes por dia, sem depender de alguém abrir a página do título (#740, #1011).
 
 ## [0.19.0] - 2026-12-24
 
