@@ -89,6 +89,11 @@ export function FollowingList({
   labels: FollowingLabels;
 }) {
   const [section, setSection] = useState<FollowingSection>("queue");
+  // Estado da fila em que "Em breve" foi aberta. Enquanto a fila for a mesma, a
+  // lista fica montada (escondida) e trocar de aba não a pede de novo. Marcar
+  // algo muda a fila, e a próxima abertura busca outra vez.
+  const queueKey = rows.map((r) => `${r.titleId}${r.position ?? ""}`).join();
+  const [soonKey, setSoonKey] = useState<string | null>(null);
   const [kind, setKind] = useState<FollowingKind>("both");
   const [pages, setPages] = useState(1);
   // O que acabou de ser marcado, para o leitor de tela. Fica na lista, não no
@@ -146,7 +151,10 @@ export function FollowingList({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FollowingSections
           value={section}
-          onChange={setSection}
+          onChange={(next) => {
+            if (next === "soon") setSoonKey(queueKey);
+            setSection(next);
+          }}
           labels={labels.sections}
         />
         {noQueue ? null : (
@@ -173,9 +181,12 @@ export function FollowingList({
           </div>
         )}
       </div>
-      {section === "soon" ? (
-        <UpcomingList labels={labels.upcoming} />
-      ) : noQueue ? (
+      {section === "soon" || soonKey === queueKey ? (
+        <div hidden={section !== "soon"}>
+          <UpcomingList key={soonKey} labels={labels.upcoming} />
+        </div>
+      ) : null}
+      {section === "soon" ? null : noQueue ? (
         fallback
       ) : shown.length === 0 ? (
         <EmptyState title={labels.emptyFilter} />
