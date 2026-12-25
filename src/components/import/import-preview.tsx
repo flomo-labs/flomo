@@ -18,8 +18,21 @@ export function ImportPreview({
     {
       label: "Já existem no Flomo",
       value: preview.merged,
-      hint: "Ficam como estão: nada seu é trocado nem removido.",
+      // Com repetições, o histórico desses itens cresce: não "ficam como estão".
+      hint:
+        c.rewatchesAdded > 0
+          ? "Nada seu é trocado nem removido."
+          : "Ficam como estão: nada seu é trocado nem removido.",
     },
+    ...(c.rewatchesAdded > 0
+      ? [
+          {
+            label: "Vezes reassistidas",
+            value: c.rewatchesAdded,
+            hint: "Entram no histórico, além da primeira vez.",
+          },
+        ]
+      : []),
     {
       label: "Para você revisar",
       value: preview.unmatched,
