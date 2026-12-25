@@ -291,6 +291,39 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.20.0",
+    items: [
+      {
+        id: "em-breve",
+        kind: "new",
+        title: "Aba Em breve",
+        description:
+          "Em Seguintes, a aba Em breve mostra os próximos episódios e filmes da sua biblioteca, agrupados por data.",
+      },
+      {
+        id: "calendario",
+        kind: "new",
+        title: "Calendário de lançamentos",
+        description:
+          "Dentro de Em breve, o calendário mostra o mês no computador e a semana no celular. Escolha um dia para ver o que estreia.",
+      },
+      {
+        id: "reassistidos",
+        kind: "new",
+        title: "Vezes assistidas",
+        description:
+          "Filmes e episódios reassistidos mostram quantas vezes foram assistidos, e a temporada mostra quantos episódios foram reassistidos.",
+      },
+      {
+        id: "importar-reassistidos",
+        kind: "new",
+        title: "Reassistidos na importação",
+        description:
+          "A importação traz as repetições do TV Time (episódios), Suite TV, Bingers e Letterboxd. Enviar de novo um arquivo já importado acrescenta só o que falta.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
