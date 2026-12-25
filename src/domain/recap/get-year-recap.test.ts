@@ -143,6 +143,23 @@ describe("getYearRecap", () => {
     expect(r.social).toEqual({ comments: 2, likesReceived: 0 });
   });
 
+  it("dá um perfil só com registros suficientes", async () => {
+    const movie = title("f", { isMovie: true });
+    const views = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        event("f", `2026-01-${String(i + 1).padStart(2, "0")}`, {
+          episodeId: null,
+          live: false,
+        }),
+      );
+    expect(
+      (await recap({ titles: [movie], events: views(9) })).profile,
+    ).toBeNull();
+    expect(
+      (await recap({ titles: [movie], events: views(10) })).profile,
+    ).toEqual({ id: "bis", value: 0.9 });
+  });
+
   it("troca ano inválido ou futuro pelo atual", async () => {
     const load = vi.fn().mockResolvedValue({
       events: [],

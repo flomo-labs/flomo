@@ -1,4 +1,5 @@
 import type { RecapData, RecapEvent, RecapTitle } from "./ports";
+import { MARATHON_DAY_VIEWS, MIN_PROFILE_VIEWS, pickProfile } from "./profile";
 
 // Blocos do Resumo do ano. Cada um é uma função pura que devolve `null` quando
 // não há dado suficiente, e a tela não mostra o bloco. Estatística nova entra
@@ -373,6 +374,50 @@ function social(c: Context) {
   return c.social.comments + c.social.likesReceived > 0 ? c.social : null;
 }
 
+function profile(c: Context) {
+  const views = c.events.length;
+  if (views < MIN_PROFILE_VIEWS) return null;
+  const titles = seen(c);
+  const share = (part: number, total: number) => (total ? part / total : 0);
+  const minutes = minutesOf(c.events);
+  const series = titles.filter((s) => !s.title.isMovie);
+  const days = new Set(c.daily.map((e) => e.day));
+  // Dias do ano até o último registro, para o ano em curso não ser punido.
+  const last = c.events.reduce((max, e) => (e.day > max ? e.day : max), "");
+  const elapsed =
+    (Date.parse(last) - Date.parse(`${last.slice(0, 4)}-01-01`)) / 86_400_000 +
+    1;
+  const items = new Set(c.events.map((e) => e.episodeId ?? e.titleId));
+  const dated = titles.filter((s) => s.title.releaseDate !== null);
+  return pickProfile({
+    maratona: group(c.daily, (e) => e.day).filter(
+      ([, list]) => list.length >= MARATHON_DAY_VIEWS,
+    ).length,
+    diario: share(days.size, elapsed),
+    descoberta: new Set(titles.flatMap((s) => s.title.originalLanguage ?? []))
+      .size,
+    critica: share(
+      titles.filter((s) => ratingsOf(s.events).length > 0).length,
+      titles.length,
+    ),
+    fidelidade: share(
+      Math.max(0, ...series.map((s) => minutesOf(s.events))),
+      minutes,
+    ),
+    cinema: share(
+      minutesOf(c.events.filter((e) => e.episodeId === null)),
+      minutes,
+    ),
+    "maquina-do-tempo": share(
+      dated.filter((s) => s.title.releaseDate! < "2000").length,
+      dated.length,
+    ),
+    bis: share(views - items.size, views),
+    emocao: share(c.reactions.length, views),
+    conversa: c.social.comments,
+  });
+}
+
 export const RECAP_BLOCKS = {
   watchTime,
   months,
@@ -392,6 +437,7 @@ export const RECAP_BLOCKS = {
   reaction,
   character,
   social,
+  profile,
 };
 
 export type RecapBlocks = {
