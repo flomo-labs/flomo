@@ -10,6 +10,7 @@ import type { Tx } from "./client";
 import {
   episodes,
   genres,
+  ratings,
   seasons,
   titleGenres,
   titles,
@@ -17,7 +18,7 @@ import {
   watchEvents,
 } from "./schema";
 
-// Exercita a migration 0078 e 0080: funções app.stats_* (resumo, série, notas e
+// Exercita as migrations 0078, 0080 e 0098: funções app.stats_* (resumo, série, notas e
 // biblioteca), só do próprio usuário, no fuso America/Sao_Paulo.
 afterAll(closeTestDb);
 
@@ -72,7 +73,6 @@ async function seed(tx: Tx, userId: string, c: Catalog) {
       watchedAt: string | null,
       precision: Precision,
       source: Source,
-      rating: number | null = null,
     ) =>
       utx.insert(watchEvents).values({
         userId,
@@ -81,18 +81,23 @@ async function seed(tx: Tx, userId: string, c: Catalog) {
         watchedAt: watchedAt ? new Date(watchedAt) : null,
         watchedAtPrecision: precision,
         source,
-        ratingHalfStars: rating,
       });
     // Ep 1 visto e revisto no mesmo dia local (01:30Z = 22:30 do dia anterior).
-    await ev(c.seriesId, c.ep1, "2026-12-11T01:30:00Z", "exact", "live", 8);
+    await ev(c.seriesId, c.ep1, "2026-12-11T01:30:00Z", "exact", "live");
     await ev(c.seriesId, c.ep1, "2026-12-12T15:00:00Z", "exact", "live");
     // Ep 2 importado só com o dia; minutos vêm da série (40).
     await ev(c.seriesId, c.ep2, "2026-12-12T12:00:00Z", "day", "import_tvtime");
     // Filme retroativo no app, só com o mês, e outro sem data.
-    await ev(c.movieId, null, "2026-11-01T12:00:00Z", "month", "backfill", 9);
+    await ev(c.movieId, null, "2026-11-01T12:00:00Z", "month", "backfill");
     await ev(c.movieId, null, null, "unknown", "backfill");
     // Título oculto não conta.
     await ev(c.hiddenId, null, "2026-12-12T12:00:00Z", "exact", "live");
+    // As notas ficam em `ratings`, uma por item, como o app grava.
+    await utx.insert(ratings).values([
+      { userId, titleId: c.seriesId, episodeId: c.ep1, halfStars: 8 },
+      { userId, titleId: c.movieId, halfStars: 9 },
+      { userId, titleId: c.hiddenId, halfStars: 2 },
+    ]);
   });
 }
 
@@ -241,6 +246,76 @@ describe("app.stats_*", () => {
       expect(library).toEqual([
         { status: "watched", total: 1 },
         { status: "watching", total: 1 },
+      ]);
+    }));
+
+  it("nota conta uma vez por item, e Tudo inclui o que não tem data", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      await asUser(tx, user, async (utx) => {
+        await utx.insert(userTitles).values([
+          { userId: user, titleId: c.seriesId, status: "watching" },
+          { userId: user, titleId: c.movieId, status: "watched" },
+        ]);
+        // Ep 1 visto no app e importado no mesmo mês; filme sem data.
+        await utx.insert(watchEvents).values([
+          {
+            userId: user,
+            titleId: c.seriesId,
+            episodeId: c.ep1,
+            watchedAt: new Date("2026-12-10T12:00:00Z"),
+            watchedAtPrecision: "day",
+            source: "import_tvtime",
+          },
+          {
+            userId: user,
+            titleId: c.seriesId,
+            episodeId: c.ep1,
+            watchedAt: new Date("2026-12-11T12:00:00Z"),
+            watchedAtPrecision: "exact",
+            source: "live",
+          },
+          {
+            userId: user,
+            titleId: c.movieId,
+            watchedAtPrecision: "unknown",
+            source: "backfill",
+          },
+        ]);
+        await utx.insert(ratings).values([
+          { userId: user, titleId: c.seriesId, episodeId: c.ep1, halfStars: 7 },
+          { userId: user, titleId: c.movieId, halfStars: 10 },
+        ]);
+      });
+      const [month, all, summary] = await asUser(tx, user, async (utx) => {
+        const r = createStatsRepository(utx);
+        const window = { from: "2026-12-01", to: "2026-12-31" };
+        return [
+          await r.ratingsByType({ bucket: "day", ...window }),
+          await r.ratings({ bucket: "year", from: null, to: null }),
+          await r.summary({
+            bucket: "day",
+            ...window,
+            prevFrom: null,
+            prevTo: null,
+          }),
+        ];
+      });
+      expect(month).toEqual([
+        { source: "app", isMovie: false, halfStars: 7, total: 1 },
+      ]);
+      expect(all).toEqual([
+        { source: "app", halfStars: 7, total: 1 },
+        { source: "app", halfStars: 10, total: 1 },
+      ]);
+      expect(
+        summary
+          .filter((x) => x.period === "current")
+          .map((x) => [x.source, x.ratingsCount, x.halfStarsSum]),
+      ).toEqual([
+        ["app", 1, 7],
+        ["imported", 0, 0],
       ]);
     }));
 
