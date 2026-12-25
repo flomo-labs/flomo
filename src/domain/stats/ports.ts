@@ -47,22 +47,3 @@ export interface StatsRepository {
   firstDay(): Promise<string | null>;
   library(): Promise<{ status: LibraryStatus; total: number }[]>;
 }
-
-// Título entre os mais assistidos do ano. `views` conta cada visualização.
-export type RecapTitleRow = {
-  titleId: string;
-  isMovie: boolean;
-  name: string;
-  posterPath: string | null;
-  views: number;
-  minutes: number;
-};
-
-// Porta do Resumo do ano (#459): as consultas das Estatísticas mais o ranking
-// de títulos, que devolve até `limit` séries e até `limit` filmes, em ordem.
-export interface YearRecapRepository extends Pick<
-  StatsRepository,
-  "summary" | "series" | "genres"
-> {
-  topTitles(query: { year: number; limit: number }): Promise<RecapTitleRow[]>;
-}
