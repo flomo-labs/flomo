@@ -84,10 +84,10 @@ function beforeFirstRecord(userId: string, e: NewImportEvent, steps: number) {
   const item = e.episodeId
     ? eq(watchEvents.episodeId, e.episodeId)
     : and(eq(watchEvents.titleId, e.titleId), isNull(watchEvents.episodeId));
-  return sql`(
+  return sql`coalesce((
     select min(${watchEvents.createdAt}) from ${watchEvents}
     where ${and(eq(watchEvents.userId, userId), item)}
-  ) - make_interval(secs => ${steps}::int / 1000.0)`;
+  ), clock_timestamp()) - make_interval(secs => ${steps}::int / 1000.0)`;
 }
 
 export function createImportRepository(tx: Tx): ImportRepository {
@@ -394,6 +394,19 @@ export function createImportRepository(tx: Tx): ImportRepository {
         if (e.importBatchId === null) manual.add(it);
         else if (!manual.has(it)) it.batchId ??= e.importBatchId;
       }
+      // Visto só no progresso, sem registro no histórico, também é item visto.
+      if (episodeIds.length > 0) {
+        const progress = await tx
+          .select({ episodeId: userEpisodeProgress.episodeId })
+          .from(userEpisodeProgress)
+          .where(
+            and(
+              eq(userEpisodeProgress.userId, userId),
+              inArray(userEpisodeProgress.episodeId, [...episodeIds]),
+            ),
+          );
+        for (const p of progress) item(episodeRef(p.episodeId));
+      }
       const rated =
         episodeIds.length + movieTitleIds.length === 0
           ? []
@@ -682,6 +695,29 @@ export function createImportRepository(tx: Tx): ImportRepository {
           ),
         )
         .returning({ id: userEpisodeProgress.episodeId });
+
+      // Data do progresso que ficou sem registro no histórico (duas importações
+      // desfeitas fora de ordem) volta à última data que sobrou.
+      const episodeIds = [
+        ...new Set(events.flatMap((e) => (e.episodeId ? [e.episodeId] : []))),
+      ];
+      if (episodeIds.length > 0) {
+        await tx.execute(sql`
+          update ${userEpisodeProgress} p set watched_at = (
+            select max(w.watched_at) from ${watchEvents} w
+            where w.user_id = p.user_id and w.episode_id = p.episode_id
+              and w.watched_at_precision in ('exact', 'day')
+          )
+          where p.user_id = ${userId}
+            and ${inArray(sql`p.episode_id`, episodeIds)}
+            and p.watched_at is not null
+            and not exists (
+              select 1 from ${watchEvents} w
+              where w.user_id = p.user_id and w.episode_id = p.episode_id
+                and w.watched_at = p.watched_at
+            )
+        `);
+      }
 
       // 3. Títulos que o lote pôs na biblioteca somem se nada mais os
       //    sustenta (episódio ou registro de filme de fora do lote).

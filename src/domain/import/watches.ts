@@ -40,7 +40,15 @@ export function withWatches<T extends Watched>(
   };
   delete out.extraWatches;
   if (rest.length > 0) {
-    out.extraWatches = rest.slice(0, IMPORT_MAX_EXTRA_WATCHES);
+    // Acima do limite saem antes as sem data, depois as mais antigas.
+    const dated = rest
+      .filter((w) => w.watchedAt !== null)
+      .slice(-IMPORT_MAX_EXTRA_WATCHES);
+    const undated = rest.filter((w) => w.watchedAt === null);
+    out.extraWatches = [...dated, ...undated].slice(
+      0,
+      IMPORT_MAX_EXTRA_WATCHES,
+    );
   }
   return out;
 }

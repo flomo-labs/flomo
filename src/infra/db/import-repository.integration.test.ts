@@ -600,6 +600,48 @@ describe("importação: repetições assistidas (#1002)", () => {
     });
   });
 
+  it("desfazer duas importações fora de ordem não deixa data sem registro", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        await utx.insert(watchEvents).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAt: new Date("2019-01-01T12:00:00Z"),
+          watchedAtPrecision: "day",
+          source: "live",
+        });
+        await utx.insert(userEpisodeProgress).values({
+          userId: a,
+          titleId: c.seriesId,
+          episodeId: c.ep[0],
+          watchedAt: new Date("2019-01-01T12:00:00Z"),
+        });
+        const one = episode(c.seriesId, 1, null);
+        const later = {
+          watchedAt: "2023-01-01T12:00:00.000Z",
+          precision: "day" as const,
+        };
+        const b = await commitImport(
+          deps(utx),
+          { id: a },
+          params([{ ...one, extraWatches: [] }]),
+        );
+        const d = await commitImport(
+          deps(utx),
+          { id: a },
+          params([{ ...one, extraWatches: [later] }]),
+        );
+        if (!b.ok || !d.ok) throw new Error("falhou");
+        await undoImport(deps(utx), { id: a }, b.value.batchId);
+        await undoImport(deps(utx), { id: a }, d.value.batchId);
+        expect(await progressDates(utx)).toEqual(["2019-01-01"]);
+      });
+    });
+  });
+
   it("a pendência guarda as repetições", async () => {
     await inRollback(async (tx) => {
       const a = await createUser(tx, { full_name: "Pessoa A" });
