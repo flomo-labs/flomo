@@ -107,7 +107,7 @@ export function createFakeLibrary(catalog: {
       }
       return options?.limit ? items.slice(0, options.limit) : items;
     },
-    async listFollowing(userId, _locale, today, limit) {
+    async listFollowing(userId, _locale, today, limitPerType) {
       // A ordem real (subir ao adicionar, marcar ou sair episódio novo) é
       // testada no banco; aqui vale a ordem em que as situações foram dadas.
       const out: FollowingItem[] = [];
@@ -162,7 +162,8 @@ export function createFakeLibrary(catalog: {
           },
         });
       }
-      return out.slice(0, limit);
+      const count = { tv: 0, movie: 0 };
+      return out.filter((i) => ++count[i.mediaType] <= limitPerType);
     },
     async listUpcoming(userId, _locale, today, { limit, after }) {
       const out: UpcomingItem[] = [];

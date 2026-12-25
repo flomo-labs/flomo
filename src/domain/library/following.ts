@@ -5,7 +5,7 @@ import type { LibraryDeps } from "./mark-watched";
 import type { FollowingItem } from "./ports";
 import { todayIn } from "./watch-date";
 
-export const FOLLOWING_LIMIT = 50;
+export const FOLLOWING_LIMIT_PER_TYPE = 50;
 
 // "Seguintes": a fila do que assistir em seguida, filmes e séries juntos.
 export async function listFollowing(
@@ -17,7 +17,7 @@ export async function listFollowing(
       user.id,
       CATALOG_LOCALE,
       todayIn(CATALOG_COUNTRY, deps.now()),
-      FOLLOWING_LIMIT,
+      FOLLOWING_LIMIT_PER_TYPE,
     ),
   );
 }
