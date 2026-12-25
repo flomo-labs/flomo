@@ -179,11 +179,15 @@ describe("importação: modelo de dados (0046)", () => {
               watched: true,
               candidates: [{ provider: "tmdb", id: 1 }],
               preselected: { provider: "tmdb", id: 1 },
+              extraWatches: [{ watchedAt: null, precision: "unknown" }],
             }),
           )
           .returning();
         expect(row.ratingHalfStars).toBe(7);
         expect(row.candidates).toEqual([{ provider: "tmdb", id: 1 }]);
+        expect(row.extraWatches).toEqual([
+          { watchedAt: null, precision: "unknown" },
+        ]);
         const bad = (extra: Record<string, unknown>) =>
           expect(
             utx.transaction((sp) =>
@@ -195,6 +199,7 @@ describe("importação: modelo de dados (0046)", () => {
         await bad({ ratingHalfStars: 11 });
         await bad({ seriesState: "watched" });
         await bad({ candidates: { provider: "tmdb" } });
+        await bad({ extraWatches: { watchedAt: null } });
       });
     });
   });
