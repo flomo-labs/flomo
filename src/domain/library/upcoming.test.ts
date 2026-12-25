@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markEpisodeWatched } from "./mark-watched";
-import { listUpcoming, upcomingGroup } from "./upcoming";
+import { listUpcoming, listUpcomingRange, upcomingGroup } from "./upcoming";
 import { createFakeLibrary, type FakeEpisode, USER } from "./test-fakes";
 
 // "Hoje" nos testes de domínio é 2026-10-16 (NOW).
@@ -106,6 +106,67 @@ describe("lançamentos futuros", () => {
   it("pedido inválido é recusado", async () => {
     const lib = setup();
     const r = await listUpcoming(lib.deps, USER, { limit: 0 });
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe("lançamentos por intervalo de datas", () => {
+  // Outubro inteiro: o começo do mês já passou em relação a "hoje" (16/10).
+  const OCTOBER = { from: "2026-10-01", to: "2026-10-31" };
+
+  async function range(lib: ReturnType<typeof setup>, input: unknown) {
+    const r = await listUpcomingRange(lib.deps, USER, input);
+    if (!r.ok) throw new Error("falhou");
+    return r.value;
+  }
+
+  it("traz todos os episódios ainda não vistos, de hoje em diante", async () => {
+    const lib = setup();
+    await markEpisodeWatched(lib.deps, USER, { episodeId: E1.id });
+    await markEpisodeWatched(lib.deps, USER, { episodeId: E3.id });
+    const items = await range(lib, OCTOBER);
+    // E2 sai hoje e segue na lista mesmo com o E3 (posterior) já visto.
+    expect(items.map((i) => i.next?.episodeId)).toEqual([E2.id, E4.id]);
+    expect(items.map((i) => i.date)).toEqual(["2026-10-16", "2026-10-30"]);
+  });
+
+  it("respeita o fim do intervalo e o filme em Quero ver", async () => {
+    const lib = setup();
+    await markEpisodeWatched(lib.deps, USER, { episodeId: E1.id });
+    lib.setStatus(MOVIE, "watchlist");
+    lib.setStatus(MOVIE2, "watchlist");
+    const items = await range(lib, { from: "2026-10-24", to: "2026-11-01" });
+    expect(items.map((i) => [i.titleId, i.date])).toEqual([
+      [SERIES, "2026-10-30"],
+      [MOVIE, "2026-11-01"],
+    ]);
+  });
+
+  it("intervalo inteiro no passado volta vazio", async () => {
+    const lib = setup();
+    lib.setStatus(SERIES, "watching");
+    expect(await range(lib, { from: "2026-09-15", to: "2026-10-15" })).toEqual(
+      [],
+    );
+  });
+
+  it("Pausado e oculto ficam de fora", async () => {
+    const lib = setup();
+    await markEpisodeWatched(lib.deps, USER, { episodeId: E1.id });
+    lib.setStatus(SERIES, "paused");
+    expect(await range(lib, OCTOBER)).toEqual([]);
+    lib.setStatus(SERIES, "watching");
+    await lib.deps.library.setTitleHidden(USER.id, SERIES, true);
+    expect(await range(lib, OCTOBER)).toEqual([]);
+  });
+
+  it.each([
+    { from: "2026-11-02", to: "2026-11-01" },
+    { from: "2026-11-01", to: "2026-12-02" },
+    { from: "2026-02-30", to: "2026-03-05" },
+    {},
+  ])("recusa o intervalo %o", async (input) => {
+    const r = await listUpcomingRange(setup().deps, USER, input);
     expect(r.ok).toBe(false);
   });
 });

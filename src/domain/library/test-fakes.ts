@@ -233,6 +233,48 @@ export function createFakeLibrary(catalog: {
         )
         .slice(0, limit);
     },
+    async listUpcomingRange(userId, _locale, { from, to }) {
+      const inRange = (date: string | null | undefined): date is string =>
+        !!date && date >= from && date <= to;
+      const out: UpcomingItem[] = [];
+      for (const [k, status] of statuses) {
+        const [owner, titleId] = k.split(":");
+        if (owner !== userId || hiddenTitles.has(k)) continue;
+        const mediaType = titles[titleId];
+        const base = { titleId, title: titleId, posterPath: null };
+        if (mediaType === "movie") {
+          const date = catalog.releaseDates?.[titleId];
+          if (status === "watchlist" && inRange(date)) {
+            out.push({ ...base, mediaType, date, next: null });
+          }
+          continue;
+        }
+        if (mediaType !== "tv") continue;
+        if (status !== "watching" && status !== "watchlist") continue;
+        for (const e of episodes) {
+          if (e.titleId !== titleId || e.seasonNumber === 0) continue;
+          if (!inRange(e.airDate) || progress.has(key(userId, e.id))) continue;
+          out.push({
+            ...base,
+            mediaType,
+            date: e.airDate,
+            next: {
+              episodeId: e.id,
+              seasonNumber: e.seasonNumber,
+              episodeNumber: e.episodeNumber,
+              episodeName: null,
+            },
+          });
+        }
+      }
+      return out.sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) ||
+          a.titleId.localeCompare(b.titleId) ||
+          (a.next?.seasonNumber ?? 0) - (b.next?.seasonNumber ?? 0) ||
+          (a.next?.episodeNumber ?? 0) - (b.next?.episodeNumber ?? 0),
+      );
+    },
     async getTitleState(userId, titleId) {
       const items = new Map<string | null, WatchedItem>();
       // O histórico fica em ordem de gravação: do mais recente ao mais antigo.
