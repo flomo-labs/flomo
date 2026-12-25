@@ -159,6 +159,26 @@ describe("getYearRecap", () => {
     expect(r.social).toEqual({ comments: 2, likesReceived: 0 });
   });
 
+  it("reação do ano prefere a emoção à opinião", async () => {
+    const react = (reaction: RecapData["reactions"][number]["reaction"]) => ({
+      titleId: "s",
+      reaction,
+    });
+    const base = { titles: [title("s")], events: [event("s", "2026-02-01")] };
+    const mixed = await recap({
+      ...base,
+      reactions: [react("amei"), react("amei"), react("tenso")],
+    });
+    expect(mixed.reaction).toMatchObject({
+      reaction: "tenso",
+      feeling: true,
+      total: 1,
+      others: [],
+    });
+    const only = await recap({ ...base, reactions: [react("gostei")] });
+    expect(only.reaction).toMatchObject({ reaction: "gostei", feeling: false });
+  });
+
   it("dá um perfil só com registros suficientes", async () => {
     const movie = title("f", { isMovie: true });
     const views = (n: number) =>

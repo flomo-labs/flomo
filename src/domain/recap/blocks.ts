@@ -1,3 +1,4 @@
+import type { Reaction } from "@/contracts/reaction";
 import type { RecapData, RecapEvent, RecapTitle } from "./ports";
 import { MARATHON_DAY_VIEWS, MIN_PROFILE_VIEWS, pickProfile } from "./profile";
 
@@ -342,9 +343,17 @@ function versusPublic(c: Context) {
   return top ?? null;
 }
 
+// "Amei" e "gostei" dizem a opinião, não a emoção: só entram quando o ano não
+// teve outra reação.
+const OPINIONS: readonly Reaction[] = ["amei", "gostei"];
+
 // Reações aos itens vistos no ano.
 function reaction(c: Context) {
-  const counts = group(c.reactions, (r) => r.reaction)
+  const feelings = c.reactions.filter((r) => !OPINIONS.includes(r.reaction));
+  const counts = group(
+    feelings.length > 0 ? feelings : c.reactions,
+    (r) => r.reaction,
+  )
     .map(([, list]) => ({
       reaction: list[0].reaction,
       total: list.length,
@@ -359,6 +368,7 @@ function reaction(c: Context) {
   const title = c.byId.get(titleId);
   return {
     reaction: top.reaction,
+    feeling: feelings.length > 0,
     total: top.total,
     title: title ? { ...titleRef(title), total: list.length } : null,
     others: others
