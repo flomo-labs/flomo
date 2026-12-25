@@ -411,6 +411,14 @@
   --rewatch-fg-accent: oklch(0.56 0.22 5);
   --rewatch-bar: oklch(0.834 0.032 60);
 }
+/* Fundo da saída do túnel (story "Viagem no tempo"): a cor mais clara do mapa. */
+[data-rewatch-tone="peach"] {
+  --rewatch-bg: oklch(0.894 0.077 67.2);
+  --rewatch-fg: oklch(0.152 0.026 351);
+  --rewatch-fg-soft: oklch(0.152 0.026 351);
+  --rewatch-fg-accent: oklch(0.152 0.026 351);
+  --rewatch-bar: oklch(0.152 0.026 351 / 20%);
+}
 
 /* Quadro do story (#460): 9:16, tela cheia no celular. A escala de espaço vem
    da largura dele (360 = 90 passos), então texto e margem crescem juntos. */
@@ -420,12 +428,43 @@
   --spacing: calc(var(--stage-w) / 90);
   width: var(--stage-w);
   height: var(--stage-h);
+  font-size: calc(var(--spacing) * 4);
 }
 
 @media (min-width: 48rem) {
   .rewatch-stage {
     --stage-h: min(100dvh - 4rem, 56rem);
   }
+}
+
+/* Quadro do design (360 x 640) no meio do palco, que é mais alto no celular. As
+   cenas desenham nestas mesmas medidas, 4 para cada passo de `--spacing`. */
+.rewatch-box {
+  position: absolute;
+  left: 0;
+  top: calc(50% - var(--spacing) * 80);
+  width: calc(var(--spacing) * 90);
+  height: calc(var(--spacing) * 160);
+  transform-origin: 0 0;
+}
+
+/* Nome impresso na película holográfica do cartão do perfil. A cena move o
+   fundo conforme o cartão inclina. */
+.rewatch-foil {
+  color: transparent;
+  background-clip: text;
+  background-size: 320% 100%;
+  background-image: linear-gradient(
+    100deg,
+    oklch(0.75 0.16 5) 22%,
+    oklch(0.83 0.1 45) 34%,
+    oklch(0.94 0.04 75) 44%,
+    oklch(1 0 0) 50%,
+    oklch(0.91 0.04 255) 56%,
+    oklch(0.81 0.09 265) 66%,
+    oklch(0.79 0.12 350) 80%,
+    oklch(0.75 0.16 5) 100%
+  );
 }
 
 /* "Reduzir transparência": a navegação flutuante fica opaca. */
