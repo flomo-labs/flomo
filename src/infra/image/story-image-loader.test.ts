@@ -50,7 +50,12 @@ describe("loadStoryAvatar", () => {
   it("não busca endereço fora das origens aceitas", async () => {
     const fetchImpl = vi.fn();
     expect(
-      await loadStoryAvatar("https://exemplo.com/a.png", 80, SUPABASE, fetchImpl),
+      await loadStoryAvatar(
+        "https://exemplo.com/a.png",
+        80,
+        SUPABASE,
+        fetchImpl,
+      ),
     ).toBeNull();
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -58,9 +63,7 @@ describe("loadStoryAvatar", () => {
   it("cai nas iniciais se a foto não carregar", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchImpl = vi.fn(async () => new Response("", { status: 404 }));
-    expect(
-      await loadStoryAvatar(AVATAR, 80, SUPABASE, fetchImpl),
-    ).toBeNull();
+    expect(await loadStoryAvatar(AVATAR, 80, SUPABASE, fetchImpl)).toBeNull();
     vi.restoreAllMocks();
   });
 });

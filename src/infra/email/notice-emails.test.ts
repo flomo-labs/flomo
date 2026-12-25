@@ -29,7 +29,9 @@ describe("planNoticeEmail", () => {
       "List-Unsubscribe=One-Click",
     );
     const link = email.headers?.["List-Unsubscribe"] ?? "";
-    const token = decodeURIComponent(link.split("token=")[1].replaceAll(">", ""));
+    const token = decodeURIComponent(
+      link.split("token=")[1].replaceAll(">", ""),
+    );
     expect(readUnsubscribeToken(token, "s")).toBe(ID);
     expect(email.text).toContain("/emails/descadastrar?token=");
   });

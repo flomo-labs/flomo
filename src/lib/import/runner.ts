@@ -173,6 +173,7 @@ const ZERO: Preview = {
     datesFilled: 0,
     ratingsFilled: 0,
     seriesPromoted: 0,
+    rewatchesAdded: 0,
   },
 };
 
@@ -186,6 +187,7 @@ function addConflicts(a: ImportConflicts, b: ImportConflicts): ImportConflicts {
     datesFilled: a.datesFilled + b.datesFilled,
     ratingsFilled: a.ratingsFilled + b.ratingsFilled,
     seriesPromoted: a.seriesPromoted + b.seriesPromoted,
+    rewatchesAdded: a.rewatchesAdded + b.rewatchesAdded,
   };
 }
 

@@ -1,7 +1,8 @@
-import type { ImportMovieItem } from "@/contracts/import";
+import type { ImportMovieItem, ImportWatch } from "@/contracts/import";
 import { parseCsv } from "./csv";
 import { cleanText, dedupe } from "./normalize";
 import { normalizeTitle } from "./match";
+import { UNDATED_WATCH, withWatches } from "./watches";
 
 // Letterboxd (formato 4, só filmes): `watched.csv`, `diary.csv`,
 // `ratings.csv` e `watchlist.csv`. Não tem id de catálogo, mas o ano sempre
@@ -43,6 +44,23 @@ function dayToIso(v: string | undefined, now: Date): string | null {
   if (d.getUTCFullYear() < 1900 || d.getTime() > now.getTime() + 86_400_000)
     return null;
   return (d.getTime() > now.getTime() ? now : d).toISOString();
+}
+
+// Filmes cuja sessão mais antiga do diário vem marcada como `Rewatch`.
+function rewatchedFirst(diaryCsv: string | undefined): string[] {
+  const first = new Map<string, { date: string; rewatch: boolean }>();
+  for (const row of diaryCsv ? parseCsv(diaryCsv) : []) {
+    const title = cleanText(row.Name);
+    if (!title) continue;
+    const k = keyOf(title, yearOf(row.Year));
+    const date = row["Watched Date"] ?? "";
+    const rewatch = (row.Rewatch ?? "").trim().toLowerCase() === "yes";
+    const cur = first.get(k);
+    if (!cur || date < cur.date || (date === cur.date && !rewatch)) {
+      first.set(k, { date, rewatch });
+    }
+  }
+  return [...first].filter(([, v]) => v.rewatch).map(([k]) => k);
 }
 
 export function parseLetterboxd(input: ParseLetterboxdInput): {
@@ -106,8 +124,7 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
     });
   };
 
-  // Diário: data real de visualização. Reassistido repete o filme: fica a mais
-  // antiga (um registro só).
+  // Diário: data real de visualização, uma linha por sessão.
   for (const row of input.diaryCsv ? parseCsv(input.diaryCsv) : []) {
     // Sem nome o filme também aparece em `watched.csv`: conta uma vez só.
     push(
@@ -117,6 +134,19 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
       !input.watchedCsv,
     );
   }
+  const sessions = new Map<string, ImportWatch[]>();
+  for (const m of movies) {
+    const k = keyOf(m.title, m.year);
+    sessions.set(k, [
+      ...(sessions.get(k) ?? []),
+      { watchedAt: m.watchedAt, precision: m.precision },
+    ]);
+  }
+  // Sessão mais antiga do diário marcada como `Rewatch`: houve uma anterior,
+  // sem data.
+  for (const k of rewatchedFirst(input.diaryCsv)) {
+    sessions.get(k)?.push(UNDATED_WATCH);
+  }
   // Vistos sem entrada no diário entram sem data (a `Date` é a da marcação).
   for (const row of input.watchedCsv ? parseCsv(input.watchedCsv) : []) {
     push(row, true, null);
@@ -125,7 +155,7 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
     push(row, false, null);
   }
 
-  // Um registro por filme; o visto vence a vontade de ver, e com data vence
+  // Um item por filme; o visto vence a vontade de ver, e com data vence
   // sem data.
   const watchedKeys = new Set(
     movies.filter((m) => m.watched).map((m) => keyOf(m.title, m.year)),
@@ -134,5 +164,9 @@ export function parseLetterboxd(input: ParseLetterboxdInput): {
     movies.filter((m) => m.watched || !watchedKeys.has(keyOf(m.title, m.year))),
     (m) => `${keyOf(m.title, m.year)}:${m.watched}`,
   );
-  return { items: merged, stats: { moviesSkipped } };
+  const items = merged.map((m) => {
+    const watches = m.watched ? sessions.get(keyOf(m.title, m.year)) : null;
+    return watches ? withWatches(m, watches) : m;
+  });
+  return { items, stats: { moviesSkipped } };
 }

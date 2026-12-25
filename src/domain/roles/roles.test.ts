@@ -28,14 +28,12 @@ function world(roles: Record<string, "admin" | "moderator">) {
     async listModerators() {
       return [...rows]
         .filter(([, r]) => r === "moderator")
-        .map(
-          ([userId]): Moderator => ({
-            userId,
-            profile: null,
-            permissions: [...(perms.get(userId) ?? [])],
-            createdAt: new Date(0),
-          }),
-        );
+        .map(([userId]): Moderator => ({
+          userId,
+          profile: null,
+          permissions: [...(perms.get(userId) ?? [])],
+          createdAt: new Date(0),
+        }));
     },
     async assignModerator(handle) {
       const id = handles[handle];

@@ -89,7 +89,7 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     findLibraryEntries: vi.fn(async () => new Map()),
     findWatchedDetails: vi.fn(async () => new Map()),
     fillEventDate: vi.fn(async () => true),
-    fillProgressDate: vi.fn(async () => true),
+    advanceProgressDate: vi.fn(async () => ({ previous: null })),
     recordChanges: vi.fn(async () => {}),
     insertLibraryEntries: vi.fn(
       async (_u, _b, rows) => void calls.library.push(...rows),
@@ -456,6 +456,7 @@ describe("pendências", () => {
     watchedAt: new Date("2020-01-01T12:00:00Z"),
     watchedAtPrecision: "day",
     ratingHalfStars: 9,
+    extraWatches: null,
     watched: true,
     watchlist: false,
     seriesState: null,

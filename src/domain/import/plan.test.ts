@@ -282,7 +282,8 @@ describe("planImport: só acrescenta ou melhora (#584)", () => {
   const item = (over: Partial<WatchedItem> = {}): WatchedItem => ({
     dateMissing: true,
     undatedEventId: "ev1",
-    progressDateMissing: true,
+    records: [{ watchedAt: null, precision: "unknown" }],
+    externalRefs: [],
     hasRating: false,
     batchId: null,
     ...over,
@@ -306,7 +307,14 @@ describe("planImport: só acrescenta ou melhora (#584)", () => {
         eventId: "ev1",
         watchedAt: new Date("2020-05-01T12:00:00Z"),
         precision: "day",
-        progress: true,
+      },
+    ]);
+    expect(plan.events).toEqual([]);
+    expect(plan.progressAdvances).toEqual([
+      {
+        titleId: "s1",
+        episodeId: "e1",
+        watchedAt: new Date("2020-05-01T12:00:00Z"),
       },
     ]);
     expect(plan.ratingFills).toEqual([
@@ -357,16 +365,14 @@ describe("planImport: só acrescenta ou melhora (#584)", () => {
       [movie("m1", { date: day("2019-01-02T12:00:00Z"), halfStars: 6 })],
       snap({
         watchedMovieTitleIds: new Set(["m1"]),
-        watchedDetails: new Map([
-          ["mv:m1", item({ progressDateMissing: false })],
-        ]),
+        watchedDetails: new Map([["mv:m1", item()]]),
       }),
       BATCH,
     );
     expect(plan.dateFills[0]).toMatchObject({
       episodeId: null,
-      progress: false,
     });
+    expect(plan.progressAdvances).toEqual([]);
     expect(plan.ratingFills).toEqual([
       { titleId: "m1", episodeId: null, halfStars: 6 },
     ]);

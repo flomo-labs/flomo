@@ -222,9 +222,10 @@ describe("removeFollower", () => {
     const s = setup();
     const owner = { id: PUBLIC };
     await followUser(s.deps, ME, { profileId: PUBLIC });
-    expect(
-      await removeFollower(s.deps, owner, { followerId: ME.id }),
-    ).toEqual({ ok: true, value: { removed: true } });
+    expect(await removeFollower(s.deps, owner, { followerId: ME.id })).toEqual({
+      ok: true,
+      value: { removed: true },
+    });
     expect(s.rows).toHaveLength(0);
     expect(await followUser(s.deps, ME, { profileId: PUBLIC })).toMatchObject({
       value: { status: "accepted" },
@@ -234,13 +235,15 @@ describe("removeFollower", () => {
   it("quem não segue ou só tem solicitação pendente não perde nada e vem removed false", async () => {
     const s = setup();
     const owner = { id: PRIVATE };
-    expect(
-      await removeFollower(s.deps, owner, { followerId: ME.id }),
-    ).toEqual({ ok: true, value: { removed: false } });
+    expect(await removeFollower(s.deps, owner, { followerId: ME.id })).toEqual({
+      ok: true,
+      value: { removed: false },
+    });
     await followUser(s.deps, ME, { profileId: PRIVATE });
-    expect(
-      await removeFollower(s.deps, owner, { followerId: ME.id }),
-    ).toEqual({ ok: true, value: { removed: false } });
+    expect(await removeFollower(s.deps, owner, { followerId: ME.id })).toEqual({
+      ok: true,
+      value: { removed: false },
+    });
     expect(s.rows).toHaveLength(1);
   });
 
@@ -255,9 +258,9 @@ describe("removeFollower", () => {
 
   it("rejeita entrada inválida", async () => {
     const s = setup();
-    expect(
-      await removeFollower(s.deps, ME, { followerId: "x" }),
-    ).toMatchObject({ error: { code: "INVALID_INPUT" } });
+    expect(await removeFollower(s.deps, ME, { followerId: "x" })).toMatchObject(
+      { error: { code: "INVALID_INPUT" } },
+    );
   });
 });
 

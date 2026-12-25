@@ -7,6 +7,25 @@ const ep = (id: string, airDate: string | null = "2020-01-01") => ({
 });
 
 describe("computeSeasonProgress", () => {
+  it("conta por temporada os episódios vistos mais de uma vez", () => {
+    const [s1, s2] = computeSeasonProgress(
+      [
+        {
+          seasonNumber: 1,
+          episodes: [
+            { id: "a", airDate: null },
+            { id: "b", airDate: null },
+          ],
+        },
+        { seasonNumber: 2, episodes: [{ id: "c", airDate: null }] },
+      ],
+      new Set(["a", "b", "c"]),
+      "2026-01-01",
+      new Set(["b"]),
+    );
+    expect([s1.rewatched, s2.rewatched]).toEqual([1, 0]);
+  });
+
   const seasons = [
     { seasonNumber: 1, episodes: [ep("a"), ep("b")] },
     {

@@ -34,6 +34,7 @@ const conflicts = {
   datesFilled: 0,
   ratingsFilled: 0,
   seriesPromoted: 0,
+  rewatchesAdded: 0,
 };
 
 function api(over: Partial<ImportApi> = {}): ImportApi {

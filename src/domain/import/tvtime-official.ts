@@ -17,6 +17,7 @@ import {
   nonNegInt,
   posInt,
 } from "./normalize";
+import { groupWatches } from "./watches";
 
 // TV Time, exportação oficial (formato 1, pasta "GDPR"). Só lê dois arquivos:
 // `tracking-prod-records-v2.csv` (episódios vistos) e
@@ -57,6 +58,12 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
   let episodes: ImportEpisodeItem[] = [];
   let movies: ImportMovieItem[] = [];
 
+  // Marcação em lote não diz quando a pessoa viu.
+  const watchedAtOf = (row: Record<string, string>) =>
+    (row.bulk_type ?? "").trim() !== ""
+      ? null
+      : toIsoUtc(row.created_at, input.now);
+
   const pushEpisode = (
     seriesId: unknown,
     episodeId: unknown,
@@ -84,13 +91,15 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
     });
   };
 
+  // Cada linha `rewatch-episode` é uma repetição. As repetições dos outros
+  // arquivos são cópias parciais destas e ficam de fora.
+  const rewatchRows: Record<string, string>[] = [];
   if (input.trackingV2Csv) {
     for (const row of parseCsv(input.trackingV2Csv)) {
-      if (!(row.key ?? "").startsWith("watch-episode")) continue;
-      // Marcação em lote não diz quando a pessoa viu.
-      const bulk = (row.bulk_type ?? "").trim() !== "";
-      const at = bulk ? null : toIsoUtc(row.created_at, input.now);
-      pushEpisode(row.s_id, row.ep_id, row.s_no, row.ep_no, at);
+      const key = row.key ?? "";
+      if (key.startsWith("rewatch-episode")) rewatchRows.push(row);
+      if (!key.startsWith("watch-episode")) continue;
+      pushEpisode(row.s_id, row.ep_id, row.s_no, row.ep_no, watchedAtOf(row));
     }
   }
 
@@ -137,9 +146,34 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
     }
   }
 
-  // Mesmo episódio nos dois arquivos, ou reassistido: um registro só, com a
-  // data mais antiga.
-  episodes = dedupe(episodes, (e) => `${e.seriesTvdb}:${e.season}:${e.number}`);
+  // Mesmo episódio nos dois arquivos: a primeira vez é uma só, com a data
+  // mais antiga.
+  const episodeKey = (e: ImportEpisodeItem) =>
+    `${e.seriesTvdb}:${e.season}:${e.number}`;
+  episodes = dedupe(episodes, episodeKey);
+  // A repetição segue a numeração da primeira vez do mesmo episódio.
+  const byTvdb = new Map(
+    episodes.flatMap((e) => (e.episodeTvdb ? [[e.episodeTvdb, e]] : [])),
+  );
+  for (const row of rewatchRows) {
+    const at = watchedAtOf(row);
+    const first = byTvdb.get(posInt(row.ep_id) ?? 0);
+    if (first) {
+      episodes.push({
+        ...first,
+        watchedAt: at,
+        precision: at ? "exact" : "unknown",
+      });
+    } else {
+      pushEpisode(
+        row.s_id,
+        row.ep_id,
+        row.s_no || row.season_number,
+        row.ep_no || row.episode_number,
+        at,
+      );
+    }
+  }
   // Filme visto vence o "para ver" do mesmo filme (mesmo nome, sem acento nem
   // caixa; ano desconhecido combina com qualquer ano).
   const watchedYears = new Map<string, Set<number | null>>();
@@ -163,7 +197,11 @@ export function parseTvTimeOfficial(input: ParseOfficialInput): {
     (m) => `${normalizeTitle(m.title)}:${m.releaseYear ?? ""}:${m.watched}`,
   );
 
-  episodes = applyPeakPolicy(episodes, minuteBucket, EPISODE_PEAK_PER_MINUTE);
+  // A regra de pico conta cada vez assistida.
+  episodes = groupWatches(
+    applyPeakPolicy(episodes, minuteBucket, EPISODE_PEAK_PER_MINUTE),
+    episodeKey,
+  );
   movies = applyPeakPolicy(movies, dayBucket, MOVIE_PEAK_PER_DAY);
   return { items: [...episodes, ...movies], stats };
 }

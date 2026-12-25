@@ -28,6 +28,7 @@ const pending = (over: Partial<PendingData> = {}): PendingData => ({
   watchedAt: null,
   watchedAtPrecision: null,
   ratingHalfStars: null,
+  extraWatches: null,
   watched: true,
   watchlist: false,
   seriesState: null,
