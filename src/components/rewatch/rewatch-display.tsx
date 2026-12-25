@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { cn } from "@/lib/utils";
 
 // Tamanhos em passos de `--spacing` (4px na página, proporcional ao quadro no
 // story): de número de capa a rótulo do cabeçalho.
@@ -24,17 +23,20 @@ export function RewatchDisplay({
   children,
   size,
   as: Tag = "p",
-  className,
+  accent = false,
 }: {
   children: string;
   size: keyof typeof SIZE;
   as?: "p" | "h1" | "h2" | "span";
-  className?: string;
+  // Na cor de destaque do tom.
+  accent?: boolean;
 }) {
   const longest = Math.max(...children.split(/[\s-]+/).map((w) => w.length), 1);
   return (
     <Tag
-      className={cn("text-rewatch-display whitespace-pre-line", className)}
+      // Sem `cn`: ele trataria as duas classes `text-` como a mesma e tiraria a
+      // do tamanho.
+      className={`min-w-0 text-rewatch-display whitespace-pre-line ${accent ? "text-rewatch-accent" : ""}`}
       style={
         {
           "--rewatch-size": SIZE[size],
