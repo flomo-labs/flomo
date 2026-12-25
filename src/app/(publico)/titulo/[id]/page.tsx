@@ -340,8 +340,15 @@ async function Seasons({
           view.state.watched.flatMap((w) => (w.episodeId ? [w.episodeId] : [])),
         )
       : null;
+  const rewatchedIds = new Set(
+    view.kind === "ok"
+      ? view.state.watched.flatMap((w) =>
+          w.episodeId && w.records.length > 1 ? [w.episodeId] : [],
+        )
+      : [],
+  );
   const progress = watchedIds
-    ? computeSeasonProgress(seasonEpisodes, watchedIds, today)
+    ? computeSeasonProgress(seasonEpisodes, watchedIds, today, rewatchedIds)
     : null;
   const progressOf = (n: number) =>
     progress?.find((p) => p.seasonNumber === n) ?? null;
@@ -397,10 +404,17 @@ async function Seasons({
                     ? {
                         watched: p.watched,
                         total: p.total,
-                        label: tl("seasonProgress", {
-                          watched: p.watched,
-                          total: p.total,
-                        }),
+                        label: [
+                          tl("seasonProgress", {
+                            watched: p.watched,
+                            total: p.total,
+                          }),
+                          p.rewatched > 0
+                            ? tl("seasonRewatched", { count: p.rewatched })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · "),
                       }
                     : null
                 }

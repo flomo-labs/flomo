@@ -38,6 +38,8 @@ export async function getWatchControlLabels({
     deleteRecord: t("deleteRecord"),
     deleteRecordConfirm: t("deleteRecordConfirm"),
     watched: t("watched"),
+    watchedTimes: t("watchedTimes", { count: "{count}" }),
+    watchedTimesSpoken: t("watchedTimesSpoken", { count: "{count}" }),
     unmark: t("unmark"),
     unmarkConfirm: t("unmarkConfirm"),
     today: t("today"),

@@ -18,6 +18,7 @@ import {
   type LibraryActionResult,
 } from "./actions";
 import type { WatchControlLabels } from "./watch-control";
+import { watchedLabel } from "./watched-label";
 
 // Telas que a folha dos Seguintes mostra no lugar do corpo (com "Voltar"),
 // em vez de abrir diálogos por cima dela.
@@ -38,7 +39,7 @@ export function SheetWatchControl({
 }: {
   kind: "episode" | "movie";
   targetId: string;
-  watched: { dateLabel: string } | null;
+  watched: { dateLabel: string; records: unknown[] } | null;
   labels: WatchControlLabels;
   onOpen: (view: SheetSubview) => void;
   onChanged: () => void;
@@ -60,6 +61,7 @@ export function SheetWatchControl({
   }
 
   const isEpisode = kind === "episode";
+  const seen = watched ? watchedLabel(labels, watched) : null;
   const mark = () =>
     run(() =>
       isEpisode
@@ -75,22 +77,20 @@ export function SheetWatchControl({
 
   return (
     <div className="flex flex-col gap-2">
-      {watched ? (
+      {seen ? (
         <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="lg"
-            aria-label={`${labels.watched} · ${watched.dateLabel}. ${labels.unmark}`}
+            aria-label={`${seen.spoken ?? seen.text}. ${labels.unmark}`}
             title={labels.unmark}
             disabled={pending}
             onClick={() => onOpen("unmark")}
             className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
           >
             <Icon name="check" className="size-5 animate-confirm" />
-            <span className="truncate">
-              {labels.watched} · {watched.dateLabel}
-            </span>
+            <span className="truncate">{seen.text}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
