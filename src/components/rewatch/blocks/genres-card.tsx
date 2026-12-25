@@ -20,7 +20,7 @@ export function GenresCard({
             key={g.name}
             className="flex items-baseline justify-between gap-3 border-b border-current pb-1.5"
           >
-            <RewatchDisplay size={SIZES[i]} as="span" className="min-w-0">
+            <RewatchDisplay size={SIZES[i]} as="span">
               {g.name}
             </RewatchDisplay>
             <span aria-hidden className="text-sm font-bold tabular-nums">

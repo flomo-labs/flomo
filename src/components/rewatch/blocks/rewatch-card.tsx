@@ -38,10 +38,7 @@ export function RewatchCard({
     >
       <h2 className="text-sm font-semibold text-rewatch-soft">{label}</h2>
       {display ? (
-        <RewatchDisplay
-          size={size}
-          className={accent ? "text-rewatch-accent" : undefined}
-        >
+        <RewatchDisplay size={size} accent={accent}>
           {display}
         </RewatchDisplay>
       ) : null}

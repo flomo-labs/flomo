@@ -412,6 +412,16 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Escolhas de HIG:** detalhe por navegação (push) com Voltar, em vez de painel, porque o bloco tem URL e dá para compartilhar a janela; alvo de toque de 44px e um só foco por cartão; tabela equivalente do gráfico para leitor de tela (`ChartDataTable`); sem animação nas barras (`prefers-reduced-motion`).
 - **Reaproveitado:** `MetricCard`, `BarChart`, `ChartLegend`, `PageHeader`, `BackLink`, `StatsFilterMenu`, `EmptyState`, `Card`. Novos: `StatsToolbar` (tirado da página do resumo, usado nas duas), `GenreList`, `watchedTimeLabel` (formatação do tempo, antes inline no resumo). Fora: o gráfico da #670 (linha das médias por episódio da temporada), que não mostra distribuição.
 
+### Rewatch (`rewatch/`, #460)
+
+- **Para quê:** o ano do usuário em blocos (`/rewatch`), o perfil de espectador (`/rewatch/perfil`) e a lista dos dez perfis (`/rewatch/perfis`). Bloco sem dado não aparece.
+- **`RewatchHero`:** cartão de abertura no tom `pink`, com o motivo de película (`FilmHoles`). A ação entra em `children`.
+- **`RewatchCard`:** cartão de um bloco, com a forma do `Card` e a cor do tom (`tone`, padrão `surface`). Rótulo, número ou nome em `RewatchDisplay`, linha de apoio e `children` para lista, gráfico ou pôsteres. `Figures` põe até dois números com legenda (`dl`).
+- **`RhythmCard`:** barras dos doze meses. Cada mês é um botão (`aria-pressed`) com o texto completo para leitor de tela, e tocar mostra o campeão do mês embaixo. Fica fora do `BarChart` das Estatísticas porque muda de cor com o tom e não tem séries nem legenda.
+- **`PosterRowCard`, `GenresCard`, `BookendsCard`:** pôsteres com rolagem lateral no celular, gêneros em lista e o primeiro e o último play do ano.
+- **`Insignia` (`viewer-profile/`):** insígnia de cada perfil em SVG de cores chapadas, com o campo em curvas de nível e um símbolo próprio. É só enfeite (`aria-hidden`), o nome do perfil sempre aparece ao lado. As formas ficam em `insignia-shapes.tsx`. `ProfileCard` e `ProfileList` usam a insígnia com nome e frase.
+- **Layout:** uma coluna no celular e fileiras a partir de `md`, em que os cartões presentes dividem a largura.
+
 ### `EmptyState`
 
 - **Para quê:** lista vazia

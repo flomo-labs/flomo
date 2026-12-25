@@ -12,7 +12,8 @@ export type RhythmMonth = {
   time: string;
   minutes: number;
   best: boolean;
-  // Texto completo do mês para o leitor de tela e para a linha do campeão.
+  // "Campeão de julho" e o texto completo do mês para o leitor de tela.
+  champion: string;
   summary: string;
   title: { name: string; posterPath: string | null } | null;
 };
@@ -23,13 +24,11 @@ export function RhythmCard({
   label,
   display,
   hint,
-  champion,
   months,
 }: {
   label: string;
   display: string;
   hint: string;
-  champion: string;
   months: RhythmMonth[];
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -81,9 +80,7 @@ export function RhythmCard({
               className="w-8 shrink-0 rounded-sm"
             />
             <p className="min-w-0 text-sm">
-              <span className="font-medium">
-                {champion.replace("{month}", month.name)}
-              </span>
+              <span className="font-medium">{month.champion}</span>
               <span className="block truncate font-bold">
                 {month.title.name}
               </span>
