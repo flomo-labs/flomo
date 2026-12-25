@@ -419,7 +419,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **`RewatchCard`:** cartão de um bloco, com a forma do `Card` e a cor do tom (`tone`, padrão `surface`). Rótulo, número ou nome em `RewatchDisplay`, linha de apoio e `children` para lista, gráfico ou pôsteres. `Figures` põe até dois números com legenda (`dl`).
 - **`RhythmCard`:** barras dos doze meses. Cada mês é um botão (`aria-pressed`) com o texto completo para leitor de tela, e tocar mostra o campeão do mês embaixo. Fica fora do `BarChart` das Estatísticas porque muda de cor com o tom e não tem séries nem legenda.
 - **`PosterRowCard`, `GenresCard`, `BookendsCard`:** pôsteres com rolagem lateral no celular, gêneros em lista e o primeiro e o último play do ano.
-- **`Insignia` (`viewer-profile/`):** insígnia de cada perfil como um broche de metal e esmalte, em imagem (`public/insignias/`, dois tamanhos). `size="lg"` é para mais de 64 pontos na tela. É só enfeite (texto alternativo vazio), o nome do perfil sempre aparece ao lado. `ProfileCard` e `ProfileList` usam a insígnia com nome e frase.
+- **`Insignia` (`viewer-profile/`):** insígnia de cada perfil como um broche de metal e esmalte, em imagem (`public/insignias/`). `sm` (até 72 pontos na tela) tem desenho próprio, sem o ano, com menos peças e metal mais grosso. `lg` é a insígnia completa. É só enfeite (texto alternativo vazio), o nome do perfil sempre aparece ao lado. `ProfileCard` e `ProfileList` usam a insígnia com nome e frase.
 - **Layout:** uma coluna no celular e fileiras a partir de `md`, em que os cartões presentes dividem a largura.
 
 ### `EmptyState`

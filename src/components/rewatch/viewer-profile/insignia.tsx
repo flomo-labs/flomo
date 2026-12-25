@@ -9,8 +9,9 @@ export const insigniaUrl = (id: ViewerProfileId, size: keyof typeof PIXELS) =>
   `/insignias/${id}-${PIXELS[size]}.webp`;
 
 // Insígnia de um perfil de espectador, como a de uma casa ou esquadrão: um
-// broche de metal e esmalte. `lg` é para mais de 64 pontos na tela. Só enfeite:
-// o nome do perfil sempre aparece ao lado.
+// broche de metal e esmalte. `sm` vai até 72 pontos e tem desenho próprio, com
+// menos detalhes. `lg` é a completa. Só enfeite: o nome do perfil sempre
+// aparece ao lado.
 export function Insignia({
   id,
   size = "sm",
