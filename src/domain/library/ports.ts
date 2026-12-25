@@ -72,8 +72,9 @@ export type FollowingItem = {
   } | null;
 };
 
-// Lançamento futuro da biblioteca: série com o próximo episódio por sair ou
-// filme em Quero ver ainda não lançado. `date` é a data de exibição do
+// Lançamento futuro da biblioteca: episódio de série por sair (`next`; na
+// lista "Em breve", só o próximo de cada série) ou filme em Quero ver ainda
+// não lançado. `date` é a data de exibição do
 // episódio ou de lançamento do filme (AAAA-MM-DD).
 export type UpcomingItem = {
   titleId: string;
@@ -154,6 +155,17 @@ export interface LibraryRepository {
     locale: string,
     today: string,
     page: { limit: number; after: { date: string; titleId: string } | null },
+  ): Promise<UpcomingItem[]>;
+
+  // Lançamentos num intervalo (#1010): todo episódio regular ainda não visto,
+  // com data de exibição de `from` a `to` (AAAA-MM-DD, inclusive), das séries
+  // em Assistindo ou Quero ver (não ocultas), e cada filme em Quero ver (não
+  // oculto) com lançamento no intervalo. Ordem: data, id do título, temporada
+  // e episódio.
+  listUpcomingRange(
+    userId: string,
+    locale: string,
+    range: { from: string; to: string },
   ): Promise<UpcomingItem[]>;
 
   // Estado do usuário num título: status e itens vistos (para as telas).

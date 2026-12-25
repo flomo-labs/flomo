@@ -195,3 +195,19 @@ export const listUpcomingInputSchema = z.object({
   // `null` é a primeira página.
   after: upcomingCursorSchema.nullable().default(null),
 });
+
+// Lançamentos da biblioteca num intervalo de datas (#1010, calendário): as
+// duas datas (AAAA-MM-DD) entram no intervalo, de até um mês.
+export const UPCOMING_MAX_RANGE_DAYS = 31;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const listUpcomingRangeInputSchema = z
+  .object({ from: z.iso.date(), to: z.iso.date() })
+  .refine(
+    ({ from, to }) => {
+      const days = (Date.parse(to) - Date.parse(from)) / DAY_MS + 1;
+      return days >= 1 && days <= UPCOMING_MAX_RANGE_DAYS;
+    },
+    { message: "Intervalo de datas inválido.", path: ["to"] },
+  );
