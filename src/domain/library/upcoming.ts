@@ -65,3 +65,16 @@ export async function listUpcomingRange(
     }),
   );
 }
+
+export type UpcomingGroup = "today" | "tomorrow" | "week" | "later";
+
+// Grupo da data na lista "Em breve": hoje, amanhã, o resto da semana corrente
+// ("Esta semana", que vai de domingo a sábado) ou depois dela. As duas datas
+// são AAAA-MM-DD.
+export function upcomingGroup(date: string, today: string): UpcomingGroup {
+  const days = (Date.parse(date) - Date.parse(today)) / 86_400_000;
+  if (days <= 0) return "today";
+  if (days === 1) return "tomorrow";
+  const untilSaturday = 6 - new Date(today).getUTCDay();
+  return days <= untilSaturday ? "week" : "later";
+}

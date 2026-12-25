@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markEpisodeWatched } from "./mark-watched";
-import { listUpcoming, listUpcomingRange } from "./upcoming";
+import { listUpcoming, listUpcomingRange, upcomingGroup } from "./upcoming";
 import { createFakeLibrary, type FakeEpisode, USER } from "./test-fakes";
 
 // "Hoje" nos testes de domínio é 2026-10-16 (NOW).
@@ -168,5 +168,21 @@ describe("lançamentos por intervalo de datas", () => {
   ])("recusa o intervalo %o", async (input) => {
     const r = await listUpcomingRange(setup().deps, USER, input);
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("grupo da data", () => {
+  // 2026-12-27 é domingo, 2026-12-25 é sexta e 2026-12-26 é sábado.
+  it.each([
+    ["2026-12-27", "2026-12-27", "today"],
+    ["2026-12-28", "2026-12-27", "tomorrow"],
+    ["2026-12-29", "2026-12-27", "week"],
+    ["2027-01-02", "2026-12-27", "week"],
+    ["2027-01-03", "2026-12-27", "later"],
+    ["2026-12-29", "2026-12-25", "later"],
+    ["2026-12-27", "2026-12-26", "tomorrow"],
+    ["2026-12-28", "2026-12-26", "later"],
+  ])("%s visto em %s é %s", (date, today, group) => {
+    expect(upcomingGroup(date, today)).toBe(group);
   });
 });

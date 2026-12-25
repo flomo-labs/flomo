@@ -359,7 +359,6 @@
     "sections": "Seções",
     "queue": "Para assistir",
     "soon": "Em breve",
-    "soonHint": "Os lançamentos das suas séries ainda não estão disponíveis.",
     "filters": "Filtros",
     "kind": {
       "both": "Tudo",
@@ -374,6 +373,17 @@
     "markedMovie": "{title} marcado como assistido.",
     "emptyFilter": "Nada por aqui neste tipo",
     "seeMore": "Ver mais",
+    "upcoming": {
+      "today": "Hoje",
+      "tomorrow": "Amanhã",
+      "week": "Esta semana",
+      "later": "Mais tarde",
+      "movie": "Filme",
+      "emptyTitle": "Nenhum lançamento à vista",
+      "empty": "Os próximos episódios e filmes da sua biblioteca aparecem aqui quando tiverem data.",
+      "failed": "Não foi possível carregar os lançamentos.",
+      "retry": "Tentar de novo"
+    },
     "sheet": {
       "noOverview": "Sem sinopse.",
       "openEpisode": "Abrir o episódio",

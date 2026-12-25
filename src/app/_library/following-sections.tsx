@@ -2,26 +2,26 @@
 
 import { SegmentedControl } from "@/components/segmented-control";
 
-// Seções de Seguintes: só "Para assistir" existe; "Em breve" espera o
-// calendário de lançamentos (Fase 2.3).
+export type FollowingSection = "queue" | "soon";
+
+// Seções de Seguintes: "Para assistir" (a fila) e "Em breve" (lançamentos).
 export function FollowingSections({
+  value,
+  onChange,
   labels,
 }: {
-  labels: { sections: string; queue: string; soon: string; soonHint: string };
+  value: FollowingSection;
+  onChange: (value: FollowingSection) => void;
+  labels: { sections: string; queue: string; soon: string };
 }) {
   return (
     <SegmentedControl
-      value="queue"
-      onChange={() => {}}
+      value={value}
+      onChange={onChange}
       ariaLabel={labels.sections}
       options={[
         { value: "queue", label: labels.queue },
-        {
-          value: "soon",
-          label: labels.soon,
-          disabled: true,
-          hint: labels.soonHint,
-        },
+        { value: "soon", label: labels.soon },
       ]}
     />
   );
