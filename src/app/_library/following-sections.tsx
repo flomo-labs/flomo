@@ -4,18 +4,15 @@ import { SegmentedControl } from "@/components/segmented-control";
 
 export type FollowingSection = "queue" | "soon";
 
-// Seções de Seguintes: "Para assistir" e "Em breve". Sem a chave `calendario`,
-// "Em breve" fica desabilitada, com a dica do motivo.
+// Seções de Seguintes: "Para assistir" (a fila) e "Em breve" (lançamentos).
 export function FollowingSections({
   value,
   onChange,
-  soonEnabled,
   labels,
 }: {
   value: FollowingSection;
   onChange: (value: FollowingSection) => void;
-  soonEnabled: boolean;
-  labels: { sections: string; queue: string; soon: string; soonHint: string };
+  labels: { sections: string; queue: string; soon: string };
 }) {
   return (
     <SegmentedControl
@@ -24,12 +21,7 @@ export function FollowingSections({
       ariaLabel={labels.sections}
       options={[
         { value: "queue", label: labels.queue },
-        {
-          value: "soon",
-          label: labels.soon,
-          disabled: !soonEnabled,
-          hint: soonEnabled ? undefined : labels.soonHint,
-        },
+        { value: "soon", label: labels.soon },
       ]}
     />
   );

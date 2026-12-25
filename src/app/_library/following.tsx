@@ -93,7 +93,6 @@ export async function followingLabels(): Promise<FollowingLabels> {
       sections: t("sections"),
       queue: t("queue"),
       soon: t("soon"),
-      soonHint: t("soonHint"),
     },
     upcoming: {
       groups: {

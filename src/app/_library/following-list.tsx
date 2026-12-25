@@ -82,11 +82,9 @@ type Held = { row: FollowingRow; index: number; done: boolean };
 export function FollowingList({
   rows,
   labels,
-  soonEnabled,
   fallback,
 }: {
   rows: FollowingRow[];
-  soonEnabled: boolean;
   fallback: ReactNode;
   labels: FollowingLabels;
 }) {
@@ -149,7 +147,6 @@ export function FollowingList({
         <FollowingSections
           value={section}
           onChange={setSection}
-          soonEnabled={soonEnabled}
           labels={labels.sections}
         />
         {section === "queue" && !noQueue ? (

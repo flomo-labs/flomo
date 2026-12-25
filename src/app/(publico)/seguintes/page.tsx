@@ -6,7 +6,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
-import { featureEnabled } from "@/app/_early-access/feature";
 import { HandleReminder } from "@/app/_profile/handle-reminder";
 import { followingLabels, loadFollowing } from "@/app/_library/following";
 import { FollowingList } from "@/app/_library/following-list";
@@ -47,11 +46,7 @@ async function Heading() {
 async function Body() {
   const t = await getTranslations("Following");
   await requireUser("/seguintes");
-  const [rows, soonEnabled] = await Promise.all([
-    loadFollowing(),
-    // Sem conseguir ler a chave, "Em breve" fica desabilitada.
-    featureEnabled("calendario").catch(() => false),
-  ]);
+  const rows = await loadFollowing();
 
   const fallback =
     rows === null ? (
@@ -75,7 +70,6 @@ async function Body() {
     <FollowingList
       rows={rows ?? []}
       labels={await followingLabels()}
-      soonEnabled={soonEnabled}
       fallback={fallback}
     />
   );

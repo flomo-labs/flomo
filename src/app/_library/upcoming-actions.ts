@@ -12,7 +12,6 @@ import { todayIn } from "@/domain/library/watch-date";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { getCurrentUser } from "../_auth/session";
-import { featureEnabled } from "../_early-access/feature";
 
 export type UpcomingRow = {
   titleId: string;
@@ -42,14 +41,14 @@ function dateLabel(date: string, today: string): string {
   }).format(new Date(date));
 }
 
-// Uma página de "Em breve", pedida só quando a aba é aberta. `null` sem login,
-// sem a chave `calendario` ou quando não dá para ler.
+// Uma página de "Em breve", pedida só quando a aba é aberta. `null` sem login
+// ou quando não dá para ler.
 export async function loadUpcoming(
   after: unknown = null,
 ): Promise<UpcomingResult | null> {
   try {
     const user = await getCurrentUser();
-    if (!user || !(await featureEnabled("calendario"))) return null;
+    if (!user) return null;
     const now = new Date();
     const result = await withUser(user.claims, (tx) =>
       listUpcoming(
