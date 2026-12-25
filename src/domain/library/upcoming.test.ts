@@ -111,13 +111,17 @@ describe("lançamentos futuros", () => {
 });
 
 describe("grupo da data", () => {
+  // 2026-12-27 é domingo, 2026-12-25 é sexta e 2026-12-26 é sábado.
   it.each([
-    ["2026-12-31", "today"],
-    ["2027-01-01", "tomorrow"],
-    ["2027-01-02", "week"],
-    ["2027-01-06", "week"],
-    ["2027-01-07", "later"],
-  ])("%s visto em 2026-12-31 é %s", (date, group) => {
-    expect(upcomingGroup(date, "2026-12-31")).toBe(group);
+    ["2026-12-27", "2026-12-27", "today"],
+    ["2026-12-28", "2026-12-27", "tomorrow"],
+    ["2026-12-29", "2026-12-27", "week"],
+    ["2027-01-02", "2026-12-27", "week"],
+    ["2027-01-03", "2026-12-27", "later"],
+    ["2026-12-29", "2026-12-25", "later"],
+    ["2026-12-27", "2026-12-26", "tomorrow"],
+    ["2026-12-28", "2026-12-26", "later"],
+  ])("%s visto em %s é %s", (date, today, group) => {
+    expect(upcomingGroup(date, today)).toBe(group);
   });
 });
