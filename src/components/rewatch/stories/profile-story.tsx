@@ -44,7 +44,7 @@ export function ProfileStory({
       <div
         data-floor=""
         data-rewatch-tone="ink"
-        className="absolute top-0 left-0 flex h-106 w-75 origin-top-left flex-col gap-3 overflow-hidden rounded-card bg-rewatch p-5 text-rewatch-foreground"
+        className="rewatch-card absolute top-0 left-0 isolate flex h-106 w-75 origin-top-left flex-col gap-3 overflow-hidden p-5 text-rewatch-foreground"
       >
         <div className="flex items-center gap-4">
           <span data-insignia="">

@@ -448,6 +448,18 @@
   transform-origin: 0 0;
 }
 
+/* Fundo do cartão do perfil. O raio cresce com o quadro, como o da película que
+   a cena pinta por cima (26 pontos). A folga de 1,5 ponto, com o raio
+   concêntrico, esconde a borda do fundo debaixo do contorno da película. */
+.rewatch-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--spacing) * 0.375);
+  border-radius: calc(var(--spacing) * 6.125);
+  background-color: var(--rewatch-bg);
+}
+
 /* Nome impresso na película holográfica do cartão do perfil. A cena move o
    fundo conforme o cartão inclina. */
 .rewatch-foil {
