@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Rewatch 2026: o seu ano em séries e filmes, com blocos, stories animados, perfil de espectador e imagem para compartilhar, no ar até 10 de janeiro. Entradas em Seguintes e no Perfil (#1024).
+
 ### Corrigido
 
 - As Estatísticas passam a contar as notas dadas no app, e cada filme ou episódio avaliado conta uma vez (#1026).

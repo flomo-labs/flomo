@@ -23,7 +23,9 @@ test("o calendário abre no dia de hoje e muda de mês", async ({
   await page.getByRole("tab", { name: "Em breve" }).click();
   await page.getByRole("tab", { name: "Calendário" }).click();
   await expect(page.getByText("Nada previsto neste dia.")).toBeVisible();
-  const day = page.getByRole("heading", { level: 2 });
+  // O título do dia é o único que se anuncia sozinho ao mudar. Há outros
+  // h2 na tela, como o aviso do Rewatch na temporada.
+  const day = page.locator("h2[aria-live]");
   const before = await day.textContent();
   await page.getByRole("button", { name: "Ir para o próximo mês" }).click();
   await expect(day).not.toHaveText(before ?? "");

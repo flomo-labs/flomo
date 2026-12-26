@@ -15,9 +15,11 @@ import {
 import { LibraryPreview } from "@/app/_profile/library-preview";
 import { PersonLibraryPreview } from "@/app/_profile/person-library-preview";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
+import { currentRewatchSeason } from "@/app/_recap/season";
 import { FollowCounts } from "@/components/follow/follow-counts";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
+import { RewatchProfileRow } from "@/components/rewatch/entry/rewatch-profile-row";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -81,6 +83,8 @@ async function ProfileContent({
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
   const tr = await getTranslations("Report");
+  const tw = await getTranslations("Rewatch");
+  const season = isOwn ? currentRewatchSeason() : null;
   const name = profile.displayName ?? `@${profile.handle}`;
   // Valor fora do formato (não deveria ocorrer) é ignorado, nunca vira link.
   const socialItems = socialLinks.flatMap((link) => {
@@ -284,6 +288,12 @@ async function ProfileContent({
               : t("privateNotice", { name })}
         </p>
       )}
+      {season ? (
+        <RewatchProfileRow
+          title={tw("entry.row", { year: season.year })}
+          action={tw("entry.see")}
+        />
+      ) : null}
       {isOwn ? (
         <Suspense
           fallback={
