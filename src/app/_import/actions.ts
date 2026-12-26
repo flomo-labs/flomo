@@ -149,6 +149,9 @@ function importDeps(tx: Parameters<Parameters<typeof withUser>[1]>[0]) {
   };
 }
 
+// Cada revalidação faz o navegador atualizar a tela e pré-carregar os links
+// de novo, e cada pedido passa pelo proxy. Na importação ela vale uma vez no
+// fim: em `finishImportBatch` e, fora dele, em `syncImportViews`.
 function revalidateLibrary() {
   revalidatePath("/titulo/[id]", "page");
   revalidatePath("/seguintes");
@@ -226,7 +229,6 @@ async function applyImportBatchRun(
       ),
     ),
   );
-  if (result.ok) revalidateLibrary();
   return result;
 }
 
@@ -267,11 +269,24 @@ export async function finishImportBatch(
   const parsed = importFinishInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
   const user = g.value;
-  return guardRestriction(user, () =>
+  const result = await guardRestriction(user, () =>
     withUser(user.claims, (tx) =>
       finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
     ),
   );
+  if (result.ok) revalidateLibrary();
+  return result;
+}
+
+// Para o que não passa por `finishImportBatch`: importação cancelada ou
+// interrompida e saída da fila de pendências.
+export async function syncImportViews(): Promise<
+  Result<null, ImportWriteError>
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  revalidateLibrary();
+  return ok(null);
 }
 
 export async function undoImportBatch(
@@ -418,7 +433,6 @@ export async function resolveImportPending(
       return ok({ resolved: "confirmed" as const });
     }),
   );
-  if (result.ok) revalidateLibrary();
   return result;
 }
 
@@ -543,7 +557,6 @@ export async function resolveImportPendingGroup(
       if (!done) {
         return fail("PENDING_RESOLVED", "Esta pendência já foi resolvida.");
       }
-      revalidateLibrary();
       return ok({
         resolved: "ignored" as const,
         count: group.length,
@@ -593,7 +606,6 @@ export async function resolveImportPendingGroup(
     }),
   );
   if (!result.ok) return result;
-  revalidateLibrary();
   return ok({
     resolved: "confirmed",
     count: result.value.confirmed,

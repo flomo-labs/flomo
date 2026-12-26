@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import type { ImportPendingRow as PendingData } from "@/domain/import/ports";
 import { ImportPendingRow } from "@/components/import/import-pending-row";
@@ -9,6 +9,7 @@ import {
   resolveImportPending,
   resolveImportPendingGroup,
   searchImportCatalog,
+  syncImportViews,
 } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -40,18 +41,15 @@ function shownItems(items: PendingData[]) {
 
 // Fila de pendências de um lote (#224). Cada ação vale na hora; o item some e
 // o resultado é anunciado ao leitor de tela.
-export function ImportPendingList({
-  batchId,
-  onChange,
-}: {
-  batchId: string;
-  // Avisa quando a fila muda (para atualizar as contagens do histórico).
-  onChange?: () => void;
-}) {
+// As outras telas (e as contagens do histórico) atualizam uma vez, quando a
+// fila esvazia ou sai da tela, e não a cada item.
+export function ImportPendingList({ batchId }: { batchId: string }) {
   const [items, setItems] = useState<PendingData[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const unsynced = useRef(false);
+  const mounted = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -64,6 +62,26 @@ export function ImportPendingList({
       alive = false;
     };
   }, [batchId]);
+
+  function sync() {
+    if (!unsynced.current) return;
+    unsynced.current = false;
+    // Falha só deixa as telas desatualizadas até o próximo carregamento.
+    void syncImportViews().catch(() => {});
+  }
+
+  const empty = items?.length === 0;
+  useEffect(() => {
+    if (empty) sync();
+  }, [empty]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      sync();
+    };
+  }, []);
 
   async function resolve(
     pending: PendingData,
@@ -85,6 +103,11 @@ export function ImportPendingList({
         })
       : await resolveImportPending({ id: pending.id, action, ref });
     setBusyId(null);
+    if (r.ok) {
+      unsynced.current = true;
+      // Resposta que chegou depois de a fila fechar.
+      if (!mounted.current) sync();
+    }
     if (!r.ok) {
       setError(ERRORS[r.error.code] ?? r.error.message);
       return;
@@ -101,7 +124,6 @@ export function ImportPendingList({
         ? `${pending.rawTitle}: importado.`
         : `${pending.rawTitle}: ignorado.`,
     );
-    onChange?.();
   }
 
   async function search(pending: PendingData, query: string) {

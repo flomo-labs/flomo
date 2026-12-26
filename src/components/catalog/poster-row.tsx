@@ -44,6 +44,7 @@ export function PosterRow({
       {posterHref ? (
         <Link
           href={posterHref}
+          prefetch={false}
           data-title-link
           className={cn("relative z-10 shrink-0", POSTER_WIDTH[size])}
         >
@@ -62,7 +63,7 @@ export function PosterRow({
     </>
   );
   return href ? (
-    <Link href={href} className={className}>
+    <Link href={href} prefetch={false} className={className}>
       {content}
     </Link>
   ) : (
