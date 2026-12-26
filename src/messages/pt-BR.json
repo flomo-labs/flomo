@@ -1672,7 +1672,7 @@
     },
     "profile": {
       "label": "Seu perfil de {year}",
-      "name": "Modo {name}",
+      "name": "Time {name}",
       "what": "O que é",
       "why": "Por que é o seu",
       "open": "Conhecer meu perfil",
@@ -1739,7 +1739,7 @@
           "about": "Você gosta de começo, meio e fim na mesma noite. O seu ano foi feito de filmes."
         },
         "maquina-do-tempo": {
-          "name": "Máquina do Tempo",
+          "name": "Clássicos",
           "phrase": "Clássico não envelhece.",
           "criteria": "Muitos títulos lançados antes de 2000.",
           "about": "Para você, uma boa história não tem data. Enquanto todo mundo falava da estreia, você voltava décadas."
