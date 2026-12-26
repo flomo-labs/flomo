@@ -52,7 +52,7 @@ function page(from: number, to: number, nextCursor: string | null) {
   return { kind: "page", items, nextCursor } satisfies LibraryContent;
 }
 
-const overview: InitialLibraryContent = {
+const overview: InitialLibraryContent<LibraryItem> = {
   filters: { type: "all", view: "grouped" },
   content: {
     kind: "overview",
@@ -62,7 +62,7 @@ const overview: InitialLibraryContent = {
   },
 };
 
-function view(initial: InitialLibraryContent) {
+function view(initial: InitialLibraryContent<LibraryItem>) {
   return (
     <NextIntlClientProvider locale="pt-BR" messages={messages}>
       <LibraryBrowser initial={initial} />

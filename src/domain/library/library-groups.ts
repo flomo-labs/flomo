@@ -40,3 +40,12 @@ export function groupLibrary<T extends Groupable>(
     movies: groupByStatus(items.filter((i) => i.mediaType === "movie")),
   };
 }
+
+// Ordem da visão geral: séries antes de filmes e, em cada tipo, as situações na
+// ordem da Biblioteca.
+export function sortOverviewGroups<T extends Groupable>(groups: T[]): T[] {
+  const position = (g: T) =>
+    (g.mediaType === "tv" ? 0 : GROUP_ORDER.length) +
+    GROUP_ORDER.indexOf(g.status);
+  return [...groups].sort((a, b) => position(a) - position(b));
+}

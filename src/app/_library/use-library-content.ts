@@ -8,32 +8,41 @@ import {
   useRef,
   useState,
 } from "react";
-import { loadLibraryContent } from "./browse-actions";
 import {
   appendBatch,
   keepTail,
   libraryRequest,
   loadedCount,
   type LibraryContent,
+  type LibraryContentResult,
   type LibraryRequest,
 } from "./library-content";
-import { libraryHref, type LibraryFilterState } from "./library-view";
+import type { LibraryFilterState } from "./library-view";
 
-export type InitialLibraryContent = {
-  filters: LibraryFilterState;
-  content: LibraryContent;
+type Titled = { titleId: string };
+
+// De onde a tela lê: a própria Biblioteca ou a de outra pessoa.
+export type LibrarySource<I> = {
+  // Endereço de um conjunto de filtros (também identifica o que foi lido).
+  href: (filters: LibraryFilterState) => string;
+  load: (request: LibraryRequest) => Promise<LibraryContentResult<I>>;
 };
 
-type Entry = {
+export type InitialLibraryContent<I> = {
   filters: LibraryFilterState;
-  content: LibraryContent;
+  content: LibraryContent<I>;
+};
+
+type Entry<I> = {
+  filters: LibraryFilterState;
+  content: LibraryContent<I>;
   // Quantidade a pedir de novo (o conteúdo na tela pode estar velho).
   refresh?: number;
 };
 
-type State = {
-  source: InitialLibraryContent;
-  entries: Record<string, Entry>;
+type State<I> = {
+  source: InitialLibraryContent<I>;
+  entries: Record<string, Entry<I>>;
   shown: string;
 };
 
@@ -56,17 +65,34 @@ function writeSaved(saved: Saved) {
   );
 }
 
-function initialState(source: InitialLibraryContent): State {
-  const key = libraryHref(source.filters);
+function initialState<I>(
+  source: InitialLibraryContent<I>,
+  key: string,
+): State<I> {
   return { source, entries: { [key]: source }, shown: key };
+}
+
+// Acesso fechado no meio do caminho: o que já tinha sido lido, de qualquer
+// filtro, vira o aviso.
+function store<I>(state: State<I>, key: string, entry: Entry<I>): State<I> {
+  const entries = { ...state.entries, [key]: entry };
+  if (entry.content.kind === "closed") {
+    for (const [other, { filters }] of Object.entries(entries)) {
+      entries[other] = { filters, content: entry.content };
+    }
+  }
+  return { ...state, entries };
 }
 
 // Conteúdo novo do servidor (depois de marcar algo, por exemplo): o que foi
 // guardado dos outros filtros fica velho, e o atual mantém o que já estava
 // carregado até a mesma quantidade chegar de novo.
-function withSource(state: State, source: InitialLibraryContent): State {
-  const key = libraryHref(source.filters);
-  const entries: Record<string, Entry> = {};
+function withSource<I extends Titled>(
+  state: State<I>,
+  source: InitialLibraryContent<I>,
+  key: string,
+): State<I> {
+  const entries: Record<string, Entry<I>> = {};
   for (const [k, entry] of Object.entries(state.entries)) {
     entries[k] = { ...entry, refresh: loadedCount(entry.content) };
   }
@@ -83,13 +109,16 @@ function withSource(state: State, source: InitialLibraryContent): State {
   return { source, entries, shown: state.shown };
 }
 
-export function useLibraryContent(
+export function useLibraryContent<I extends Titled>(
   filters: LibraryFilterState,
-  initial: InitialLibraryContent,
+  initial: InitialLibraryContent<I>,
+  { href, load }: LibrarySource<I>,
 ) {
   const router = useRouter();
-  const key = libraryHref(filters);
-  const [state, setState] = useState(() => initialState(initial));
+  const key = href(filters);
+  const [state, setState] = useState(() =>
+    initialState(initial, href(initial.filters)),
+  );
   const [failed, setFailed] = useState<string | null>(null);
   const [more, setMore] = useState<{
     key: string;
@@ -98,7 +127,9 @@ export function useLibraryContent(
   const [announced, setAnnounced] = useState(0);
 
   // Ajustes durante o render (padrão do React para estado derivado de prop).
-  if (state.source !== initial) setState(withSource(state, initial));
+  if (state.source !== initial) {
+    setState(withSource(state, initial, href(initial.filters)));
+  }
   if (state.entries[key] && state.shown !== key) {
     setState({ ...state, shown: key });
   }
@@ -109,12 +140,18 @@ export function useLibraryContent(
   const target = entry?.refresh ?? 0;
   const source = state.source;
 
+  const loadRef = useRef(load);
+  useEffect(() => {
+    loadRef.current = load;
+  });
   const request = useCallback(
     async (input: LibraryRequest) => {
-      const result = await loadLibraryContent(input);
+      const result = await loadRef.current(input);
       if (result.ok) return result.content;
       if (result.code === "UNAUTHENTICATED") {
-        router.push("/entrar?next=/biblioteca");
+        router.push(
+          `/entrar?next=${encodeURIComponent(window.location.pathname)}`,
+        );
       }
       throw new Error(result.code);
     },
@@ -149,13 +186,7 @@ export function useLibraryContent(
         if (cancelled) return;
         setState((s) =>
           s.source === source
-            ? {
-                ...s,
-                entries: {
-                  ...s.entries,
-                  [key]: { filters: current, content },
-                },
-              }
+            ? store(s, key, { filters: current, content })
             : s,
         );
       } catch {
@@ -185,10 +216,7 @@ export function useLibraryContent(
         const current = s.entries[key];
         if (s.source !== source || !current) return s;
         const content = appendBatch(current.content, next);
-        return {
-          ...s,
-          entries: { ...s.entries, [key]: { ...current, content } },
-        };
+        return store(s, key, { ...current, content });
       });
       setAnnounced(loadedCount(next));
       setMore(undefined);

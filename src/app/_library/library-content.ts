@@ -3,9 +3,17 @@ import type { LibraryItem } from "@/domain/library/ports";
 import { isOverview, type LibraryFilterState } from "./library-view";
 
 // O que a tela da Biblioteca recebe do servidor: a visão geral ou um lote.
-export type LibraryContent =
-  | { kind: "overview"; groups: LibraryOverviewGroup[] }
-  | { kind: "page"; items: LibraryItem[]; nextCursor: string | null };
+// `closed`: a biblioteca de outra pessoa deixou de estar visível.
+export type LibraryContent<I = LibraryItem> =
+  | { kind: "overview"; groups: LibraryOverviewGroup<I>[] }
+  | { kind: "page"; items: I[]; nextCursor: string | null }
+  | { kind: "closed" };
+
+type Titled = { titleId: string };
+
+export type LibraryContentResult<I = LibraryItem> =
+  | { ok: true; content: LibraryContent<I> }
+  | { ok: false; code: "UNAUTHENTICATED" | "UNAVAILABLE" };
 
 export type LibraryRequest = {
   overview: boolean;
@@ -24,15 +32,15 @@ export function libraryRequest(filters: LibraryFilterState): LibraryRequest {
   };
 }
 
-export function loadedCount(content: LibraryContent): number {
+export function loadedCount<I>(content: LibraryContent<I>): number {
   return content.kind === "page" ? content.items.length : 0;
 }
 
 // Junta o lote novo ao que já está na tela, sem repetir título.
-export function appendBatch(
-  current: LibraryContent,
-  next: LibraryContent,
-): LibraryContent {
+export function appendBatch<I extends Titled>(
+  current: LibraryContent<I>,
+  next: LibraryContent<I>,
+): LibraryContent<I> {
   if (current.kind !== "page" || next.kind !== "page") return next;
   const seen = new Set(current.items.map((i) => i.titleId));
   return {
@@ -48,10 +56,10 @@ export function appendBatch(
 // O servidor mandou um primeiro lote novo (algo mudou): ele entra no topo e o
 // restante já carregado segue na tela, para a posição não se perder enquanto a
 // mesma quantidade é pedida de novo.
-export function keepTail(
-  previous: LibraryContent,
-  first: LibraryContent,
-): LibraryContent {
+export function keepTail<I extends Titled>(
+  previous: LibraryContent<I>,
+  first: LibraryContent<I>,
+): LibraryContent<I> {
   if (first.kind !== "page" || previous.kind !== "page") return first;
   if (!first.nextCursor) return first;
   return {
@@ -60,5 +68,5 @@ export function keepTail(
       items: previous.items.slice(first.items.length),
     }),
     nextCursor: first.nextCursor,
-  } as LibraryContent;
+  } as LibraryContent<I>;
 }
