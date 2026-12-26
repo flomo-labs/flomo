@@ -1878,6 +1878,22 @@
         "genre": "Gênero",
         "reaction": "Emoção"
       }
+    },
+    "share": {
+      "open": "Compartilhar",
+      "openProfile": "Compartilhar meu perfil",
+      "title": "Compartilhar",
+      "medal": "Medalha",
+      "original": "Original",
+      "singleColor": "Uma cor",
+      "showName": "Mostrar meu nome e foto",
+      "preview": "Prévia da imagem",
+      "loading": "Gerando a imagem",
+      "share": "Compartilhar imagem",
+      "download": "Baixar",
+      "retry": "Tentar de novo",
+      "failed": "Não foi possível gerar a imagem agora. Tente de novo.",
+      "shareFailed": "Não foi possível compartilhar. Baixe a imagem."
     }
   }
 }
