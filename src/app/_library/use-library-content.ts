@@ -72,10 +72,15 @@ function initialState<I>(
   return { source, entries: { [key]: source }, shown: key };
 }
 
-// Acesso fechado no meio do caminho: o que já tinha sido lido sai da tela.
+// Acesso fechado no meio do caminho: o que já tinha sido lido, de qualquer
+// filtro, vira o aviso.
 function store<I>(state: State<I>, key: string, entry: Entry<I>): State<I> {
-  const entries = entry.content.kind === "closed" ? {} : { ...state.entries };
-  entries[key] = entry;
+  const entries = { ...state.entries, [key]: entry };
+  if (entry.content.kind === "closed") {
+    for (const [other, { filters }] of Object.entries(entries)) {
+      entries[other] = { filters, content: entry.content };
+    }
+  }
   return { ...state, entries };
 }
 
