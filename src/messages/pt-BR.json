@@ -1574,5 +1574,196 @@
       "deleted": "Sugestão apagada.",
       "deleteFailed": "Não foi possível apagar a sugestão."
     }
+  },
+  "Rewatch": {
+    "metaTitle": "Rewatch · Flomo",
+    "title": "Rewatch",
+    "loading": "Carregando seu Rewatch",
+    "loadError": "Não foi possível carregar o seu Rewatch. Tente de novo.",
+    "hero": {
+      "eyebrow": "Flomo apresenta",
+      "title": "REWATCH\n{year}",
+      "note": "O seu ano em séries e filmes. Disponível até {day}."
+    },
+    "empty": {
+      "title": "Ano que vem tem mais",
+      "description": "Marque o que assistir, reaja e vote nos personagens para ganhar o seu Rewatch.",
+      "action": "Descobrir o que assistir"
+    },
+    "more": {
+      "title": "Ano que vem tem mais",
+      "description": "Marque o que assistir, reaja e vote nos personagens para destravar outras partes do seu Rewatch."
+    },
+    "episodes": "{count, plural, one {1 episódio} other {# episódios}}",
+    "movies": "{count, plural, one {1 filme} other {# filmes}}",
+    "titles": "{count, plural, one {1 título} other {# títulos}}",
+    "times": "{count, plural, one {1 vez} other {# vezes}}",
+    "days": "{count, plural, one {1 dia} other {# dias}}",
+    "wholeDays": "{count, plural, one {1 dia inteiro} other {# dias inteiros}}",
+    "time": {
+      "label": "Tempo na tela"
+    },
+    "rhythm": {
+      "label": "Seu ritmo",
+      "display": "{month} foi o auge",
+      "hint": "Toque num mês para ver o campeão dele.",
+      "champion": "Campeão de {month}",
+      "month": "{month}, {time}",
+      "monthTitle": "{month}, {time}. Campeão: {title}"
+    },
+    "marathon": {
+      "label": "Maior maratona",
+      "episodes": "{count} ep.",
+      "mixed": "{episodes} ep. + {movies, plural, one {1 filme} other {# filmes}}",
+      "note": "{day}, {title}"
+    },
+    "streak": {
+      "label": "Sequência e rotina",
+      "note": "seguidos assistindo.",
+      "weekday": "{day} é o seu dia.",
+      "weekdayOnly": "é o seu dia de assistir."
+    },
+    "genres": {
+      "label": "Gêneros"
+    },
+    "series": {
+      "label": "Séries mais assistidas",
+      "note": "Pelo tempo que você passou nelas",
+      "rank": "{rank} · {time}"
+    },
+    "favorites": {
+      "label": "Filmes e favoritos",
+      "note": "Suas maiores notas do ano",
+      "moviesLabel": "Seus filmes do ano",
+      "moviesNote": "Os mais vistos",
+      "stars": "{stars} de 5 estrelas",
+      "againNote": "O que você viu de novo"
+    },
+    "reaction": {
+      "label": "Emoção do ano",
+      "total": "{count, plural, one {1 reação} other {# reações}}.",
+      "neutralLabel": "Reação do ano"
+    },
+    "character": {
+      "label": "Personagem do ano",
+      "note": "{title} · {count} votos"
+    },
+    "bookends": {
+      "label": "Começo e fim",
+      "first": "Primeiro play: <b>{title}</b>, {day}",
+      "last": "Mais recente: <b>{title}</b>, {day}",
+      "finished": "{count, plural, one {1 série terminada} other {# séries terminadas}}"
+    },
+    "era": {
+      "label": "Viagem no tempo",
+      "display": "Anos {decade}",
+      "oldest": "Mais antigo: {title} ({year}).",
+      "languages": "{count} idiomas originais."
+    },
+    "versus": {
+      "label": "Você x público",
+      "text": "<b>{title}</b>: você deu {mine} e o público {public}.",
+      "source": "Nota do público: TMDB"
+    },
+    "social": {
+      "label": "Na conversa",
+      "comments": "{count, plural, one {comentário} other {comentários}}",
+      "likes": "{count, plural, one {curtida recebida} other {curtidas recebidas}}"
+    },
+    "profile": {
+      "label": "Seu perfil de {year}",
+      "name": "Time {name}",
+      "what": "O que é",
+      "why": "Por que é o seu",
+      "open": "Conhecer meu perfil",
+      "all": "Ver todos os perfis",
+      "allTitle": "Os dez perfis",
+      "yours": "o seu",
+      "evidence": {
+        "maratona": "{count, plural, one {dia de maratona} other {dias de maratona}}",
+        "maratonaBest": "no maior deles",
+        "diario": "dos dias do ano",
+        "diarioStreak": "dias seguidos",
+        "descoberta": "idiomas originais",
+        "descobertaOther": "{count, plural, one {título fora do idioma principal} other {títulos fora do idioma principal}}",
+        "critica": "dos títulos com nota",
+        "criticaBest": "estrelas na maior nota",
+        "fidelidade": "do seu tempo",
+        "fidelidadeTitle": "com {title}",
+        "cinema": "do tempo em filmes",
+        "cinemaMovies": "{count, plural, one {filme} other {filmes}}",
+        "maquina-do-tempo": "dos títulos, antes de 2000",
+        "maquinaOldest": "é o ano do mais antigo",
+        "bis": "do que viu foi de novo",
+        "bisTimes": "vezes no campeão",
+        "emocao": "reações a cada 10 plays",
+        "emocaoTop": "vezes {reaction}",
+        "conversa": "{count, plural, one {comentário} other {comentários}}",
+        "conversaLikes": "{count, plural, one {curtida recebida} other {curtidas recebidas}}"
+      },
+      "list": {
+        "maratona": {
+          "name": "Maratona",
+          "phrase": "Você vê muito de uma vez.",
+          "criteria": "Muitos dias com cinco ou mais episódios e filmes.",
+          "about": "Para você, um episódio puxa o outro. Quando a história pega, o dia vai embora junto com a temporada."
+        },
+        "diario": {
+          "name": "Diário",
+          "phrase": "Um pouco, quase sempre.",
+          "criteria": "Assistiu em boa parte dos dias do ano.",
+          "about": "Para você, todo dia cabe um episódio. Sem pressa e sem sumir, a história anda um pouco por vez."
+        },
+        "descoberta": {
+          "name": "Descoberta",
+          "phrase": "Seu play não tem fronteira.",
+          "criteria": "Títulos em vários idiomas originais.",
+          "about": "Você não escolhe pelo idioma, escolhe pela história. O seu ano passou por vários países sem sair do sofá."
+        },
+        "critica": {
+          "name": "Crítica",
+          "phrase": "Nada passa sem nota.",
+          "criteria": "Deu nota à maior parte do que viu.",
+          "about": "Os créditos sobem e a nota já está pronta. Você gosta de dizer o que achou, e quase nada do ano ficou sem estrelas."
+        },
+        "fidelidade": {
+          "name": "Fidelidade",
+          "phrase": "Uma série no coração.",
+          "criteria": "Boa parte do tempo numa série só.",
+          "about": "Tem muita coisa para ver, mas o seu lugar é um só. Você escolheu uma história e ficou com ela."
+        },
+        "cinema": {
+          "name": "Cinema",
+          "phrase": "Luz apagada, filme rodando.",
+          "criteria": "Mais tempo em filmes do que em séries.",
+          "about": "Você gosta de começo, meio e fim na mesma noite. O seu ano foi feito de filmes."
+        },
+        "maquina-do-tempo": {
+          "name": "Clássicos",
+          "phrase": "Clássico não envelhece.",
+          "criteria": "Muitos títulos lançados antes de 2000.",
+          "about": "Para você, uma boa história não tem data. Enquanto todo mundo falava da estreia, você voltava décadas."
+        },
+        "bis": {
+          "name": "Bis",
+          "phrase": "Bom mesmo é ver de novo.",
+          "criteria": "Muita coisa assistida mais de uma vez.",
+          "about": "Você já sabe como termina e assiste mesmo assim. Reassistir também é um jeito de descobrir."
+        },
+        "emocao": {
+          "name": "Emoção",
+          "phrase": "Você sente tudo.",
+          "criteria": "Reagiu à maior parte do que viu.",
+          "about": "Você ri, se assusta e chora junto. Quase tudo o que você viu deixou alguma marca."
+        },
+        "conversa": {
+          "name": "Conversa",
+          "phrase": "Acabou o episódio, começa o papo.",
+          "criteria": "Muitos comentários no ano.",
+          "about": "Para você, a história continua nos comentários. Assistir é metade, trocar ideia é a outra."
+        }
+      }
+    },
+    "posterAlt": "Pôster de {title}"
   }
 }

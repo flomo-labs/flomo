@@ -72,6 +72,21 @@ describe("getYearRecap", () => {
     expect(r.rewatched).toMatchObject({ episodeId: "e1", times: 2 });
   });
 
+  it("campeão do mês é o título com mais tempo", async () => {
+    const r = await recap({
+      titles: [title("s"), title("f", { isMovie: true })],
+      events: [
+        event("s", "2026-03-01"),
+        event("s", "2026-03-02"),
+        event("f", "2026-03-03", { episodeId: null, minutes: 120 }),
+        event("s", "2026-04-01"),
+      ],
+    });
+    expect(r.months?.list[2].title?.titleId).toBe("f");
+    expect(r.months?.list[3].title?.titleId).toBe("s");
+    expect(r.months?.list[0].title).toBeNull();
+  });
+
   it("maratona e sequência ignoram o que não foi marcado um a um na hora", async () => {
     const days = ["2026-05-01", "2026-05-02", "2026-05-03"];
     const r = await recap({
@@ -140,7 +155,28 @@ describe("getYearRecap", () => {
     expect(r.era?.oldest.year).toBe(1954);
     expect(r.languages).toHaveLength(2);
     expect(r.genres?.series).toEqual([{ id: "d", name: "Drama", titles: 1 }]);
+    expect(r.genres?.all).toEqual([{ id: "d", name: "Drama", titles: 1 }]);
     expect(r.social).toEqual({ comments: 2, likesReceived: 0 });
+  });
+
+  it("reação do ano prefere a emoção à opinião", async () => {
+    const react = (reaction: RecapData["reactions"][number]["reaction"]) => ({
+      titleId: "s",
+      reaction,
+    });
+    const base = { titles: [title("s")], events: [event("s", "2026-02-01")] };
+    const mixed = await recap({
+      ...base,
+      reactions: [react("amei"), react("amei"), react("tenso")],
+    });
+    expect(mixed.reaction).toMatchObject({
+      reaction: "tenso",
+      feeling: true,
+      total: 1,
+      others: [],
+    });
+    const only = await recap({ ...base, reactions: [react("gostei")] });
+    expect(only.reaction).toMatchObject({ reaction: "gostei", feeling: false });
   });
 
   it("dá um perfil só com registros suficientes", async () => {
