@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- As Estatísticas passam a contar as notas dadas no app, e cada filme ou episódio avaliado conta uma vez (#1026).
 - Em Seguintes, os filtros Séries e Filmes não perdem mais títulos quando há muitos do outro tipo na fila: o limite de 50 passa a valer para cada tipo (#1019).
 
 ## [0.20.0] - 2026-12-25
