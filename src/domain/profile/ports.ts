@@ -45,6 +45,10 @@ export interface ProfileRepository {
   // (`app.profile_links`, migration 0065); lista vazia quando não pode ver.
   getSocialLinks(profileId: string): Promise<SocialLink[]>;
 
+  // Quando a conta foi criada, para as medalhas, com a visibilidade da bio
+  // (`app.profile_medals`, migration 0099); `null` quando não pode ver.
+  getJoinedAt(profileId: string): Promise<Date | null>;
+
   // `null` quando a função não responde (mesmas regras de visibilidade).
   getStats(profileId: string): Promise<ProfileStats | null>;
 

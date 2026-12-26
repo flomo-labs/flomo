@@ -26,6 +26,7 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
 import { reportLabels } from "@/app/_report/labels";
+import { MedalShelf } from "@/components/profile/medal-shelf";
 import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
 import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -78,7 +79,7 @@ async function ProfileContent({
   const user = await requireUser(profilePath(raw));
   const result = await loadProfilePage(user, raw);
   if (!result.ok) notFound();
-  const { profile, stats, socialLinks, isOwn } = result.value;
+  const { profile, stats, socialLinks, medals, isOwn } = result.value;
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
@@ -292,6 +293,19 @@ async function ProfileContent({
         <RewatchProfileRow
           title={tw("entry.row", { year: season.year })}
           action={tw("entry.see")}
+        />
+      ) : null}
+      {medals.length > 0 ? (
+        <MedalShelf
+          title={t("medals")}
+          closeLabel={t("medalClose")}
+          medals={medals.map(({ year }) => ({
+            id: `rewatch-${year}`,
+            name: t("medalName", { year: String(year) }),
+            caption: t("medalCaption", { year: String(year) }),
+            kind: t("medalKind"),
+            about: t("medalAbout"),
+          }))}
         />
       ) : null}
       {isOwn ? (
