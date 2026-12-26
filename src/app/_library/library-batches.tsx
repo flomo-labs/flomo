@@ -7,23 +7,27 @@ import { TitleGrid } from "@/components/catalog/title-grid";
 import { TitleRows } from "@/components/catalog/title-rows";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import type { LibraryItem } from "@/domain/library/ports";
-import { LibraryCard } from "./library-card";
-import { LibraryRow } from "./library-row";
+import type { ReactNode } from "react";
 import type { LibraryView } from "./library-view";
 
 // Os títulos já carregados de uma lista e o pedido dos próximos: sozinho,
 // quando o fim chega perto da tela, ou pelo botão "Carregar mais".
-export function LibraryBatches({
+export function LibraryBatches<
+  I extends { titleId: string; title: string; posterPath: string | null },
+>({
   view,
   items,
+  renderCard,
+  renderRow,
   hasMore,
   loading,
   failed,
   onLoadMore,
 }: {
   view: LibraryView;
-  items: LibraryItem[];
+  items: I[];
+  renderCard: (item: I) => ReactNode;
+  renderRow: (item: I) => ReactNode;
   hasMore: boolean;
   loading: boolean;
   failed: boolean;
@@ -61,19 +65,9 @@ export function LibraryBatches({
           )}
         </TitleGrid>
       ) : view === "list" ? (
-        <TitleRows items={items}>
-          {(item) => <LibraryRow item={item} />}
-        </TitleRows>
+        <TitleRows items={items}>{renderRow}</TitleRows>
       ) : (
-        <TitleGrid items={items}>
-          {(item) => (
-            <LibraryCard
-              item={item}
-              showStatus={view === "hidden"}
-              showSeen={view === "hidden"}
-            />
-          )}
-        </TitleGrid>
+        <TitleGrid items={items}>{renderCard}</TitleGrid>
       )}
       {hasMore ? (
         <div ref={end} className="flex flex-col items-center gap-2 pt-4">

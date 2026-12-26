@@ -10,7 +10,7 @@ import {
 } from "../catalog/types";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
-import { GROUP_ORDER } from "./library-groups";
+import { sortOverviewGroups } from "./library-groups";
 // O cursor é o mesmo da biblioteca de outra pessoa: as duas listas seguem a
 // ordem da Biblioteca.
 import {
@@ -23,11 +23,11 @@ import type { LibraryStatus } from "./values";
 import { todayIn } from "./watch-date";
 
 // Uma situação de um tipo na visão geral: quantos títulos há e os primeiros.
-export type LibraryOverviewGroup = {
+export type LibraryOverviewGroup<I = LibraryItem> = {
   mediaType: MediaType;
   status: LibraryStatus;
   total: number;
-  items: LibraryItem[];
+  items: I[];
 };
 
 // Leituras em partes da própria Biblioteca (#1050). A ordem é a da Biblioteca.
@@ -64,14 +64,6 @@ export type LibraryBrowseDeps = {
   now: () => Date;
 };
 
-// Séries antes de filmes e, em cada tipo, as situações na ordem da Biblioteca.
-function position(group: LibraryOverviewGroup) {
-  return (
-    (group.mediaType === "tv" ? 0 : GROUP_ORDER.length) +
-    GROUP_ORDER.indexOf(group.status)
-  );
-}
-
 export async function getLibraryOverview(
   deps: LibraryBrowseDeps,
   user: AuthenticatedUser,
@@ -88,7 +80,7 @@ export async function getLibraryOverview(
       perGroup: LIBRARY_OVERVIEW_GROUP_SIZE,
     },
   );
-  return ok([...groups].sort((a, b) => position(a) - position(b)));
+  return ok(sortOverviewGroups(groups));
 }
 
 export async function listLibraryPage(

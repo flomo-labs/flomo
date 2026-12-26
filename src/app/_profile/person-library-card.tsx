@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { LibraryProgress } from "@/components/catalog/library-progress";
 import { PosterCard } from "@/components/catalog/poster-card";
 import { progressTone } from "@/domain/library/progress-tone";
@@ -9,14 +9,14 @@ import { formatStars } from "@/domain/rating/format";
 // no filme, a nota (só vem quando a pessoa deixou as notas visíveis). Na série,
 // a barra de andamento fica dentro do pôster, na parte inferior, com a cor da
 // situação.
-export async function PersonLibraryCard({
+export function PersonLibraryCard({
   item,
   showStatus = false,
 }: {
   item: PersonLibraryItem;
   showStatus?: boolean;
 }) {
-  const t = await getTranslations();
+  const t = useTranslations();
   const parts: string[] = [];
   if (showStatus) parts.push(t(`LibraryPage.status.${item.status}`));
   if (item.halfStars !== null) {

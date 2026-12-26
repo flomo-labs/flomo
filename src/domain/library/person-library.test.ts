@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   encodeCursor,
   listPersonLibrary,
-  listWholePersonLibrary,
+  getPersonLibraryOverview,
   type PersonLibraryDeps,
   type PersonLibraryItem,
 } from "./person-library";
@@ -42,7 +42,8 @@ function deps(
     },
     personLibrary: {
       getAccess: async () => access,
-      list: async (_id, _locale, options) => {
+      overview: async () => [],
+      page: async (_id, _locale, options) => {
         calls.push(options);
         const page = items.slice(0, options.limit);
         const last = page.at(-1);
@@ -139,41 +140,26 @@ describe("listPersonLibrary", () => {
   });
 });
 
-describe("listWholePersonLibrary", () => {
-  it("junta todas as páginas, sem repetir nem pular", async () => {
-    const all = Array.from({ length: 205 }, (_, n) => ({
-      ...item(1, 7),
-      titleId: `33333333-0000-4000-8000-${String(n).padStart(12, "0")}`,
-    }));
-    const { d } = deps({ canView: true, showRatings: false }, all);
-    const cursors: (string | undefined)[] = [];
-    d.personLibrary.list = async (_id, _locale, { limit, cursor }) => {
-      cursors.push(cursor?.titleId);
-      const from = cursor
-        ? all.findIndex((i) => i.titleId === cursor.titleId) + 1
-        : 0;
-      const page = all.slice(from, from + limit);
-      return {
-        items: page,
-        hasMore: from + limit < all.length,
-        last: {
-          sortAt: "2026-01-01 10:00:00+00",
-          updatedAt: "2026-01-01 10:00:00+00",
-          titleId: page.at(-1)!.titleId,
-        },
-      };
-    };
-    const r = await listWholePersonLibrary(d, VIEWER, { handle: "maria_01" });
-    const items = r.ok && r.value.visible ? r.value.items : [];
-    expect(items.map((i) => i.titleId)).toEqual(all.map((i) => i.titleId));
-    expect(items.every((i) => i.halfStars === null)).toBe(true);
-    expect(cursors).toEqual([undefined, all[98].titleId, all[197].titleId]);
+describe("getPersonLibraryOverview", () => {
+  it("ordena os grupos e tira as notas fechadas", async () => {
+    const { d } = deps({ canView: true, showRatings: false }, []);
+    d.personLibrary.overview = async () => [
+      { mediaType: "movie", status: "watched", total: 1, items: [item(1, 8)] },
+      { mediaType: "tv", status: "watching", total: 0, items: [] },
+    ];
+    const r = await getPersonLibraryOverview(d, VIEWER, { handle: "maria_01" });
+    expect(r.ok && r.value.visible && r.value.groups).toMatchObject([
+      { mediaType: "tv" },
+      { mediaType: "movie", items: [{ halfStars: null }] },
+    ]);
   });
 
-  it("fechada não consulta a lista", async () => {
-    const { d, calls } = deps({ canView: false, showRatings: false }, []);
-    const r = await listWholePersonLibrary(d, VIEWER, { handle: "maria_01" });
-    expect(r).toEqual({ ok: true, value: { visible: false } });
-    expect(calls).toHaveLength(0);
+  it("fechada não consulta nada", async () => {
+    const { d } = deps({ canView: false, showRatings: false }, []);
+    d.personLibrary.overview = async () => {
+      throw new Error("não devia ler");
+    };
+    const r = await getPersonLibraryOverview(d, VIEWER, { handle: "maria_01" });
+    expect(r.ok && r.value).toEqual({ visible: false });
   });
 });

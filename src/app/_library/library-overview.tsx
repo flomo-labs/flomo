@@ -5,17 +5,21 @@ import { TitleGrid } from "@/components/catalog/title-grid";
 import { SectionHeader } from "@/components/section-header";
 import { SectionTitleLink } from "@/components/section-title-link";
 import type { LibraryOverviewGroup } from "@/domain/library/browse-library";
-import { LibraryCard } from "./library-card";
-import { libraryHref, type LibraryType } from "./library-view";
+import type { ReactNode } from "react";
+import type { LibraryFilterState, LibraryType } from "./library-view";
 
 // Visão geral ("Por situação"): até 12 títulos por situação (6 no celular) com
 // o total. O título da situação abre todos, em grade.
-export function LibraryOverview({
+export function LibraryOverview<I extends { titleId: string }>({
   groups,
   type,
+  href,
+  renderCard,
 }: {
-  groups: LibraryOverviewGroup[];
+  groups: LibraryOverviewGroup<I>[];
   type: LibraryType;
+  href: (filters: LibraryFilterState) => string;
+  renderCard: (item: I) => ReactNode;
 }) {
   const t = useTranslations("LibraryPage");
   return (
@@ -36,7 +40,7 @@ export function LibraryOverview({
               <SectionHeader
                 id={`library-${kind}`}
                 title={title}
-                href={libraryHref({ type: kind, view: "grouped" })}
+                href={href({ type: kind, view: "grouped" })}
                 linkLabel={t("seeAllIn", { section: title })}
               />
             ) : null}
@@ -48,7 +52,7 @@ export function LibraryOverview({
                 <div key={status} className="flex flex-col gap-2">
                   <h3 className="text-sm font-semibold text-muted-foreground">
                     <SectionTitleLink
-                      href={libraryHref({
+                      href={href({
                         type: kind,
                         view: "grouped",
                         status,
@@ -62,7 +66,7 @@ export function LibraryOverview({
                     items={items}
                     className="max-sm:[&>li:nth-child(n+7)]:hidden"
                   >
-                    {(item) => <LibraryCard item={item} />}
+                    {renderCard}
                   </TitleGrid>
                 </div>
               );

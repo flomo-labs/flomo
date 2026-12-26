@@ -1,8 +1,13 @@
-import { listPersonLibraryInputSchema } from "@/contracts/library";
+import {
+  LIBRARY_OVERVIEW_GROUP_SIZE,
+  listPersonLibraryInputSchema,
+} from "@/contracts/library";
 import { CATALOG_LOCALE, type MediaType } from "../catalog/types";
 import type { ProfileRepository } from "../profile/ports";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
+import type { LibraryOverviewGroup } from "./browse-library";
+import { sortOverviewGroups } from "./library-groups";
 import type { LibraryStatus } from "./values";
 
 // Biblioteca de outra pessoa (#119, épica #758). Título, situação e, nas
@@ -39,9 +44,17 @@ export interface PersonLibraryRepository {
   // (`app.library_access`, migrations 0063 e 0066).
   getAccess(ownerId: string): Promise<PersonLibraryAccess>;
 
-  // Uma página da biblioteca (`app.library_of`, migrations 0064 e 0067); vazia
+  // Total e primeiros títulos por tipo e situação (`app.library_of_overview`,
+  // migration 0100); vazia quando não há permissão.
+  overview(
+    ownerId: string,
+    locale: string,
+    options: { mediaType?: MediaType; perGroup: number },
+  ): Promise<LibraryOverviewGroup<PersonLibraryItem>[]>;
+
+  // Uma página da biblioteca (`app.library_of_page`, migration 0100); vazia
   // quando não há permissão.
-  list(
+  page(
     ownerId: string,
     locale: string,
     options: {
@@ -74,13 +87,11 @@ export type PersonLibraryPage =
       ratingsVisible: boolean;
     };
 
-export type WholePersonLibrary =
-  { visible: false } | { visible: true; items: PersonLibraryItem[] };
+export type PersonLibraryOverview =
+  | { visible: false }
+  | { visible: true; groups: LibraryOverviewGroup<PersonLibraryItem>[] };
 
 type PersonLibraryError = "INVALID_INPUT" | "PROFILE_NOT_FOUND";
-
-// Maior página que o contrato aceita.
-const MAX_PAGE_SIZE = 99;
 
 export function encodeCursor(cursor: PersonLibraryCursor): string {
   return [cursor.sortAt, cursor.updatedAt, cursor.titleId].join("|");
@@ -133,7 +144,7 @@ export async function listPersonLibrary(
   if (!opened.ok) return opened;
   if (!opened.value.visible) return ok({ visible: false });
   const { ownerId, showRatings, options } = opened.value;
-  const { items, last, hasMore } = await deps.personLibrary.list(
+  const { items, last, hasMore } = await deps.personLibrary.page(
     ownerId,
     CATALOG_LOCALE,
     options,
@@ -148,28 +159,26 @@ export async function listPersonLibrary(
   });
 }
 
-// A biblioteca inteira do recorte, para a tela, que mostra tudo de uma vez como
-// a própria Biblioteca. Confere o acesso uma vez e lê as páginas em sequência.
-export async function listWholePersonLibrary(
+// A visão geral, com a mesma forma da própria Biblioteca. Como em cada página,
+// o acesso é conferido de novo a cada pedido.
+export async function getPersonLibraryOverview(
   deps: PersonLibraryDeps,
   _viewer: AuthenticatedUser,
   input: unknown,
-): Promise<Result<WholePersonLibrary, PersonLibraryError>> {
+): Promise<Result<PersonLibraryOverview, PersonLibraryError>> {
   const opened = await openPersonLibrary(deps, input);
   if (!opened.ok) return opened;
   if (!opened.value.visible) return ok({ visible: false });
   const { ownerId, showRatings, options } = opened.value;
-  const items: PersonLibraryItem[] = [];
-  let cursor = options.cursor;
-  for (;;) {
-    const page = await deps.personLibrary.list(ownerId, CATALOG_LOCALE, {
-      ...options,
-      limit: MAX_PAGE_SIZE,
-      cursor,
-    });
-    items.push(...page.items);
-    if (!page.hasMore || !page.last) break;
-    cursor = page.last;
-  }
-  return ok({ visible: true, items: visibleItems(items, showRatings) });
+  const groups = await deps.personLibrary.overview(ownerId, CATALOG_LOCALE, {
+    mediaType: options.mediaType,
+    perGroup: LIBRARY_OVERVIEW_GROUP_SIZE,
+  });
+  return ok({
+    visible: true,
+    groups: sortOverviewGroups(groups).map((g) => ({
+      ...g,
+      items: visibleItems(g.items, showRatings),
+    })),
+  });
 }
