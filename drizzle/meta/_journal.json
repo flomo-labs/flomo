@@ -694,6 +694,13 @@
       "when": 1798221613020,
       "tag": "0098_estatisticas_notas_atuais",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1798308067069,
+      "tag": "0099_medalhas_perfil",
+      "breakpoints": true
     }
   ]
 }
