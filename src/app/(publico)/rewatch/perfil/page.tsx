@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { loadYearRecap } from "@/app/_recap/queries";
+import { openSeasonRecap } from "@/app/_recap/queries";
 import { requireRewatchSeason } from "@/app/_recap/season";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
@@ -35,7 +35,7 @@ export default function RewatchProfilePage() {
 // definido, leva à lista dos dez.
 async function RewatchProfile() {
   const { user, year } = await requireRewatchSeason("/rewatch/perfil");
-  const recap = await loadYearRecap(user, year);
+  const recap = await openSeasonRecap(user, year);
   if (!recap?.profile) redirect("/rewatch/perfis");
   const text = await rewatchText();
   const reactions = await reactionLabels();

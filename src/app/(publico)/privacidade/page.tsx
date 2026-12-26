@@ -89,8 +89,8 @@ export default function PrivacidadePage() {
           </li>
           <li>
             <strong>Preferências e acesso antecipado</strong>: a versão do app
-            cujas novidades você já viu e as funções em teste liberadas para a
-            sua conta.
+            cujas novidades você já viu, as funções em teste liberadas para a
+            sua conta e, se você abrir o Rewatch, o seu time de cada ano.
           </li>
         </ul>
         <p>
@@ -165,7 +165,8 @@ export default function PrivacidadePage() {
           a foto, e as contagens de seguidores e de seguindo. Num perfil
           público, a biblioteca, os cinco números do perfil (séries, filmes,
           episódios, horas e notas dadas) e os comentários também ficam visíveis
-          a outros usuários. Num perfil privado, isso só aparece para quem você
+          a outros usuários. As medalhas do perfil, entre elas a do seu time do
+          Rewatch, também. Num perfil privado, isso só aparece para quem você
           aceitou como seguidor. A tela de Estatísticas, com os gráficos e o
           detalhe por período, é só sua e não aparece para mais ninguém. As suas
           notas são só suas: outras pessoas veem apenas médias que somam todos

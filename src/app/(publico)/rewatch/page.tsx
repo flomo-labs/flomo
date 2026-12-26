@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getOwnProfile } from "@/app/_profile/queries";
 import { characterCast } from "@/app/_recap/cast";
-import { loadYearRecap } from "@/app/_recap/queries";
+import { openSeasonRecap } from "@/app/_recap/queries";
 import { requireRewatchSeason } from "@/app/_recap/season";
 import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
@@ -43,7 +43,7 @@ async function Rewatch() {
     reactionLabels(),
     // O nome só enfeita a abertura dos stories.
     getOwnProfile(user).catch(() => null),
-    loadYearRecap(user, year),
+    openSeasonRecap(user, year),
   ]);
   const { t } = text;
   if (!recap?.watchTime) {

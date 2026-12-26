@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { loadYearRecap } from "@/app/_recap/queries";
+import { openSeasonRecap } from "@/app/_recap/queries";
 import { requireRewatchSeason } from "@/app/_recap/season";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
@@ -23,7 +23,7 @@ export default function RewatchProfilesPage() {
 
 async function RewatchProfiles() {
   const { user, year } = await requireRewatchSeason("/rewatch/perfis");
-  const recap = await loadYearRecap(user, year);
+  const recap = await openSeasonRecap(user, year);
   const text = await rewatchText();
   return (
     <div className="flex w-full max-w-2xl flex-col gap-4">

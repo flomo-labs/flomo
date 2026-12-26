@@ -6,6 +6,7 @@ import {
 } from "@/contracts/profile";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
+import { type Medal, profileMedals } from "./medals";
 import type { ProfileRepository, ProfileStats, ProfileView } from "./ports";
 
 export type ProfilePage = {
@@ -14,6 +15,8 @@ export type ProfilePage = {
   stats: ProfileStats | null;
   // Links de redes sociais; vazio quando o visitante não pode ver os detalhes.
   socialLinks: SocialLink[];
+  // Medalhas do perfil; vazio quando o visitante não pode ver os detalhes.
+  medals: Medal[];
   // O visitante é o dono (mostra o selo "privado" e o link de editar).
   isOwn: boolean;
 };
@@ -27,7 +30,7 @@ const HANDLE_IN_URL = /^[a-z0-9]+([._][a-z0-9]+)*$/;
 // perfil privado de outra pessoa saem só nome, handle e foto, para que ela
 // possa pedir para seguir (Fase 2.1); bio e números ficam com o dono.
 export async function getProfilePage(
-  deps: { profiles: ProfileRepository },
+  deps: { profiles: ProfileRepository; now?: () => Date },
   viewer: AuthenticatedUser,
   rawHandle: string,
 ): Promise<Result<ProfilePage, "PROFILE_NOT_FOUND">> {
@@ -43,7 +46,18 @@ export async function getProfilePage(
   const socialLinks = profile.canSeeDetails
     ? await deps.profiles.getSocialLinks(profile.id)
     : [];
-  return ok({ profile, stats, socialLinks, isOwn: profile.id === viewer.id });
+  const medalSource = profile.canSeeDetails
+    ? await deps.profiles.getMedalSource(profile.id)
+    : null;
+  return ok({
+    profile,
+    stats,
+    socialLinks,
+    medals: medalSource
+      ? profileMedals(medalSource, deps.now?.() ?? new Date())
+      : [],
+    isOwn: profile.id === viewer.id,
+  });
 }
 
 // Edição do nome de exibição, da bio e da privacidade, pelo próprio dono.
