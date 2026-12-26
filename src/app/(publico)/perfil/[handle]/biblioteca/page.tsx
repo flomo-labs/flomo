@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -8,17 +7,17 @@ import {
   PersonLibraryItems,
   type PersonLibraryView,
 } from "@/app/_profile/person-library-views";
-import { loadPersonLibrary } from "@/app/_profile/person-library-queries";
+import { loadWholePersonLibrary } from "@/app/_profile/person-library-queries";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { BackLink } from "@/components/back-link";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { PageHeader } from "@/components/page-header";
+import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import {
   PersonLibraryFilters,
   type PersonLibraryKind,
 } from "@/components/profile/person-library-filters";
-import { Button } from "@/components/ui/button";
 import { LIBRARY_STATUSES, type LibraryStatus } from "@/domain/library/values";
 
 // O título não cita o nome: o perfil pode ser privado.
@@ -57,8 +56,8 @@ function one(value: string | string[] | undefined) {
 }
 
 // Biblioteca de outra pessoa (#761), em /@handle/biblioteca: tudo, só séries
-// ou só filmes (segmentado) e, se quiser, uma situação por vez, em páginas por cursor. Quem
-// não pode ver lê o aviso, sem o motivo.
+// ou só filmes (segmentado) e, se quiser, uma situação por vez, com a lista
+// inteira, como na própria Biblioteca. Quem não pode ver lê o aviso, sem o motivo.
 async function Content({
   params,
   searchParams,
@@ -77,7 +76,6 @@ async function Content({
   )
     ? (statusRaw as LibraryStatus)
     : undefined;
-  const cursor = one(query.cursor);
 
   const user = await requireUser(`${profilePath(handle)}/biblioteca`);
   const profileResult = await loadProfilePage(user, handle);
@@ -87,23 +85,12 @@ async function Content({
   const tl = await getTranslations("LibraryPage");
   const name = profile.displayName ?? `@${profile.handle}`;
   const base = `${profilePath(profile.handle)}/biblioteca`;
-  const href = (next: { situacao?: string; cursor?: string }) => {
-    const qs = new URLSearchParams();
-    if (kind !== "tudo") qs.set("tipo", kind);
-    if (view === "posters") qs.set("visao", "posteres");
-    if (view === "list") qs.set("visao", "lista");
-    if (next.situacao) qs.set("situacao", next.situacao);
-    if (next.cursor) qs.set("cursor", next.cursor);
-    const text = qs.toString();
-    return text ? `${base}?${text}` : base;
-  };
 
-  const result = await loadPersonLibrary(user, {
+  const result = await loadWholePersonLibrary(user, {
     handle: profile.handle,
     mediaType:
       kind === "filmes" ? "movie" : kind === "series" ? "tv" : undefined,
     status,
-    cursor,
   });
 
   const filters =
@@ -171,26 +158,11 @@ async function Content({
               }
             />
           )}
-          {result.value.nextCursor ? (
-            <div className="flex justify-center">
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={href({
-                      situacao: status,
-                      cursor: result.value.nextCursor,
-                    })}
-                  />
-                }
-              >
-                {t("personLibraryNext")}
-              </Button>
-            </div>
-          ) : null}
         </>
       )}
+      <ScrollToTopButton
+        label={(await getTranslations("Title"))("backToTop")}
+      />
     </div>
   );
 }
