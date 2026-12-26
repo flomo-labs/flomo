@@ -19,6 +19,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- O Rewatch abre normalmente para quem assiste mais aos sábados. Antes a página mostrava um erro.
 - Na biblioteca de outra pessoa, o "Ver mais" que trocava os títulos em vez de acrescentar saiu (#1045).
 
 ## [0.21.0] - 2026-12-26

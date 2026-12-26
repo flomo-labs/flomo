@@ -17,9 +17,10 @@ export const monthName = (month: number) =>
 export const dayLabel = (iso: string) =>
   intl({ day: "numeric", month: "long" }).format(date(iso));
 
-// "domingo" (0) a "sábado" (6). 4/1/2026 é um domingo.
+// "domingo" (0) a "sábado" (6). 4/1/2026 é um domingo. `Date.UTC` evita montar
+// texto de data, que quebrava no sábado (dia 10).
 export const weekdayName = (weekday: number) =>
-  intl({ weekday: "long" }).format(date(`2026-01-0${4 + weekday}`));
+  intl({ weekday: "long" }).format(Date.UTC(2026, 0, 4 + weekday, 12));
 
 // "inglês, português e coreano", pelos códigos do catálogo.
 export function languageList(codes: readonly string[]) {
