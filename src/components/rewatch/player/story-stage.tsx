@@ -57,6 +57,7 @@ export function StoryStage({
     };
   }, [Engine, engineRef]);
 
+  const current = stories[index];
   // No celular o toque já passa os stories, e as setas só aparecem no teclado.
   const arrow =
     "absolute top-1/2 -translate-y-1/2 rounded-pill max-md:not-focus-visible:sr-only";
@@ -100,9 +101,13 @@ export function StoryStage({
             className="h-[max(calc(var(--spacing)*12),2.75rem)] w-[max(calc(var(--spacing)*11),2.75rem)] rounded-control"
           />
         </div>
-        {stories[index]?.id === "profile" ? (
+        {/* Todos menos a abertura, que não tem dado para compartilhar. */}
+        {current && current.id !== "opening" ? (
           <div className="absolute inset-x-0 bottom-[max(calc(var(--spacing)*12),calc(env(safe-area-inset-bottom)+2rem))] flex justify-center">
             <RewatchShare
+              // Outra folha a cada story.
+              key={current.id}
+              story={current.id === "profile" ? undefined : current.id}
               labels={share}
               variant="secondary"
               onOpen={() => {

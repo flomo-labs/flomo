@@ -135,7 +135,7 @@ export function ShareImage({
         <DialogTitle>{labels.title}</DialogTitle>
       </DialogHeader>
       <DialogBody>
-        <div className="flex justify-center">{picker}</div>
+        {picker ? <div className="flex justify-center">{picker}</div> : null}
         <div className="relative mx-auto flex aspect-[9/16] h-[clamp(12rem,calc(90dvh-25rem),42dvh)] items-center justify-center overflow-hidden rounded-poster bg-muted">
           {image ? (
             <Image
