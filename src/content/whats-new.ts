@@ -324,6 +324,32 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.21.0",
+    items: [
+      {
+        id: "rewatch",
+        kind: "new",
+        title: "Rewatch 2026",
+        description:
+          "O seu ano em séries e filmes, com stories animados, perfil de espectador e imagem para compartilhar. Por tempo limitado, em Seguintes e no Perfil.",
+      },
+      {
+        id: "estatisticas-notas",
+        kind: "fix",
+        title: "Notas nas Estatísticas",
+        description:
+          "As notas dadas no app passam a contar nas Estatísticas, uma vez para cada filme ou episódio avaliado.",
+      },
+      {
+        id: "seguintes-filtros",
+        kind: "fix",
+        title: "Filtros de Seguintes",
+        description:
+          "Os filtros Séries e Filmes não perdem mais títulos quando há muitos do outro tipo na fila.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
