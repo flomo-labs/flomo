@@ -94,7 +94,7 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 
 Os `sidebar-*` e `chart-*` do shadcn saíram (nenhum código os usava além de `sidebar-primary`, que virou `accent-text`).
 
-**Tons de campanha do Rewatch (#460, exceção registrada na #1028).** Valem só nas telas do Rewatch. O bloco recebe `data-rewatch-tone` e o conteúdo usa `bg-rewatch`, `text-rewatch-foreground`, `text-rewatch-soft`, `text-rewatch-accent` e `bg-rewatch-bar`. `surface` acompanha o tema do app. `pink`, `ink`, `plum`, `navy`, `amber`, `cream` e `peach` são iguais no claro e no escuro (`peach` só nos stories). O contraste de cada tom é conferido em `globals-contrast.test.ts`. Fora do Rewatch, a única cor de marca continua sendo o magenta.
+**Tons de campanha do Rewatch (#460, exceção registrada na #1028).** Valem só nas telas do Rewatch e no aviso dele em Seguintes (`RewatchEntryCard`, no tom `pink`). O bloco recebe `data-rewatch-tone` e o conteúdo usa `bg-rewatch`, `text-rewatch-foreground`, `text-rewatch-soft`, `text-rewatch-accent` e `bg-rewatch-bar`. `surface` acompanha o tema do app. `pink`, `ink`, `plum`, `navy`, `amber`, `cream` e `peach` são iguais no claro e no escuro (`peach` só nos stories). O contraste de cada tom é conferido em `globals-contrast.test.ts`. Fora do Rewatch, a única cor de marca continua sendo o magenta.
 
 Padrões de uso de cor:
 - **`primary` nunca é cor de texto** (contraste insuficiente); texto e ícone de marca usam `accent-text`.

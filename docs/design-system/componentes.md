@@ -417,6 +417,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** o ano do usuário em blocos (`/rewatch`), o perfil de espectador (`/rewatch/perfil`) e a lista dos dez perfis (`/rewatch/perfis`). Bloco sem dado não aparece.
 - **`RewatchHero`:** cartão de abertura no tom `pink`, com o motivo de película (`FilmHoles`). A ação entra em `children`.
+- **`RewatchEntryCard` e `RewatchProfileRow` (`entry/`, #1024):** entradas do Rewatch, só na temporada. O cartão fica no topo de Seguintes, no tom `pink`, com botão de fechar (uma vez por ano, no navegador). A linha fica no próprio Perfil e é toda ela o link. Nenhum dos dois mostra a insígnia.
 - **`RewatchCard`:** cartão de um bloco, com a forma do `Card` e a cor do tom (`tone`, padrão `surface`). Rótulo, número ou nome em `RewatchDisplay`, linha de apoio e `children` para lista, gráfico ou pôsteres. `Figures` põe até dois números com legenda (`dl`).
 - **`RhythmCard`:** barras dos doze meses. Cada mês é um botão (`aria-pressed`) com o texto completo para leitor de tela, e tocar mostra o campeão do mês embaixo. Fica fora do `BarChart` das Estatísticas porque muda de cor com o tom e não tem séries nem legenda.
 - **`PosterRowCard`, `GenresCard`, `BookendsCard`:** pôsteres com rolagem lateral no celular, gêneros em lista e o primeiro e o último play do ano.

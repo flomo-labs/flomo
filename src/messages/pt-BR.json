@@ -1580,6 +1580,14 @@
     "title": "Rewatch",
     "loading": "Carregando seu Rewatch",
     "loadError": "Não foi possível carregar o seu Rewatch. Tente de novo.",
+    "entry": {
+      "title": "REWATCH {year}",
+      "note": "Seu ano está pronto. Até {day}.",
+      "action": "Ver agora",
+      "dismiss": "Dispensar aviso",
+      "row": "Rewatch {year}",
+      "see": "Ver"
+    },
     "hero": {
       "eyebrow": "Flomo apresenta",
       "title": "REWATCH\n{year}",

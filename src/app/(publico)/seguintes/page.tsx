@@ -5,12 +5,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { requireUser } from "@/app/_auth/session";
+import { getCurrentUser, requireUser } from "@/app/_auth/session";
 import { HandleReminder } from "@/app/_profile/handle-reminder";
 import { followingLabels, loadFollowing } from "@/app/_library/following";
 import { FollowingList } from "@/app/_library/following-list";
+import { currentRewatchSeason } from "@/app/_recap/season";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
+import { dayLabel, rewatchText } from "@/components/rewatch/format";
+import { RewatchEntryCard } from "@/components/rewatch/entry/rewatch-entry-card";
 import { Button } from "@/components/ui/button";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
 import { todayIn } from "@/domain/library/watch-date";
@@ -24,6 +27,9 @@ export default function SeguintesPage() {
   return (
     <>
       <Heading />
+      <Suspense>
+        <RewatchEntry />
+      </Suspense>
       <Suspense>
         <HandleReminder />
       </Suspense>
@@ -43,6 +49,25 @@ export default function SeguintesPage() {
 async function Heading() {
   const t = await getTranslations("Following");
   return <PageHeader title={t("title")} />;
+}
+
+// Entrada do Rewatch (#1024), só na temporada.
+async function RewatchEntry() {
+  const user = await getCurrentUser();
+  const season = user ? currentRewatchSeason() : null;
+  if (!season) return null;
+  const { t } = await rewatchText();
+  return (
+    <RewatchEntryCard
+      year={season.year}
+      labels={{
+        title: t("entry.title", { year: season.year }),
+        note: t("entry.note", { day: dayLabel(season.lastDay) }),
+        action: t("entry.action"),
+        dismiss: t("entry.dismiss"),
+      }}
+    />
+  );
 }
 
 async function Body() {
