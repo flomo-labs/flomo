@@ -6,6 +6,7 @@ import {
 } from "@/contracts/profile";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
+import { type Medal, profileMedals } from "./medals";
 import type { ProfileRepository, ProfileStats, ProfileView } from "./ports";
 
 export type ProfilePage = {
@@ -14,6 +15,8 @@ export type ProfilePage = {
   stats: ProfileStats | null;
   // Links de redes sociais; vazio quando o visitante não pode ver os detalhes.
   socialLinks: SocialLink[];
+  // Medalhas do perfil; vazio quando o visitante não pode ver os detalhes.
+  medals: Medal[];
   // O visitante é o dono (mostra o selo "privado" e o link de editar).
   isOwn: boolean;
 };
@@ -43,7 +46,16 @@ export async function getProfilePage(
   const socialLinks = profile.canSeeDetails
     ? await deps.profiles.getSocialLinks(profile.id)
     : [];
-  return ok({ profile, stats, socialLinks, isOwn: profile.id === viewer.id });
+  const joinedAt = profile.canSeeDetails
+    ? await deps.profiles.getJoinedAt(profile.id)
+    : null;
+  return ok({
+    profile,
+    stats,
+    socialLinks,
+    medals: joinedAt ? profileMedals(joinedAt) : [],
+    isOwn: profile.id === viewer.id,
+  });
 }
 
 // Edição do nome de exibição, da bio e da privacidade, pelo próprio dono.

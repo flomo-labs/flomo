@@ -37,6 +37,7 @@ function fakeProfiles(visible: ProfileView[]) {
     findByHandle: async (handle) =>
       visible.find((p) => p.handle === handle) ?? null,
     getSocialLinks: async () => [],
+    getJoinedAt: async () => null,
     getStats: async (id) => (visible.some((p) => p.id === id) ? STATS : null),
     setAvatarUrl: async () => "updated" as const,
     updateDetails: async (userId, details) => {
@@ -49,6 +50,28 @@ function fakeProfiles(visible: ProfileView[]) {
 }
 
 describe("getProfilePage", () => {
+  it("traz as medalhas só quando pode ver os detalhes", async () => {
+    const open = fakeProfiles([ANA]);
+    open.repo.getJoinedAt = async () => new Date("2026-05-01T12:00:00Z");
+    const seen = await getProfilePage(
+      { profiles: open.repo },
+      { id: OWNER },
+      ANA.handle,
+    );
+    expect(seen.ok && seen.value.medals).toEqual([
+      { kind: "edition", year: 2026 },
+    ]);
+
+    const locked = fakeProfiles([{ ...ANA, canSeeDetails: false }]);
+    locked.repo.getJoinedAt = open.repo.getJoinedAt;
+    const hidden = await getProfilePage(
+      { profiles: locked.repo },
+      { id: OWNER },
+      ANA.handle,
+    );
+    expect(hidden.ok && hidden.value.medals).toEqual([]);
+  });
+
   it("traz os links de redes só quando pode ver os detalhes", async () => {
     const links = [{ network: "x" as const, username: "ana" }];
     const open = fakeProfiles([ANA]);
@@ -88,7 +111,7 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: ANA, stats: STATS, socialLinks: [], isOwn: false },
+      value: { profile: ANA, stats: STATS, socialLinks: [], medals: [], isOwn: false },
     });
   });
 
@@ -129,7 +152,7 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: locked, stats: null, socialLinks: [], isOwn: false },
+      value: { profile: locked, stats: null, socialLinks: [], medals: [], isOwn: false },
     });
     expect(statsCalls).toBe(0);
   });
