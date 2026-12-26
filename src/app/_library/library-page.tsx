@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
+import { featureEnabled } from "@/app/_early-access/feature";
+import { ImportInvite } from "@/components/import/import-invite";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
-import { LibraryViews } from "./library-list";
-import { LIBRARY_TYPE_PATH, type LibraryType } from "./library-view";
+import { LibraryBrowser } from "./library-browser";
+import { libraryRequest } from "./library-content";
+import { readLibraryContent } from "./library-reads";
+import {
+  libraryHref,
+  parseLibraryFilters,
+  type LibraryType,
+} from "./library-view";
+
+export type LibrarySearchParams = Promise<{
+  visao?: string | string[];
+  situacao?: string | string[];
+}>;
 
 export async function libraryMetadata(): Promise<Metadata> {
   const t = await getTranslations("LibraryPage");
@@ -16,7 +30,13 @@ export async function libraryMetadata(): Promise<Metadata> {
 
 // Tela da Biblioteca. As três rotas (tudo, séries, filmes) usam esta mesma
 // tela; só muda o recorte com que ela abre.
-export async function LibraryPage({ type }: { type: LibraryType }) {
+export async function LibraryPage({
+  type,
+  searchParams,
+}: {
+  type: LibraryType;
+  searchParams: LibrarySearchParams;
+}) {
   const t = await getTranslations("Title");
   return (
     <>
@@ -28,7 +48,7 @@ export async function LibraryPage({ type }: { type: LibraryType }) {
           </LoadingRegion>
         }
       >
-        <Body type={type} />
+        <Body type={type} searchParams={searchParams} />
       </Suspense>
       <ScrollToTopButton label={t("backToTop")} />
     </>
@@ -40,9 +60,45 @@ async function Heading() {
   return <PageHeader title={t("title")} />;
 }
 
-async function Body({ type }: { type: LibraryType }) {
-  const path = LIBRARY_TYPE_PATH[type];
+async function Body({
+  type,
+  searchParams,
+}: {
+  type: LibraryType;
+  searchParams: LibrarySearchParams;
+}) {
+  const filters = parseLibraryFilters(type, await searchParams);
   // Confere o login antes de montar a tela.
-  await requireUser(path);
-  return <LibraryViews path={path} initialType={type} />;
+  const user = await requireUser(libraryHref(filters));
+  const [content, canImport, messages] = await Promise.all([
+    readLibraryContent(user, libraryRequest(filters)),
+    featureEnabled("importacao"),
+    getMessages(),
+  ]);
+  if (content === null) {
+    const t = await getTranslations("LibraryPage");
+    return (
+      <>
+        <Heading />
+        <p role="alert" className="text-destructive">
+          {t("unavailable")}
+        </p>
+      </>
+    );
+  }
+  const { LibraryPage: library, Title } = messages as unknown as Record<
+    string,
+    Record<string, string>
+  >;
+  return (
+    // Só os textos que os cartões e os filtros usam no navegador.
+    <NextIntlClientProvider
+      messages={{ LibraryPage: library!, Title: { poster: Title!.poster! } }}
+    >
+      <LibraryBrowser
+        initial={{ filters, content }}
+        importAction={canImport ? <ImportInvite /> : undefined}
+      />
+    </NextIntlClientProvider>
+  );
 }

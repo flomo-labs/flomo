@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
-import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
 import { LibraryProgress } from "@/components/catalog/library-progress";
 import { PosterRow } from "@/components/catalog/poster-row";
 import { PosterTile } from "@/components/catalog/poster-tile";
+import { TitleGrid } from "@/components/catalog/title-grid";
+import { TitleRows } from "@/components/catalog/title-rows";
 import { SectionHeader } from "@/components/section-header";
 import {
   groupLibrary,
@@ -31,24 +32,16 @@ export async function PersonLibraryItems({
   if (view === "posters") {
     // Mosaico: só os pôsteres (`PosterTile`).
     return (
-      <ul className={POSTER_GRID_CLASS}>
-        {items.map((item) => (
-          <li key={item.titleId}>
-            <PersonPoster item={item} />
-          </li>
-        ))}
-      </ul>
+      <TitleGrid items={items}>
+        {(item) => <PersonPoster item={item} />}
+      </TitleGrid>
     );
   }
   if (view === "list") {
     return (
-      <ul className="flex flex-col gap-3">
-        {items.map((item) => (
-          <li key={item.titleId}>
-            <PersonLibraryRow item={item} />
-          </li>
-        ))}
-      </ul>
+      <TitleRows items={items}>
+        {(item) => <PersonLibraryRow item={item} />}
+      </TitleRows>
     );
   }
   const { series, movies } = groupLibrary(items);
@@ -142,13 +135,9 @@ async function PersonSection({
               `group.${status === "watched" && kind === "movie" ? "watchedMovie" : status}`,
             )}
           </h3>
-          <ul className={POSTER_GRID_CLASS}>
-            {items.map((item) => (
-              <li key={item.titleId}>
-                <PersonLibraryCard item={item} />
-              </li>
-            ))}
-          </ul>
+          <TitleGrid items={items}>
+            {(item) => <PersonLibraryCard item={item} />}
+          </TitleGrid>
         </div>
       ))}
     </section>
