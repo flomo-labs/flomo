@@ -291,6 +291,7 @@ export function FollowingList({
                         outro). Só CSS decide celular ou desktop. */}
                     <Link
                       href={row.episodeHref ?? row.href}
+                      prefetch={false}
                       aria-label={[row.title, row.position]
                         .filter(Boolean)
                         .join(" ")}
@@ -306,6 +307,7 @@ export function FollowingList({
                     />
                     <Link
                       href={row.href}
+                      prefetch={false}
                       data-title-link
                       className="relative z-10 w-fit max-w-full truncate font-semibold group-has-[[data-title-link]:hover]/card:text-accent-text"
                     >

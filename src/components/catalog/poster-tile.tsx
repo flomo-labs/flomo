@@ -3,6 +3,7 @@ import { Poster } from "@/components/catalog/poster";
 
 // Só o pôster, como link, para os mosaicos (visão Pôsteres da Biblioteca):
 // sem nome nem progresso; o nome do título fica no texto alternativo.
+// Os links de lista de títulos não pré-carregam: cada pedido passa pelo proxy.
 export function PosterTile({
   href,
   posterPath,
@@ -13,7 +14,7 @@ export function PosterTile({
   posterAlt: string;
 }) {
   return (
-    <Link href={href} className="group block min-w-0">
+    <Link href={href} prefetch={false} className="group block min-w-0">
       <Poster
         path={posterPath}
         size="w342"
