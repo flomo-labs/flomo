@@ -4,7 +4,9 @@ import type { AuthenticatedUser } from "../user";
 import type { ProfileRepository } from "./ports";
 
 export type ChangeHandleErrorCode =
-  "INVALID_INPUT" | "HANDLE_TAKEN" | "PROFILE_NOT_FOUND";
+  | "INVALID_INPUT"
+  | "HANDLE_TAKEN"
+  | "PROFILE_NOT_FOUND";
 
 const HANDLE_TAKEN_MESSAGE = "Este nome de usuário já está em uso.";
 

@@ -13,7 +13,10 @@ import type {
 export const AVATAR_MAX_INPUT_BYTES = 900_000;
 
 export type AvatarErrorCode =
-  "FILE_REQUIRED" | "FILE_TOO_LARGE" | "INVALID_IMAGE" | "PROFILE_NOT_FOUND";
+  | "FILE_REQUIRED"
+  | "FILE_TOO_LARGE"
+  | "INVALID_IMAGE"
+  | "PROFILE_NOT_FOUND";
 
 type Deps = {
   profiles: ProfileRepository;
