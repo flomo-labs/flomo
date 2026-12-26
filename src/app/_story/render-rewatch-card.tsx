@@ -10,19 +10,15 @@ import { cardFacts } from "@/components/rewatch/viewer-profile/card-facts";
 import type { RewatchMedal } from "@/contracts/rewatch-card";
 import type { YearRecap } from "@/domain/recap/get-year-recap";
 import type { ViewerProfileId } from "@/domain/recap/profile";
-import {
-  loadStoryAvatar,
-  loadStoryPoster,
-} from "@/infra/image/story-image-loader";
-import { profileInitials } from "../_profile/initials";
+import { loadStoryPoster } from "@/infra/image/story-image-loader";
 import {
   REWATCH_AVATAR,
   REWATCH_MEDAL_SIDE,
   REWATCH_POSTER,
   RewatchCard,
 } from "./rewatch-card";
+import { loadImageOwner, type OwnerProfile } from "./rewatch-owner";
 import { storyFonts } from "./story-fonts";
-import { storyName } from "./story-text";
 import { STORY_SIZE } from "./story-theme";
 
 const POSTERS = 3;
@@ -51,13 +47,9 @@ export async function renderRewatchCard({
   id: ViewerProfileId;
   medal: RewatchMedal;
   // Nulo para esconder nome e foto.
-  owner: {
-    handle: string;
-    displayName: string | null;
-    avatarUrl: string | null;
-  } | null;
+  owner: OwnerProfile | null;
 }): Promise<ArrayBuffer> {
-  const [text, names, insignia, posters, avatar] = await Promise.all([
+  const [text, names, insignia, posters, imageOwner] = await Promise.all([
     rewatchText(),
     reactionLabels(),
     loadInsignia(id, medal),
@@ -66,14 +58,9 @@ export async function renderRewatchCard({
         .slice(0, POSTERS)
         .map((path) => loadStoryPoster(path, "w342", REWATCH_POSTER)),
     ),
-    loadStoryAvatar(
-      owner?.avatarUrl ?? null,
-      REWATCH_AVATAR,
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-    ),
+    loadImageOwner(owner, REWATCH_AVATAR),
   ]);
   const { t } = text;
-  const name = owner && storyName(owner.displayName);
   const image = new ImageResponse(
     <RewatchCard
       id={id}
@@ -85,14 +72,7 @@ export async function renderRewatchCard({
       insignia={insignia}
       posters={posters}
       facts={cardFacts(recap, text, names)}
-      owner={
-        owner && {
-          // Na imagem o nome de usuário vai com arroba, como no story.
-          name: name ?? `@${owner.handle}`,
-          initials: profileInitials(name, owner.handle),
-          avatar,
-        }
-      }
+      owner={imageOwner}
     />,
     { ...STORY_SIZE, fonts: await storyFonts() },
   );

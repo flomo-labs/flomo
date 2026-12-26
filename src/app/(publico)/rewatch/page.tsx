@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getCast } from "@/app/_catalog/gateway";
 import { getOwnProfile } from "@/app/_profile/queries";
+import { characterCast } from "@/app/_recap/cast";
 import { loadYearRecap } from "@/app/_recap/queries";
 import { requireRewatchSeason } from "@/app/_recap/season";
 import { BackLink } from "@/components/back-link";
@@ -20,7 +20,6 @@ import { rewatchShareLabels } from "@/components/rewatch/share/rewatch-share-lab
 import { buildStories } from "@/components/rewatch/stories/build-stories";
 import { storyPosters } from "@/components/rewatch/stories/select-stories";
 import { Button } from "@/components/ui/button";
-import type { YearRecap } from "@/domain/recap/get-year-recap";
 
 export const metadata: Metadata = {
   title: "Rewatch · Flomo",
@@ -75,7 +74,7 @@ async function Rewatch() {
     text,
     name: profile?.displayName?.trim().split(/\s+/)[0] || null,
     names,
-    cast: await creditsCast(recap.character),
+    cast: await characterCast(recap.character),
   });
   return (
     <div className="flex flex-col gap-4 md:gap-5">
@@ -91,12 +90,4 @@ async function Rewatch() {
       <RewatchBlocks recap={recap} text={text} />
     </div>
   );
-}
-
-// Elenco do título do personagem do ano, para os créditos do story. Sem ele,
-// os créditos saem só com o personagem.
-async function creditsCast(character: YearRecap["character"]) {
-  if (!character) return [];
-  const cast = await getCast({ titleId: character.title.titleId });
-  return cast.ok ? cast.value : [];
 }

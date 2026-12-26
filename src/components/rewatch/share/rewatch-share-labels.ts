@@ -13,6 +13,7 @@ export function rewatchShareLabels(
     original: t("share.original"),
     singleColor: t("share.singleColor"),
     showName: t("share.showName"),
+    showRating: t("share.showRating"),
     preview: t("share.preview"),
     loading: t("share.loading"),
     share: t("share.share"),
