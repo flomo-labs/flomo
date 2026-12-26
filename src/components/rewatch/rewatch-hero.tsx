@@ -5,6 +5,7 @@ import { RewatchDisplay } from "./rewatch-display";
 import type { RewatchText } from "./format";
 
 // Cartão de abertura do Rewatch. `children` é a ação (assistir aos stories).
+// Os stories nascem deste cartão e voltam para ele (`data-hero`).
 export function RewatchHero({
   text: { t },
   year,
@@ -21,6 +22,7 @@ export function RewatchHero({
 }) {
   return (
     <section
+      data-hero=""
       data-rewatch-tone="pink"
       className={cn(
         "@container flex flex-col gap-3.5 overflow-hidden rounded-card bg-rewatch p-7 text-rewatch-foreground md:p-12",

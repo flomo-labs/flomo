@@ -157,7 +157,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
 
 // Tons do Rewatch (#460): iguais nos dois temas. `surface` só aponta para os
 // tokens do tema, já conferidos acima.
-describe.each(["pink", "ink", "plum", "navy", "amber", "cream"])(
+describe.each(["pink", "ink", "plum", "navy", "amber", "cream", "peach"])(
   "tom %s do Rewatch",
   (tone) => {
     const vars = tokens(`[data-rewatch-tone="${tone}"]`);

@@ -5,9 +5,9 @@ import { insigniaUrl } from "./insignia";
 
 describe("insigniaUrl", () => {
   it.each(VIEWER_PROFILES.map((p) => p.id))(
-    "%s tem o arquivo nos dois tamanhos",
+    "%s tem o arquivo em cada tamanho",
     (id) => {
-      for (const size of ["sm", "lg"] as const) {
+      for (const size of ["sm", "lg", "xl"] as const) {
         expect(existsSync(`public${insigniaUrl(id, size)}`)).toBe(true);
       }
     },
