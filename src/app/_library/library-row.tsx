@@ -1,11 +1,11 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { PosterRow } from "@/components/catalog/poster-row";
 import type { LibraryItem } from "@/domain/library/ports";
 import { LibraryCaption } from "./library-card";
 
 // Linha compacta de um título da biblioteca, usada na visão em lista.
-export async function LibraryRow({ item }: { item: LibraryItem }) {
-  const t = await getTranslations();
+export function LibraryRow({ item }: { item: LibraryItem }) {
+  const t = useTranslations();
   return (
     <PosterRow
       href={`/titulo/${item.titleId}`}
