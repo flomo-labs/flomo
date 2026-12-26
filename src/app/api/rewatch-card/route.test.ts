@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   profile: vi.fn(),
   recap: vi.fn(),
   render: vi.fn(),
+  renderStory: vi.fn(),
 }));
 vi.mock("@/app/_auth/session", () => ({ getCurrentUser: mocks.user }));
 vi.mock("@/app/_moderation/queries", () => ({
@@ -17,6 +18,11 @@ vi.mock("@/app/_recap/queries", () => ({ loadYearRecap: mocks.recap }));
 vi.mock("@/app/_story/render-rewatch-card", () => ({
   renderRewatchCard: mocks.render,
 }));
+
+vi.mock("@/app/_story/render-rewatch-story", () => ({
+  renderRewatchStory: mocks.renderStory,
+}));
+vi.mock("@/app/_recap/cast", () => ({ characterCast: async () => [] }));
 
 const { GET } = await import("./route");
 
@@ -36,6 +42,7 @@ beforeEach(() => {
   mocks.profile.mockResolvedValue({ handle: "h" });
   mocks.recap.mockResolvedValue({ year: 2026, profile: { id: "maratona" } });
   mocks.render.mockResolvedValue(new ArrayBuffer(4));
+  mocks.renderStory.mockResolvedValue(new ArrayBuffer(4));
 });
 
 afterEach(() => vi.useRealTimers());
@@ -60,6 +67,25 @@ describe("GET /api/rewatch-card", () => {
       medal: "original",
       owner: null,
     });
+  });
+
+  it("desenha o story pedido, mesmo sem perfil no ano", async () => {
+    mocks.recap.mockResolvedValue({
+      year: 2026,
+      watchTime: { minutes: 90 },
+      profile: null,
+    });
+    expect((await GET(request("?story=hours&notas=0"))).status).toBe(200);
+    expect(mocks.renderStory.mock.calls[0][0]).toMatchObject({
+      scene: { id: "hours" },
+      showRating: false,
+    });
+  });
+
+  it("recusa story sem dado no ano", async () => {
+    expect((await GET(request("?story=versus"))).status).toBe(404);
+    expect((await GET(request("?story=opening"))).status).toBe(400);
+    expect(mocks.renderStory).not.toHaveBeenCalled();
   });
 
   it.each([
