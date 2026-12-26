@@ -39,7 +39,7 @@ import {
 
 // Episódios regulares já lançados de cada série e quantos o usuário viu (a
 // mesma conta de `getSeriesProgress`, em lote para a lista).
-async function seriesProgressByTitle(
+export async function seriesProgressByTitle(
   tx: Tx,
   userId: string,
   titleIds: string[],
@@ -79,6 +79,36 @@ async function seriesProgressByTitle(
     if (entry) entry.watched = s.n;
   }
   return result;
+}
+
+// Linha do banco no formato dos cartões da Biblioteca.
+export function toLibraryItem(
+  r: {
+    titleId: string;
+    status: string;
+    mediaType: string;
+    titleStatus: string | null;
+    originalTitle: string;
+    title: string | null;
+    posterPath: string | null;
+  },
+  progress: Map<string, { watched: number; released: number }>,
+): LibraryItem {
+  const mediaType = r.mediaType === "movie" ? "movie" : "tv";
+  return {
+    titleId: r.titleId,
+    mediaType,
+    status: r.status as LibraryStatus,
+    title: r.title ?? r.originalTitle,
+    posterPath: r.posterPath,
+    progress:
+      mediaType === "tv"
+        ? (progress.get(r.titleId) ?? { watched: 0, released: 0 })
+        : null,
+    seriesEnded:
+      mediaType === "tv" &&
+      (r.titleStatus === "ended" || r.titleStatus === "canceled"),
+  };
 }
 
 // Linha crua das consultas de lançamentos; filme vem sem os dados de episódio.
@@ -234,23 +264,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         today,
       );
 
-      return rows.map((r): LibraryItem => {
-        const mediaType = r.mediaType === "movie" ? "movie" : "tv";
-        return {
-          titleId: r.titleId,
-          mediaType,
-          status: r.status as LibraryStatus,
-          title: r.title ?? r.originalTitle,
-          posterPath: r.posterPath,
-          progress:
-            mediaType === "tv"
-              ? (progress.get(r.titleId) ?? { watched: 0, released: 0 })
-              : null,
-          seriesEnded:
-            mediaType === "tv" &&
-            (r.titleStatus === "ended" || r.titleStatus === "canceled"),
-        };
-      });
+      return rows.map((r) => toLibraryItem(r, progress));
     },
 
     // Por série, uma vez cada (laterais): a última marcação (`lm`), o
