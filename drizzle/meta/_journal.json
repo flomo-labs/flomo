@@ -701,6 +701,13 @@
       "when": 1798308067069,
       "tag": "0099_medalhas_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798320359829,
+      "tag": "0100_biblioteca_de_outra_pessoa_em_partes",
+      "breakpoints": true
     }
   ]
 }
