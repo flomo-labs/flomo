@@ -51,6 +51,7 @@ const CLEARED = new Set([
   "import_changes",
   "import_unmatched",
   "import_metrics",
+  "rewatch_teams",
 ]);
 
 async function userTables(tx: Tx) {
@@ -190,6 +191,7 @@ async function seedHistory(
     await utx
       .insert(importMetrics)
       .values({ userId, action: "match", items: 1, cpuMs: 1, wallMs: 1 });
+    await utx.execute(sql`select app.record_rewatch_team(2026, 'bis')`);
 
     // O que fica.
     await utx
