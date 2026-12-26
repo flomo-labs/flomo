@@ -35,6 +35,7 @@ export function LibraryBrowser({
   const filters = parseLibraryFilters(parseLibraryType(pathname), {
     visao: params.get("visao"),
     situacao: params.get("situacao"),
+    q: params.get("q"),
   });
 
   return (
@@ -46,12 +47,8 @@ export function LibraryBrowser({
       title={t("title")}
       views={LIBRARY_VIEWS}
       ownsHref={(href) => href.startsWith("/biblioteca")}
-      renderCard={(item, view) => (
-        <LibraryCard
-          item={item}
-          showStatus={view === "hidden"}
-          showSeen={view === "hidden"}
-        />
+      renderCard={(item, mixed) => (
+        <LibraryCard item={item} showStatus={mixed} showSeen={mixed} />
       )}
       renderRow={(item) => <LibraryRow item={item} />}
       renderEmpty={({ type, view }) =>

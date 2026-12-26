@@ -19,6 +19,7 @@ export type LibraryRequest = {
   overview: boolean;
   mediaType?: "tv" | "movie";
   status?: LibraryFilterState["status"];
+  query?: string;
   hidden: boolean;
   cursor?: string;
 };
@@ -28,6 +29,7 @@ export function libraryRequest(filters: LibraryFilterState): LibraryRequest {
     overview: isOverview(filters),
     mediaType: filters.type === "all" ? undefined : filters.type,
     status: filters.status,
+    query: filters.query,
     hidden: filters.view === "hidden",
   };
 }

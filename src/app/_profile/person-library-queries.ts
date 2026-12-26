@@ -52,6 +52,7 @@ export async function readPersonLibraryContent(
     handle,
     mediaType: request.mediaType,
     status: request.status,
+    query: request.query,
     cursor: request.cursor,
   };
   if (request.overview) {

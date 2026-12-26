@@ -13,6 +13,7 @@ export function parsePersonLibraryFilters(params: {
   tipo?: unknown;
   visao?: unknown;
   situacao?: unknown;
+  q?: unknown;
 }): LibraryFilterState {
   const type =
     params.tipo === TYPE_PARAM.tv
@@ -26,7 +27,7 @@ export function parsePersonLibraryFilters(params: {
 
 export function personLibraryHref(
   base: string,
-  { type, view, status }: LibraryFilterState,
+  { type, view, status, query: search }: LibraryFilterState,
 ): string {
   const query = new URLSearchParams();
   const tipo = TYPE_PARAM[type];
@@ -34,6 +35,7 @@ export function personLibraryHref(
   if (view === "posters") query.set("visao", "posteres");
   if (view === "list") query.set("visao", "lista");
   if (status) query.set("situacao", status);
+  if (search) query.set("q", search);
   const text = query.toString();
   return text ? `${base}?${text}` : base;
 }

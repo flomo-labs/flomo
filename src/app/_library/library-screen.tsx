@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { FilterMenu } from "@/components/filter-menu";
 import { PageHeader } from "@/components/page-header";
@@ -11,6 +11,7 @@ import { LIBRARY_STATUSES } from "@/domain/library/values";
 import { cn } from "@/lib/utils";
 import { LibraryBatches } from "./library-batches";
 import { LibraryOverview } from "./library-overview";
+import { LibrarySearch } from "./library-search";
 import {
   LIBRARY_TYPES,
   type LibraryFilterState,
@@ -33,7 +34,8 @@ type ScreenProps<I> = LibrarySource<I> & {
   views: readonly LibraryView[];
   // O link é desta mesma tela (troca de filtro, sem navegar).
   ownsHref: (href: string) => boolean;
-  renderCard: (item: I, view: LibraryView) => ReactNode;
+  // `mixed`: a lista mistura situações e o cartão precisa dizer a sua.
+  renderCard: (item: I, mixed: boolean) => ReactNode;
   renderRow: (item: I) => ReactNode;
   // Aviso da lista vazia sem situação escolhida.
   renderEmpty: (filters: LibraryFilterState) => ReactNode;
@@ -55,6 +57,24 @@ export function LibraryScreen<I extends Item>(props: ScreenProps<I>) {
   function replace(next: Partial<LibraryFilterState>) {
     window.history.replaceState(null, "", href({ ...filters, ...next }));
   }
+
+  const latest = useRef({ filters, href });
+  useEffect(() => {
+    latest.current = { filters, href };
+  });
+  const search = useCallback((query: string | undefined) => {
+    const current = latest.current;
+    window.history.replaceState(
+      null,
+      "",
+      current.href({ ...current.filters, query }),
+    );
+  }, []);
+  // Biblioteca sem nada não tem o que procurar.
+  const nothing =
+    shown.content.kind === "overview" &&
+    shown.content.groups.length === 0 &&
+    !filters.query;
 
   // Os títulos de seção são links de verdade; o clique simples vira troca de
   // filtro aqui, na fase de captura, antes de o `Link` do Next navegar. Com
@@ -140,6 +160,9 @@ export function LibraryScreen<I extends Item>(props: ScreenProps<I>) {
           )
         }
       />
+      {closed || nothing ? null : (
+        <LibrarySearch value={filters.query ?? ""} onSearch={search} />
+      )}
       {library.failed ? (
         <div className="flex flex-col items-start gap-2">
           <p role="alert" className="text-sm text-destructive">
@@ -165,7 +188,9 @@ export function LibraryScreen<I extends Item>(props: ScreenProps<I>) {
           ? t("updating")
           : library.announced > 0
             ? t("loaded", { count: library.announced })
-            : ""}
+            : shown.filters.query && shown.content.kind === "page"
+              ? t("found", { count: shown.content.items.length })
+              : ""}
       </p>
     </>
   );
@@ -185,13 +210,16 @@ function Content<I extends Item>({
 }) {
   const t = useTranslations("LibraryPage");
   const { filters, content } = shown;
-  const { type, view, status } = filters;
+  const { type, view, status, query } = filters;
+  // Com situações misturadas, o cartão diz a sua.
+  const mixed = view === "hidden" || Boolean(query && !status);
   if (content.kind === "closed") return closed;
   const empty =
     content.kind === "overview"
       ? content.groups.length === 0
       : content.items.length === 0 && !content.nextCursor;
   if (empty) {
+    if (query) return <EmptyState title={t("noResults", { query })} />;
     if (status) return <EmptyState title={t("emptyStatus")} />;
     return renderEmpty(filters);
   }
@@ -201,7 +229,7 @@ function Content<I extends Item>({
         groups={content.groups}
         type={type}
         href={href}
-        renderCard={(item) => renderCard(item, view)}
+        renderCard={(item) => renderCard(item, false)}
       />
     );
   }
@@ -217,7 +245,7 @@ function Content<I extends Item>({
       <LibraryBatches
         view={view}
         items={content.items}
-        renderCard={(item) => renderCard(item, view)}
+        renderCard={(item) => renderCard(item, mixed)}
         renderRow={renderRow}
         hasMore={content.nextCursor !== null}
         loading={library.loadingMore}

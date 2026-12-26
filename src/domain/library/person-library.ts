@@ -60,6 +60,7 @@ export interface PersonLibraryRepository {
     options: {
       mediaType?: MediaType;
       status?: LibraryStatus;
+      query?: string;
       limit: number;
       cursor?: PersonLibraryCursor;
     },
@@ -116,7 +117,14 @@ function visibleItems(items: PersonLibraryItem[], showRatings: boolean) {
 async function openPersonLibrary(deps: PersonLibraryDeps, input: unknown) {
   const parsed = listPersonLibraryInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Filtro inválido.");
-  const { handle, mediaType, status, limit, cursor: rawCursor } = parsed.data;
+  const {
+    handle,
+    mediaType,
+    status,
+    query,
+    limit,
+    cursor: rawCursor,
+  } = parsed.data;
   let cursor: PersonLibraryCursor | undefined;
   if (rawCursor) {
     const decoded = decodeCursor(rawCursor);
@@ -131,7 +139,7 @@ async function openPersonLibrary(deps: PersonLibraryDeps, input: unknown) {
     visible: true as const,
     ownerId: profile.id,
     showRatings: access.showRatings,
-    options: { mediaType, status, limit, cursor },
+    options: { mediaType, status, query, limit, cursor },
   });
 }
 

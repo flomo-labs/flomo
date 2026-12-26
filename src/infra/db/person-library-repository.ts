@@ -72,7 +72,7 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
       return [...groups.values()];
     },
 
-    async page(ownerId, locale, { mediaType, status, limit, cursor }) {
+    async page(ownerId, locale, { mediaType, status, query, limit, cursor }) {
       const rows = await tx.execute<
         Row & { cursor_sort: string; cursor_updated: string }
       >(sql`select * from app.library_of_page(
@@ -80,7 +80,7 @@ export function createPersonLibraryRepository(tx: Tx): PersonLibraryRepository {
         ${locale},
         ${mediaType ?? null}::text,
         ${status ?? null}::text,
-        null::text,
+        ${query ?? null}::text,
         ${limit + 1}::integer,
         ${cursor?.sortAt ?? null}::timestamptz,
         ${cursor?.updatedAt ?? null}::timestamptz,
