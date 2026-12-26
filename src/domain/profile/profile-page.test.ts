@@ -37,7 +37,7 @@ function fakeProfiles(visible: ProfileView[]) {
     findByHandle: async (handle) =>
       visible.find((p) => p.handle === handle) ?? null,
     getSocialLinks: async () => [],
-    getJoinedAt: async () => null,
+    getMedalSource: async () => null,
     getStats: async (id) => (visible.some((p) => p.id === id) ? STATS : null),
     setAvatarUrl: async () => "updated" as const,
     updateDetails: async (userId, details) => {
@@ -52,7 +52,10 @@ function fakeProfiles(visible: ProfileView[]) {
 describe("getProfilePage", () => {
   it("traz as medalhas só quando pode ver os detalhes", async () => {
     const open = fakeProfiles([ANA]);
-    open.repo.getJoinedAt = async () => new Date("2026-05-01T12:00:00Z");
+    open.repo.getMedalSource = async () => ({
+      joinedAt: new Date("2026-05-01T12:00:00Z"),
+      teams: [],
+    });
     const seen = await getProfilePage(
       { profiles: open.repo },
       { id: OWNER },
@@ -63,7 +66,7 @@ describe("getProfilePage", () => {
     ]);
 
     const locked = fakeProfiles([{ ...ANA, canSeeDetails: false }]);
-    locked.repo.getJoinedAt = open.repo.getJoinedAt;
+    locked.repo.getMedalSource = open.repo.getMedalSource;
     const hidden = await getProfilePage(
       { profiles: locked.repo },
       { id: OWNER },
@@ -111,7 +114,13 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: ANA, stats: STATS, socialLinks: [], medals: [], isOwn: false },
+      value: {
+        profile: ANA,
+        stats: STATS,
+        socialLinks: [],
+        medals: [],
+        isOwn: false,
+      },
     });
   });
 
@@ -152,7 +161,13 @@ describe("getProfilePage", () => {
     );
     expect(result).toEqual({
       ok: true,
-      value: { profile: locked, stats: null, socialLinks: [], medals: [], isOwn: false },
+      value: {
+        profile: locked,
+        stats: null,
+        socialLinks: [],
+        medals: [],
+        isOwn: false,
+      },
     });
     expect(statsCalls).toBe(0);
   });

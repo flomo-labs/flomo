@@ -16,9 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 
 export type ShelfMedal = {
-  // Nome dos arquivos em `public/medalhas`: `<id>-192.webp` é a miniatura, sem
-  // o ano e com menos peças, e `<id>-768.webp` é a original.
   id: string;
+  // A miniatura não tem o ano e tem menos peças. A original é a da medalha
+  // aberta.
+  thumb: string;
+  image: string;
   name: string;
   caption: string;
   kind: string;
@@ -60,7 +62,7 @@ export function MedalShelf({
                 )}
               >
                 <Image
-                  src={`/medalhas/${item.id}-192.webp`}
+                  src={item.thumb}
                   alt=""
                   width={192}
                   height={192}
@@ -86,7 +88,7 @@ export function MedalShelf({
           </DialogHeader>
           <DialogBody className="justify-items-center gap-3 pb-8 text-center">
             <Image
-              src={`/medalhas/${medal.id}-768.webp`}
+              src={medal.image}
               alt=""
               width={768}
               height={768}

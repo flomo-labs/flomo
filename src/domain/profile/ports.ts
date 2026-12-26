@@ -1,4 +1,5 @@
 import type { SocialLink, UpdateProfileInput } from "@/contracts/profile";
+import type { MedalSource } from "./medals";
 
 // Perfil como aparece na página do perfil (função app.profile_card, migration
 // 0017). De perfil privado de outra pessoa vêm só nome, handle e foto: `bio`
@@ -45,9 +46,10 @@ export interface ProfileRepository {
   // (`app.profile_links`, migration 0065); lista vazia quando não pode ver.
   getSocialLinks(profileId: string): Promise<SocialLink[]>;
 
-  // Quando a conta foi criada, para as medalhas, com a visibilidade da bio
-  // (`app.profile_medals`, migration 0099); `null` quando não pode ver.
-  getJoinedAt(profileId: string): Promise<Date | null>;
+  // O que as medalhas precisam (data de criação da conta e times do Rewatch),
+  // com a visibilidade da bio (`app.profile_medals`, migration 0099); `null`
+  // quando não pode ver.
+  getMedalSource(profileId: string): Promise<MedalSource | null>;
 
   // `null` quando a função não responde (mesmas regras de visibilidade).
   getStats(profileId: string): Promise<ProfileStats | null>;

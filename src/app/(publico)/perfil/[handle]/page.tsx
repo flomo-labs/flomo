@@ -20,6 +20,7 @@ import { FollowCounts } from "@/components/follow/follow-counts";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RewatchProfileRow } from "@/components/rewatch/entry/rewatch-profile-row";
+import { insigniaUrl } from "@/components/rewatch/viewer-profile/insignia";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -299,13 +300,31 @@ async function ProfileContent({
         <MedalShelf
           title={t("medals")}
           closeLabel={t("medalClose")}
-          medals={medals.map(({ year }) => ({
-            id: `rewatch-${year}`,
-            name: t("medalName", { year: String(year) }),
-            caption: t("medalCaption", { year: String(year) }),
-            kind: t("medalKind"),
-            about: t("medalAbout"),
-          }))}
+          medals={medals.map((medal) => {
+            const year = String(medal.year);
+            if (medal.kind === "edition") {
+              return {
+                id: `edition-${year}`,
+                thumb: `/medalhas/rewatch-${year}-192.webp`,
+                image: `/medalhas/rewatch-${year}-768.webp`,
+                name: t("medalName", { year }),
+                caption: t("medalCaption", { year }),
+                kind: t("medalKind"),
+                about: t("medalAbout"),
+              };
+            }
+            return {
+              id: `team-${year}`,
+              thumb: insigniaUrl(medal.team, "sm"),
+              image: insigniaUrl(medal.team, "xl"),
+              name: tw("profile.name", {
+                name: tw(`profile.list.${medal.team}.name`),
+              }),
+              caption: year,
+              kind: t("medalTeam", { year }),
+              about: tw(`profile.list.${medal.team}.phrase`),
+            };
+          })}
         />
       ) : null}
       {isOwn ? (

@@ -431,7 +431,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `MedalShelf` (`profile/`, #1042)
 
 - **Para quê:** área "Medalhas" do perfil, entre os números e a biblioteca
-- **Detalhes:** `SectionHeader` e fileira (`ScrollHintRow`) de cartões tocáveis com a miniatura (`size-18`), o nome e a edição. Tocar abre o `Dialog` (folha no celular) no tom `plum`, com a medalha original (`size-52`). As imagens ficam em `public/medalhas/`. Sem medalha, a área não aparece.
+- **Detalhes:** `SectionHeader` e fileira (`ScrollHintRow`) de cartões tocáveis com a miniatura (`size-18`), o nome e a edição. Tocar abre o `Dialog` (folha no celular) no tom `plum`, com a medalha original (`size-52`). A medalha da edição fica em `public/medalhas/` e a do time usa as imagens da `Insignia` (`public/insignias/`), depois da temporada. Sem medalha, a área não aparece.
 
 ### `EmptyState`
 
