@@ -6,6 +6,11 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
+- Quem abre o Rewatch ganha a insígnia do seu time nas medalhas do perfil, visível depois da temporada (#1043).
+
 ### Alterado
 
 - A sua Biblioteca abre mais rápido, mesmo com milhares de títulos: a entrada mostra alguns por situação, com o total, e as listas completas carregam aos poucos. O filtro por situação é novo e os filtros ficam no endereço da tela (#1051).

@@ -30,6 +30,7 @@ import {
   reportAttempts,
   profileContentRemovals,
   recentSearches,
+  rewatchTeams,
   seasons,
   titles,
   userEpisodeProgress,
@@ -308,6 +309,11 @@ describe("exclusão de conta", () => {
         const other = await createUser(tx);
         await seedEverything(tx, owner);
         await seedEverything(tx, other);
+        // Só a função grava o time do Rewatch: o cliente não acessa a tabela.
+        await tx.insert(rewatchTeams).values([
+          { userId: owner, year: 2026, team: "bis" },
+          { userId: other, year: 2026, team: "bis" },
+        ]);
         const bystander = await createUser(tx);
         await followEachOther(tx, owner, other);
         await followEachOther(tx, other, bystander);

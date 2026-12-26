@@ -20,12 +20,14 @@ import { FollowCounts } from "@/components/follow/follow-counts";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RewatchProfileRow } from "@/components/rewatch/entry/rewatch-profile-row";
+import { insigniaUrl } from "@/components/rewatch/viewer-profile/insignia";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
 import { reportLabels } from "@/app/_report/labels";
+import { MedalShelf } from "@/components/profile/medal-shelf";
 import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
 import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -78,7 +80,7 @@ async function ProfileContent({
   const user = await requireUser(profilePath(raw));
   const result = await loadProfilePage(user, raw);
   if (!result.ok) notFound();
-  const { profile, stats, socialLinks, isOwn } = result.value;
+  const { profile, stats, socialLinks, medals, isOwn } = result.value;
   const t = await getTranslations("Profile");
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
@@ -292,6 +294,37 @@ async function ProfileContent({
         <RewatchProfileRow
           title={tw("entry.row", { year: season.year })}
           action={tw("entry.see")}
+        />
+      ) : null}
+      {medals.length > 0 ? (
+        <MedalShelf
+          title={t("medals")}
+          closeLabel={t("medalClose")}
+          medals={medals.map((medal) => {
+            const year = String(medal.year);
+            if (medal.kind === "edition") {
+              return {
+                id: `edition-${year}`,
+                thumb: `/medalhas/rewatch-${year}-192.webp`,
+                image: `/medalhas/rewatch-${year}-768.webp`,
+                name: t("medalName", { year }),
+                caption: t("medalCaption", { year }),
+                kind: t("medalKind"),
+                about: t("medalAbout"),
+              };
+            }
+            return {
+              id: `team-${year}`,
+              thumb: insigniaUrl(medal.team, "sm"),
+              image: insigniaUrl(medal.team, "xl"),
+              name: tw("profile.name", {
+                name: tw(`profile.list.${medal.team}.name`),
+              }),
+              caption: year,
+              kind: t("medalTeam", { year }),
+              about: tw(`profile.list.${medal.team}.phrase`),
+            };
+          })}
         />
       ) : null}
       {isOwn ? (

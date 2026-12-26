@@ -86,6 +86,16 @@ export function createProfileRepository(tx: Tx): ProfileRepository {
       return parsed.success ? parsed.data : [];
     },
 
+    async getMedalSource(profileId) {
+      const [row] = await tx.execute<{
+        joined_at: string;
+        teams: { year: number; team: string }[];
+      }>(sql`select * from app.profile_medals(${profileId}::uuid)`);
+      return row
+        ? { joinedAt: new Date(row.joined_at), teams: row.teams }
+        : null;
+    },
+
     async getStats(profileId) {
       const [row] = await tx.execute<{
         series_count: number;
