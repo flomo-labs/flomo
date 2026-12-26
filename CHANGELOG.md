@@ -10,6 +10,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
 
+### Corrigido
+
+- A biblioteca de outra pessoa mostra a lista inteira, como a sua. O "Ver mais", que trocava os títulos em vez de acrescentar, saiu (#1045).
+
 ## [0.21.0] - 2026-12-26
 
 ### Adicionado

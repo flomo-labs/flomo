@@ -74,6 +74,14 @@ export type PersonLibraryPage =
       ratingsVisible: boolean;
     };
 
+export type WholePersonLibrary =
+  { visible: false } | { visible: true; items: PersonLibraryItem[] };
+
+type PersonLibraryError = "INVALID_INPUT" | "PROFILE_NOT_FOUND";
+
+// Maior página que o contrato aceita.
+const MAX_PAGE_SIZE = 99;
+
 export function encodeCursor(cursor: PersonLibraryCursor): string {
   return [cursor.sortAt, cursor.updatedAt, cursor.titleId].join("|");
 }
@@ -89,11 +97,12 @@ function decodeCursor(raw: string): PersonLibraryCursor | null {
   return { sortAt, updatedAt, titleId };
 }
 
-export async function listPersonLibrary(
-  deps: PersonLibraryDeps,
-  _viewer: AuthenticatedUser,
-  input: unknown,
-): Promise<Result<PersonLibraryPage, "INVALID_INPUT" | "PROFILE_NOT_FOUND">> {
+function visibleItems(items: PersonLibraryItem[], showRatings: boolean) {
+  return showRatings ? items : items.map((i) => ({ ...i, halfStars: null }));
+}
+
+// Valida a entrada, acha o perfil e confere o acesso.
+async function openPersonLibrary(deps: PersonLibraryDeps, input: unknown) {
   const parsed = listPersonLibraryInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Filtro inválido.");
   const { handle, mediaType, status, limit, cursor: rawCursor } = parsed.data;
@@ -106,20 +115,61 @@ export async function listPersonLibrary(
   const profile = await deps.profiles.findByHandle(handle.trim().toLowerCase());
   if (!profile) return fail("PROFILE_NOT_FOUND", "Perfil não encontrado.");
   const access = await deps.personLibrary.getAccess(profile.id);
-  if (!access.canView) return ok({ visible: false });
+  if (!access.canView) return ok({ visible: false as const });
+  return ok({
+    visible: true as const,
+    ownerId: profile.id,
+    showRatings: access.showRatings,
+    options: { mediaType, status, limit, cursor },
+  });
+}
+
+export async function listPersonLibrary(
+  deps: PersonLibraryDeps,
+  _viewer: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<PersonLibraryPage, PersonLibraryError>> {
+  const opened = await openPersonLibrary(deps, input);
+  if (!opened.ok) return opened;
+  if (!opened.value.visible) return ok({ visible: false });
+  const { ownerId, showRatings, options } = opened.value;
   const { items, last, hasMore } = await deps.personLibrary.list(
-    profile.id,
+    ownerId,
     CATALOG_LOCALE,
-    { mediaType, status, limit, cursor },
+    options,
   );
   return ok({
     visible: true,
-    items: access.showRatings
-      ? items
-      : items.map((i) => ({ ...i, halfStars: null })),
+    items: visibleItems(items, showRatings),
     // Só há cursor se existe mais um título depois da página (uma biblioteca
-    // com exatamente uma página cheia não oferece "Ver mais" vazio).
+    // com exatamente uma página cheia não anuncia uma página vazia).
     nextCursor: last && hasMore ? encodeCursor(last) : null,
-    ratingsVisible: access.showRatings,
+    ratingsVisible: showRatings,
   });
+}
+
+// A biblioteca inteira do recorte, para a tela, que mostra tudo de uma vez como
+// a própria Biblioteca. Confere o acesso uma vez e lê as páginas em sequência.
+export async function listWholePersonLibrary(
+  deps: PersonLibraryDeps,
+  _viewer: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<WholePersonLibrary, PersonLibraryError>> {
+  const opened = await openPersonLibrary(deps, input);
+  if (!opened.ok) return opened;
+  if (!opened.value.visible) return ok({ visible: false });
+  const { ownerId, showRatings, options } = opened.value;
+  const items: PersonLibraryItem[] = [];
+  let cursor = options.cursor;
+  for (;;) {
+    const page = await deps.personLibrary.list(ownerId, CATALOG_LOCALE, {
+      ...options,
+      limit: MAX_PAGE_SIZE,
+      cursor,
+    });
+    items.push(...page.items);
+    if (!page.hasMore || !page.last) break;
+    cursor = page.last;
+  }
+  return ok({ visible: true, items: visibleItems(items, showRatings) });
 }
