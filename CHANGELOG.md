@@ -8,13 +8,19 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Busca por título dentro da sua biblioteca e da biblioteca de outra pessoa (#1054).
 - Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
 - Quem abre o Rewatch ganha a insígnia do seu time nas medalhas do perfil, visível depois da temporada (#1043).
+
+### Alterado
+
+- A sua Biblioteca abre mais rápido, mesmo com milhares de títulos: a entrada mostra alguns por situação, com o total, e as listas completas carregam aos poucos. O filtro por situação é novo e os filtros ficam no endereço da tela (#1051).
+- A biblioteca de outra pessoa passa a ter o mesmo desenho da sua, com visão geral e listas carregadas aos poucos (#1053).
 
 ### Corrigido
 
 - O Rewatch abre normalmente para quem assiste mais aos sábados. Antes a página mostrava um erro.
-- A biblioteca de outra pessoa mostra a lista inteira, como a sua. O "Ver mais", que trocava os títulos em vez de acrescentar, saiu (#1045).
+- Na biblioteca de outra pessoa, o "Ver mais" que trocava os títulos em vez de acrescentar saiu (#1045).
 
 ## [0.21.0] - 2026-12-26
 

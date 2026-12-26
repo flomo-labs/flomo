@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { PosterCard } from "@/components/catalog/poster-card";
 import { LibraryProgress } from "@/components/catalog/library-progress";
 import type { LibraryItem } from "@/domain/library/ports";
@@ -8,7 +8,7 @@ import { progressTone } from "@/domain/library/progress-tone";
 // Em listas que misturam situações, `showStatus` mostra a situação da série e
 // `showSeen` mostra "Visto" ou "Não visto" no filme; numa sub-lista o nome dela
 // já diz isso.
-export async function LibraryCard({
+export function LibraryCard({
   item,
   showStatus = false,
   showSeen = false,
@@ -17,7 +17,7 @@ export async function LibraryCard({
   showStatus?: boolean;
   showSeen?: boolean;
 }) {
-  const t = await getTranslations();
+  const t = useTranslations();
   const { progress } = item;
   const hasBar = progress !== null && progress.released > 0;
   const count = hasBar
@@ -62,7 +62,7 @@ export async function LibraryCard({
 // séries (`showCount`; o cartão a tira porque a barra dentro do pôster já mostra
 // o andamento e a contagem vai no tooltip e no rótulo da barra) e, quando a
 // lista mistura situações, a situação do título.
-export async function LibraryCaption({
+export function LibraryCaption({
   item,
   showStatus,
   showSeen,
@@ -73,7 +73,7 @@ export async function LibraryCaption({
   showSeen: boolean;
   showCount?: boolean;
 }) {
-  const t = await getTranslations("LibraryPage");
+  const t = useTranslations("LibraryPage");
   const { progress } = item;
   const parts: string[] = [];
   if (progress && (showCount || progress.released === 0)) {
