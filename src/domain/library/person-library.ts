@@ -81,7 +81,7 @@ export function encodeCursor(cursor: PersonLibraryCursor): string {
 const TIMESTAMP = /^(-infinity|\d{4}-\d{2}-\d{2}[ T][0-9:.+-]+)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-function decodeCursor(raw: string): PersonLibraryCursor | null {
+export function decodeCursor(raw: string): PersonLibraryCursor | null {
   const [sortAt, updatedAt, titleId, ...extra] = raw.split("|");
   if (extra.length > 0 || !sortAt || !updatedAt || !titleId) return null;
   if (!TIMESTAMP.test(sortAt) || !TIMESTAMP.test(updatedAt)) return null;
