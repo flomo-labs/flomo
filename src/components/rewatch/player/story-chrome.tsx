@@ -34,9 +34,12 @@ export function StoryChrome({
               className="relative h-0.75 flex-1 overflow-hidden rounded-pill"
             >
               <span className="absolute inset-0 bg-current opacity-30" />
+              {/* Começa fora. O motor enche pela propriedade `transform`, então
+                  o estado inicial usa a mesma: as classes `translate-*` usam a
+                  `translate`, que se somaria à do motor. */}
               <span
                 data-bar=""
-                className="absolute inset-0 -translate-x-full rounded-pill bg-current"
+                className="absolute inset-0 rounded-pill bg-current [transform:translateX(-101%)]"
               />
             </span>
           ))}
