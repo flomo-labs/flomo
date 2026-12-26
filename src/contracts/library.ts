@@ -121,6 +121,42 @@ export const listLibraryInputSchema = z.object({
   limit: z.number().int().min(1).max(99).optional(),
 });
 
+// Biblioteca em partes (#1050, épica #1049): a visão geral traz o total e os
+// primeiros títulos de cada situação, e a página traz um recorte por vez, por
+// cursor. O cursor é opaco para quem chama.
+export const LIBRARY_OVERVIEW_GROUP_SIZE = 12;
+export const LIBRARY_PAGE_SIZE = 60;
+export const LIBRARY_SEARCH_MAX_LENGTH = 100;
+
+export const libraryOverviewInputSchema = z.object({
+  mediaType: z.enum(["tv", "movie"]).optional(),
+});
+
+export const libraryPageInputSchema = z.object({
+  mediaType: z.enum(["tv", "movie"]).optional(),
+  status: z
+    .enum(["watchlist", "watching", "paused", "watched", "dropped"])
+    .optional(),
+  // `true` mostra só os ocultos; `false`, só os demais.
+  hidden: z.boolean().default(false),
+  // Parte do título, sem diferenciar acento nem maiúscula. Vazio = sem busca.
+  query: z
+    .string()
+    .trim()
+    .max(LIBRARY_SEARCH_MAX_LENGTH)
+    .transform((value) => value || undefined)
+    .optional(),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(LIBRARY_PAGE_SIZE)
+    .default(LIBRARY_PAGE_SIZE),
+  cursor: z.string().min(1).max(300).optional(),
+});
+
+export type LibraryPageInput = z.input<typeof libraryPageInputSchema>;
+
 // Colocar o título na biblioteca (ou mudar a situação) sem marcar nada.
 // "Assistido" fica de fora: vem de marcar o que foi visto, para a situação
 // não contradizer o histórico.
