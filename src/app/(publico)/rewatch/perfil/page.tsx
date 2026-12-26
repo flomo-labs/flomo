@@ -12,6 +12,8 @@ import { rewatchText } from "@/components/rewatch/format";
 import { reactionLabels } from "@/components/rewatch/reaction-labels";
 import { RewatchDisplay } from "@/components/rewatch/rewatch-display";
 import { RewatchLoading } from "@/components/rewatch/rewatch-loading";
+import { RewatchShare } from "@/components/rewatch/share/rewatch-share";
+import { rewatchShareLabels } from "@/components/rewatch/share/rewatch-share-labels";
 import { Insignia } from "@/components/rewatch/viewer-profile/insignia";
 import { profileEvidence } from "@/components/rewatch/viewer-profile/profile-evidence";
 import { Button } from "@/components/ui/button";
@@ -66,6 +68,7 @@ async function RewatchProfile() {
           items={profileEvidence(recap, text, (r) => reactions[r])}
         />
       </RewatchCard>
+      <RewatchShare labels={rewatchShareLabels(text, "openProfile")} />
       <Button
         variant="secondary"
         size="lg"

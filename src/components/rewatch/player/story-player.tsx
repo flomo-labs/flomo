@@ -5,6 +5,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { toast } from "sonner";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
+import type { RewatchShareLabels } from "../share/rewatch-share";
 import type { Story } from "../stories/story";
 import type { StoryEngine } from "./story-engine";
 import type { PlayerLabels } from "./player-labels";
@@ -20,10 +21,12 @@ export function StoryPlayer({
   stories,
   posters,
   labels,
+  share,
 }: {
   stories: Story[];
   posters: (string | null)[];
   labels: PlayerLabels;
+  share: RewatchShareLabels;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const engine = useRef<StoryEngine>(null);
@@ -42,6 +45,9 @@ export function StoryPlayer({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // A folha de compartilhar é um portal: as teclas dela chegam aqui pelo
+    // React e não podem passar story.
+    if (!e.currentTarget.contains(e.target as Node)) return;
     const onButton = (e.target as Element).closest("button");
     if (e.key === "ArrowRight") engine.current?.next();
     else if (e.key === "ArrowLeft") engine.current?.previous();
@@ -88,6 +94,7 @@ export function StoryPlayer({
                 stories={stories}
                 posters={posters}
                 labels={labels}
+                share={share}
                 hero={hero}
                 onClosed={() => setEngine(null)}
               />

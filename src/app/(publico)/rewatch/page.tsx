@@ -16,6 +16,7 @@ import { reactionLabels } from "@/components/rewatch/reaction-labels";
 import { RewatchLoading } from "@/components/rewatch/rewatch-loading";
 import { playerLabels } from "@/components/rewatch/player/player-labels";
 import { StoryPlayer } from "@/components/rewatch/player/story-player";
+import { rewatchShareLabels } from "@/components/rewatch/share/rewatch-share-labels";
 import { buildStories } from "@/components/rewatch/stories/build-stories";
 import { storyPosters } from "@/components/rewatch/stories/select-stories";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,7 @@ async function Rewatch() {
           stories={stories}
           posters={storyPosters(recap)}
           labels={playerLabels(text, year, stories)}
+          share={rewatchShareLabels(text, "open")}
         />
       </RewatchHero>
       <RewatchBlocks recap={recap} text={text} />

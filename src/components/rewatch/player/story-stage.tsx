@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
+import { RewatchShare, type RewatchShareLabels } from "../share/rewatch-share";
 import type { Story } from "../stories/story";
 import type { PlayerLabels } from "./player-labels";
 import { StoryChrome } from "./story-chrome";
@@ -22,6 +23,7 @@ export function StoryStage({
   stories,
   posters,
   labels,
+  share,
   hero,
   onClosed,
 }: {
@@ -31,6 +33,7 @@ export function StoryStage({
   stories: Story[];
   posters: (string | null)[];
   labels: PlayerLabels;
+  share: RewatchShareLabels;
   hero: HTMLElement | null;
   onClosed: () => void;
 }) {
@@ -97,6 +100,17 @@ export function StoryStage({
             className="h-[max(calc(var(--spacing)*12),2.75rem)] w-[max(calc(var(--spacing)*11),2.75rem)] rounded-control"
           />
         </div>
+        {stories[index]?.id === "profile" ? (
+          <div className="absolute inset-x-0 bottom-[max(calc(var(--spacing)*12),calc(env(safe-area-inset-bottom)+2rem))] flex justify-center">
+            <RewatchShare
+              labels={share}
+              variant="secondary"
+              onOpen={() => {
+                if (!paused) engineRef.current?.toggle();
+              }}
+            />
+          </div>
+        ) : null}
         <div
           data-wash=""
           data-rewatch-tone="pink"

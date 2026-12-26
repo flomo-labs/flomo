@@ -33,7 +33,12 @@ describe("estrutura de diálogos", () => {
   });
 
   it("DialogContent sem DialogHeader só delega a um componente que o tem", () => {
-    const delegating = new Set(["src/app/_library/season-mark-dialog.tsx"]);
+    const delegating = new Set([
+      "src/app/_library/season-mark-dialog.tsx",
+      // Cabeçalho e corpo vêm de `ShareImage`.
+      "src/components/story/story-share-dialog.tsx",
+      "src/components/rewatch/share/rewatch-share.tsx",
+    ]);
     const bad = sources
       .filter(([path]) => path !== "src/components/ui/dialog.tsx")
       .filter(([, text]) => count(text, "DialogContent") > 0)

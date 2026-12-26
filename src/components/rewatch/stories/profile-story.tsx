@@ -3,6 +3,7 @@ import type { YearRecap } from "@/domain/recap/get-year-recap";
 import { Poster } from "@/components/catalog/poster";
 import type { RewatchText } from "../format";
 import { RewatchDisplay } from "../rewatch-display";
+import { cardFacts } from "../viewer-profile/card-facts";
 import { Insignia } from "../viewer-profile/insignia";
 import { storyPosters } from "./select-stories";
 
@@ -11,7 +12,7 @@ const POSTERS = 3;
 // Frente do cartão do perfil (300 por 424 pontos do quadro). A cena gira o
 // cartão e pinta a película por cima.
 export function ProfileStory({
-  text: { t, time },
+  text,
   recap,
   profile,
   names,
@@ -21,24 +22,8 @@ export function ProfileStory({
   profile: NonNullable<YearRecap["profile"]>;
   names: Record<Reaction, string>;
 }) {
-  const { watchTime, topSeries, topMovies, genres, reaction } = recap;
-  const facts = [
-    watchTime && {
-      label: t("stories.card.hours"),
-      value: time(watchTime.minutes),
-    },
-    topSeries
-      ? { label: t("stories.card.series"), value: topSeries[0].name }
-      : topMovies && {
-          label: t("stories.card.movie"),
-          value: topMovies[0].name,
-        },
-    genres && { label: t("stories.card.genre"), value: genres.all[0].name },
-    reaction && {
-      label: t("stories.card.reaction"),
-      value: names[reaction.reaction],
-    },
-  ].filter((fact) => !!fact);
+  const { t } = text;
+  const facts = cardFacts(recap, text, names);
   return (
     <div className="rewatch-box">
       <div
