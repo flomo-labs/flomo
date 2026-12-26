@@ -188,4 +188,26 @@ describe("LibraryBrowser", () => {
     await screen.findByText("Título 4");
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 90));
   });
+
+  it("a busca vai para a URL, combina com o tipo e avisa quando não acha", async () => {
+    original.replace(null, "", "/biblioteca/series");
+    load.mockResolvedValueOnce({
+      ok: true,
+      content: { kind: "page", items: [], nextCursor: null },
+    });
+    render(view({ ...overview, filters: { type: "tv", view: "grouped" } }));
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Buscar na biblioteca" }),
+      "xyz{Enter}",
+    );
+    await screen.findByText("Nenhum título encontrado para “xyz”");
+    expect(window.location.search).toBe("?q=xyz");
+    expect(load).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mediaType: "tv",
+        query: "xyz",
+        overview: false,
+      }),
+    );
+  });
 });

@@ -21,6 +21,7 @@ import {
 export type LibrarySearchParams = Promise<{
   visao?: string | string[];
   situacao?: string | string[];
+  q?: string | string[];
 }>;
 
 export async function libraryMetadata(): Promise<Metadata> {

@@ -200,6 +200,13 @@ export const listPersonLibraryInputSchema = z.object({
   status: z
     .enum(["watchlist", "watching", "paused", "watched", "dropped"])
     .optional(),
+  // Parte do título, como na própria Biblioteca. Vazio = sem busca.
+  query: z
+    .string()
+    .trim()
+    .max(LIBRARY_SEARCH_MAX_LENGTH)
+    .transform((q) => q || undefined)
+    .optional(),
   limit: z.number().int().min(1).max(99).default(60),
   cursor: z.string().min(1).max(300).optional(),
 });

@@ -35,6 +35,7 @@ export function PersonLibraryBrowser({
     tipo: params.get("tipo"),
     visao: params.get("visao"),
     situacao: params.get("situacao"),
+    q: params.get("q"),
   });
 
   return (
@@ -48,7 +49,9 @@ export function PersonLibraryBrowser({
         back={<BackLink fallbackHref={profileHref} />}
         views={PERSON_LIBRARY_VIEWS}
         ownsHref={(href) => href === base || href.startsWith(`${base}?`)}
-        renderCard={(item) => <PersonLibraryCard item={item} />}
+        renderCard={(item, mixed) => (
+          <PersonLibraryCard item={item} showStatus={mixed} />
+        )}
         renderRow={(item) => <PersonLibraryRow item={item} />}
         renderEmpty={() => (
           <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>

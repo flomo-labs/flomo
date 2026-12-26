@@ -31,6 +31,7 @@ export async function readLibraryContent(
       const result = await listLibraryPage(deps, owner, {
         mediaType: request.mediaType,
         status: request.status,
+        query: request.query,
         hidden: request.hidden,
         cursor: request.cursor,
       });
