@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import type { RewatchText } from "../format";
 import { Insignia } from "./insignia";
 
-// Os dez perfis de espectador, com o critério de cada um. O da pessoa vem na
-// cor da campanha e com a etiqueta.
+// Os dez perfis de espectador, com o critério de cada um. O da pessoa vem no
+// tom ameixa, em que o metal da insígnia se destaca, e com a etiqueta.
 export function ProfileList({
   text: { t },
   own,
@@ -18,7 +18,7 @@ export function ProfileList({
       {VIEWER_PROFILES.map(({ id }) => (
         <li
           key={id}
-          data-rewatch-tone={id === own ? "pink" : "surface"}
+          data-rewatch-tone={id === own ? "plum" : "surface"}
           className={cn(
             cardVariants({ padding: "lg" }),
             "flex items-center gap-4 bg-rewatch text-rewatch-foreground",

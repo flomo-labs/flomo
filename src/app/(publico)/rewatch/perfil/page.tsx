@@ -46,7 +46,7 @@ async function RewatchProfile() {
         back={<BackLink fallbackHref="/rewatch" />}
       />
       <section
-        data-rewatch-tone="pink"
+        data-rewatch-tone="plum"
         className="flex flex-col gap-4 rounded-card bg-rewatch p-6 text-rewatch-foreground"
       >
         <Insignia id={id} size="lg" className="size-26" />
