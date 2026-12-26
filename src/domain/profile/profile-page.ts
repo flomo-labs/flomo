@@ -30,7 +30,7 @@ const HANDLE_IN_URL = /^[a-z0-9]+([._][a-z0-9]+)*$/;
 // perfil privado de outra pessoa saem só nome, handle e foto, para que ela
 // possa pedir para seguir (Fase 2.1); bio e números ficam com o dono.
 export async function getProfilePage(
-  deps: { profiles: ProfileRepository },
+  deps: { profiles: ProfileRepository; now?: () => Date },
   viewer: AuthenticatedUser,
   rawHandle: string,
 ): Promise<Result<ProfilePage, "PROFILE_NOT_FOUND">> {
@@ -46,14 +46,16 @@ export async function getProfilePage(
   const socialLinks = profile.canSeeDetails
     ? await deps.profiles.getSocialLinks(profile.id)
     : [];
-  const joinedAt = profile.canSeeDetails
-    ? await deps.profiles.getJoinedAt(profile.id)
+  const medalSource = profile.canSeeDetails
+    ? await deps.profiles.getMedalSource(profile.id)
     : null;
   return ok({
     profile,
     stats,
     socialLinks,
-    medals: joinedAt ? profileMedals(joinedAt) : [],
+    medals: medalSource
+      ? profileMedals(medalSource, deps.now?.() ?? new Date())
+      : [],
     isOwn: profile.id === viewer.id,
   });
 }
