@@ -431,6 +431,13 @@
   font-size: calc(var(--spacing) * 4);
 }
 
+/* Cópia do cartão da página, de onde o story nasce. Ela volta à escala da
+   página, para o texto não mudar de tamanho na troca entre os dois. */
+.rewatch-stage [data-face] {
+  --spacing: 0.25rem;
+  font-size: 1rem;
+}
+
 @media (min-width: 48rem) {
   .rewatch-stage {
     --stage-h: min(100dvh - 4rem, 56rem);

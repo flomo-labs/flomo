@@ -72,7 +72,7 @@ export class StoryEngine {
   private pool: Kit["pool"] | null = null;
   // Onde o palco fica, e o cartão da página, em pontos da janela.
   private box = { x: 0, y: 0, width: WIDTH, height: 640 };
-  private home = { x: 0, y: 0, width: WIDTH, height: 200 };
+  private home = { x: 0, y: 0, width: WIDTH, height: 200, radius: 0 };
   private radius = 0;
 
   private readonly pos = new Spring(0, 0.52);
@@ -215,10 +215,14 @@ export class StoryEngine {
     this.view.unit = width / WIDTH;
     this.view.half = height / this.view.unit / 2;
     this.stage?.resize(width, height);
-    const hero = this.options.hero?.getBoundingClientRect();
-    this.home = hero
-      ? { x: hero.x, y: hero.y, width: hero.width, height: hero.height }
-      : { ...this.box };
+    const { hero } = this.options;
+    if (hero) {
+      const { x, y, width, height } = hero.getBoundingClientRect();
+      const radius = parseFloat(getComputedStyle(hero).borderTopLeftRadius);
+      this.home = { x, y, width, height, radius: radius || 0 };
+    } else {
+      this.home = { ...this.box, radius: this.radius };
+    }
     this.face.style.width = `${this.home.width}px`;
     this.face.style.transform = `scale(${width / this.home.width})`;
   }
@@ -520,7 +524,7 @@ export class StoryEngine {
     const small = home.width / box.width;
     const cut = Math.max(0, mix(box.height - home.height / small, 0, k));
     const round = mix(
-      CARD_RADIUS / small,
+      home.radius / small,
       clamp(this.radius + pull * 160 + this.press.x * 10, 0, CARD_RADIUS),
       k,
     );
@@ -537,7 +541,10 @@ export class StoryEngine {
     this.face.style.opacity = String(still ? 0 : clamp((0.45 - open) / 0.3));
     this.dim.style.opacity = String(clamp(open) * (1 - 0.6 * pull));
     for (const arrow of this.arrows) {
-      arrow.style.opacity = open < 0.99 ? String(clamp(open * 2 - 1)) : "";
+      // Só depois que o quadro saiu do lugar delas, e sem a transição do botão.
+      const moving = open < 0.99;
+      arrow.style.transition = moving ? "none" : "";
+      arrow.style.opacity = moving ? String(clamp((open - 0.9) / 0.09)) : "";
     }
     const { hero } = this.options;
     if (hero) hero.style.visibility = still || open < 0.003 ? "" : "hidden";

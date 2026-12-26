@@ -11,6 +11,9 @@ import { StoryFrame } from "./story-frame";
 
 export type StoryEngineClass = typeof StoryEngine;
 
+// As setas começam escondidas, e o motor mostra quando o story abre.
+const HIDDEN = { opacity: 0 };
+
 // Palco dos stories: os quadros, o canvas das cenas e os controles. O motor
 // cuida do resto a partir daqui.
 export function StoryStage({
@@ -107,6 +110,7 @@ export function StoryStage({
       </div>
       <Button
         data-arrow=""
+        style={HIDDEN}
         size="icon"
         variant="secondary"
         aria-label={labels.previous}
@@ -118,6 +122,7 @@ export function StoryStage({
       </Button>
       <Button
         data-arrow=""
+        style={HIDDEN}
         size="icon"
         variant="secondary"
         aria-label={labels.next}
