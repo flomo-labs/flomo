@@ -94,6 +94,8 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 
 Os `sidebar-*` e `chart-*` do shadcn saíram (nenhum código os usava além de `sidebar-primary`, que virou `accent-text`).
 
+**Tons de campanha do Rewatch (#460, exceção registrada na #1028).** Valem só nas telas do Rewatch e no aviso dele em Seguintes (`RewatchEntryCard`, no tom `pink`). O bloco recebe `data-rewatch-tone` e o conteúdo usa `bg-rewatch`, `text-rewatch-foreground`, `text-rewatch-soft`, `text-rewatch-accent` e `bg-rewatch-bar`. `surface` acompanha o tema do app. `pink`, `ink`, `plum`, `navy`, `amber`, `cream` e `peach` são iguais no claro e no escuro (`peach` só nos stories). O contraste de cada tom é conferido em `globals-contrast.test.ts`. Fora do Rewatch, a única cor de marca continua sendo o magenta.
+
 Padrões de uso de cor:
 - **`primary` nunca é cor de texto** (contraste insuficiente); texto e ícone de marca usam `accent-text`.
 - Item ativo = marca translúcida (`bg-accent-text/12 text-accent-text`), nunca o roxo do Esboço.
@@ -120,6 +122,8 @@ Fonte: **Inter** (`--font-sans`, também `--font-heading`); mono: Geist Mono (`-
 | `caption` (`text-caption`) | Padrão (12px) | metadados, ajuda e botão `sm` |
 | `label-caps` (`text-label-caps`) | Padrão (11px, 600, caixa alta, tracking 0,1em) | rótulos de métrica e de seção (ex.: títulos das sugestões da busca) |
 | `nav-label` (`text-nav-label`) | Padrão (10px) | só o rótulo da navegação flutuante (cabe em 320px) |
+| `rewatch-display` (`text-rewatch-display`) | Só no Rewatch | número ou título de capa em Archivo Expanded ExtraBold, pelo componente `RewatchDisplay`, que encolhe a palavra comprida até caber |
+| `rewatch-body`, `rewatch-note`, `rewatch-name` | Só nos stories do Rewatch | texto, apoio e nome, na escala do quadro do story (`.rewatch-stage`) |
 
 Regra: em tela não entra `text-[...]`; se o papel não existe, ele nasce aqui antes. O teste `src/app/design-tokens-guard.test.ts` falha com `text-[...]` fora da lista de exceções (a landing tem tipografia de capa própria). Logo: componente `Logo` (`font-brand font-extrabold font-stretch-expanded`, `text-lg`; a landing sobe para `md:text-xl`), com a tag "beta" ao lado (`Badge variant="outline"` em `text-muted-foreground`, `gap-1.5`, fora do link; #232). Rótulo da navegação flutuante: `text-nav-label`. Landing: a frase de chamada (`h1`) também usa `font-brand font-extrabold font-stretch-expanded` (`md:max-w-[44rem]`); "Entrar" e "···" do topo são `Button variant="outline"` redondos (o "···" com `size="icon"`); os dois botões grandes forçam `h-13!` (52 px; sem o `!` o `h-control` do Button vencia no desktop). `TextLink` tem `tone="neutral"` (cor secundária, sublinhado fino) usado nos termos do rodapé da landing.
 
@@ -153,6 +157,7 @@ Camadas (`z-index`): `z-sticky` 10 (cabeçalhos e rodapés fixos de lista), `z-n
 
 ### Movimento
 - Movimento: respeitar `prefers-reduced-motion` (onda dos pôsteres da landing e chuvisco da TV vazia param). Regra global em `globals.css`: com "reduzir movimento", toda animação e transição (diálogos, menus, dicas, hover) vira instantânea; não precisa de `motion-safe:` em componente novo.
+- **Stories do Rewatch (#460):** é o único lugar do app com cenas em 3D, desenhadas em um canvas WebGL sobre o HTML do story. O texto nunca é animado: ele já está pronto e aparece quando o objeto da cena sai da frente. Um story troca para o outro como quadro de filme, os dois andando juntos. Com "reduzir movimento", cada story abre já no fim da cena e a troca é um esmaecer curto. Sem WebGL, fica só o texto. Todo degradê leva um grão leve, para não marcar faixas.
 - **Durações:** `duration-fast` 120ms (hover, menus e diálogos), `duration-base` 200ms (padrão: transições de estado) e `duration-slow` 350ms (indicador deslizante). Curvas: `ease-standard` `cubic-bezier(.2,.8,.2,1)` (resposta rápida, estilo iOS) e `--ease-spring` (mola leve) **só em toque e confirmação**, como o check de "marcar como visto" (`animate-confirm`). Animações decorativas infinitas (onda dos pôsteres, chuvisco, barra de progresso) mantêm ritmo próprio. O teste de tokens barra `duration-<número>`.
 
 ### Ícones

@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // A imagem do Rewatch (#1023) lê as insígnias do disco.
+  outputFileTracingIncludes: {
+    "/api/rewatch-card": ["./public/insignias/**/*-768.webp"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // Tela já visitada fica 30 s no navegador: voltar a ela não refaz a busca

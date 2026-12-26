@@ -155,6 +155,23 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
   );
 });
 
+// Tons do Rewatch (#460): iguais nos dois temas. `surface` só aponta para os
+// tokens do tema, já conferidos acima.
+describe.each(["pink", "ink", "plum", "navy", "amber", "cream", "peach"])(
+  "tom %s do Rewatch",
+  (tone) => {
+    const vars = tokens(`[data-rewatch-tone="${tone}"]`);
+    const c = (token: string) => parse(vars[token], vars);
+
+    it.each(["rewatch-fg", "rewatch-fg-soft", "rewatch-fg-accent"])(
+      "%s legível sobre o fundo (4,5:1)",
+      (token) => {
+        expect(ratio(c(token), c("rewatch-bg"))).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+  },
+);
+
 // Navegação flutuante (#569): o fundo é translúcido, então o que passa por
 // trás (pôster branco, preto ou com texto) muda a cor real. Os piores casos
 // são o branco e o preto puros por trás; cada par de texto/ícone precisa
