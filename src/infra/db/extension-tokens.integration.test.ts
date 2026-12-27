@@ -28,6 +28,10 @@ function createToken(tx: Tx, userId: string, tokenHash = HASH) {
 
 // Como a rota da extensão: sem sessão, com o usuário do servidor.
 async function useToken(tx: Tx, tokenHash = HASH) {
+  // No flomo-dev o administrador precisa do papel antes de assumi-lo.
+  await tx.execute(
+    sql`grant flomo_app to current_user with inherit false, set true`,
+  );
   await tx.execute(sql`set local role flomo_app`);
   const [row] = await tx.execute<{ user_id: string | null }>(
     sql`select app.use_extension_token(${tokenHash}) as user_id`,
