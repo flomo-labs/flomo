@@ -9,6 +9,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 ### Adicionado
 
 - Busca por título dentro da sua biblioteca e da biblioteca de outra pessoa (#1054).
+- Extensão para Chrome e Edge que marca no Flomo o que foi assistido no Prime Video, depois de uma confirmação, com os tokens em Configurações > Extensão do navegador. Em acesso antecipado (#225, #226, #1068).
 - Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
 - Quem abre o Rewatch ganha a insígnia do seu time nas medalhas do perfil, visível depois da temporada (#1043).
 

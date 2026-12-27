@@ -37,6 +37,14 @@ Manifest V3, para Chrome e Edge.
 | Passar de 80% | aviso "1" no ícone |
 | Página inicial com trailer tocando | nada reconhecido |
 
-Chrome e Edge: ainda por testar numa conta real com esta versão. A leitura do
-player foi conferida antes, numa prova de conceito, com filme, série e troca
-automática.
+No Chrome, o roteiro passou numa conta real em 27/12/2026. No Edge 159, o
+pacote foi conferido em 27/12/2026 com uma página de player e uma API
+simuladas (conectar, série, filme homônimo, escolha e desconectar). Numa conta
+real do Prime Video no Edge ainda falta testar.
+
+## Publicação nas lojas
+
+Textos, permissões, declarações de dados e ordem de envio estão em
+[`loja.md`](loja.md). O pacote é o conteúdo de `extensao/dist` compactado, com
+o `manifest.json` na raiz do zip. Cada envio novo pede uma `version` maior no
+`manifest.json`.

@@ -98,7 +98,14 @@ export default function PrivacidadePage() {
             última vez e revogado. A extensão lê o player do Prime Video no seu
             navegador e, só quando você pede para marcar, envia o título, a
             temporada, o episódio e a duração do vídeo. Ela não envia o endereço
-            da página nem o que você não marcou.
+            da página nem o que você não marcou. O que é marcado entra na sua
+            biblioteca e aparece conforme a visibilidade do seu perfil. O uso
+            das informações recebidas pela extensão segue a Política de Dados do
+            Usuário da Chrome Web Store, incluindo os requisitos de Uso
+            Limitado: elas não são vendidas nem usadas em publicidade ou análise
+            de crédito, e não são lidas por pessoas além do que você escolher
+            mostrar no perfil, salvo com o seu consentimento, por segurança ou
+            por obrigação legal.
           </li>
         </ul>
         <p>
@@ -245,6 +252,12 @@ export default function PrivacidadePage() {
           (claro, escuro ou automático), outras preferências de aparência, a
           marca de que você já viu a página de novidades e, para quem não entrou
           na conta, as buscas recentes da visita atual.
+        </p>
+        <p>
+          A extensão de navegador guarda no próprio navegador o token de acesso,
+          os títulos que você escolheu quando havia mais de um e, até fechar o
+          navegador, o que já foi marcado. &ldquo;Desconectar&rdquo;, na
+          extensão, apaga tudo isso.
         </p>
       </ProseSection>
 
