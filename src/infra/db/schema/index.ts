@@ -11,3 +11,4 @@ export * from "./notifications";
 export * from "./ideas";
 export * from "./email";
 export * from "./recap";
+export * from "./extension";
