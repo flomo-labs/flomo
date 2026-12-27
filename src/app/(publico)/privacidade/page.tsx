@@ -92,6 +92,12 @@ export default function PrivacidadePage() {
             cujas novidades você já viu, as funções em teste liberadas para a
             sua conta e, se você abrir o Rewatch, o seu time de cada ano.
           </li>
+          <li>
+            <strong>Da extensão de navegador</strong>, se você a conectar: o
+            nome que você der a cada acesso, quando ele foi criado, usado pela
+            última vez e revogado. A extensão envia o título, a temporada, o
+            episódio e a duração do vídeo que você pedir para marcar.
+          </li>
         </ul>
         <p>
           Não pedimos documentos, localização, contatos nem dados sensíveis.

@@ -7,6 +7,10 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import {
+  createExtensionTokenRepository,
+  resolveExtensionToken,
+} from "./extension-token-repository";
 import { extensionTokens } from "./schema";
 
 // Tokens da extensão de navegador (migration 0101, #225).
@@ -112,5 +116,35 @@ describe("tokens da extensão", () => {
           tx.transaction((s) => asUser(s, userId, async (t) => attempt(t))),
         ).rejects.toEqual(DENIED);
       }
+    }));
+
+  it("o repositório cria, lista, resolve e revoga", () =>
+    inRollback(async (tx) => {
+      const userId = await createUser(tx);
+      const asOwner = <T>(
+        fn: (
+          r: ReturnType<typeof createExtensionTokenRepository>,
+        ) => Promise<T>,
+      ) => asUser(tx, userId, (t) => fn(createExtensionTokenRepository(t)));
+      const resolve = async () => {
+        await tx.execute(
+          sql`grant flomo_app to current_user with inherit false, set true`,
+        );
+        await tx.execute(sql`set local role flomo_app`);
+        const owner = await resolveExtensionToken(tx, HASH);
+        await tx.execute(sql`reset role`);
+        return owner;
+      };
+
+      const id = await asOwner((r) => r.create(userId, "Notebook", HASH));
+      expect(await resolve()).toBe(userId);
+      expect(await asOwner((r) => r.list(userId))).toMatchObject([
+        { id, name: "Notebook", revokedAt: null },
+      ]);
+      expect(await asOwner((r) => r.revoke(userId, id, new Date()))).toBe(true);
+      expect(await asOwner((r) => r.revoke(userId, id, new Date()))).toBe(
+        false,
+      );
+      expect(await resolve()).toBeNull();
     }));
 });
