@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Flomo (prova de conceito)",
+  "version": "0.0.5",
+  "description": "Mostra o que o player do streaming exibe. Não envia nada a lugar nenhum.",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.netflix.com/*",
+        "https://www.primevideo.com/*",
+        "https://tv.apple.com/*"
+      ],
+      "js": ["conteudo.js"]
+    }
+  ]
+}
