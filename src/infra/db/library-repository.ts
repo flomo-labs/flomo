@@ -628,6 +628,44 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
       }));
     },
 
+    async findSeenTitleIds(userId, titleIds) {
+      if (titleIds.length === 0) return [];
+      const ids = [...titleIds];
+      const rows = await tx
+        .select({ titleId: userTitles.titleId })
+        .from(userTitles)
+        .where(
+          and(
+            eq(userTitles.userId, userId),
+            eq(userTitles.status, "watched"),
+            inArray(userTitles.titleId, ids),
+          ),
+        )
+        .union(
+          tx
+            .select({ titleId: userEpisodeProgress.titleId })
+            .from(userEpisodeProgress)
+            .where(
+              and(
+                eq(userEpisodeProgress.userId, userId),
+                inArray(userEpisodeProgress.titleId, ids),
+              ),
+            ),
+        )
+        .union(
+          tx
+            .select({ titleId: watchEvents.titleId })
+            .from(watchEvents)
+            .where(
+              and(
+                eq(watchEvents.userId, userId),
+                inArray(watchEvents.titleId, ids),
+              ),
+            ),
+        );
+      return rows.map((r) => r.titleId);
+    },
+
     async removeTitle(userId, titleId) {
       await tx
         .delete(userTitles)

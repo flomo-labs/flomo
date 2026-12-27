@@ -335,6 +335,16 @@ export function createFakeLibrary(catalog: {
           : [];
       });
     },
+    async findSeenTitleIds(userId, titleIds) {
+      return titleIds.filter(
+        (titleId) =>
+          statuses.get(key(userId, titleId)) === "watched" ||
+          events.some((e) => e.userId === userId && e.titleId === titleId) ||
+          episodes.some(
+            (e) => e.titleId === titleId && progress.has(key(userId, e.id)),
+          ),
+      );
+    },
     async removeTitle(userId, titleId) {
       statuses.delete(key(userId, titleId));
       hiddenTitles.delete(key(userId, titleId));
