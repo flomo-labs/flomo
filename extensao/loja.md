@@ -15,15 +15,15 @@ bug crítico, conforme `docs/criterios-de-release.md`.
 
 ## Ficha
 
-| Campo | Texto |
-|---|---|
-| Nome | Flomo |
-| Resumo | Marque no Flomo o que você assiste no Prime Video. |
-| Categoria | Entretenimento |
-| Idioma | Português (Brasil) |
-| Site | https://www.flomo.com.br |
-| Suporte | contato@flomo.com.br |
-| Privacidade | https://www.flomo.com.br/privacidade |
+| Campo       | Texto                                              |
+| ----------- | -------------------------------------------------- |
+| Nome        | Flomo                                              |
+| Resumo      | Marque no Flomo o que você assiste no Prime Video. |
+| Categoria   | Entretenimento                                     |
+| Idioma      | Português (Brasil)                                 |
+| Site        | https://www.flomo.com.br                           |
+| Suporte     | contato@flomo.com.br                               |
+| Privacidade | https://www.flomo.com.br/privacidade               |
 
 Descrição:
 
@@ -54,11 +54,11 @@ Finalidade única:
 > Marcar como assistido, na conta Flomo da pessoa e depois da confirmação dela,
 > o filme ou episódio que está no player do Prime Video.
 
-| Permissão | Justificativa |
-|---|---|
-| `storage` | Guardar o token de acesso, o título escolhido quando há homônimos e o que já foi marcado. |
+| Permissão                      | Justificativa                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `storage`                      | Guardar o token de acesso, o título escolhido quando há homônimos e o que já foi marcado.                     |
 | `https://www.primevideo.com/*` | Ler no player o título, a temporada, o episódio e o tempo do vídeo. A extensão não clica nem altera a página. |
-| `https://www.flomo.com.br/*` | Enviar ao Flomo o que a pessoa pediu para marcar. |
+| `https://www.flomo.com.br/*`   | Enviar ao Flomo o que a pessoa pediu para marcar.                                                             |
 
 - Código remoto: não.
 - Dados coletados: informações de autenticação (o token) e conteúdo de sites
@@ -70,6 +70,7 @@ Finalidade única:
 ## Notas de teste (em inglês, para a análise)
 
 > Flomo is a Brazilian TV and movie tracker (UI in Portuguese).
+>
 > 1. Sign in at https://www.flomo.com.br with the test account below.
 > 2. Open Settings > "Extensão do navegador", create a token and copy it.
 > 3. Click the extension icon, paste the token, tick the consent box and press
@@ -83,11 +84,11 @@ Finalidade única:
 
 ## Envio
 
-| | Chrome Web Store | Edge Add-ons |
-|---|---|---|
-| Painel | https://chrome.google.com/webstore/devconsole | https://partner.microsoft.com/dashboard/microsoftedge |
-| Taxa | única, US$ 5 | sem taxa |
-| Visibilidade inicial | Não listado | Hidden |
+|                      | Chrome Web Store                              | Edge Add-ons                                          |
+| -------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| Painel               | https://chrome.google.com/webstore/devconsole | https://partner.microsoft.com/dashboard/microsoftedge |
+| Taxa                 | única, US$ 5                                  | sem taxa                                              |
+| Visibilidade inicial | Não listado                                   | Hidden                                                |
 
 ## Depois do período de teste
 
