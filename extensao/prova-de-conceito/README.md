@@ -19,3 +19,13 @@ rodar em `www.netflix.com`, `www.primevideo.com` e `tv.apple.com` e não vai par
 6. Clicar no ícone da extensão e em "Copiar relatório". O relatório traz os nomes do que foi tocado na aba.
 
 Depois do teste, remover a extensão.
+
+## Resultado no Prime Video
+
+- Filme e episódio foram lidos numa conta real: título, temporada, episódio, tempo e duração.
+- Título e episódio só existem na página com os controles à vista.
+- Na troca automática, o endereço não muda. A duração e o tempo mostram que começou outro vídeo, mas o número do episódio só aparece quando os controles voltam.
+
+Para a extensão de verdade: guardar o último título lido, tratar outra duração ou o tempo voltando ao início como outro vídeo, sugerir o episódio seguinte e sempre confirmar antes de marcar.
+
+A Apple TV não foi testada.
