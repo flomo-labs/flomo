@@ -1915,5 +1915,33 @@
       "failed": "Não foi possível gerar a imagem agora. Tente de novo.",
       "shareFailed": "Não foi possível compartilhar. Baixe a imagem."
     }
+  },
+  "extensao": {
+    "connectTitle": "Conectar a extensão",
+    "connectDescription": "Cada navegador ou aparelho usa um token próprio, que só permite marcar como assistido.",
+    "nameLabel": "Nome do navegador ou aparelho",
+    "nameHint": "Por exemplo, Chrome do notebook.",
+    "create": "Gerar token",
+    "createdTitle": "Token gerado",
+    "createdDescription": "Copie agora e cole na extensão. Depois de fechar, não dá para ver este token de novo.",
+    "tokenLabel": "Token",
+    "copy": "Copiar",
+    "copied": "Token copiado.",
+    "copyFailed": "Não foi possível copiar. Selecione o token e copie.",
+    "done": "Concluir",
+    "listTitle": "Tokens ativos",
+    "listDescription": "Revogue o token de um navegador que você não usa mais.",
+    "empty": "Nenhum token ativo.",
+    "createdAt": "Criado em {date}",
+    "lastUsedAt": "Último uso em {date}",
+    "neverUsed": "Nunca usado",
+    "revoke": "Revogar",
+    "revokeAria": "Revogar o token {name}",
+    "revokeTitle": "Revogar o token {name}?",
+    "revokeDescription": "A extensão que usa este token deixa de marcar na hora. Para voltar a usar, gere outro token.",
+    "cancel": "Cancelar",
+    "revoked": "Token revogado.",
+    "failed": "Não deu certo. Tente de novo.",
+    "loadFailed": "Não foi possível carregar os tokens. Recarregue a página."
   }
 }
