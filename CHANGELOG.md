@@ -19,6 +19,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Em telas estreitas, o cabeçalho de quem está logado cabe na largura, sem rolagem para o lado (#1017).
 - Nas pendências da importação, a busca por outro título aceita um único caractere, como o filme "M" ou a série "V" (#1048).
 - O Rewatch abre normalmente para quem assiste mais aos sábados. Antes a página mostrava um erro.
 - Na biblioteca de outra pessoa, o "Ver mais" que trocava os títulos em vez de acrescentar saiu (#1045).

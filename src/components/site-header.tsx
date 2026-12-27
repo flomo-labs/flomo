@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { signOut } from "@/app/_auth/actions";
 import { getCurrentUser } from "@/app/_auth/session";
+import { cn } from "@/lib/utils";
 import { loadStaffSections } from "@/app/_early-access/admin";
 import { loadPendingRequestCount } from "@/app/_follow/queries";
 import { loadNoticeSummary } from "@/app/_moderation/queries";
@@ -40,14 +41,14 @@ export function SiteHeader() {
         aria-hidden
         className="absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-black/30 to-transparent"
       />
-      <div className="page-container flex h-12.5 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <div className="page-container flex h-12.5 items-center justify-between gap-2 min-[400px]:gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<HeaderLogo href="/" />}>
           <HomeLogo />
         </Suspense>
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
+        <div className="pointer-events-auto flex h-12.5 items-center justify-self-end min-[400px]:gap-2 rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
           <Suspense
             fallback={
               <div className="hidden h-control w-48 lg:w-52 md:block" />
@@ -75,13 +76,27 @@ export function SiteHeader() {
   );
 }
 
-function HeaderLogo({ href }: { href: string }) {
+// Abaixo de 400px as duas pílulas apertam os espaços. Logado, com até quatro
+// botões à direita, o selo "beta" sai abaixo de 360px para tudo caber (#1017).
+function HeaderLogo({
+  href,
+  signedIn = false,
+}: {
+  href: string;
+  signedIn?: boolean;
+}) {
   return (
-    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
+    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-3 shadow-elevation-1 min-[400px]:px-4 md:backdrop-blur-md">
       <Link href={href}>
         <Logo />
       </Link>
-      <Badge variant="outline" className="text-muted-foreground">
+      <Badge
+        variant="outline"
+        className={cn(
+          "text-muted-foreground",
+          signedIn && "max-[360px]:hidden",
+        )}
+      >
         beta
       </Badge>
     </div>
@@ -91,7 +106,12 @@ function HeaderLogo({ href }: { href: string }) {
 // O logo leva ao Seguintes para quem entrou e à landing para o visitante.
 async function HomeLogo() {
   const signedIn = Boolean(await getCurrentUser());
-  return <HeaderLogo href={signedIn ? FOLLOWING_ITEM.href : "/"} />;
+  return (
+    <HeaderLogo
+      href={signedIn ? FOLLOWING_ITEM.href : "/"}
+      signedIn={signedIn}
+    />
+  );
 }
 
 // No celular os destinos ficam na navegação flutuante; aqui só no desktop.
