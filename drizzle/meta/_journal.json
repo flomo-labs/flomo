@@ -729,6 +729,13 @@
       "when": 1798390098255,
       "tag": "0103_remover_listas_com_offset",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1798413831824,
+      "tag": "0104_silenciar_pessoa",
+      "breakpoints": true
     }
   ]
 }

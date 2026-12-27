@@ -13,6 +13,7 @@ import {
   accountPrivacy,
   appVersionSeen,
   blocks,
+  mutes,
   commentAttempts,
   characterVotes,
   commentLikes,
@@ -253,6 +254,13 @@ async function blockEachOther(tx: Tx, a: string, b: string) {
   );
   await asUser(tx, b, (utx) =>
     utx.insert(blocks).values({ blockerId: b, blockedId: a }),
+  );
+  // As duas colunas de `mutes` (#800).
+  await asUser(tx, a, (utx) =>
+    utx.insert(mutes).values({ muterId: a, mutedId: b }),
+  );
+  await asUser(tx, b, (utx) =>
+    utx.insert(mutes).values({ muterId: b, mutedId: a }),
   );
 }
 
