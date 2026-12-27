@@ -8,7 +8,7 @@
   const SELETORES = {
     "www.netflix.com": '[data-uia="video-title"]',
     "www.primevideo.com":
-      ".atvwebplayersdk-title-text, .atvwebplayersdk-subtitle-text",
+      ".atvwebplayersdk-title-text, .atvwebplayersdk-episode-info",
     "tv.apple.com": null,
   };
   const itens = new Map();
@@ -96,9 +96,16 @@
     if (!video) return null;
     const endereco = location.hostname + location.pathname;
     const partes = partesDoTitulo();
+    const duracao = Math.round(video.duration) || null;
+    // Outra duração no mesmo endereço é outro vídeo (o episódio seguinte), e
+    // não pode herdar o título do anterior.
+    const anterior = itens.get(porEndereco.get(endereco));
+    const mesmoVideo = anterior?.duracao === duracao;
     const chave = partes.length
       ? `${endereco} ${partes.join("|")}`
-      : (porEndereco.get(endereco) ?? endereco);
+      : mesmoVideo
+        ? anterior.chave
+        : `${endereco} ${duracao}`;
     if (partes.length) porEndereco.set(endereco, chave);
     const item = itens.get(chave) ?? {
       chave,
@@ -111,7 +118,9 @@
     };
     item.leituras += 1;
     const conhecidos = new Set(item.player.map((p) => p.texto));
-    for (const achado of textosDoPlayer()) {
+    // Só onde ainda não se sabe o seletor do título.
+    const achados = SELETORES[location.hostname] ? [] : textosDoPlayer();
+    for (const achado of achados) {
       if (item.player.length >= 40) break;
       // O relógio do player muda a cada leitura e não interessa.
       if (conhecidos.has(achado.texto) || /^[\d:\s/]+$/.test(achado.texto))
@@ -128,7 +137,7 @@
     }
     item.aba = document.title.slice(0, 200);
     item.tempo = Math.round(video.currentTime);
-    item.duracao = Math.round(video.duration) || null;
+    item.duracao = duracao;
     itens.delete(chave);
     itens.set(chave, item);
     if (itens.size > MAX_ITENS) itens.delete(itens.keys().next().value);
