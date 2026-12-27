@@ -12,12 +12,12 @@ Manifest V3, para Chrome e Edge.
 
 ## Como funciona
 
-| Arquivo | Papel |
-|---|---|
-| `src/prime-video.ts` | lê o título, o episódio e o tempo na página |
-| `src/detector.ts` | decide o que está tocando a partir das leituras |
-| `src/popup.ts` | conexão, confirmação e escolha entre títulos |
-| `src/background.ts` | guarda o token e chama `POST /api/extensao/assistidos` |
+| Arquivo              | Papel                                                  |
+| -------------------- | ------------------------------------------------------ |
+| `src/prime-video.ts` | lê o título, o episódio e o tempo na página            |
+| `src/detector.ts`    | decide o que está tocando a partir das leituras        |
+| `src/popup.ts`       | conexão, confirmação e escolha entre títulos           |
+| `src/background.ts`  | guarda o token e chama `POST /api/extensao/assistidos` |
 
 - O título e o episódio só existem na página com os controles do player à vista. Sem título no player, nada é reconhecido.
 - Na troca automática o endereço não muda. Outra duração, ou o tempo voltando ao início, depois de 80% do anterior, sugere o episódio seguinte, com os números editáveis.
@@ -27,16 +27,24 @@ Manifest V3, para Chrome e Edge.
 
 ## Teste manual
 
-| Passo | Esperado |
-|---|---|
-| Conectar com um token revogado | mensagem de token inválido |
-| Filme: dar play, mover o mouse, abrir o popup | título e "Filme" |
-| Série: o mesmo | temporada e episódio do player |
-| Esconder os controles e abrir o popup | o mesmo título, com o tempo atualizado |
-| Deixar trocar de episódio | o seguinte, sugerido, e o anterior em "Assistido antes" |
-| Passar de 80% | aviso "1" no ícone |
-| Página inicial com trailer tocando | nada reconhecido |
+| Passo                                         | Esperado                                                |
+| --------------------------------------------- | ------------------------------------------------------- |
+| Conectar com um token revogado                | mensagem de token inválido                              |
+| Filme: dar play, mover o mouse, abrir o popup | título e "Filme"                                        |
+| Série: o mesmo                                | temporada e episódio do player                          |
+| Esconder os controles e abrir o popup         | o mesmo título, com o tempo atualizado                  |
+| Deixar trocar de episódio                     | o seguinte, sugerido, e o anterior em "Assistido antes" |
+| Passar de 80%                                 | aviso "1" no ícone                                      |
+| Página inicial com trailer tocando            | nada reconhecido                                        |
 
-Chrome e Edge: ainda por testar numa conta real com esta versão. A leitura do
-player foi conferida antes, numa prova de conceito, com filme, série e troca
-automática.
+No Chrome, o roteiro passou numa conta real em 27/12/2026. No Edge 159, o
+pacote foi conferido em 27/12/2026 com uma página de player e uma API
+simuladas (conectar, série, filme homônimo, escolha e desconectar). Numa conta
+real do Prime Video no Edge ainda falta testar.
+
+## Publicação nas lojas
+
+Textos, permissões, declarações de dados e ordem de envio estão em
+[`loja.md`](loja.md). O pacote é o conteúdo de `extensao/dist` compactado, com
+o `manifest.json` na raiz do zip. Cada envio novo pede uma `version` maior no
+`manifest.json`.

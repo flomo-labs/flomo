@@ -45,9 +45,23 @@ await writeFile(
   `${block(":root")}\n@media (prefers-color-scheme: dark) {\n${block(".dark").replace(".dark", ":root")}\n}\n`,
 );
 
-for (const size of [16, 48, 128]) {
-  await sharp(path("../public/icon-escuro.svg"), { density: size * 9 })
-    .resize(size, size)
+// O ícone de 128 é o da loja: a Chrome Web Store pede 96 de desenho e 16 de
+// margem transparente de cada lado.
+for (const [size, margin] of [
+  [16, 0],
+  [48, 0],
+  [128, 16],
+]) {
+  const art = size - 2 * margin;
+  await sharp(path("../public/icon-escuro.svg"), { density: art * 9 })
+    .resize(art, art)
+    .extend({
+      top: margin,
+      bottom: margin,
+      left: margin,
+      right: margin,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
     .png()
     .toFile(`${out}icon-${size}.png`);
 }
