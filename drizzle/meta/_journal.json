@@ -715,6 +715,13 @@
       "when": 1798338195736,
       "tag": "0101_tokens_da_extensao",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1798343673537,
+      "tag": "0102_funcionalidade_extensao",
+      "breakpoints": true
     }
   ]
 }
