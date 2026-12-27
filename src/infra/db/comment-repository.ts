@@ -7,7 +7,14 @@ import type {
   CommentRepository,
 } from "@/domain/comment/ports";
 import type { Tx } from "./client";
-import { blocks, commentLikes, comments, episodes, seasons } from "./schema";
+import {
+  blocks,
+  commentLikes,
+  comments,
+  episodes,
+  mutes,
+  seasons,
+} from "./schema";
 
 function toRecord(row: typeof comments.$inferSelect): CommentRecord {
   return {
@@ -195,6 +202,18 @@ export function createCommentRepository(tx: Tx): CommentRepository {
                   and(
                     eq(blocks.blockerId, viewerId),
                     eq(blocks.blockedId, comments.userId),
+                  ),
+                ),
+            ),
+            // Silenciado (#800): some só para quem silenciou.
+            notExists(
+              tx
+                .select({ one: sql`1` })
+                .from(mutes)
+                .where(
+                  and(
+                    eq(mutes.muterId, viewerId),
+                    eq(mutes.mutedId, comments.userId),
                   ),
                 ),
             ),

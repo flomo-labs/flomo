@@ -768,6 +768,17 @@
     "sectionDescription": "Quem você bloqueou não vê seu perfil e não pode seguir você. Só nome e nome de usuário aparecem aqui.",
     "empty": "Você não bloqueou ninguém."
   },
+  "silenciados": {
+    "mute": "Silenciar",
+    "unmute": "Deixar de silenciar",
+    "unmuteAria": "Deixar de silenciar {name}",
+    "muted": "Você silenciou {name}. Os comentários e a atividade dessa pessoa não aparecem mais para você.",
+    "unmuted": "Você deixou de silenciar {name}.",
+    "failed": "Não foi possível concluir agora. Tente de novo.",
+    "sectionTitle": "Pessoas silenciadas",
+    "sectionDescription": "Os comentários e a atividade de quem você silenciou não aparecem para você. A pessoa não é avisada.",
+    "empty": "Você não silenciou ninguém."
+  },
   "Report": {
     "label": "Denunciar",
     "commentAria": "Denunciar comentário de {name}",

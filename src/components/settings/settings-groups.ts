@@ -24,7 +24,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     href: "/configuracoes/privacidade",
     label: "Privacidade",
-    description: "Pessoas bloqueadas",
+    description: "Pessoas silenciadas e bloqueadas",
   },
   {
     href: "/configuracoes/notificacoes",

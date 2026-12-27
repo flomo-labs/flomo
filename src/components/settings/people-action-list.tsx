@@ -3,56 +3,60 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { unblock } from "@/app/_block/actions";
 import { SettingsRow, SettingsRows } from "@/components/settings-rows";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { Button } from "@/components/ui/button";
 
-export type BlockedListItem = {
+export type PeopleActionListItem = {
   profileId: string;
   handle: string;
   displayName: string | null;
   avatarUrl?: string | null;
 };
 
-export type BlockedListLabels = {
+export type PeopleActionListLabels = {
   empty: string;
-  unblock: string;
+  action: string;
   // Nome acessível ({name}).
-  unblockAria: string;
+  actionAria: string;
   // Aviso ({name}).
-  unblocked: string;
+  done: string;
   failed: string;
 };
 
 const fill = (text: string, name: string) =>
   text.replaceAll("{name}", () => name);
 
-// Lista de pessoas bloqueadas, em Configurações, com Desbloquear em cada uma.
-// Só nome, handle e foto: nada mais do perfil bloqueado aparece. A pessoa some
-// da lista ao ser desbloqueada.
-export function BlockedList({
+// Lista de pessoas em Configurações (bloqueadas e silenciadas), com um botão
+// que desfaz em cada uma. Só nome, handle e foto. A pessoa some da lista
+// depois da ação.
+export function PeopleActionList({
   people,
   labels,
+  action,
 }: {
-  people: BlockedListItem[];
-  labels: BlockedListLabels;
+  people: PeopleActionListItem[];
+  labels: PeopleActionListLabels;
+  // Server Action que desfaz (desbloquear, deixar de silenciar).
+  action: (input: {
+    profileId: string;
+  }) => Promise<{ ok: true } | { ok: false; error: { message: string } }>;
 }) {
   const [items, setItems] = useState(people);
   const [pending, startTransition] = useTransition();
 
-  function remove(item: BlockedListItem) {
+  function remove(item: PeopleActionListItem) {
     if (pending) return;
     const name = item.displayName ?? `@${item.handle}`;
     startTransition(async () => {
       try {
-        const result = await unblock({ profileId: item.profileId });
+        const result = await action({ profileId: item.profileId });
         if (!result.ok) {
           toast.error(result.error.message || labels.failed);
           return;
         }
         setItems((prev) => prev.filter((i) => i.profileId !== item.profileId));
-        toast.success(fill(labels.unblocked, name));
+        toast.success(fill(labels.done, name));
       } catch {
         toast.error(labels.failed);
       }
@@ -88,10 +92,10 @@ export function BlockedList({
               size="sm"
               variant="outline"
               disabled={pending}
-              aria-label={fill(labels.unblockAria, name)}
+              aria-label={fill(labels.actionAria, name)}
               onClick={() => remove(item)}
             >
-              {labels.unblock}
+              {labels.action}
             </Button>
           </SettingsRow>
         );
