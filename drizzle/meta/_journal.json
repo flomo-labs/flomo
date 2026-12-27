@@ -722,6 +722,13 @@
       "when": 1798343673537,
       "tag": "0102_funcionalidade_extensao",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1798390098255,
+      "tag": "0103_remover_listas_com_offset",
+      "breakpoints": true
     }
   ]
 }

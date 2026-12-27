@@ -161,8 +161,8 @@ describe("contagens e listas de seguidores (migration 0023)", () => {
       const s = await scene(tx);
       for (const query of [
         sql`select * from app.follow_counts(${s.owner.id}::uuid)`,
-        sql`select * from app.followers_of(${s.owner.id}::uuid)`,
-        sql`select * from app.following_of(${s.owner.id}::uuid)`,
+        sql`select * from app.followers_of(${s.owner.id}::uuid, null, null, null)`,
+        sql`select * from app.following_of(${s.owner.id}::uuid, null, null, null)`,
       ]) {
         await expect(
           tx.transaction(async (sp) => {

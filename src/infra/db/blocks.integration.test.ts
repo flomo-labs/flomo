@@ -273,7 +273,7 @@ describe("blocks: visibilidade do perfil", () => {
         ]).toEqual([]);
         expect([
           ...(await utx.execute(
-            sql`select * from app.followers_of(${me.id}::uuid)`,
+            sql`select * from app.followers_of(${me.id}::uuid, null, null, null)`,
           )),
         ]).toEqual([]);
       });
@@ -384,8 +384,8 @@ describe("blocks: listas e contagens de terceiros", () => {
   const listOf = (tx: Tx, fn: "followers_of" | "following_of", id: string) =>
     tx.execute<{ profile_id: string }>(
       fn === "followers_of"
-        ? sql`select profile_id from app.followers_of(${id}::uuid)`
-        : sql`select profile_id from app.following_of(${id}::uuid)`,
+        ? sql`select profile_id from app.followers_of(${id}::uuid, null, null, null)`
+        : sql`select profile_id from app.following_of(${id}::uuid, null, null, null)`,
     );
   const countsOf = (tx: Tx, id: string) =>
     tx.execute<{ followers_count: number; following_count: number }>(
