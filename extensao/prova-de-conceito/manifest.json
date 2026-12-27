@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Flomo (prova de conceito)",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Mostra o que o player do streaming exibe. Não envia nada a lugar nenhum.",
   "action": {
     "default_popup": "popup.html"

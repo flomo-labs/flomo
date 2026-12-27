@@ -34,7 +34,7 @@
   function videoPrincipal() {
     const area = (v) => v.clientWidth * v.clientHeight;
     return todos("video")
-      .filter((v) => !(v.duration <= 60))
+      .filter((v) => v.duration > 60 && v.currentTime > 0)
       .sort(
         (a, b) => Number(a.paused) - Number(b.paused) || area(b) - area(a),
       )[0];
@@ -67,6 +67,30 @@
     return [...vistas.values()];
   }
 
+  // Textos curtos do player e o que parecer temporada ou episódio, para achar
+  // onde o serviço mostra o número do episódio.
+  const EPISODIO =
+    /temporada|epis[oó]dio|season|episode|\b[TSE]\.?\s?\d+|\bEp\.?\s?\d+/i;
+
+  function textosDoPlayer() {
+    const achados = [];
+    for (const el of todos("body *")) {
+      if (el.childElementCount || !(el instanceof HTMLElement)) continue;
+      if (["SCRIPT", "STYLE", "NOSCRIPT"].includes(el.tagName)) continue;
+      const valor = texto(el);
+      if (!valor || valor.length > 120 || !el.getClientRects().length) continue;
+      const classe = el.getAttribute("class") ?? "";
+      const noPlayer =
+        /atvwebplayersdk|player/i.test(classe) && !/caption/i.test(classe);
+      if (!noPlayer && !EPISODIO.test(valor)) continue;
+      achados.push({
+        onde: `${el.localName}.${classe}`.slice(0, 80),
+        texto: valor,
+      });
+    }
+    return achados;
+  }
+
   function ler() {
     const video = videoPrincipal();
     if (!video) return null;
@@ -83,8 +107,18 @@
       leituras: 0,
       leiturasComTitulo: 0,
       pistas: [],
+      player: [],
     };
     item.leituras += 1;
+    const conhecidos = new Set(item.player.map((p) => p.texto));
+    for (const achado of textosDoPlayer()) {
+      if (item.player.length >= 40) break;
+      // O relógio do player muda a cada leitura e não interessa.
+      if (conhecidos.has(achado.texto) || /^[\d:\s/]+$/.test(achado.texto))
+        continue;
+      conhecidos.add(achado.texto);
+      item.player.push(achado);
+    }
     if (partes.length) {
       item.leiturasComTitulo += 1;
       item.partes = partes;
