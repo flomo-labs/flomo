@@ -14,11 +14,13 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- O selo "beta" ao lado do logo saiu do cabeçalho em todos os tamanhos de tela. A versão no rodapé de Configurações continua igual (#1017).
 - A sua Biblioteca abre mais rápido, mesmo com milhares de títulos: a entrada mostra alguns por situação, com o total, e as listas completas carregam aos poucos. O filtro por situação é novo e os filtros ficam no endereço da tela (#1051).
 - A biblioteca de outra pessoa passa a ter o mesmo desenho da sua, com visão geral e listas carregadas aos poucos (#1053).
 
 ### Corrigido
 
+- Em telas estreitas, o cabeçalho de quem está logado cabe na largura, sem rolagem para o lado (#1017).
 - Nas pendências da importação, a busca por outro título aceita um único caractere, como o filme "M" ou a série "V" (#1048).
 - O Rewatch abre normalmente para quem assiste mais aos sábados. Antes a página mostrava um erro.
 - Na biblioteca de outra pessoa, o "Ver mais" que trocava os títulos em vez de acrescentar saiu (#1045).

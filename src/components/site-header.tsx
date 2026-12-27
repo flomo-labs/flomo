@@ -2,7 +2,6 @@ import { profileInitials } from "@/app/_profile/initials";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isProvisionalHandle } from "@/contracts/profile";
 import { signOut } from "@/app/_auth/actions";
@@ -40,14 +39,14 @@ export function SiteHeader() {
         aria-hidden
         className="absolute inset-x-0 -top-2 -z-10 h-14.5 bg-linear-to-b from-black/30 to-transparent"
       />
-      <div className="page-container flex h-12.5 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <div className="page-container flex h-12.5 items-center justify-between gap-2 min-[360px]:gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Suspense fallback={<HeaderLogo href="/" />}>
           <HomeLogo />
         </Suspense>
         <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
           <NavLinks />
         </Suspense>
-        <div className="pointer-events-auto flex h-12.5 items-center gap-2 justify-self-end rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
+        <div className="pointer-events-auto flex h-12.5 items-center justify-self-end min-[360px]:gap-2 rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
           <Suspense
             fallback={
               <div className="hidden h-control w-48 lg:w-52 md:block" />
@@ -77,13 +76,10 @@ export function SiteHeader() {
 
 function HeaderLogo({ href }: { href: string }) {
   return (
-    <div className="pointer-events-auto flex h-12.5 items-center gap-1.5 justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
+    <div className="pointer-events-auto flex h-12.5 items-center justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
       <Link href={href}>
         <Logo />
       </Link>
-      <Badge variant="outline" className="text-muted-foreground">
-        beta
-      </Badge>
     </div>
   );
 }
