@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Flomo (prova de conceito)",
+  "version": "0.0.1",
+  "description": "Mostra o que o player da Netflix exibe. Não envia nada a lugar nenhum.",
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    { "matches": ["https://www.netflix.com/*"], "js": ["conteudo.js"] }
+  ]
+}
