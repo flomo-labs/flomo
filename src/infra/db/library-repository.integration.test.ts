@@ -1143,3 +1143,54 @@ describe("adicionar à biblioteca um título fora do catálogo", () => {
       expect(await listFor(b)).toEqual({ ok: true, value: [] });
     }));
 });
+
+describe("findSeenTitleIds", () => {
+  it("devolve só o que a própria pessoa viu ou concluiu", () =>
+    inRollback(async (tx) => {
+      const c = await createCatalog(tx);
+      const ids = [c.seriesId, c.movieId];
+      const owner = await createUser(tx);
+      const other = await createUser(tx);
+      const seen = (userId: string) =>
+        asUser(tx, userId, (t) =>
+          createLibraryRepository(t).findSeenTitleIds(userId, ids),
+        );
+
+      // Só Quero ver não é visto.
+      await tx
+        .insert(userTitles)
+        .values({ userId: owner, titleId: c.movieId, status: "watchlist" });
+      expect(await seen(owner)).toEqual([]);
+
+      // Episódio marcado, mesmo sem o título na biblioteca.
+      await tx.insert(userEpisodeProgress).values({
+        userId: owner,
+        episodeId: c.ep.S1E1,
+        titleId: c.seriesId,
+      });
+      expect(await seen(owner)).toEqual([c.seriesId]);
+
+      // Só o histórico também conta.
+      await tx.insert(watchEvents).values({
+        userId: owner,
+        titleId: c.movieId,
+        watchedAtPrecision: "unknown",
+        source: "live",
+      });
+      expect((await seen(owner)).sort()).toEqual([...ids].sort());
+
+      // Outra pessoa não vê nada disso, nem pedindo pelo id do dono.
+      expect(await seen(other)).toEqual([]);
+      expect(
+        await asUser(tx, other, (t) =>
+          createLibraryRepository(t).findSeenTitleIds(owner, ids),
+        ),
+      ).toEqual([]);
+
+      // Situação Assistido sem episódio nem registro.
+      await tx
+        .insert(userTitles)
+        .values({ userId: other, titleId: c.movieId, status: "watched" });
+      expect(await seen(other)).toEqual([c.movieId]);
+    }));
+});

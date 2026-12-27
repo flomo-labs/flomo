@@ -38,6 +38,10 @@ function deps() {
   );
 }
 
+// Para quem compõe o catálogo com dados do usuário (`discoverUnseen`) e
+// precisa da mesma atualização em segundo plano.
+export { deps as catalogDeps };
+
 export function searchCatalog(input: CatalogSearchInput) {
   return searchCatalogUseCase(deps(), input);
 }

@@ -1,4 +1,10 @@
 import type { CurrentUser } from "@/app/_auth/session";
+import { catalogDeps } from "@/app/_catalog/gateway";
+import type { CatalogDiscoverInput } from "@/contracts/catalog";
+import {
+  discoverUnseen,
+  type UnseenDiscoverPage,
+} from "@/domain/library/discover-unseen";
 import {
   listRefsInLibrary,
   type RefLibraryStatus,
@@ -59,6 +65,25 @@ export async function loadRefsInLibrary(
     return result.ok ? result.value : null;
   } catch (error) {
     console.error("Falha ao ler a biblioteca:", error);
+    return null;
+  }
+}
+
+// Descobrir sem o que o usuário já viu (#417; a tela vem na #418). `null`
+// quando não dá para ler; chamar só com usuário logado.
+export async function loadDiscoverUnseen(
+  user: CurrentUser,
+  input: CatalogDiscoverInput,
+): Promise<UnseenDiscoverPage | null> {
+  try {
+    const result = await discoverUnseen(
+      { ...libraryRefsDeps(user), catalog: catalogDeps() },
+      { id: user.id },
+      input,
+    );
+    return result.ok ? result.value : null;
+  } catch (error) {
+    console.error("Falha ao ler o Descobrir:", error);
     return null;
   }
 }

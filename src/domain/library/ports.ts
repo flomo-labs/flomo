@@ -268,6 +268,14 @@ export interface LibraryRepository {
     userId: string,
     titleIds: readonly string[],
   ): Promise<{ titleId: string; status: LibraryStatus; hidden: boolean }[]>;
+  // Dentre os títulos dados, os que o usuário já viu: situação Assistido,
+  // algum episódio marcado como visto ou algum registro no histórico (vale
+  // mesmo para o título que saiu da biblioteca). Uma consulta para a lista
+  // inteira.
+  findSeenTitleIds(
+    userId: string,
+    titleIds: readonly string[],
+  ): Promise<string[]>;
   // Tira o título da biblioteca. O progresso e o histórico ficam guardados
   // (marcar de novo traz o título de volta com eles).
   removeTitle(userId: string, titleId: string): Promise<void>;
