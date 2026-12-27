@@ -83,6 +83,12 @@ export default function PrivacidadePage() {
             notificações, mais abaixo.
           </li>
           <li>
+            <strong>Da moderação</strong>: as denúncias que você faz (alvo,
+            motivo e o texto que escrever), as medidas aplicadas ao seu conteúdo
+            ou à sua conta, com o motivo, e as suas contestações. Quem é
+            moderado não vê quem denunciou nem quem moderou.
+          </li>
+          <li>
             <strong>Do que você importa</strong> de outros serviços (TV Time,
             Letterboxd, Suite TV e Bingers): veja a seção sobre importação, mais
             abaixo.
@@ -333,14 +339,24 @@ export default function PrivacidadePage() {
         <p>
           Enquanto a sua conta existir. Ao excluir a conta, o perfil, a
           biblioteca, o progresso, o histórico, as notas, os comentários, as
-          notificações e o registro das importações são apagados, sem volta.
-          Podemos guardar por mais tempo apenas o que a lei exigir, como
-          registros de acesso (6 meses, conforme o Marco Civil da Internet) e
-          registros de moderação. O registro de cada aviso por e-mail enviado e
+          notificações e o registro das importações são apagados, sem volta. Por
+          obrigação legal, os registros de acesso ficam por 6 meses, conforme o
+          Marco Civil da Internet. O registro de cada aviso por e-mail enviado e
           a sua escolha de não receber avisos ficam enquanto a conta existir e
           são apagados com ela. O registro de cada e-mail de notificação enviado
           fica por cerca de 90 dias, para não repetir o envio, e é apagado antes
           se a conta for excluída.
+        </p>
+        <p>
+          Os registros de denúncias, medidas, sanções e contestações ficam por 2
+          anos depois de o caso encerrar, para tratar reincidência e responder a
+          questionamentos. O prazo conta da análise da denúncia, da decisão
+          sobre a medida ou a contestação e do fim da sanção. Um banimento em
+          vigor fica registrado enquanto a conta existir, e o prazo conta da
+          exclusão. Esses registros não são apagados junto com a conta: ficam
+          ligados a um identificador interno, sem nome nem e-mail, além do que
+          tiver sido escrito nos textos. O valor tirado de um perfil pela
+          moderação é apagado com a conta.
         </p>
       </ProseSection>
 
@@ -365,7 +381,10 @@ export default function PrivacidadePage() {
         <p>
           Você corrige o seu perfil e exclui a sua conta sozinho em
           Configurações. A exportação dos seus dados ainda não tem tela própria
-          e, por enquanto, é atendida por contato direto.
+          e, por enquanto, é atendida por contato direto. Sobre a moderação, ela
+          traz as denúncias que você fez, as medidas que recebeu, com o motivo e
+          a data, e as suas contestações. Não traz quem denunciou ou moderou nem
+          o que outra pessoa escreveu ao denunciar você.
         </p>
         <p>
           Para exercer qualquer direito ou tirar dúvidas, escreva para{" "}
