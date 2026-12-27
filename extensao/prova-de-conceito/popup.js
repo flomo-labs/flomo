@@ -20,13 +20,16 @@ async function carregar() {
   try {
     relatorio = await chrome.tabs.sendMessage(aba.id, "relatorio");
   } catch {
-    mostrar("Abra a Netflix nesta aba e recarregue a página.");
+    mostrar(
+      "Abra o Prime Video ou a Apple TV nesta aba e recarregue a página.",
+    );
     return;
   }
-  const atual = relatorio.itens.find((item) => item.id === relatorio.atual);
+  const atual = relatorio.itens.find((item) => item.chave === relatorio.atual);
   if (atual) {
     mostrar(
-      atual.partes?.join(" · ") ?? "Título ainda não visto. Mova o mouse.",
+      atual.partes?.join(" · ") ??
+        "Título não reconhecido. Copie o relatório assim mesmo.",
       `Tempo: ${minutos(atual.tempo)} de ${minutos(atual.duracao ?? 0)}`,
     );
   } else {

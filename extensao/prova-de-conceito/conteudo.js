@@ -1,59 +1,109 @@
 // Prova de conceito (#226): lê o título que o próprio player mostra e o tempo
-// do vídeo. Só lê o DOM: não clica, não injeta código na página, não chama a
-// Netflix nem o Flomo.
+// do vídeo. Só lê o DOM: não clica, não injeta código na página, não chama o
+// serviço de streaming nem o Flomo.
 (() => {
   const MAX_ITENS = 20;
-  // Um item por endereço de reprodução visto nesta aba.
+  // Onde cada serviço costuma mostrar o título. Sem acerto, as pistas do
+  // relatório servem para achar o seletor certo.
+  const SELETORES = {
+    "www.netflix.com": '[data-uia="video-title"]',
+    "www.primevideo.com":
+      ".atvwebplayersdk-title-text, .atvwebplayersdk-subtitle-text",
+    "tv.apple.com": null,
+  };
   const itens = new Map();
+  // Último item com título em cada endereço, para quando os controles somem.
+  const porEndereco = new Map();
 
-  const texto = (el) => el.textContent.trim().slice(0, 200);
+  const texto = (el) =>
+    el.textContent.trim().replace(/\s+/g, " ").slice(0, 200);
 
-  function partesDoTitulo() {
-    const el = document.querySelector('[data-uia="video-title"]');
-    if (!el) return null;
-    const filhos = [...el.querySelectorAll("h4, span")].map(texto);
-    return (filhos.length ? filhos : [texto(el)]).filter(Boolean);
+  // querySelectorAll que entra também nos componentes com shadow DOM.
+  function todos(seletor, raiz = document, achados = []) {
+    achados.push(...raiz.querySelectorAll(seletor));
+    for (const el of raiz.querySelectorAll("*")) {
+      const sombra = chrome.dom?.openOrClosedShadowRoot(el) ?? el.shadowRoot;
+      if (sombra) todos(seletor, sombra, achados);
+    }
+    return achados;
   }
 
-  // Ajuda a achar outro seletor se o de cima não existir mais.
+  // O maior vídeo com mais de um minuto, para não pegar prévias em miniatura.
+  function videoPrincipal() {
+    const area = (v) => v.clientWidth * v.clientHeight;
+    return todos("video")
+      .filter((v) => !(v.duration <= 60))
+      .sort(
+        (a, b) => Number(a.paused) - Number(b.paused) || area(b) - area(a),
+      )[0];
+  }
+
+  function partesDoTitulo() {
+    const seletor = SELETORES[location.hostname];
+    if (!seletor) return [];
+    const partes = todos(seletor).flatMap((el) => {
+      const filhos = [...el.querySelectorAll("h4, span")].map(texto);
+      return filhos.length ? filhos : [texto(el)];
+    });
+    return partes.filter(Boolean);
+  }
+
   function pistas() {
-    return [...document.querySelectorAll('[data-uia*="title"]')]
-      .slice(0, 10)
-      .map((el) => ({ uia: el.getAttribute("data-uia"), texto: texto(el) }));
+    const seletor =
+      '[data-uia*="title" i], [data-testid*="title" i], [class*="title" i], [class*="episode" i], h1, h2';
+    const vistas = new Map();
+    for (const el of todos(seletor)) {
+      const valor = texto(el);
+      if (!valor || vistas.has(valor)) continue;
+      const onde =
+        el.getAttribute("data-uia") ??
+        el.getAttribute("data-testid") ??
+        `${el.localName}.${el.getAttribute("class") ?? ""}`.slice(0, 80);
+      vistas.set(valor, { onde, texto: valor });
+      if (vistas.size === 25) break;
+    }
+    return [...vistas.values()];
   }
 
   function ler() {
-    const id = location.pathname.match(/^\/watch\/(\d+)/)?.[1];
-    const video = document.querySelector("video");
-    if (!id || !video) return null;
-    const item = itens.get(id) ?? {
-      id,
+    const video = videoPrincipal();
+    if (!video) return null;
+    const endereco = location.hostname + location.pathname;
+    const partes = partesDoTitulo();
+    const chave = partes.length
+      ? `${endereco} ${partes.join("|")}`
+      : (porEndereco.get(endereco) ?? endereco);
+    if (partes.length) porEndereco.set(endereco, chave);
+    const item = itens.get(chave) ?? {
+      chave,
+      site: location.hostname,
       partes: null,
       leituras: 0,
       leiturasComTitulo: 0,
       pistas: [],
     };
-    const partes = partesDoTitulo();
     item.leituras += 1;
-    if (partes?.length) {
+    if (partes.length) {
       item.leiturasComTitulo += 1;
       item.partes = partes;
-    } else if (!item.partes) {
-      item.pistas = pistas();
+    } else if (!item.partes && item.leituras % 5 === 1) {
+      const novas = pistas();
+      if (novas.length) item.pistas = novas;
     }
+    item.aba = document.title.slice(0, 200);
     item.tempo = Math.round(video.currentTime);
     item.duracao = Math.round(video.duration) || null;
-    itens.delete(id);
-    itens.set(id, item);
+    itens.delete(chave);
+    itens.set(chave, item);
     if (itens.size > MAX_ITENS) itens.delete(itens.keys().next().value);
     return item;
   }
 
-  setInterval(ler, 1000);
+  setInterval(ler, 2000);
 
   chrome.runtime.onMessage.addListener((mensagem, _remetente, responder) => {
     if (mensagem !== "relatorio") return;
     const atual = ler();
-    responder({ atual: atual?.id ?? null, itens: [...itens.values()] });
+    responder({ atual: atual?.chave ?? null, itens: [...itens.values()] });
   });
 })();
