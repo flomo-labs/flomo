@@ -82,6 +82,7 @@ const KEPT = new Set([
   "email_notice_sends",
   "comment_attempts",
   "email_preferences",
+  "extension_tokens",
   "feature_idea_votes",
   "feature_ideas",
   "follow_attempts",
