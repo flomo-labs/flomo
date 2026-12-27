@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Flomo",
+  "version": "0.1.0",
+  "description": "Marque no Flomo o que você assiste no Prime Video.",
+  "minimum_chrome_version": "121",
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon-16.png", "48": "icon-48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.primevideo.com/*"],
+      "js": ["prime-video.js"]
+    }
+  ],
+  "permissions": ["storage"]
+}
