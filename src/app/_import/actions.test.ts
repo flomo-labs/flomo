@@ -9,6 +9,8 @@ const { getCurrentUser, featureEnabled, match, findPending, searchCatalog } =
     searchCatalog: vi.fn(),
   }));
 
+const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
 vi.mock("server-only", () => ({}));
 vi.mock("../_early-access/feature", () => ({ featureEnabled }));
@@ -28,6 +30,7 @@ import {
   matchImportBatch,
   resolveImportPending,
   searchImportCatalog,
+  syncImportViews,
 } from "./actions";
 
 const item = {
@@ -207,5 +210,30 @@ describe("resolveImportPending com título da busca", () => {
         ref: { mediaType: "tv", externalId: "7" },
       }),
     ).toMatchObject({ error: { code: "NO_CANDIDATE" } });
+  });
+});
+
+describe("syncImportViews", () => {
+  beforeEach(() => {
+    getCurrentUser.mockReset().mockResolvedValue({ id: "u1", claims: {} });
+    featureEnabled.mockReset().mockResolvedValue(true);
+    revalidatePath.mockReset();
+  });
+
+  it("revalida as telas que mostram a biblioteca", async () => {
+    expect(await syncImportViews()).toMatchObject({ ok: true });
+    expect(revalidatePath.mock.calls.map((c) => c[0])).toEqual([
+      "/titulo/[id]",
+      "/seguintes",
+      "/biblioteca",
+    ]);
+  });
+
+  it("visitante não revalida nada", async () => {
+    getCurrentUser.mockResolvedValue(null);
+    expect(await syncImportViews()).toMatchObject({
+      error: { code: "UNAUTHENTICATED" },
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

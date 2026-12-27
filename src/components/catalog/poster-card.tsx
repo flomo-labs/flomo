@@ -29,6 +29,7 @@ export function PosterCard({
   return (
     <Link
       href={href}
+      prefetch={false}
       title={hint}
       className="group flex min-w-0 flex-col gap-1.5"
     >

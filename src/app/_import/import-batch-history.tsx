@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalDate } from "@/components/local-date";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,6 @@ const STATUS_LABEL: Record<ImportBatchRow["status"], string> = {
 // (sem cartão dentro do cartão da seção). Cada lote mostra as contagens, abre
 // a fila de pendências e desfaz o lote inteiro.
 export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
-  const router = useRouter();
   const [undoing, setUndoing] = useState<ImportBatchRow | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,7 +44,6 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
       return;
     }
     setUndoing(null);
-    router.refresh();
   }
 
   if (batches.length === 0) {
@@ -105,12 +102,7 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
                   </Button>
                 ) : null}
               </div>
-              {open ? (
-                <ImportPendingList
-                  batchId={b.id}
-                  onChange={() => router.refresh()}
-                />
-              ) : null}
+              {open ? <ImportPendingList batchId={b.id} /> : null}
             </li>
           );
         })}

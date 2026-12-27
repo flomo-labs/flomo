@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImportDropzone } from "@/components/import/import-dropzone";
 import { ImportPreview } from "@/components/import/import-preview";
@@ -37,6 +36,7 @@ import {
   finishImportBatch,
   matchImportBatch,
   previewImportBatch,
+  syncImportViews,
 } from "./actions";
 import { ImportPendingList } from "./import-pending-list";
 
@@ -112,7 +112,6 @@ function errorText(error: unknown): string {
 // Fluxo de importar (#224): origem, arquivo (lido no navegador), prévia só com
 // contagens, gravação em lotes e resultado com a fila de pendências.
 export function ImportPanel() {
-  const router = useRouter();
   const [source, setSource] = useState<ImportSourceId>("tvtime");
   const [stage, setStage] = useState<Stage>({ name: "choose" });
   const [error, setError] = useState<string | null>(null);
@@ -160,15 +159,12 @@ export function ImportPanel() {
       );
       if (abort.current?.signal.aborted) return;
       setStage({ name: "done", outcome });
-      router.refresh();
     } catch (e) {
       // O lote parcial fica no histórico (e dá para desfazer), cancelado ou não.
-      router.refresh();
+      void syncImportViews().catch(() => {});
       if (isAborted(e)) return;
       setError(errorText(e));
       setStage({ name: "choose" });
-      // Lote que parou no meio fica no histórico e pode ser desfeito.
-      router.refresh();
     }
   }
 
@@ -262,10 +258,7 @@ export function ImportPanel() {
           {stage.outcome.unmatched > 0 ? (
             <div className="flex flex-col gap-2">
               <h3 className="font-medium">Revise o que não achamos</h3>
-              <ImportPendingList
-                batchId={stage.outcome.batchId}
-                onChange={() => router.refresh()}
-              />
+              <ImportPendingList batchId={stage.outcome.batchId} />
             </div>
           ) : null}
           <Button variant="outline" className="w-fit" onClick={reset}>
