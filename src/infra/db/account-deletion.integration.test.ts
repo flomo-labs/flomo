@@ -30,6 +30,7 @@ import {
   reportAttempts,
   profileContentRemovals,
   recentSearches,
+  extensionTokens,
   rewatchTeams,
   seasons,
   titles,
@@ -309,6 +310,10 @@ describe("exclusão de conta", () => {
         const other = await createUser(tx);
         await seedEverything(tx, owner);
         await seedEverything(tx, other);
+        await tx.insert(extensionTokens).values([
+          { userId: owner, name: "Notebook", tokenHash: "a".repeat(64) },
+          { userId: other, name: "Notebook", tokenHash: "b".repeat(64) },
+        ]);
         // Só a função grava o time do Rewatch: o cliente não acessa a tabela.
         await tx.insert(rewatchTeams).values([
           { userId: owner, year: 2026, team: "bis" },
