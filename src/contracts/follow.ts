@@ -21,7 +21,7 @@ export const declineFollowInputSchema = z.object({ followerId: z.uuid() });
 export const removeFollowerInputSchema = z.object({ followerId: z.uuid() });
 
 // Páginas das listas de seguidores e de seguindo. O banco limita a página a
-// FOLLOW_LIST_MAX_PAGE_SIZE (função `app.followers_of`, migrations 0023 e 0028).
+// FOLLOW_LIST_MAX_PAGE_SIZE (função `app.followers_of`, migration 0028).
 export const FOLLOW_LIST_DEFAULT_PAGE_SIZE = 30;
 export const FOLLOW_LIST_MAX_PAGE_SIZE = 100;
 

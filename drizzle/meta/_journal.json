@@ -708,6 +708,13 @@
       "when": 1798320359829,
       "tag": "0100_biblioteca_de_outra_pessoa_em_partes",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798390098255,
+      "tag": "0101_remover_listas_com_offset",
+      "breakpoints": true
     }
   ]
 }
