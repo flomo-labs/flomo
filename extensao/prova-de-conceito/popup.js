@@ -21,7 +21,7 @@ async function carregar() {
     relatorio = await chrome.tabs.sendMessage(aba.id, "relatorio");
   } catch {
     mostrar(
-      "Abra o Prime Video ou a Apple TV nesta aba e recarregue a página.",
+      "Recarregue a página (F5) no Prime Video ou na Apple TV e clique de novo.",
     );
     return;
   }
@@ -32,10 +32,12 @@ async function carregar() {
         "Título não reconhecido. Copie o relatório assim mesmo.",
       `Tempo: ${minutos(atual.tempo)} de ${minutos(atual.duracao ?? 0)}`,
     );
+  } else if (relatorio.erro) {
+    mostrar("Erro na leitura. Copie o relatório e envie.");
   } else {
-    mostrar("Nada tocando agora.");
+    mostrar("Nada tocando agora. Dê play num título.");
   }
-  if (!relatorio.itens.length) return;
+  if (!relatorio.itens.length && !relatorio.erro) return;
   copiar.hidden = false;
   copiar.onclick = async () => {
     await navigator.clipboard.writeText(JSON.stringify(relatorio, null, 2));

@@ -22,6 +22,8 @@
   function todos(seletor, raiz = document, achados = []) {
     achados.push(...raiz.querySelectorAll(seletor));
     for (const el of raiz.querySelectorAll("*")) {
+      // A API só aceita elementos HTML: com um SVG ela lança erro.
+      if (!(el instanceof HTMLElement)) continue;
       const sombra = chrome.dom?.openOrClosedShadowRoot(el) ?? el.shadowRoot;
       if (sombra) todos(seletor, sombra, achados);
     }
@@ -103,7 +105,17 @@
 
   chrome.runtime.onMessage.addListener((mensagem, _remetente, responder) => {
     if (mensagem !== "relatorio") return;
-    const atual = ler();
-    responder({ atual: atual?.chave ?? null, itens: [...itens.values()] });
+    let atual = null;
+    let erro = null;
+    try {
+      atual = ler();
+    } catch (e) {
+      erro = String(e);
+    }
+    responder({
+      atual: atual?.chave ?? null,
+      erro,
+      itens: [...itens.values()],
+    });
   });
 })();
