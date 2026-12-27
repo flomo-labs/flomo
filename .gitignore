@@ -21,6 +21,7 @@
 
 # production
 /build
+/extensao/dist/
 
 # misc
 .DS_Store

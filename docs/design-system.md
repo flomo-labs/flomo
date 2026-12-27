@@ -198,6 +198,9 @@ Estado: **Padrão** (já praticado; vale para texto novo).
 ### Acessibilidade
 Foco visível (ring), `aria-current` no item ativo, `sr-only` em ícones sem texto, alvos de 44px no toque, `prefers-reduced-motion` respeitado e contraste conferido nos dois temas (ver "Temas").
 
+### Extensão do navegador
+Estado: **Padrão** (#226). O popup (`extensao/`) é HTML e CSS puros, sem React nem shadcn. As cores são os tokens do app: o build copia os blocos de tema de `globals.css`, então não há cor própria. Cartões com raio de 20px, botões em pílula (o principal em `primary`, 40px), campos com `field-fill` e raio de 12px, texto em fonte do sistema. O tema segue o do sistema.
+
 ## 3. Decisões em aberto
 
 | Tema | Situação |

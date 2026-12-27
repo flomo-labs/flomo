@@ -95,8 +95,10 @@ export default function PrivacidadePage() {
           <li>
             <strong>Da extensão de navegador</strong>, se você a conectar: o
             nome que você der a cada acesso, quando ele foi criado, usado pela
-            última vez e revogado. A extensão envia o título, a temporada, o
-            episódio e a duração do vídeo que você pedir para marcar.
+            última vez e revogado. A extensão lê o player do Prime Video no seu
+            navegador e, só quando você pede para marcar, envia o título, a
+            temporada, o episódio e a duração do vídeo. Ela não envia o endereço
+            da página nem o que você não marcou.
           </li>
         </ul>
         <p>

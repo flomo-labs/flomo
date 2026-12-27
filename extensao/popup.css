@@ -1,0 +1,157 @@
+/* Popup da extensão. As cores vêm de tokens.css, gerado no build a partir de
+   src/app/globals.css. */
+body {
+  width: 320px;
+  margin: 0;
+  padding: 16px;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+main,
+form,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+main {
+  gap: 12px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 20px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--elevation-card);
+}
+
+.overline,
+.muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.error {
+  color: var(--destructive);
+}
+
+[role="status"]:empty,
+[role="alert"]:empty,
+.stack:empty {
+  display: none;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.consent {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.consent input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field-fill);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--field-fill);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.primary {
+  min-height: 40px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.option span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.plain {
+  padding: 0;
+  background: none;
+  color: var(--accent-text);
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 1px;
+}
