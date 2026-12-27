@@ -62,6 +62,8 @@ export type DiscoverState = {
   year?: number;
   minRating?: DiscoverRatingStep;
   sort: DiscoverSort;
+  // "Ocultar o que já vi" (#418). Só vale para quem entrou na conta.
+  hideSeen: boolean;
   page: number;
 };
 
@@ -116,6 +118,7 @@ export function parseDiscoverParams(
     year,
     minRating: oneOf(DISCOVER_RATING_STEPS, first(params.nota)),
     sort: oneOf(DISCOVER_SORTS, first(params.ordem)) ?? "votes",
+    hideSeen: first(params.ocultar) === "vistos",
     page: Math.min(Math.max(requestedPage, 1), DISCOVER_MAX_PAGE),
   };
 }
@@ -132,6 +135,7 @@ export function hasGridFilters(state: DiscoverState): boolean {
     state.yearBand !== undefined ||
     state.year !== undefined ||
     state.minRating !== undefined ||
+    state.hideSeen ||
     state.sort !== "votes"
   );
 }
@@ -150,6 +154,7 @@ export function discoverHref(state: Partial<DiscoverState>): string {
   else if (state.year) params.set("ano", String(state.year));
   if (state.minRating) params.set("nota", state.minRating);
   if (state.sort && state.sort !== "votes") params.set("ordem", state.sort);
+  if (state.hideSeen) params.set("ocultar", "vistos");
   if (state.page && state.page > 1) params.set("pagina", String(state.page));
   const query = params.toString();
   return query ? `/descobrir?${query}` : "/descobrir";

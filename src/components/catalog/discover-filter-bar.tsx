@@ -23,7 +23,9 @@ import {
   type DiscoverFilterPanelLabels,
 } from "@/components/catalog/discover-filter-panel";
 import { FilterButton } from "@/components/catalog/filter-button";
+import { FilterOptionRow } from "@/components/catalog/filter-option-row";
 import { FilterSelect } from "@/components/catalog/filter-select";
+import { FilterToggleChip } from "@/components/catalog/filter-toggle-chip";
 import { YearExactDialog } from "@/components/catalog/year-exact-dialog";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
@@ -71,6 +73,7 @@ export type DiscoverFilterLabels = DiscoverFilterPanelLabels & {
   sortAria: string;
   sorts: Record<DiscoverSort, string>;
   clear: string;
+  hideSeen: string;
   count: ResultCountLabels;
   active: {
     // Nome da região dos chips ("Filtros ativos").
@@ -123,6 +126,7 @@ export function DiscoverFilterBar({
   maxYear,
   pinned: pinnedInitial = false,
   onPinnedChange,
+  canHideSeen = false,
   children,
 }: {
   state: DiscoverState;
@@ -134,6 +138,8 @@ export function DiscoverFilterBar({
   onPinnedChange?: (pinned: boolean) => void | Promise<void>;
   // Grade ou prateleiras: ficam ao lado da coluna fixada.
   children?: ReactNode;
+  // "Ocultar o que já vi" (#418): só para quem entrou na conta.
+  canHideSeen?: boolean;
   // Limite do ano exato, calculado no servidor: ler o relógio aqui, na
   // renderização do componente de cliente, dispara o aviso do Next sobre
   // `new Date()` na pré-renderização.
@@ -313,6 +319,13 @@ export function DiscoverFilterBar({
           value={state.sort === "votes" ? null : state.sort}
           onChange={(sort) => go({ sort: (sort ?? "votes") as DiscoverSort })}
         />
+        {canHideSeen ? (
+          <FilterToggleChip
+            label={labels.hideSeen}
+            pressed={state.hideSeen}
+            onPressedChange={(hideSeen) => go({ hideSeen })}
+          />
+        ) : null}
         {desktop ? (
           <Popover open={panelOpen} onOpenChange={setPanelOpen}>
             <PopoverTrigger render={trigger} />
@@ -372,7 +385,19 @@ export function DiscoverFilterBar({
                   {sheet.description}
                 </DialogDescription>
               </DialogHeader>
-              <DialogBody>{panel}</DialogBody>
+              <DialogBody>
+                {panel}
+                {canHideSeen ? (
+                  <FilterOptionRow
+                    role="checkbox"
+                    selected={state.hideSeen}
+                    className="mt-4"
+                    onClick={() => go({ hideSeen: !state.hideSeen })}
+                  >
+                    {labels.hideSeen}
+                  </FilterOptionRow>
+                ) : null}
+              </DialogBody>
             </DialogContent>
           </Dialog>
         )}

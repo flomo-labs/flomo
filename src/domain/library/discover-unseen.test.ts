@@ -54,7 +54,13 @@ describe("discoverUnseen", () => {
     const result = await discoverUnseen(deps, USER, {});
     expect(result).toMatchObject({
       ok: true,
-      value: { page: 1, nextPage: 2, totalPages: 10, totalResults: 200 },
+      value: {
+        page: 1,
+        nextPage: 2,
+        totalPages: 10,
+        totalResults: 200,
+        cut: false,
+      },
     });
     expect(result.ok && result.value.items).toHaveLength(20);
     expect(discover).toHaveBeenCalledTimes(1);
@@ -67,6 +73,7 @@ describe("discoverUnseen", () => {
       idsOf(range(3, 38)).filter((id) => id !== 25),
     );
     expect(result.ok && result.value.nextPage).toBe(3);
+    expect(result.ok && result.value.cut).toBe(true);
     expect(discover).toHaveBeenCalledTimes(2);
     expect(findSeenTitleIds).toHaveBeenCalledWith(USER.id, expect.any(Array));
   });

@@ -19,6 +19,7 @@ describe("parseDiscoverParams", () => {
       year: undefined,
       minRating: undefined,
       sort: "votes",
+      hideSeen: false,
       page: 1,
     });
   });
@@ -148,5 +149,20 @@ describe("discoverInputOf", () => {
     expect(discoverHref({ media: "novelas" })).toBe("/descobrir?tipo=novelas");
     expect(discoverHref({ media: "animes" })).toBe("/descobrir?tipo=animes");
     expect(discoverHref({ media: "tudo" })).toBe("/descobrir");
+  });
+});
+
+describe("ocultar o que já vi", () => {
+  it("vai e volta pela URL e abre a grade", () => {
+    const state = parseDiscoverParams({ ocultar: "vistos" }, now);
+    expect(state.hideSeen).toBe(true);
+    expect(hasGridFilters(state)).toBe(true);
+    expect(discoverHref(state)).toBe("/descobrir?ocultar=vistos");
+  });
+
+  it("outro valor é ignorado e não entra na consulta ao catálogo", () => {
+    expect(parseDiscoverParams({ ocultar: "1" }, now).hideSeen).toBe(false);
+    const state = parseDiscoverParams({ ocultar: "vistos" }, now);
+    expect(discoverInputOf(state)).not.toHaveProperty("hideSeen");
   });
 });

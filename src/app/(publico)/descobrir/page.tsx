@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { getCurrentUser } from "@/app/_auth/session";
 import { DISCOVER_PIN_COOKIE } from "@/app/_catalog/discover-pin";
 import { setDiscoverFiltersPinned } from "@/app/_catalog/discover-pin-actions";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
@@ -67,7 +68,10 @@ async function DiscoverBody({
   // pré-renderizar (inclusive no prefetch) o corpo do Descobrir.
   await connection();
   const now = new Date();
-  const state = parseDiscoverParams(params, now);
+  const user = await getCurrentUser();
+  const parsed = parseDiscoverParams(params, now);
+  // Visitante não tem "Ocultar o que já vi", mesmo com o parâmetro na URL.
+  const state = { ...parsed, hideSeen: parsed.hideSeen && user !== null };
   const grid = hasGridFilters(state);
   const pinned = (await cookies()).get(DISCOVER_PIN_COOKIE)?.value === "1";
 
@@ -113,6 +117,7 @@ async function DiscoverBody({
       DISCOVER_SORTS.map((s) => [s, t(`filters.sorts.${s}`)]),
     ) as DiscoverFilterLabels["sorts"],
     clear: t("filters.clear"),
+    hideSeen: t("filters.hideSeen"),
     count: {
       one: t.raw("filters.count.one") as string,
       other: t.raw("filters.count.other") as string,
@@ -141,10 +146,11 @@ async function DiscoverBody({
         labels={labels}
         maxYear={currentYearLimit(now)}
         pinned={pinned}
+        canHideSeen={user !== null}
         onPinnedChange={setDiscoverFiltersPinned}
       >
         {grid ? (
-          <DiscoverGrid state={state} />
+          <DiscoverGrid state={state} user={user} />
         ) : (
           <DiscoverShelves state={state} />
         )}

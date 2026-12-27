@@ -501,6 +501,7 @@
         "aside": "Filtros fixados"
       },
       "clearAll": "Limpar filtros",
+      "hideSeen": "Ocultar o que já vi",
       "media": "Tipo",
       "sheet": {
         "open": "Filtros",
@@ -523,6 +524,16 @@
       "next": "Próxima",
       "noteBothGenres": "Com dois gêneros, só aparecem os títulos que têm os dois.",
       "goToPage": "Ir para a página {page}"
+    },
+    "unseen": {
+      "note": "Vieram menos títulos porque o que você já viu ficou de fora.",
+      "loadMore": "Mostrar mais",
+      "loading": "Carregando…",
+      "loadFailed": "Não foi possível carregar mais títulos.",
+      "unavailable": "Não foi possível carregar os títulos agora.",
+      "emptyTitle": "Você já viu tudo o que combina",
+      "emptyDescription": "Mostre o que já viu ou troque os filtros para ver mais títulos.",
+      "showSeen": "Mostrar o que já vi"
     }
   },
   "Status": {

@@ -22,6 +22,9 @@ export type UnseenDiscoverPage = SearchPage & {
   // Onde continuar sem repetir o que já veio: a página seguinte à última lida.
   // `null` quando não há mais.
   nextPage: number | null;
+  // Algum título lido ficou de fora por já ter sido visto: a tela avisa quando
+  // o trecho vem menor por causa disso, e não pelo fim do catálogo.
+  cut: boolean;
 };
 
 export type DiscoverUnseenDeps = {
@@ -50,9 +53,11 @@ export async function discoverUnseen(
   const items: SearchItem[] = [];
   let current = first.value.items;
   let lastRead = page;
+  let cut = false;
 
   for (;;) {
     const unseen = await withoutSeen(deps, user, current);
+    if (unseen.length < current.length) cut = true;
     for (const item of unseen) {
       // O provedor pode repetir um título em páginas vizinhas.
       if (listed.has(refKey(item.ref))) continue;
@@ -82,6 +87,7 @@ export async function discoverUnseen(
     totalPages,
     totalResults,
     items,
+    cut,
     nextPage: lastRead < lastPage ? lastRead + 1 : null,
   });
 }

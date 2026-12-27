@@ -57,6 +57,7 @@ const labels: DiscoverFilterLabels = {
     popularity: "Popularidade",
   },
   clear: "Limpar",
+  hideSeen: "Ocultar o que já vi",
   count: { one: "1 título", other: "{count} títulos" },
   active: { group: "Filtros ativos", remove: "Remover filtro {name}" },
   pin: {
@@ -390,5 +391,47 @@ describe("DiscoverFilterBar", () => {
     );
     const region = screen.getByRole("list", { name: "Filtros ativos" });
     expect(within(region).queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("visitante não vê o chip de ocultar o que já viu", () => {
+    render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Ocultar o que já vi" }),
+    ).toBeNull();
+  });
+
+  it("o chip liga e desliga pela URL e anuncia o estado", async () => {
+    const { rerender } = render(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({})}
+        labels={labels}
+        maxYear={2027}
+        canHideSeen
+      />,
+    );
+    const chip = () =>
+      screen.getByRole("button", { name: "Ocultar o que já vi" });
+    expect(chip().getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(chip());
+    expect(push).toHaveBeenCalledWith("/descobrir?ocultar=vistos", {
+      scroll: false,
+    });
+    rerender(
+      <DiscoverFilterBar
+        state={parseDiscoverParams({ ocultar: "vistos" })}
+        labels={labels}
+        maxYear={2027}
+        canHideSeen
+      />,
+    );
+    expect(chip().getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(chip());
+    expect(replace).toHaveBeenCalledWith("/descobrir", { scroll: false });
   });
 });
