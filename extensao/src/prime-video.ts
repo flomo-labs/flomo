@@ -26,8 +26,10 @@ function all(selector: string, root: ParentNode = document): Element[] {
   return found;
 }
 
+// Um player escondido pode deixar o título antigo na página.
 const text = (selector: string) =>
   all(selector)
+    .filter((el) => el.checkVisibility({ visibilityProperty: true }))
     .map((el) => el.textContent?.trim().replace(/\s+/g, " ") ?? "")
     .find(Boolean)
     ?.slice(0, 200) ?? null;
@@ -81,6 +83,8 @@ const timer = setInterval(() => {
 chrome.runtime.onMessage.addListener(
   (message: ContentRequest, _sender, respond) => {
     if (message.type !== "state") return;
+    // Reenvia o aviso: a extensão pode ter sido conectada depois dele.
+    badge = null;
     read();
     respond(state);
   },

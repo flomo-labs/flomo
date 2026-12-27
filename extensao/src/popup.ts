@@ -135,6 +135,8 @@ async function videoCard(
       : video;
 
   async function mark(ref?: CatalogRef) {
+    // Os botões de título também passam por aqui, fora do envio do formulário.
+    if (!card.reportValidity()) return;
     const sent = corrected();
     const chosen = ref ?? (await getChoice(sent));
     const input: ExtensionWatchedInput = {
@@ -154,7 +156,8 @@ async function videoCard(
       if (ref) await saveChoice(sent, ref);
       await rememberMarked(sent);
       // A sugestão corrigida também não volta a ser oferecida.
-      await rememberMarked(video);
+      // Sem o número do episódio, a chave valeria para a série toda.
+      if (!isTv || video.episode !== undefined) await rememberMarked(video);
       await chrome.action.setBadgeText({ tabId, text: "" });
       status.textContent =
         result.status === "marked"
