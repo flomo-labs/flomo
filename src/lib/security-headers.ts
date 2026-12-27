@@ -1,10 +1,7 @@
 // Cabeçalhos de segurança de todas as respostas (next.config.ts).
 //
-// A CSP aplicada só fecha o que não depende de script: iframe de outro site
-// (clickjacking), <object> e <base>. A CSP completa vai em Report-Only: o
-// navegador mostra no console o que seria bloqueado, sem bloquear, até ela
-// poder ser aplicada. Nonce exigiria renderização dinâmica em toda página, o
-// que vai contra o Cache Components.
+// A CSP libera script e estilo inline ('unsafe-inline'): nonce exigiria
+// renderização dinâmica em toda página, o que vai contra o Cache Components.
 
 // Pôsteres e logos vêm direto do CDN do TMDB (`unoptimized` no <Image>). Fotos
 // de perfil vêm do Google (cadastro) e do Storage do Supabase (enviadas); o
@@ -14,12 +11,6 @@ const IMAGE_HOSTS = [
   "https://*.googleusercontent.com",
   "https://*.supabase.co",
 ];
-
-export const ENFORCED_CSP = [
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-].join("; ");
 
 export type CspEnvironment = "development" | "preview" | "production";
 
@@ -47,7 +38,7 @@ const TOOLBAR_SOURCES = {
 
 // Sem `form-action`: o login com Google é um POST que redireciona para fora,
 // e o Chrome aplica `form-action` também ao redirecionamento.
-export function reportOnlyCsp(environment: CspEnvironment): string {
+export function contentSecurityPolicy(environment: CspEnvironment): string {
   const toolbar = environment === "preview" ? TOOLBAR_SOURCES : undefined;
   const directive = (name: string, ...sources: (string | undefined)[]) =>
     [name, ...sources.filter(Boolean)].join(" ");
@@ -91,10 +82,9 @@ export function reportOnlyCsp(environment: CspEnvironment): string {
 
 export function securityHeaders(environment: CspEnvironment) {
   return [
-    { key: "Content-Security-Policy", value: ENFORCED_CSP },
     {
-      key: "Content-Security-Policy-Report-Only",
-      value: reportOnlyCsp(environment),
+      key: "Content-Security-Policy",
+      value: contentSecurityPolicy(environment),
     },
     // Navegadores antigos que não leem `frame-ancestors`.
     { key: "X-Frame-Options", value: "DENY" },

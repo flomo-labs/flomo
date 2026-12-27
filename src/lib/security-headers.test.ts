@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  contentSecurityPolicy,
   cspEnvironment,
-  ENFORCED_CSP,
-  reportOnlyCsp,
   securityHeaders,
 } from "./security-headers";
 
@@ -18,26 +17,32 @@ describe("securityHeaders", () => {
     expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 
-  it("não restringe script nem formulário na CSP aplicada", () => {
-    // Restringir script ou form-action sem testar quebraria a página ou o
-    // login com Google: isso fica no Report-Only.
-    expect(ENFORCED_CSP).not.toMatch(/script-src|default-src|form-action/);
+  it("aplica a política completa, sem modo de relatório", () => {
+    const headers = new Map(
+      securityHeaders("production").map((h) => [h.key, h.value]),
+    );
+    const csp = headers.get("Content-Security-Policy");
+    expect(csp).toBe(contentSecurityPolicy("production"));
+    expect(csp).toContain("default-src 'self'");
+    expect(headers.has("Content-Security-Policy-Report-Only")).toBe(false);
+    // Barraria o redirecionamento do login com Google.
+    expect(csp).not.toContain("form-action");
   });
 
   it("libera eval só no desenvolvimento", () => {
-    expect(reportOnlyCsp("development")).toContain("'unsafe-eval'");
-    expect(reportOnlyCsp("preview")).not.toContain("'unsafe-eval'");
-    expect(reportOnlyCsp("production")).not.toContain("'unsafe-eval'");
+    expect(contentSecurityPolicy("development")).toContain("'unsafe-eval'");
+    expect(contentSecurityPolicy("preview")).not.toContain("'unsafe-eval'");
+    expect(contentSecurityPolicy("production")).not.toContain("'unsafe-eval'");
   });
 
   it("aceita os pôsteres do TMDB", () => {
-    expect(reportOnlyCsp("production")).toMatch(
+    expect(contentSecurityPolicy("production")).toMatch(
       /img-src [^;]*https:\/\/image\.tmdb\.org/,
     );
   });
 
   it("libera o script e o iframe do Turnstile", () => {
-    const csp = reportOnlyCsp("production").split("; ");
+    const csp = contentSecurityPolicy("production").split("; ");
     for (const directive of ["script-src", "frame-src"]) {
       const value = csp.find((d) => d.startsWith(`${directive} `));
       expect(value?.split(" ")).toContain("https://challenges.cloudflare.com");
@@ -45,7 +50,7 @@ describe("securityHeaders", () => {
   });
 
   it("libera a Vercel Toolbar no preview", () => {
-    const csp = reportOnlyCsp("preview");
+    const csp = contentSecurityPolicy("preview");
     for (const [directive, source] of [
       ["script-src", "https://vercel.live"],
       ["style-src", "https://vercel.live"],
@@ -64,9 +69,9 @@ describe("securityHeaders", () => {
 
   it("libera o script de depuração do Analytics só no desenvolvimento", () => {
     const source = "https://va.vercel-scripts.com";
-    expect(reportOnlyCsp("development")).toContain(source);
-    expect(reportOnlyCsp("preview")).not.toContain(source);
-    expect(reportOnlyCsp("production")).not.toContain(source);
+    expect(contentSecurityPolicy("development")).toContain(source);
+    expect(contentSecurityPolicy("preview")).not.toContain(source);
+    expect(contentSecurityPolicy("production")).not.toContain(source);
   });
 
   it.each(["production", "development"] as const)(

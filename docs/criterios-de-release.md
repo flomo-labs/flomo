@@ -53,7 +53,7 @@ Migrations desta entrega: `0026` a `0041` (a pasta `drizzle/` da `develop` é a 
 - [ ] **`pnpm audit`** sem vulnerabilidade alta ou crítica em dependência de produção; as que restarem têm issue e justificativa.
 - [ ] **Segredos:** `git grep -n -i -E "secret|service_role|api[_-]?key"` na diferença só encontra nomes de variável, nunca valor. `.env.example` lista toda variável nova.
 - [ ] **Variáveis de ambiente novas** da `develop` estão criadas na Vercel (produção) antes do merge. Listar no PR.
-- [ ] **Cabeçalhos de segurança** (`src/lib/security-headers.ts`): continuam valendo; a CSP pode seguir em Report-Only até o portão 2.
+- [ ] **Cabeçalhos de segurança** (`src/lib/security-headers.ts`): continuam valendo, com a CSP aplicada. Origem nova de script, imagem, conexão ou iframe entra na política no mesmo PR.
 
 ### 1.4 Regressões e produto
 
@@ -114,7 +114,7 @@ Só começa com o portão 1 concluído. Itens legais e de negócio são sempre b
 
 ### 2.3 Segurança e operação
 
-- [ ] **Pacote de segurança pré-tráfego público:** limite por IP nas rotas públicas, Supabase Auth endurecido, CSP aplicada (de Report-Only para ativa) e validação de URL de avatar (#337, #338, #339, #340). O limite de taxa em memória é trocado por um limite de borda ou compartilhado (#373).
+- [ ] **Pacote de segurança pré-tráfego público:** limite por IP nas rotas públicas, Supabase Auth endurecido, CSP aplicada e validação de URL de avatar (#337, #338, #339, #340). O limite de taxa em memória é trocado por um limite de borda ou compartilhado (#373).
 - [ ] **Aprovação de PR = 1** e "Required reviewers" das migrations de produção religados (#391).
 - [ ] **DNSSEC, monitoramento e renovação do domínio** (#156).
 - [ ] **Monitoramento e alertas** de erro (Sentry) e de disponibilidade configurados, com quem recebe o alerta definido.
