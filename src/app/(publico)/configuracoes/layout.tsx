@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
-import { visibleSettingsGroups } from "@/components/settings/settings-groups";
+import {
+  SETTINGS_GROUPS,
+  visibleSettingsGroups,
+} from "@/components/settings/settings-groups";
 import { SettingsShell } from "@/components/settings/settings-shell";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { isProvisionalHandle } from "@/contracts/profile";
@@ -33,9 +36,9 @@ export default function ConfiguracoesLayout({
 // liberada. É uma promessa: a lista fixa aparece logo e o grupo entra quando a
 // consulta responde, sem remontar a página.
 async function visibleGroups() {
-  return visibleSettingsGroups(
-    (await featureEnabled("importacao")) ? ["importacao"] : [],
-  );
+  const keys = SETTINGS_GROUPS.flatMap((g) => g.feature ?? []);
+  const enabled = await Promise.all(keys.map(featureEnabled));
+  return visibleSettingsGroups(keys.filter((_, i) => enabled[i]));
 }
 
 // Chega-se aqui pelo "Editar perfil": sem tela anterior, Voltar leva ao

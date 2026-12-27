@@ -13,6 +13,13 @@ describe("visibleSettingsGroups", () => {
     expect(hrefs).toContain("/configuracoes/importar");
   });
 
+  it("só mostra a extensão com a funcionalidade liberada", () => {
+    const hrefs = (features: string[]) =>
+      visibleSettingsGroups(features).map((g) => g.href);
+    expect(hrefs([])).not.toContain("/configuracoes/extensao");
+    expect(hrefs(["extensao"])).toContain("/configuracoes/extensao");
+  });
+
   it("lista Notificações para todos, depois de Privacidade", () => {
     const hrefs = visibleSettingsGroups([]).map((g) => g.href);
     expect(hrefs.indexOf("/configuracoes/notificacoes")).toBe(

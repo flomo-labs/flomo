@@ -48,6 +48,12 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       "Trazer seu histórico do TV Time, do Letterboxd ou do Suite TV",
     feature: "importacao",
   },
+  {
+    href: "/configuracoes/extensao",
+    label: "Extensão do navegador",
+    description: "Conectar e desconectar a extensão",
+    feature: "extensao",
+  },
 ];
 
 // Grupos que a pessoa vê: os sem chave e os das funcionalidades liberadas.
