@@ -103,6 +103,35 @@ describe("ImportPendingRow", () => {
     );
   });
 
+  it("busca com um caractere pelo botão e pelo Enter, mas não só com espaços", async () => {
+    const onSearch = vi.fn().mockResolvedValue([]);
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending()}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+          onSearch={onSearch}
+        />
+      </ul>,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /buscar outro título/ }),
+    );
+    const input = screen.getByLabelText("Buscar outro título no catálogo");
+    const button = screen.getByRole("button", { name: "Buscar" });
+    await userEvent.type(input, "  {Enter}");
+    expect(button.hasAttribute("disabled")).toBe(true);
+    expect(onSearch).not.toHaveBeenCalled();
+    await userEvent.type(input, "M");
+    // digitar não busca, só o botão e o Enter
+    expect(onSearch).not.toHaveBeenCalled();
+    await userEvent.click(button);
+    await userEvent.type(input, "{Enter}");
+    expect(onSearch.mock.calls).toEqual([["M"], ["M"]]);
+  });
+
   it("busca que lança erro não trava o botão nem a lista", async () => {
     const onSearch = vi.fn().mockRejectedValue(new Error("rede"));
     render(

@@ -104,11 +104,11 @@ describe("searchImportCatalog", () => {
     ).toMatchObject({ ok: false, error: { code: "UNAUTHENTICATED" } });
   });
 
-  it("recusa busca curta demais ou id inválido", async () => {
+  it("recusa busca vazia ou id inválido", async () => {
     expect(
       await searchImportCatalog({
         id: "00000000-0000-4000-8000-000000000000",
-        query: " a ",
+        query: "   ",
       }),
     ).toMatchObject({ error: { code: "INVALID_INPUT" } });
     expect(await searchImportCatalog({ id: "x", query: "abc" })).toMatchObject({
@@ -167,6 +167,22 @@ describe("searchImportCatalog", () => {
     expect(r).toMatchObject({
       ok: true,
       value: [{ title: "Série", originalTitle: "Show" }],
+    });
+  });
+
+  it("busca um título de um caractere só", async () => {
+    findPending.mockReset().mockResolvedValue(pendingRow());
+    searchCatalog
+      .mockReset()
+      .mockResolvedValue({ ok: true, value: { items: [] } });
+    expect(await searchImportCatalog({ id: ID, query: " M " })).toEqual({
+      ok: true,
+      value: [],
+    });
+    expect(searchCatalog).toHaveBeenCalledWith({
+      query: "M",
+      page: 1,
+      mediaType: "movie",
     });
   });
 

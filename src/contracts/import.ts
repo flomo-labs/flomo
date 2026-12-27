@@ -185,7 +185,8 @@ export const importResolveGroupInputSchema = z.object({
 
 // Busca no catálogo para uma pendência (#574): o tipo (filme ou série) vem da
 // própria pendência, não do cliente.
-export const IMPORT_SEARCH_MIN_LENGTH = 2;
+// 1 porque há títulos com um caractere só ("M", "V"). Vazio não busca.
+export const IMPORT_SEARCH_MIN_LENGTH = 1;
 export const IMPORT_SEARCH_MAX_LENGTH = 100;
 export const importSearchInputSchema = z.object({
   id: z.uuid(),
