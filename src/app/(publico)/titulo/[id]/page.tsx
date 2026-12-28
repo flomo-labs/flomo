@@ -493,6 +493,7 @@ async function Episodes({
               </span>{" "}
               <Link
                 href={`/episodio/${episode.id}`}
+                prefetch={false}
                 className="hover:text-accent-text hover:underline"
               >
                 {episode.name ??
