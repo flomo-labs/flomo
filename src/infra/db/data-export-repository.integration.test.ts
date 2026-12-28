@@ -1,16 +1,48 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { createAccountExportRepository } from "./data-export-repository";
+import {
+  addTmdbIds,
+  createAccountExportRepository,
+} from "./data-export-repository";
 import {
   asUser,
   closeTestDb,
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import { blocks, earlyAccessMembers, recentSearches } from "./schema";
+import {
+  blocks,
+  earlyAccessMembers,
+  externalIds,
+  recentSearches,
+  titles,
+} from "./schema";
 
 afterAll(closeTestDb);
 
 describe("exportação dos dados da conta", () => {
+  it("junta o id do TMDB e o tipo de cada obra", async () => {
+    await inRollback(async (tx) => {
+      const [title] = await tx
+        .insert(titles)
+        .values({ mediaType: "tv", originalTitle: "Obra" })
+        .returning({ id: titles.id });
+      await tx.insert(externalIds).values({
+        provider: "tmdb",
+        entityType: "tv",
+        externalId: "999000111",
+        entityId: title.id,
+      });
+      const data = { biblioteca: [{ titleId: title.id }] };
+
+      await addTmdbIds(data, tx);
+
+      expect(data.biblioteca[0]).toMatchObject({
+        tipo: "tv",
+        tmdbId: 999000111,
+      });
+    });
+  });
+
   it("traz só os registros da própria pessoa, sem o id dela", async () => {
     await inRollback(async (tx) => {
       const ana = await createUser(tx);

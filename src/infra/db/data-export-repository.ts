@@ -5,7 +5,7 @@ import type {
   AccountExportRepository,
   ExportRecord,
 } from "@/domain/account/export-data";
-import type { Tx } from "./client";
+import { type Db, getDb, type Tx } from "./client";
 import {
   accountPrivacy,
   appVersionSeen,
@@ -18,6 +18,7 @@ import {
   earlyAccessRequests,
   episodes,
   extensionTokens,
+  externalIds,
   featureIdeas,
   featureIdeaVotes,
   follows,
@@ -224,5 +225,38 @@ async function nameProfiles(tx: Tx, data: AccountExport) {
       const id = record[key];
       if (typeof id === "string") record[name] = handles.get(id) ?? null;
     }
+  }
+}
+
+// Junta o id do TMDB e o tipo (`movie` ou `tv`) a cada registro de uma obra,
+// para o arquivo poder ser importado em outro serviço. O episódio é
+// identificado pela série, temporada e número. Roda fora do `withUser`:
+// `external_ids` é catálogo, lido só pelo usuário do app (migration 0019).
+export async function addTmdbIds(data: AccountExport, db: Db | Tx = getDb()) {
+  const records = Object.values(data)
+    .flat()
+    .filter((r) => typeof r.titleId === "string");
+  const titleIds = [...new Set(records.map((r) => r.titleId as string))];
+  if (!titleIds.length) return;
+
+  const rows = await db
+    .select({
+      id: externalIds.entityId,
+      type: externalIds.entityType,
+      tmdbId: externalIds.externalId,
+    })
+    .from(externalIds)
+    .where(
+      and(
+        eq(externalIds.provider, "tmdb"),
+        inArray(externalIds.entityType, ["movie", "tv"]),
+        inArray(externalIds.entityId, titleIds),
+      ),
+    );
+  const found = new Map(rows.map((r) => [r.id, r]));
+  for (const record of records) {
+    const title = found.get(record.titleId as string);
+    record.tipo = title?.type ?? null;
+    record.tmdbId = title ? Number(title.tmdbId) : null;
   }
 }

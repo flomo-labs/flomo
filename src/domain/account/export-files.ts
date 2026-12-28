@@ -6,7 +6,11 @@ export type ExportFile = { name: string; content: string };
 
 type Column = [header: string, value: (record: ExportRecord) => unknown];
 
-const TITLE: Column[] = [["titulo", (r) => r.titulo]];
+const TITLE: Column[] = [
+  ["titulo", (r) => r.titulo],
+  ["tipo", (r) => r.tipo],
+  ["id_tmdb", (r) => r.tmdbId],
+];
 const EPISODE: Column[] = [
   ...TITLE,
   ["temporada", (r) => r.temporada],
