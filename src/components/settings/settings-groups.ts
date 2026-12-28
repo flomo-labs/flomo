@@ -19,7 +19,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     href: "/configuracoes/conta",
     label: "Conta",
-    description: "Formas de entrar, senha e excluir conta",
+    description: "Formas de entrar, seus dados e excluir conta",
   },
   {
     href: "/configuracoes/privacidade",

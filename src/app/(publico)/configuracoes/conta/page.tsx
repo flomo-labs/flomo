@@ -7,6 +7,7 @@ import { isProvisionalHandle } from "@/contracts/profile";
 import { WhatsNewSection } from "@/app/_app-version/whats-new-section";
 import { ClearHistoryDialog } from "@/app/_account/clear-history-dialog";
 import { DeleteAccountDialog } from "@/app/_account/delete-account-dialog";
+import { ExportDataButton } from "@/app/_account/export-data-button";
 import { SignInMethods } from "@/app/_account/sign-in-methods";
 import { getRequestAuth, requireUser } from "@/app/_auth/session";
 import { BirthDateForm } from "@/app/_privacy/birth-date-form";
@@ -40,6 +41,12 @@ export default function ContaPage({
         <BirthDateSection />
       </Suspense>
       <WhatsNewSection />
+      <SettingsSection
+        title="Seus dados"
+        description="Baixe um arquivo .zip com sua biblioteca, o que você assistiu, notas, comentários e os demais dados da conta."
+      >
+        <ExportDataButton />
+      </SettingsSection>
       <SettingsSection
         title="Apagar histórico"
         description="Limpa biblioteca, assistido, notas, reações e importações. Sua conta, seguidores e perfil ficam. Não tem volta."
