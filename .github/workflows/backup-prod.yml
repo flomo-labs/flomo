@@ -1,0 +1,58 @@
+name: Backup (produção)
+
+# Copia o banco do flomo-prod todo dia, criptografado, para um bucket privado no
+# Cloudflare R2 (#657). Configuração e restauração em docs/deploy.md, parte J.
+# O repositório é público: nada daqui pode imprimir ou publicar o conteúdo.
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # 04:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-prod
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: supabase-prod
+    env:
+      DO_NOT_TRACK: "1"
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.121.0
+
+      # O age dos pacotes do Ubuntu não aceita as chaves pós-quânticas
+      # (age1pq1...), que pedem a versão 1.3 ou mais nova.
+      - name: Instalar o age
+        run: |
+          GOBIN="$RUNNER_TEMP/age" GOTOOLCHAIN=auto go install filippo.io/age/cmd/age@v1.3.2
+          echo "$RUNNER_TEMP/age" >>"$GITHUB_PATH"
+
+      - name: Gerar, criptografar e enviar o backup
+        env:
+          DB_URL: ${{ secrets.DATABASE_URL_MIGRATIONS }}
+          FLOMO_PROD_DB_REF: ${{ vars.FLOMO_PROD_DB_REF }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          case "$DB_URL" in
+            postgres://postgres."$FLOMO_PROD_DB_REF":*@*:5432/* | postgresql://postgres."$FLOMO_PROD_DB_REF":*@*:5432/*) ;;
+            *)
+              echo "::error::DATABASE_URL_MIGRATIONS não é a URL do Session pooler do projeto FLOMO_PROD_DB_REF."
+              exit 1
+              ;;
+          esac
+          scripts/backup/backup-prod.sh

@@ -276,6 +276,10 @@ export default function PrivacidadePage() {
             ;
           </li>
           <li>
+            Cloudflare (R2), para guardar as cópias de segurança do banco de
+            dados, criptografadas antes do envio;
+          </li>
+          <li>
             Resend (empresa dos Estados Unidos, com envio pela infraestrutura da
             Amazon em São Paulo), para o envio dos e-mails do serviço, como
             confirmação de cadastro e recuperação de senha, dos avisos de
@@ -350,6 +354,13 @@ export default function PrivacidadePage() {
           são apagados com ela. O registro de cada e-mail de notificação enviado
           fica por cerca de 90 dias, para não repetir o envio, e é apagado antes
           se a conta for excluída.
+        </p>
+        <p>
+          Fazemos uma cópia de segurança diária e criptografada do banco de
+          dados. Cada cópia é apagada depois de cerca de 35 dias, então os dados
+          de uma conta excluída continuam nas cópias até esse prazo acabar. Elas
+          só servem para recuperar o serviço e, se uma for usada, as exclusões
+          pedidas depois dela são refeitas.
         </p>
         <p>
           Os registros de denúncias, medidas, sanções e contestações ficam por 2

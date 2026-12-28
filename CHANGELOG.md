@@ -17,6 +17,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- O banco de dados passa a ter cópia de segurança diária e criptografada, e a Política de privacidade explica por quanto tempo ela é guardada (#657).
 - O filtro de nota do Descobrir virou uma faixa: dá para escolher a nota mínima e a máxima, de meia em meia estrela (#437).
 - Os Termos de uso e a Política de privacidade explicam as denúncias, a moderação, a contestação e por quanto tempo esses registros são guardados (#821).
 - O selo "beta" ao lado do logo saiu do cabeçalho em todos os tamanhos de tela. A versão no rodapé de Configurações continua igual (#1017).
