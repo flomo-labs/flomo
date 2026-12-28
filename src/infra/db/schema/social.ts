@@ -361,6 +361,51 @@ export const blocks = pgTable(
   ],
 );
 
+// Silenciar (#800). Uma linha por par (quem silenciou, quem foi silenciado).
+//
+// - Morre em cascata com qualquer um dos dois perfis (ADR-003, seção 9).
+// - Sem silenciar a si mesmo.
+// - RLS: só quem silenciou enxerga, cria e desfaz; a pessoa silenciada nunca
+//   enxerga a linha. Sem UPDATE: só se cria ou se desfaz.
+// - Efeitos (migration 0104): as funções de atividade dos amigos deixam a
+//   pessoa silenciada de fora para quem silenciou. Não mexe no vínculo de
+//   seguir nem no que a pessoa silenciada vê.
+export const mutes = pgTable(
+  "mutes",
+  {
+    muterId: uuid("muter_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    mutedId: uuid("muted_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.muterId, t.mutedId] }),
+    check("mutes_not_self", sql`${t.muterId} <> ${t.mutedId}`),
+    // Para a exclusão em cascata pelo lado de quem foi silenciado.
+    index("mutes_muted_idx").on(t.mutedId),
+    pgPolicy("mutes_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.muterId} = ${currentUserId}`,
+    }),
+    pgPolicy("mutes_insert_as_muter", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.muterId} = ${currentUserId}`,
+    }),
+    pgPolicy("mutes_delete_as_muter", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.muterId} = ${currentUserId}`,
+    }),
+  ],
+);
+
 // Limite de volume de pedidos de seguir (Fase 2.1, #295). Duas tabelas sem
 // policy nem privilégio para o cliente: só o gatilho `follows_rate_limit`
 // (security definer, migration 0025) lê e grava.
