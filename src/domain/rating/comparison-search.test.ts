@@ -41,6 +41,11 @@ describe("nextStep", () => {
     expect(play([item(1)], 0).step).toEqual({ status: "done", halfStars: 1 });
   });
 
+  it("oferece o item preferido antes, mesmo mais longe do meio", () => {
+    const series = { ...item(9), preferred: true };
+    expect(nextStep([item(5), series], [])).toMatchObject({ other: series });
+  });
+
   it("pular troca o item sem contar rodada, e pular tudo não sugere nada", () => {
     const two = [item(5, 1), item(5, 2)];
     const skip = (r: RatedItem): Answered => ({ ...r, otherHalfStars: 5, answer: "skip" });

@@ -9,7 +9,12 @@ export const MIN_RATED = 5;
 export const MIN_DISTINCT_RATINGS = 3;
 
 export type ComparisonItem = { titleId: string; episodeId: string | null };
-export type RatedItem = ComparisonItem & { halfStars: number };
+export type RatedItem = ComparisonItem & {
+  halfStars: number;
+  // Oferecido antes dos demais, em qualquer nota dentro do que sobrou (os
+  // episódios da mesma série).
+  preferred?: boolean;
+};
 export type Answered = ComparisonItem & {
   otherHalfStars: number;
   answer: ComparisonAnswer;
@@ -25,36 +30,44 @@ export function sameItem(a: ComparisonItem, b: ComparisonItem) {
   return a.titleId === b.titleId && a.episodeId === b.episodeId;
 }
 
+// O que as respostas deixam de notas possíveis. `same` não corta nada.
+export function remainingRange(answers: Answered[]) {
+  let low = 1;
+  let high = 10;
+  for (const { answer, otherHalfStars } of answers) {
+    if (answer === "subject") low = Math.max(low, otherHalfStars + 1);
+    if (answer === "other") high = Math.min(high, otherHalfStars - 1);
+  }
+  return { low, high };
+}
+
 // `candidates` vem na ordem de preferência: dentro de uma faixa de nota vale o
 // primeiro ainda não oferecido. `answers` vem na ordem em que foram dadas.
 export function nextStep(candidates: RatedItem[], answers: Answered[]): SearchStep {
-  let low = 1;
-  let high = 10;
   let rounds = 0;
   for (const { answer, otherHalfStars } of answers) {
     if (answer === "skip") continue;
     if (answer === "same") return { status: "done", halfStars: otherHalfStars };
     rounds += 1;
-    if (answer === "subject") low = Math.max(low, otherHalfStars + 1);
-    else high = Math.min(high, otherHalfStars - 1);
   }
 
+  const { low, high } = remainingRange(answers);
   const middle = (low + high) / 2;
   if (rounds < MAX_ROUNDS) {
-    let best: RatedItem | undefined;
-    for (const item of candidates) {
-      if (item.halfStars < low || item.halfStars > high) continue;
-      if (answers.some((a) => sameItem(a, item))) continue;
-      const distance = Math.abs(item.halfStars - middle);
-      const bestDistance = best ? Math.abs(best.halfStars - middle) : Infinity;
-      // No empate de distância fica a nota mais baixa.
-      if (
-        distance < bestDistance ||
-        (distance === bestDistance && item.halfStars < best!.halfStars)
-      ) {
-        best = item;
-      }
-    }
+    const open = candidates.filter(
+      (item) =>
+        item.halfStars >= low &&
+        item.halfStars <= high &&
+        !answers.some((a) => sameItem(a, item)),
+    );
+    const preferred = open.filter((item) => item.preferred);
+    // A mais perto do meio e, no empate, a mais baixa. A ordenação é estável:
+    // dentro da mesma nota vale a ordem de `candidates`.
+    const [best] = (preferred.length ? preferred : open).sort(
+      (a, b) =>
+        Math.abs(a.halfStars - middle) - Math.abs(b.halfStars - middle) ||
+        a.halfStars - b.halfStars,
+    );
     if (best) return { status: "ask", other: best, round: rounds + 1 };
   }
 

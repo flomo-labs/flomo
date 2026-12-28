@@ -23,12 +23,13 @@ export interface ComparisonRepository {
     sessionId: string,
     subject: ComparisonItem,
   ): Promise<Answered[]>;
+  // Falso se o item já tinha resposta na sessão e nada foi gravado.
   record(
     userId: string,
     sessionId: string,
     subject: ComparisonItem,
     answer: Answered,
-  ): Promise<void>;
+  ): Promise<boolean>;
   describe(item: ComparisonItem): Promise<ComparisonTitle>;
 }
 

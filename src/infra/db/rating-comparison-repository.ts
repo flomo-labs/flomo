@@ -55,7 +55,7 @@ export function createRatingComparisonRepository(tx: Tx): ComparisonRepository {
       return rows.map((r) => ({ ...r, answer: r.answer as ComparisonAnswer }));
     },
     async record(userId, sessionId, subject, answer) {
-      await tx
+      const inserted = await tx
         .insert(ratingComparisons)
         .values({
           userId,
@@ -69,7 +69,9 @@ export function createRatingComparisonRepository(tx: Tx): ComparisonRepository {
           // `now()` é o mesmo na transação inteira, e a ordem importa.
           createdAt: sql`clock_timestamp()`,
         })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ id: ratingComparisons.id });
+      return inserted.length > 0;
     },
     async describe({ titleId, episodeId }) {
       const [title] = await tx

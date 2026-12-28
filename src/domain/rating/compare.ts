@@ -7,6 +7,7 @@ import {
   MIN_DISTINCT_RATINGS,
   MIN_RATED,
   nextStep,
+  remainingRange,
   sameItem,
 } from "./comparison-search";
 
@@ -84,15 +85,13 @@ export async function compareRating(
       minDistinct: MIN_DISTINCT_RATINGS,
     });
   }
-  // Ordenação estável: mantém a ordem do repositório dentro de cada grupo.
-  if (seriesId) {
-    rated.sort(
-      (a, b) => Number(b.titleId === seriesId) - Number(a.titleId === seriesId),
-    );
-  }
+  const candidates = rated.map((r) => ({
+    ...r,
+    preferred: r.titleId === seriesId,
+  }));
 
   const answers = await deps.comparisons.listSession(user.id, sessionId, subject);
-  let step = nextStep(rated, answers);
+  let step = nextStep(candidates, answers);
 
   if (answer && step.status === "ask") {
     const other = rated.find((r) =>
@@ -103,14 +102,23 @@ export async function compareRating(
     if (!other) return fail("INVALID_INPUT", "Dados inválidos.");
     // Repetir a mesma resposta (duplo toque) não grava nem conta de novo.
     if (!answers.some((a) => sameItem(a, other))) {
+      // Só vale item que ainda podia ser perguntado, para uma resposta
+      // atrasada não contradizer as anteriores.
+      const { low, high } = remainingRange(answers);
+      if (other.halfStars < low || other.halfStars > high) {
+        return fail("INVALID_INPUT", "Dados inválidos.");
+      }
       const entry = {
         titleId: other.titleId,
         episodeId: other.episodeId,
         otherHalfStars: other.halfStars,
         answer: answer.choice,
       };
-      await deps.comparisons.record(user.id, sessionId, subject, entry);
-      step = nextStep(rated, [...answers, entry]);
+      // Falso quando a sessão já foi usada para avaliar outro item.
+      if (!(await deps.comparisons.record(user.id, sessionId, subject, entry))) {
+        return fail("INVALID_INPUT", "Dados inválidos.");
+      }
+      step = nextStep(candidates, [...answers, entry]);
     }
   }
 
