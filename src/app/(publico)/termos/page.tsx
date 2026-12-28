@@ -75,10 +75,51 @@ export default function TermosPage() {
           </li>
         </ul>
         <p>
-          Você pode denunciar comentários e perfis pelo botão Denunciar. Podemos
-          ocultar ou remover conteúdo que descumpra estes termos e suspender ou
-          encerrar contas, avisando você sempre que possível. Não use o serviço
-          para sobrecarregá-lo, burlar seus limites ou coletar dados em massa.
+          Não use o serviço para sobrecarregá-lo, burlar seus limites ou coletar
+          dados em massa.
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Denúncias e moderação">
+        <p>
+          Você pode denunciar comentários e perfis de outras pessoas pelo botão
+          Denunciar. Quem é denunciado não fica sabendo quem denunciou, e você é
+          avisado no app quando a denúncia é analisada. Há um limite de
+          denúncias por período.
+        </p>
+        <p>
+          Quando um conteúdo ou uma conta descumpre estes termos, mesmo sem
+          denúncia, a moderação pode:
+        </p>
+        <ul>
+          <li>marcar um comentário como spoiler;</li>
+          <li>
+            ocultar um comentário, que deixa de aparecer para os outros, ou
+            removê-lo;
+          </li>
+          <li>
+            tirar do perfil o nome de exibição, a bio, a foto ou o nome de
+            usuário (você não consegue gravar de novo o mesmo texto);
+          </li>
+          <li>
+            advertir, suspender a conta por 1, 7 ou 30 dias ou bani-la de forma
+            permanente.
+          </li>
+        </ul>
+        <p>
+          Durante uma suspensão, você continua entrando, lendo, usando a sua
+          biblioteca e apagando o que é seu, mas não comenta, não segue, não
+          denuncia e não edita o perfil. Com a conta banida, você não cria nem
+          altera conteúdo, mas continua podendo ver os avisos, contestar, apagar
+          o que é seu, pedir os seus dados e excluir a conta.
+        </p>
+        <p>
+          Cada medida vem com um aviso no app e o motivo. Você pode contestá-la
+          uma vez, em Avisos da moderação, e quem decide é uma pessoa diferente
+          da que a aplicou. A medida continua valendo durante a análise. Se for
+          desfeita, o que foi alterado volta quando ainda for possível, mas uma
+          foto apagada não é recuperada. A decisão encerra o caso no Flomo e não
+          afasta os direitos que a lei garante a você.
         </p>
       </ProseSection>
 
