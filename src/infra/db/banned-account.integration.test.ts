@@ -12,6 +12,7 @@ import {
   follows,
   moderatorPermissions,
   profiles,
+  ratingComparisons,
   titles,
   userRoles,
   userTitles,
@@ -106,6 +107,29 @@ describe("conta banida", () => {
         utx.delete(userTitles).where(eq(userTitles.userId, user)).returning(),
       );
       expect(deleted).toHaveLength(1);
+    });
+  });
+
+  it("não grava comparação de nota, mas apaga as que tem", async () => {
+    await inRollback(async (tx) => {
+      const user = await person(tx);
+      const answer = {
+        userId: user,
+        sessionId: crypto.randomUUID(),
+        titleId: await title(tx),
+        otherTitleId: await title(tx),
+        otherHalfStars: 7,
+        answer: "same",
+      };
+      const record = () =>
+        as(tx, user, (utx) =>
+          utx.insert(ratingComparisons).values(answer),
+        );
+      await record();
+      await sanction(tx, user, "ban");
+
+      await as(tx, user, (utx) => utx.delete(ratingComparisons));
+      await expect(record()).rejects.toMatchObject(restricted);
     });
   });
 
