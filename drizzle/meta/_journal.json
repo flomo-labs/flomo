@@ -743,6 +743,13 @@
       "when": 1798435682939,
       "tag": "0105_registros_de_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798492627209,
+      "tag": "0106_comparacoes_de_nota",
+      "breakpoints": true
     }
   ]
 }
