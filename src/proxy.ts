@@ -1,5 +1,11 @@
-import { type NextRequest, NextResponse } from "next/server";
-import { createCookieAuth } from "@/infra/auth/supabase";
+import {
+  type NextFetchEvent,
+  type NextRequest,
+  NextResponse,
+} from "next/server";
+import { createCookieAuth, verifyAccessToken } from "@/infra/auth/supabase";
+import { recordAccess } from "./app/_access/record-access";
+import { parseBearerToken } from "./app/_auth/bearer";
 import {
   FOLLOWING_PATH,
   shouldRedirectToStart,
@@ -8,8 +14,9 @@ import {
 // Renova o token de sessão antes da renderização e grava os cookies novos na
 // resposta (Server Components não conseguem gravar cookies). Não decide
 // acesso: cada página, Server Action e rota confere o usuário por conta
-// própria (ver app/_auth/session.ts).
-export async function proxy(request: NextRequest) {
+// própria (ver app/_auth/session.ts). Também grava o registro de acesso de quem
+// está logado (#90), depois da resposta.
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   let response = NextResponse.next({ request });
 
   const auth = createCookieAuth({
@@ -32,6 +39,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const claims = await auth.getClaims();
+  event.waitUntil(recordRequestAccess(request, claims));
 
   // Quem está logado não vê a landing: a raiz leva ao Seguintes.
   if (
@@ -55,6 +63,21 @@ export async function proxy(request: NextRequest) {
   }
 
   return response;
+}
+
+// Sessão do cookie (web) ou o token Bearer (aplicativo).
+async function recordRequestAccess(
+  request: NextRequest,
+  cookieClaims: Parameters<typeof recordAccess>[0] | null,
+) {
+  const token = parseBearerToken(request.headers.get("authorization"));
+  const claims =
+    token === null
+      ? cookieClaims
+      : token === "invalid"
+        ? null
+        : await verifyAccessToken(token);
+  if (claims) await recordAccess(claims, request.headers);
 }
 
 export const config = {
