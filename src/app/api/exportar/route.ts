@@ -2,7 +2,10 @@ import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/_auth/session";
 import { buildExportFiles } from "@/domain/account/export-files";
-import { createAccountExportRepository } from "@/infra/db/data-export-repository";
+import {
+  addTmdbIds,
+  createAccountExportRepository,
+} from "@/infra/db/data-export-repository";
 import { withUser } from "@/infra/db/client";
 import { zipFiles } from "@/infra/export/zip";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -45,6 +48,7 @@ export async function GET() {
     const data = await withUser(user.claims, (tx) =>
       createAccountExportRepository(tx).collect(user.id),
     );
+    await addTmdbIds(data);
     const generatedAt = new Date();
     const { email } = user.claims;
     const zip = zipFiles(
