@@ -31,7 +31,12 @@ jobs:
         with:
           version: 2.121.0
 
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      # O age dos pacotes do Ubuntu não aceita as chaves pós-quânticas
+      # (age1pq1...), que pedem a versão 1.3 ou mais nova.
+      - name: Instalar o age
+        run: |
+          GOBIN="$RUNNER_TEMP/age" GOTOOLCHAIN=auto go install filippo.io/age/cmd/age@v1.3.2
+          echo "$RUNNER_TEMP/age" >>"$GITHUB_PATH"
 
       - name: Gerar, criptografar e enviar o backup
         env:

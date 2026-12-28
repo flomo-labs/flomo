@@ -483,7 +483,7 @@ O plano Free do Supabase não faz backup automático. O workflow **Backup (produ
 
 ### J.1 Configurar uma vez
 
-**Chave de criptografia**, em um computador de confiança (no Windows, `winget install FiloSottile.age`):
+**Chave de criptografia**, em um computador de confiança (no Windows, `winget install FiloSottile.age`, versão 1.3 ou mais nova):
 
 1. Fora da pasta do repositório, rode `age-keygen -o flomo-backup.key`. O comando mostra a chave pública (`age1...`).
 2. Guarde o conteúdo de `flomo-backup.key` no gerenciador de senhas e apague o arquivo.
@@ -525,7 +525,7 @@ Depois, em **Actions > Backup (produção) > Run workflow**, rode uma vez, confi
 
 ### J.4 Restaurar em um projeto novo
 
-Precisa de `bash` (no Windows, o Git Bash), `psql`, `tar`, `age` e a chave privada.
+Precisa de `bash` (no Windows, o Git Bash), `psql`, `tar`, `age` 1.3 ou mais novo e a chave privada.
 
 1. Baixe o arquivo mais recente pelo painel do R2.
 2. Crie um projeto novo no Supabase (A.1 e A.2), sem rodar migrations.
