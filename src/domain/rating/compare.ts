@@ -22,6 +22,7 @@ export type ComparisonStep =
   | {
       status: "ask";
       round: number;
+      subject: ComparisonItem & ComparisonTitle;
       other: ComparisonItem & ComparisonTitle;
     }
   // Sugestão: nada é gravado em `ratings` até a pessoa confirmar (setRating).
@@ -127,6 +128,10 @@ export async function compareRating(
   return ok({
     status: "ask",
     round: step.round,
+    subject: {
+      ...subject,
+      ...(await deps.comparisons.describe(subject)),
+    },
     other: {
       titleId,
       episodeId,

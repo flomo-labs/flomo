@@ -22,6 +22,7 @@ const REMOVED = [
   "Todos os títulos da sua biblioteca, com a situação de cada um",
   "O histórico de assistido e o progresso por episódio",
   "Suas notas",
+  "As respostas do “Não sei que nota dar”",
   "Suas reações",
   "Seus personagens favoritos",
   "Suas importações, incluindo o desfazer delas",

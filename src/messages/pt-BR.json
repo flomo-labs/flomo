@@ -182,6 +182,29 @@
       "com_raiva": "Com raiva"
     }
   },
+  "Comparison": {
+    "trigger": "Não sei que nota dar",
+    "close": "Fechar",
+    "question": {
+      "movie": "De qual filme você gostou mais?",
+      "episode": "De qual episódio você gostou mais?"
+    },
+    "round": "Pergunta {round} de até {max}",
+    "same": "Gostei igual",
+    "skip": "Pular",
+    "suggestion": "Nota sugerida",
+    "stars": "{stars} de 5 estrelas",
+    "save": "Salvar nota",
+    "notNow": "Agora não",
+    "insufficient": {
+      "movie": "Avalie pelo menos {min} filmes, com {distinct} notas diferentes, para comparar. Filmes avaliados: {rated}. Notas diferentes: {current}.",
+      "episode": "Avalie pelo menos {min} episódios, com {distinct} notas diferentes, para comparar. Episódios avaliados: {rated}. Notas diferentes: {current}."
+    },
+    "inconclusive": "Sem respostas suficientes para sugerir uma nota. Feche e tente de novo.",
+    "loading": "Carregando...",
+    "retry": "Tentar de novo",
+    "failed": "Não foi possível comparar. Tente de novo."
+  },
   "Rating": {
     "group": "Sua nota",
     "option": "{stars} de 5 estrelas",

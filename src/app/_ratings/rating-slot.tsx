@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
 import { getLibraryState } from "../_library/state";
+import { getComparisonLabels } from "./comparison-labels";
+import { RatingComparison } from "./rating-comparison";
 import { getRatingControlLabels } from "./rating-labels";
 import { RatingControl } from "./rating-control";
 import { getUserRatings } from "./state";
@@ -33,13 +35,15 @@ export async function RatingSlot({
   if (!watched && !mine) return null;
 
   const t = await getTranslations("Rating");
+  const target = episodeId ? { episodeId } : { titleId };
+  const labels = await getRatingControlLabels(mine?.halfStars ?? null);
   const control = (
     <RatingControl
-      target={episodeId ? { episodeId } : { titleId }}
+      target={target}
       value={mine?.halfStars ?? null}
       canRate={watched}
       layout={layout}
-      labels={await getRatingControlLabels(mine?.halfStars ?? null)}
+      labels={labels}
     />
   );
   if (!showLabel) return control;
@@ -54,6 +58,19 @@ export async function RatingSlot({
       >
         <p className="font-medium">{t("group")}</p>
         {control}
+        {/* "Não sei que nota dar" (#286): só na tela do filme e na do
+            episódio, e só para o que foi assistido. */}
+        {watched ? (
+          <div className="flex basis-full justify-center lg:justify-start">
+            <RatingComparison
+              target={target}
+              starLabels={labels.stars}
+              labels={await getComparisonLabels(
+                episodeId ? "episode" : "movie",
+              )}
+            />
+          </div>
+        ) : null}
       </Card>
     );
   }
