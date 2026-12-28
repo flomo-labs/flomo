@@ -540,7 +540,7 @@ Precisa de `bash` (no Windows, o Git Bash), `psql`, `tar`, `age` 1.3 ou mais nov
 5. Passos finais: defina a senha do `flomo_app` (A.3), troque as variáveis na Vercel (B.2) e o segredo no GitHub (A.4.1), configure o login (D.1) e refaça o deploy. Todos precisam entrar de novo.
 6. **Contas excluídas depois da data do backup voltam com a restauração.** Exclua de novo as que tiverem sido pedidas nesse intervalo.
 
-Para **testar** a restauração sem um projeto novo, use um banco local vazio (`supabase init` em uma pasta temporária e `supabase db start`, com Docker). Não restaure dados de produção no `flomo-dev`, que é usado em desenvolvimento e previews. Apague o banco de teste em seguida (`supabase stop --no-backup`).
+Para **testar** a restauração sem um projeto novo, use um banco local vazio (`npx supabase@latest init` em uma pasta temporária e `npx supabase@latest db start`, com Docker). Use a CLI mais recente: uma versão antiga cria o schema `auth` defasado em relação ao de produção e a restauração falha por coluna inexistente. Sem `psql` no computador, rode `restaurar.sh` em um container que tenha `psql` e `age`, apontando para `host.docker.internal:54322`. Não restaure dados de produção no `flomo-dev`, que é usado em desenvolvimento e previews. Apague o banco de teste em seguida (`supabase stop --no-backup`).
 
 ### J.5 Quando passar para o Supabase Pro
 
