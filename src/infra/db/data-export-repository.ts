@@ -40,8 +40,18 @@ import {
   watchEvents,
 } from "./schema";
 
-// Fora da exportação: hashes, ids de quem moderou e detalhes internos.
-const HIDDEN = new Set(["userId", "tokenHash", "dedupeKey", "reviewerId"]);
+// Fora da exportação: hashes, detalhes internos, ids de quem moderou ou
+// administrou e de quem gerou um aviso (o app não lista quem curtiu, #396).
+const HIDDEN = new Set([
+  "userId",
+  "tokenHash",
+  "dedupeKey",
+  "reviewerId",
+  "grantedBy",
+  "decidedBy",
+  "actorId",
+  "actorIds",
+]);
 
 // Roda dentro do `withUser`. O filtro por pessoa é explícito em todas as
 // consultas porque o RLS deixa moderador e admin lerem linhas de outras contas.
@@ -115,7 +125,16 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
       );
       Object.assign(data, Array.from(rows)[0]?.data);
 
+      // A tabela das preferências de e-mail não tem leitura direta.
+      const email = await tx.execute<{ enabled: boolean }>(
+        sql`select app.email_announcements_preference_get() as enabled`,
+      );
+      data.avisosDeNovidadesPorEmail = [
+        { ativado: Array.from(email)[0]?.enabled === true },
+      ];
+
       await nameTitles(tx, data);
+      await nameProfiles(tx, data);
       return data;
     },
   };
@@ -171,6 +190,39 @@ async function nameTitles(tx: Tx, data: AccountExport) {
       const found = numbers.get(record.episodeId);
       record.temporada = found?.season ?? null;
       record.episodio = found?.episode ?? null;
+    }
+  }
+}
+
+// Junta o nome de usuário de quem aparece nas listas de seguidores, bloqueios
+// e silenciados.
+async function nameProfiles(tx: Tx, data: AccountExport) {
+  const columns = {
+    followerId: "seguidor",
+    followeeId: "seguido",
+    blockedId: "bloqueado",
+    mutedId: "silenciado",
+  };
+  const records = [data.seguidores, data.bloqueios, data.silenciados].flat();
+  const ids = [
+    ...new Set(
+      records.flatMap((r) =>
+        Object.keys(columns).flatMap((key) =>
+          typeof r[key] === "string" ? [r[key]] : [],
+        ),
+      ),
+    ),
+  ];
+  if (!ids.length) return;
+  const rows = await tx
+    .select({ id: profiles.id, handle: profiles.handle })
+    .from(profiles)
+    .where(inArray(profiles.id, ids));
+  const handles = new Map(rows.map((r) => [r.id, r.handle]));
+  for (const record of records) {
+    for (const [key, name] of Object.entries(columns)) {
+      const id = record[key];
+      if (typeof id === "string") record[name] = handles.get(id) ?? null;
     }
   }
 }
