@@ -750,6 +750,13 @@
       "when": 1798492627209,
       "tag": "0106_comparacoes_de_nota",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1798495081243,
+      "tag": "0107_comparacoes_conta_banida",
+      "breakpoints": true
     }
   ]
 }
