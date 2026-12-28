@@ -20,7 +20,8 @@ describe("discoverCatalog", () => {
       { genres: ["acao", "drama", "crime"] },
       { genres: ["inexistente"] },
       { providerId: "999" },
-      { minRating: "1" },
+      { minRating: "6" },
+      { minRating: "4", maxRating: "3" },
       { sort: "aleatoria" },
       { page: 21 },
       { year: 1800 },
@@ -70,6 +71,23 @@ describe("discoverCatalog", () => {
     await discoverCatalog(deps, { mediaType: "novelas" });
     await discoverCatalog(deps, { mediaType: "animes" });
     expect(provider.discover).toHaveBeenCalledTimes(7);
+  });
+
+  it("os dois limites da nota entram na chave de cache", async () => {
+    const { deps, provider } = fakeDeps();
+    await discoverCatalog(deps, { minRating: "2" });
+    await discoverCatalog(deps, { maxRating: "2" });
+    await discoverCatalog(deps, { minRating: "2", maxRating: "4" });
+    await discoverCatalog(deps, { minRating: "2", maxRating: "4.5" });
+    expect(provider.discover).toHaveBeenCalledTimes(4);
+  });
+
+  it("faixa de nota inteira é o mesmo que sem filtro", async () => {
+    const { deps, provider, memory } = fakeDeps();
+    await discoverCatalog(deps, { minRating: "0", maxRating: "5" });
+    await discoverCatalog(deps, {});
+    expect(provider.discover).toHaveBeenCalledTimes(1);
+    expect(memory.searches.has(KEY)).toBe(true);
   });
 
   it("aceita novelas e animes e recusa tipo fora da lista", async () => {
@@ -169,6 +187,7 @@ describe("busca por texto com filtros do Descobrir", () => {
       { year: 2020 },
       { yearBand: "2020s" },
       { minRating: "3" },
+      { maxRating: "4" },
       { sort: "rating" },
     ]) {
       const result = await searchCatalog(deps, { query: "dark", ...filter });

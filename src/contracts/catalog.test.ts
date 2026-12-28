@@ -39,13 +39,31 @@ describe("catalogDiscoverInputSchema", () => {
 
   it("recusa passo de nota, gênero e serviço fora das listas e mais de 2 gêneros", () => {
     for (const input of [
-      { minRating: "2" },
+      { minRating: "2.2" },
+      { maxRating: "6" },
       { genres: ["x"] },
       { providerId: "1" },
       { genres: ["acao", "drama", "crime"] },
     ]) {
       expect(catalogDiscoverInputSchema.safeParse(input).success).toBe(false);
     }
+  });
+
+  it("aceita a faixa de nota e recusa mínimo acima do máximo", () => {
+    for (const input of [
+      { minRating: "0", maxRating: "5" },
+      { minRating: "3", maxRating: "3" },
+      { maxRating: "2.5" },
+    ]) {
+      expect(catalogDiscoverInputSchema.safeParse(input).success).toBe(true);
+    }
+    const inverted = catalogDiscoverInputSchema.safeParse({
+      minRating: "4",
+      maxRating: "3.5",
+    });
+    expect(inverted.error?.issues[0].message).toBe(
+      "A nota mínima não pode passar da máxima.",
+    );
   });
 
   it("o ano máximo é o do ano seguinte, conferido na hora", () => {

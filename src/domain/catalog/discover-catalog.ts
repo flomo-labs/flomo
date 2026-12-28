@@ -34,7 +34,10 @@ function cacheKey(query: DiscoverQuery): string {
     query.providerId ?? "-",
     query.yearBand ?? "-",
     query.year ?? "-",
-    query.minRating ?? "-",
+    // Sem máximo, a chave é a de antes da faixa: o cache gravado continua valendo.
+    query.maxRating
+      ? `${query.minRating ?? "-"}~${query.maxRating}`
+      : (query.minRating ?? "-"),
     query.sort,
     query.page,
   ].join(":");
@@ -61,6 +64,11 @@ export async function discoverCatalog(
   const query: DiscoverQuery = {
     ...parsed.data,
     genres: [...new Set(parsed.data.genres)].sort(),
+    // As pontas da escala não filtram nada: saem da consulta e da chave.
+    minRating:
+      parsed.data.minRating === "0" ? undefined : parsed.data.minRating,
+    maxRating:
+      parsed.data.maxRating === "5" ? undefined : parsed.data.maxRating,
   };
   const key = cacheKey(query);
 

@@ -196,7 +196,23 @@ export const DISCOVER_YEAR_BANDS = [
 export type DiscoverYearBand = (typeof DISCOVER_YEAR_BANDS)[number];
 export const DISCOVER_MIN_YEAR = 1900;
 
-// Nota mínima em estrelas (escala 0 a 5 do Flomo), em passos fixos.
+// Limites da faixa de nota em estrelas (escala 0 a 5 do Flomo), de meia em meia.
+export const DISCOVER_RATING_VALUES = [
+  "0",
+  "0.5",
+  "1",
+  "1.5",
+  "2",
+  "2.5",
+  "3",
+  "3.5",
+  "4",
+  "4.5",
+  "5",
+] as const;
+export type DiscoverRatingValue = (typeof DISCOVER_RATING_VALUES)[number];
+
+// Notas mínimas que a tela atual do Descobrir oferece (sai com o slider, #437).
 export const DISCOVER_RATING_STEPS = ["3", "3.5", "4"] as const;
 export type DiscoverRatingStep = (typeof DISCOVER_RATING_STEPS)[number];
 
@@ -215,6 +231,7 @@ export const DISCOVER_FILTER_KEYS = [
   "yearBand",
   "year",
   "minRating",
+  "maxRating",
   "sort",
 ] as const;
 
@@ -247,7 +264,8 @@ export const catalogDiscoverInputSchema = z
       .int()
       .min(DISCOVER_MIN_YEAR, "Ano inválido.")
       .optional(),
-    minRating: z.enum(DISCOVER_RATING_STEPS).optional(),
+    minRating: z.enum(DISCOVER_RATING_VALUES).optional(),
+    maxRating: z.enum(DISCOVER_RATING_VALUES).optional(),
     sort: z.enum(DISCOVER_SORTS).default("votes"),
   })
   // O teto do ano é conferido na hora de validar (e não ao carregar o módulo),
@@ -262,6 +280,16 @@ export const catalogDiscoverInputSchema = z
   .refine((v) => v.yearBand === undefined || v.year === undefined, {
     message: "Escolha uma faixa de anos ou um ano, não os dois.",
     path: ["year"],
-  });
+  })
+  .refine(
+    (v) =>
+      v.minRating === undefined ||
+      v.maxRating === undefined ||
+      Number(v.minRating) <= Number(v.maxRating),
+    {
+      message: "A nota mínima não pode passar da máxima.",
+      path: ["minRating"],
+    },
+  );
 export type CatalogDiscoverInput = z.input<typeof catalogDiscoverInputSchema>;
 export type DiscoverQuery = z.output<typeof catalogDiscoverInputSchema>;

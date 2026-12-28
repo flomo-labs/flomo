@@ -302,6 +302,30 @@ describe("createTmdbProvider", () => {
       });
     });
 
+    it("faixa de nota: os dois limites, ou só o máximo, com piso de votos", async () => {
+      const get = vi.fn<(path: string, params?: object) => Promise<unknown>>(
+        async () => page([list("movie", 1, 10)]),
+      );
+      const provider = createTmdbProvider({ get });
+      const query = { ...base, mediaType: "movie" as const };
+      await provider.discover(
+        { ...query, minRating: "1.5", maxRating: "4" },
+        "BR",
+        "pt-BR",
+      );
+      await provider.discover({ ...query, maxRating: "2.5" }, "BR", "pt-BR");
+      expect(get.mock.calls[0][1]).toMatchObject({
+        "vote_average.gte": 3,
+        "vote_average.lte": 8,
+        "vote_count.gte": 100,
+      });
+      expect(get.mock.calls[1][1]).toMatchObject({
+        "vote_average.lte": 5,
+        "vote_count.gte": 100,
+      });
+      expect(get.mock.calls[1][1]).not.toHaveProperty("vote_average.gte");
+    });
+
     it("séries: ids de gênero de série, ano exato e piso de votos na melhor nota", async () => {
       const get = vi.fn(async () => page([list("tv", 2, 10)]));
       await createTmdbProvider({ get }).discover(
