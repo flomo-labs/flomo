@@ -736,6 +736,13 @@
       "when": 1798413831824,
       "tag": "0104_silenciar_pessoa",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798435682939,
+      "tag": "0105_registros_de_acesso",
+      "breakpoints": true
     }
   ]
 }
