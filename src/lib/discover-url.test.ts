@@ -53,7 +53,7 @@ describe("parseDiscoverParams", () => {
         tipo: "documentarios",
         genero: "drama,xxx,drama,crime,terror",
         servico: "999",
-        nota: "5",
+        nota: "6",
         ordem: "x",
         pagina: "999",
       },
@@ -148,5 +148,27 @@ describe("discoverInputOf", () => {
     expect(discoverHref({ media: "novelas" })).toBe("/descobrir?tipo=novelas");
     expect(discoverHref({ media: "animes" })).toBe("/descobrir?tipo=animes");
     expect(discoverHref({ media: "tudo" })).toBe("/descobrir");
+  });
+});
+
+describe("faixa de nota na URL", () => {
+  it("lê mínimo e máximo e volta para o mesmo endereço", () => {
+    const state = parseDiscoverParams({ nota: "3", notaMax: "4.5" });
+    expect(state).toMatchObject({ minRating: "3", maxRating: "4.5" });
+    expect(discoverHref(state)).toBe("/descobrir?nota=3&notaMax=4.5");
+  });
+
+  it("ignora extremos, valores fora da lista e faixa invertida", () => {
+    expect(discoverHref(parseDiscoverParams({ nota: "0", notaMax: "5" }))).toBe(
+      "/descobrir",
+    );
+    expect(parseDiscoverParams({ nota: "2.2", notaMax: "9" })).toMatchObject({
+      minRating: undefined,
+      maxRating: undefined,
+    });
+    expect(parseDiscoverParams({ nota: "4", notaMax: "2" })).toMatchObject({
+      minRating: "4",
+      maxRating: undefined,
+    });
   });
 });

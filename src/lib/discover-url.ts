@@ -3,13 +3,13 @@ import {
   DISCOVER_MAX_GENRES,
   DISCOVER_MAX_PAGE,
   DISCOVER_MIN_YEAR,
-  DISCOVER_RATING_STEPS,
+  DISCOVER_RATING_VALUES,
   DISCOVER_SORTS,
   DISCOVER_YEAR_BANDS,
   SHELF_PROVIDER_IDS,
   type DiscoverGenreId,
   type DiscoverMediaType,
-  type DiscoverRatingStep,
+  type DiscoverRatingValue,
   type DiscoverSort,
   type DiscoverYearBand,
   type ShelfProviderId,
@@ -60,7 +60,9 @@ export type DiscoverState = {
   providerId?: ShelfProviderId;
   yearBand?: DiscoverYearBand;
   year?: number;
-  minRating?: DiscoverRatingStep;
+  // Faixa de nota (`nota` e `notaMax` na URL). Os extremos (0 e 5) não vão.
+  minRating?: DiscoverRatingValue;
+  maxRating?: DiscoverRatingValue;
   sort: DiscoverSort;
   page: number;
 };
@@ -80,6 +82,19 @@ function oneOf<T extends string>(
 
 export function currentYearLimit(now = new Date()): number {
   return now.getFullYear() + 1;
+}
+
+// "0" como mínimo e "5" como máximo são o mesmo que não filtrar. Faixa
+// invertida: o máximo é ignorado.
+function parseRatingRange(params: Params) {
+  const rawMin = oneOf(DISCOVER_RATING_VALUES, first(params.nota));
+  const rawMax = oneOf(DISCOVER_RATING_VALUES, first(params.notaMax));
+  const minRating = rawMin === "0" ? undefined : rawMin;
+  const maxRating =
+    rawMax === "5" || Number(rawMax) < Number(minRating ?? 0)
+      ? undefined
+      : rawMax;
+  return { minRating, maxRating };
 }
 
 export function parseDiscoverParams(
@@ -114,7 +129,7 @@ export function parseDiscoverParams(
     providerId: oneOf(SHELF_PROVIDER_IDS, first(params.servico)),
     yearBand,
     year,
-    minRating: oneOf(DISCOVER_RATING_STEPS, first(params.nota)),
+    ...parseRatingRange(params),
     sort: oneOf(DISCOVER_SORTS, first(params.ordem)) ?? "votes",
     page: Math.min(Math.max(requestedPage, 1), DISCOVER_MAX_PAGE),
   };
@@ -132,6 +147,7 @@ export function hasGridFilters(state: DiscoverState): boolean {
     state.yearBand !== undefined ||
     state.year !== undefined ||
     state.minRating !== undefined ||
+    state.maxRating !== undefined ||
     state.sort !== "votes"
   );
 }
@@ -149,6 +165,7 @@ export function discoverHref(state: Partial<DiscoverState>): string {
   if (state.yearBand) params.set("decada", state.yearBand);
   else if (state.year) params.set("ano", String(state.year));
   if (state.minRating) params.set("nota", state.minRating);
+  if (state.maxRating) params.set("notaMax", state.maxRating);
   if (state.sort && state.sort !== "votes") params.set("ordem", state.sort);
   if (state.page && state.page > 1) params.set("pagina", String(state.page));
   const query = params.toString();
@@ -165,6 +182,7 @@ export function discoverInputOf(state: DiscoverState) {
     yearBand: state.yearBand,
     year: state.year,
     minRating: state.minRating,
+    maxRating: state.maxRating,
     sort: state.sort,
   };
 }

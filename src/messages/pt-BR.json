@@ -477,8 +477,13 @@
         "before2000": "Antes de 2000"
       },
       "rating": "Nota",
-      "ratingAll": "Todas",
-      "ratingStep": "{stars}+ estrelas",
+      "ratingAll": "Todas as notas",
+      "ratingRange": "De {min} a {max} estrelas",
+      "ratingStar": "{value} estrela",
+      "ratingStars": "{value} estrelas",
+      "ratingMin": "Nota mínima",
+      "ratingMax": "Nota máxima",
+      "ratingClear": "Limpar nota",
       "sort": "Ordenar",
       "sortAria": "Ordenação",
       "sorts": {

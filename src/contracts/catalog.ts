@@ -212,10 +212,6 @@ export const DISCOVER_RATING_VALUES = [
 ] as const;
 export type DiscoverRatingValue = (typeof DISCOVER_RATING_VALUES)[number];
 
-// Notas mínimas que a tela atual do Descobrir oferece (sai com o slider, #437).
-export const DISCOVER_RATING_STEPS = ["3", "3.5", "4"] as const;
-export type DiscoverRatingStep = (typeof DISCOVER_RATING_STEPS)[number];
-
 // "votes" (padrão): mais votados; "rating": melhor nota; "popularity".
 export const DISCOVER_SORTS = ["votes", "rating", "popularity"] as const;
 export type DiscoverSort = (typeof DISCOVER_SORTS)[number];

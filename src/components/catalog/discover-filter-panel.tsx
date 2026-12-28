@@ -2,15 +2,17 @@
 
 import { FilterOptionRow } from "@/components/catalog/filter-option-row";
 import { FilterSection } from "@/components/catalog/filter-section";
+import {
+  RatingRangeFilter,
+  type RatingRangeFilterLabels,
+} from "@/components/catalog/rating-range-filter";
 import { Icon } from "@/components/icon";
 import {
   DISCOVER_GENRES,
   DISCOVER_MAX_GENRES,
-  DISCOVER_RATING_STEPS,
   DISCOVER_YEAR_BANDS,
   SHELF_PROVIDERS,
   type DiscoverGenreId,
-  type DiscoverRatingStep,
   type DiscoverYearBand,
   type ShelfProviderId,
 } from "@/contracts/catalog";
@@ -25,12 +27,11 @@ export type DiscoverFilterPanelLabels = {
   yearExactItem: string;
   yearBands: Record<DiscoverYearBand, string>;
   rating: string;
-  ratingAll: string;
-  ratingSteps: Record<DiscoverRatingStep, string>;
+  ratingRange: RatingRangeFilterLabels;
 };
 
 // Conteúdo único dos filtros do Descobrir (#894): gênero (caixas, até 2),
-// serviço, ano (faixas e "Ano exato…") e nota (escolha única com ✓). Só
+// serviço, ano (faixas e "Ano exato…") e nota (faixa num slider, #437). Só
 // desenha, a escolha vive na URL, em quem usa. A folha do celular e o painel
 // do desktop embrulham este mesmo componente.
 export function DiscoverFilterPanel({
@@ -139,24 +140,15 @@ export function DiscoverFilterPanel({
             {labels.yearExactItem}
           </FilterOptionRow>
         </FilterSection>
-        <FilterSection title={labels.rating} role="radiogroup">
-          <FilterOptionRow
-            role="radio"
-            selected={state.minRating === undefined}
-            onClick={() => onChange({ minRating: undefined })}
-          >
-            {labels.ratingAll}
-          </FilterOptionRow>
-          {DISCOVER_RATING_STEPS.map((s) => (
-            <FilterOptionRow
-              key={s}
-              role="radio"
-              selected={state.minRating === s}
-              onClick={() => onChange({ minRating: s })}
-            >
-              {labels.ratingSteps[s]}
-            </FilterOptionRow>
-          ))}
+        <FilterSection title={labels.rating} role="group">
+          <RatingRangeFilter
+            min={state.minRating}
+            max={state.maxRating}
+            labels={labels.ratingRange}
+            onChange={(minRating, maxRating) =>
+              onChange({ minRating, maxRating })
+            }
+          />
         </FilterSection>
       </div>
     </div>

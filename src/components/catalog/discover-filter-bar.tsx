@@ -56,6 +56,7 @@ import {
   parseDiscoverParams,
   type DiscoverState,
 } from "@/lib/discover-url";
+import { ratingRangeShort } from "@/lib/rating-range";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 export type DiscoverFilterLabels = DiscoverFilterPanelLabels & {
@@ -106,7 +107,7 @@ export function activePanelFilters(state: DiscoverState): number {
     state.genres.length > 0,
     state.providerId !== undefined,
     state.yearBand !== undefined || state.year !== undefined,
-    state.minRating !== undefined,
+    state.minRating !== undefined || state.maxRating !== undefined,
   ].filter(Boolean).length;
 }
 
@@ -198,6 +199,7 @@ export function DiscoverFilterBar({
       yearBand: undefined,
       year: undefined,
       minRating: undefined,
+      maxRating: undefined,
     });
   }
 
@@ -222,20 +224,30 @@ export function DiscoverFilterBar({
       : state.yearBand !== undefined
         ? [{ key: "year", label: labels.yearBands[state.yearBand] }]
         : []),
-    ...(state.minRating !== undefined
-      ? [{ key: "rating", label: labels.ratingSteps[state.minRating] }]
-      : []),
   ].map((c) => ({
     ...c,
     removeLabel: labels.active.remove.replace("{name}", c.label),
   }));
+  if (state.minRating !== undefined || state.maxRating !== undefined) {
+    const range = ratingRangeShort(state.minRating, state.maxRating);
+    chips.push({
+      key: "rating",
+      label: `★ ${range}`,
+      // O leitor de tela ouve "Nota" no lugar da estrela.
+      removeLabel: labels.active.remove.replace(
+        "{name}",
+        `${labels.rating} ${range}`,
+      ),
+    });
+  }
 
   function removeChip(key: string) {
     if (key.startsWith("genre:")) {
       go({ genres: state.genres.filter((id) => `genre:${id}` !== key) });
     } else if (key === "provider") go({ providerId: undefined });
     else if (key === "year") go({ yearBand: undefined, year: undefined });
-    else if (key === "rating") go({ minRating: undefined });
+    else if (key === "rating")
+      go({ minRating: undefined, maxRating: undefined });
   }
 
   const filtered = hasAnyFilter(state);

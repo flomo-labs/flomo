@@ -18,6 +18,7 @@ import {
   type DiscoverState,
 } from "@/lib/discover-url";
 import { titleRefPath } from "@/lib/title-paths";
+import { ratingRangeShort } from "@/lib/rating-range";
 import { textLinkVariants } from "@/components/text-link";
 
 // Grade de resultados do Descobrir com filtros: no lugar das prateleiras
@@ -69,8 +70,8 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
         : state.year
           ? String(state.year)
           : null,
-      state.minRating
-        ? t("filters.ratingStep", { stars: state.minRating.replace(".", ",") })
+      state.minRating || state.maxRating
+        ? `★ ${ratingRangeShort(state.minRating, state.maxRating)}`
         : null,
     ].filter((label): label is string => label !== null);
     return (
