@@ -1,4 +1,4 @@
-import { eq, getTableColumns, inArray, or } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type {
   AccountExport,
@@ -34,6 +34,7 @@ import {
   reports,
   seasons,
   titles,
+  titleTranslations,
   userEpisodeProgress,
   userTitles,
   watchEvents,
@@ -107,6 +108,13 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
           .where(or(...owners.map((column) => eq(column, userId))));
       }
 
+      // O que o RLS não deixa ler vem de uma função do banco (registros de
+      // acesso, medidas da moderação, e-mails enviados).
+      const rows = await tx.execute<{ data: AccountExport }>(
+        sql`select app.export_my_restricted_data() as data`,
+      );
+      Object.assign(data, Array.from(rows)[0]?.data);
+
       await nameTitles(tx, data);
       return data;
     },
@@ -127,8 +135,18 @@ async function nameTitles(tx: Tx, data: AccountExport) {
   const episodeIds = idsOf("episodeId");
   const titleRows = titleIds.length
     ? await tx
-        .select({ id: titles.id, name: titles.originalTitle })
+        .select({
+          id: titles.id,
+          name: sql<string>`coalesce(${titleTranslations.title}, ${titles.originalTitle})`,
+        })
         .from(titles)
+        .leftJoin(
+          titleTranslations,
+          and(
+            eq(titleTranslations.titleId, titles.id),
+            eq(titleTranslations.locale, "pt-BR"),
+          ),
+        )
         .where(inArray(titles.id, titleIds))
     : [];
   const episodeRows = episodeIds.length

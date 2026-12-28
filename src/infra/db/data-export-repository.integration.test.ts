@@ -26,6 +26,7 @@ describe("exportação dos dados da conta", () => {
       );
 
       expect(data.perfil).toHaveLength(1);
+      expect(data.registrosDeAcesso).toEqual([]);
       expect(data.bloqueios).toHaveLength(1);
       expect(data.buscasRecentes.map((r) => r.term)).toEqual(["da ana"]);
       expect(data.buscasRecentes[0]).not.toHaveProperty("userId");
