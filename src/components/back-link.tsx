@@ -35,7 +35,7 @@ export function BackLink({ fallbackHref = "/" }: { fallbackHref?: string }) {
     <IconButton
       className="shrink-0"
       aria-label="Voltar"
-      render={<Link href={fallbackHref} />}
+      render={<Link href={fallbackHref} prefetch={false} />}
       nativeButton={false}
       onClick={onClick}
     >

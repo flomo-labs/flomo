@@ -39,6 +39,7 @@ export function SeasonEpisodeList({
             <li key={item.id}>
               <Link
                 href={`/episodio/${item.id}`}
+                prefetch={false}
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "flex min-h-touch items-center gap-3 rounded-card px-3 py-2 transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
