@@ -74,7 +74,8 @@ export default function PrivacidadePage() {
             <strong>Do que você faz no Flomo</strong>: a sua biblioteca (títulos
             e a situação de cada um), os episódios que marcou como vistos e as
             datas, notas, comentários, curtidas, quem você segue e quem segue
-            você, pessoas que você bloqueou e as suas buscas recentes.
+            você, pessoas que você bloqueou ou silenciou e as suas buscas
+            recentes.
           </li>
           <li>
             <strong>Das suas notificações</strong>: os avisos que o Flomo cria
@@ -177,8 +178,10 @@ export default function PrivacidadePage() {
           detalhe por período, é só sua e não aparece para mais ninguém. As suas
           notas são só suas: outras pessoas veem apenas médias que somam todos
           os usuários, sem identificar ninguém. Você pode bloquear alguém para
-          deixar de ver e de ser visto por essa pessoa. O histórico importado
-          não gera atividade para os seus amigos.
+          deixar de ver e de ser visto por essa pessoa, ou silenciar alguém para
+          deixar de ver os comentários e a atividade dessa pessoa, sem que ela
+          seja avisada. O histórico importado não gera atividade para os seus
+          amigos.
         </p>
       </ProseSection>
 

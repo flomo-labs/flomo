@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, type CSSProperties } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { loadHasBlocked } from "@/app/_block/queries";
+import { loadHasMuted } from "@/app/_mute/queries";
 import { followButtonLabels } from "@/app/_follow/labels";
 import {
   loadFollowCounts,
@@ -85,6 +86,7 @@ async function ProfileContent({
   const tf = await getTranslations("seguidores");
   const tb = await getTranslations("bloqueios");
   const tr = await getTranslations("Report");
+  const tm = await getTranslations("silenciados");
   const tw = await getTranslations("Rewatch");
   const season = isOwn ? currentRewatchSeason() : null;
   const name = profile.displayName ?? `@${profile.handle}`;
@@ -109,13 +111,14 @@ async function ProfileContent({
   // números); no lugar de Seguir, o botão Desbloquear. Perfil próprio não tem
   // Bloquear nem Seguir.
   const format = new Intl.NumberFormat("pt-BR");
-  const [counts, followStatus, followsMe, requests, isBlocked] =
+  const [counts, followStatus, followsMe, requests, isBlocked, isMuted] =
     await Promise.all([
       loadFollowCounts(user, profile.id),
       isOwn ? null : loadFollowStatus(user, profile.id),
       isOwn ? false : loadFollowsMe(user, profile.id),
       isOwn ? loadFollowRequests(user) : [],
       isOwn ? false : loadHasBlocked(user, profile.id),
+      isOwn ? false : loadHasMuted(user, profile.id),
     ]);
   const menuLabels = {
     menuAria: tb("menuAria", { name: "{name}" }),
@@ -128,6 +131,10 @@ async function ProfileContent({
     blocked: tb("blocked", { name: "{name}" }),
     unblocked: tb("unblocked", { name: "{name}" }),
     failed: tb("failed"),
+    mute: tm("mute"),
+    unmute: tm("unmute"),
+    muted: tm("muted", { name: "{name}" }),
+    unmuted: tm("unmuted", { name: "{name}" }),
     report: reportLabels(tr, "profile"),
   };
 
@@ -243,6 +250,7 @@ async function ProfileContent({
                 profileId={profile.id}
                 name={name}
                 blocked={isBlocked}
+                muted={isMuted}
                 labels={menuLabels}
               />
             </div>

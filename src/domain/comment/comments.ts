@@ -136,7 +136,7 @@ export type CommentPage = {
 // Comentários de outras pessoas num título, numa temporada ou num episódio
 // (conforme `seasonId` e `episodeId`; sem eles, só os do próprio título). Só
 // vem o que o usuário pode ler: o banco esconde perfil privado não seguido,
-// bloqueio e comentário oculto ou removido; os do próprio usuário ficam de
+// bloqueio, silenciados e comentário oculto ou removido; os do próprio usuário ficam de
 // fora (ele já os vê em `listMyComments`).
 export async function listTitleComments(
   deps: CommentDeps,

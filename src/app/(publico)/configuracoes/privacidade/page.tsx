@@ -6,7 +6,10 @@ import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { requireUser } from "@/app/_auth/session";
 import { loadBlockedPeople } from "@/app/_block/queries";
-import { BlockedList } from "@/components/block/blocked-list";
+import { PeopleActionList } from "@/components/settings/people-action-list";
+import { unblock } from "@/app/_block/actions";
+import { unmute } from "@/app/_mute/actions";
+import { loadMutedPeople } from "@/app/_mute/queries";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { ActivityShareSwitches } from "@/app/_privacy/activity-share-switches";
 import { LibraryShareSwitches } from "@/app/_privacy/library-share-switches";
@@ -28,6 +31,7 @@ export default function PrivacidadePage() {
       <Suspense fallback={null}>
         <ActivityPrivacy />
       </Suspense>
+      <MutedPeopleSection />
       <BlockedPeopleSection />
     </div>
   );
@@ -125,7 +129,8 @@ async function BlockedPeople() {
       title={t("sectionTitle")}
       description={t("sectionDescription")}
     >
-      <BlockedList
+      <PeopleActionList
+        action={unblock}
         people={people.map((p) => ({
           profileId: p.profileId,
           handle: p.handle,
@@ -134,9 +139,57 @@ async function BlockedPeople() {
         }))}
         labels={{
           empty: t("empty"),
-          unblock: t("unblock"),
-          unblockAria: t("unblockAria", { name: "{name}" }),
-          unblocked: t("unblocked", { name: "{name}" }),
+          action: t("unblock"),
+          actionAria: t("unblockAria", { name: "{name}" }),
+          done: t("unblocked", { name: "{name}" }),
+          failed: t("failed"),
+        }}
+      />
+    </SettingsSection>
+  );
+}
+
+function MutedPeopleSection() {
+  return (
+    <Suspense
+      fallback={
+        <SettingsSection title="Pessoas silenciadas">
+          <LoadingRegion>
+            <FormSkeleton fields={1} />
+          </LoadingRegion>
+        </SettingsSection>
+      }
+    >
+      <MutedPeople />
+    </Suspense>
+  );
+}
+
+// Pessoas que o usuário silenciou (#800), com o botão para desfazer.
+async function MutedPeople() {
+  const user = await requireUser("/configuracoes/privacidade");
+  const [people, t] = await Promise.all([
+    loadMutedPeople(user),
+    getTranslations("silenciados"),
+  ]);
+  return (
+    <SettingsSection
+      title={t("sectionTitle")}
+      description={t("sectionDescription")}
+    >
+      <PeopleActionList
+        action={unmute}
+        people={people.map((p) => ({
+          profileId: p.profileId,
+          handle: p.handle,
+          displayName: p.displayName,
+          avatarUrl: p.avatarUrl,
+        }))}
+        labels={{
+          empty: t("empty"),
+          action: t("unmute"),
+          actionAria: t("unmuteAria", { name: "{name}" }),
+          done: t("unmuted", { name: "{name}" }),
           failed: t("failed"),
         }}
       />

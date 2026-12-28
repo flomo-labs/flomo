@@ -284,13 +284,13 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Sem resultado, o mesmo botão vai no `EmptyState` da busca.
   - A busca por título não muda
 
-### `ProfileActionsMenu`, `BlockedList` (`profile/`, `block/`, #298)
+### `ProfileActionsMenu`, `PeopleActionList` (`profile/`, `settings/`, #298, #800)
 
-- **Para quê:** perfil de outra pessoa (menu "…" no canto superior direito do cartão) e Configurações (grupo Privacidade, seção "Pessoas bloqueadas")
+- **Para quê:** perfil de outra pessoa (menu "…" no canto superior direito do cartão) e Configurações (grupo Privacidade, seções "Pessoas silenciadas" e "Pessoas bloqueadas")
 - **Detalhes:**
-  - `ProfileActionsMenu` (`profile/`): `IconButton` "…" (`ellipsisHorizontal`) com `DropdownMenu` de **Bloquear** (ou **Desbloquear**) e **Denunciar** (abre o e-mail de contato já preenchido, com o endereço da página lido no clique). Bloquear abre `Dialog` de confirmação fora do menu (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
+  - `ProfileActionsMenu` (`profile/`): `IconButton` "…" (`ellipsisHorizontal`) com `DropdownMenu` de **Silenciar** (ou **Deixar de silenciar**, sem diálogo, some com a pessoa bloqueada e não silenciada), **Bloquear** (ou **Desbloquear**) e **Denunciar** (abre o e-mail de contato já preenchido, com o endereço da página lido no clique). Bloquear abre `Dialog` de confirmação fora do menu (título "Bloquear {nome}?", explica que o vínculo de seguir some nos dois sentidos, que a pessoa deixa de ver o perfil e que desbloquear não restaura o vínculo; rodapé com **Cancelar** `outline` e **Bloquear** `destructive`).
   - Bloqueada a pessoa, o item vira "Desbloquear" (age direto, sem diálogo) e o `FollowButton` some; não existe no perfil próprio.
-  - `BlockedList`: lista `ul` de cartões `rounded-card bg-surface shadow-card p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` Desbloquear), no mesmo desenho de `FollowRequests`; vazia mostra "Você não bloqueou ninguém." em `text-sm muted`.
+  - `PeopleActionList`: lista `ul` de cartões `rounded-card bg-surface shadow-card p-3` (avatar de iniciais, nome, @handle e botão `sm` `outline` que desfaz), no mesmo desenho de `FollowRequests`; vazia mostra o texto da seção ("Você não bloqueou ninguém.", "Você não silenciou ninguém.") em `text-sm muted`.
   - Avisos por `toast`
 
 ### `ScrollHintRow`
