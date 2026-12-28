@@ -16,7 +16,11 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
-                <TextLink href={link.href} variant="standalone">
+                <TextLink
+                  href={link.href}
+                  variant="standalone"
+                  prefetch={false}
+                >
                   {link.label}
                 </TextLink>
               </li>
