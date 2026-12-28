@@ -151,7 +151,8 @@ export default function PrivacidadePage() {
           </li>
           <li>
             <strong>Guardar registros de acesso</strong>: cumprimento de
-            obrigação legal (Marco Civil da Internet).
+            obrigação legal (Marco Civil da Internet). Guardamos o endereço IP,
+            a data e a hora de uso de quem está com a conta aberta.
           </li>
           <li>
             <strong>Funções opcionais</strong>, como a importação de histórico:
@@ -382,12 +383,12 @@ export default function PrivacidadePage() {
           <li>a revisão de decisões tomadas de forma automatizada.</li>
         </ul>
         <p>
-          Você corrige o seu perfil e exclui a sua conta sozinho em
-          Configurações. A exportação dos seus dados ainda não tem tela própria
-          e, por enquanto, é atendida por contato direto. Sobre a moderação, ela
-          traz as denúncias que você fez, as medidas que recebeu, com o motivo e
-          a data, e as suas contestações. Não traz quem denunciou ou moderou nem
-          o que outra pessoa escreveu ao denunciar você.
+          Você corrige o seu perfil, baixa os seus dados e exclui a sua conta
+          sozinho em Configurações &gt; Conta. O arquivo é um .zip com um JSON
+          completo e planilhas, e inclui os registros de acesso. Sobre a
+          moderação, ele traz as denúncias que você fez, as medidas que recebeu,
+          com o motivo e a data, e as suas contestações. Não traz quem denunciou
+          ou moderou nem o que outra pessoa escreveu ao denunciar você.
         </p>
         <p>
           Para exercer qualquer direito ou tirar dúvidas, escreva para{" "}
