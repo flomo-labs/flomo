@@ -14,6 +14,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Os Termos de uso e a Política de privacidade explicam as denúncias, a moderação, a contestação e por quanto tempo esses registros são guardados (#821).
 - O selo "beta" ao lado do logo saiu do cabeçalho em todos os tamanhos de tela. A versão no rodapé de Configurações continua igual (#1017).
 - A sua Biblioteca abre mais rápido, mesmo com milhares de títulos: a entrada mostra alguns por situação, com o total, e as listas completas carregam aos poucos. O filtro por situação é novo e os filtros ficam no endereço da tela (#1051).
 - A biblioteca de outra pessoa passa a ter o mesmo desenho da sua, com visão geral e listas carregadas aos poucos (#1053).
