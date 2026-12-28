@@ -47,8 +47,16 @@ const labels: DiscoverFilterLabels = {
     before2000: "Antes de 2000",
   },
   rating: "Nota",
-  ratingAll: "Todas",
-  ratingSteps: { "3": "3+", "3.5": "3,5+", "4": "4+" },
+  ratingRange: {
+    all: "Todas as notas",
+    range: "De {min} a {max} estrelas",
+    star: "{value} estrela",
+    stars: "{value} estrelas",
+    minThumb: "Nota mínima",
+    maxThumb: "Nota máxima",
+    clear: "Limpar",
+    clearAria: "Limpar nota",
+  },
   sort: "Ordenar",
   sortAria: "Ordenação",
   sorts: {
@@ -204,8 +212,11 @@ describe("DiscoverFilterBar", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("radio", { name: "4+" }));
-    expect(push).toHaveBeenCalledWith("/descobrir?nota=4", { scroll: false });
+    within(dialog).getByRole("slider", { name: "Nota mínima" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(push).toHaveBeenCalledWith("/descobrir?nota=0.5", {
+      scroll: false,
+    });
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Concluir" }),
     );
@@ -373,7 +384,7 @@ describe("DiscoverFilterBar", () => {
     const region = screen.getByRole("list", { name: "Filtros ativos" });
     expect(within(region).getAllByRole("button")).toHaveLength(2);
     await userEvent.click(
-      within(region).getByRole("button", { name: "Remover filtro 4+" }),
+      within(region).getByRole("button", { name: "Remover filtro Nota 4+" }),
     );
     expect(replace).toHaveBeenCalledWith("/descobrir?servico=8", {
       scroll: false,

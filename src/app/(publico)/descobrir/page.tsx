@@ -18,7 +18,6 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import {
   DISCOVER_MIN_YEAR,
-  DISCOVER_RATING_STEPS,
   DISCOVER_SORTS,
   DISCOVER_YEAR_BANDS,
 } from "@/contracts/catalog";
@@ -100,13 +99,16 @@ async function DiscoverBody({
       DISCOVER_YEAR_BANDS.map((b) => [b, t(`filters.yearBands.${b}`)]),
     ) as DiscoverFilterLabels["yearBands"],
     rating: t("filters.rating"),
-    ratingAll: t("filters.ratingAll"),
-    ratingSteps: Object.fromEntries(
-      DISCOVER_RATING_STEPS.map((s) => [
-        s,
-        t("filters.ratingStep", { stars: s.replace(".", ",") }),
-      ]),
-    ) as DiscoverFilterLabels["ratingSteps"],
+    ratingRange: {
+      all: t("filters.ratingAll"),
+      range: t.raw("filters.ratingRange") as string,
+      star: t.raw("filters.ratingStar") as string,
+      stars: t.raw("filters.ratingStars") as string,
+      minThumb: t("filters.ratingMin"),
+      maxThumb: t("filters.ratingMax"),
+      clear: t("filters.clear"),
+      clearAria: t("filters.ratingClear"),
+    },
     sort: t("filters.sort"),
     sortAria: t("filters.sortAria"),
     sorts: Object.fromEntries(
