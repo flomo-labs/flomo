@@ -477,6 +477,77 @@ Este repositório é público, então **não** registre aqui nome, CPF, e-mail p
 
 ---
 
+## J. Backup do banco de produção
+
+O plano Free do Supabase não faz backup automático. O workflow **Backup (produção)** (`.github/workflows/backup-prod.yml`) copia o `flomo-prod` todo dia às 04:17 (Brasília), criptografa a cópia com [age](https://github.com/FiloSottile/age) e a envia a um bucket privado no Cloudflare R2 (#657). A chave que abre os arquivos não fica no GitHub nem na Cloudflare. **Sem ela, nenhum backup pode ser restaurado.**
+
+### J.1 Configurar uma vez
+
+**Chave de criptografia**, em um computador de confiança (no Windows, `winget install FiloSottile.age`):
+
+1. Fora da pasta do repositório, rode `age-keygen -o flomo-backup.key`. O comando mostra a chave pública (`age1...`).
+2. Guarde o conteúdo de `flomo-backup.key` no gerenciador de senhas e apague o arquivo.
+
+**Cloudflare** (os nomes de menus podem mudar):
+
+1. Na conta da Cloudflare, ative a verificação em duas etapas. Quem administra a conta consegue remover o bloqueio do bucket.
+2. Em **R2**, ative o serviço e crie o bucket `flomo-backups`, classe **Standard**, sem acesso público.
+3. Em **Settings** do bucket, **Bucket lock rules > Add rule**: sem prefixo, reter por **30 dias**. Enquanto a regra existir, os arquivos não podem ser apagados nem sobrescritos nesse prazo.
+4. Em **Object lifecycle rules**, adicione uma regra para **excluir os objetos após 35 dias**. É o prazo citado em `/privacidade`: mudar um exige mudar o outro.
+5. Em **R2 > API Tokens**, crie um token com permissão **Object Read & Write**, limitado a esse bucket. Não use permissão de administrador. Anote o **Access Key ID**, o **Secret Access Key** (só aparece uma vez) e o **Account ID**.
+
+**GitHub**, no ambiente `supabase-prod` (A.4.1):
+
+| Tipo     | Nome                   | Valor                      |
+| -------- | ---------------------- | -------------------------- |
+| Secret   | `R2_ACCOUNT_ID`        | Account ID da Cloudflare   |
+| Secret   | `R2_ACCESS_KEY_ID`     | Access Key ID do token     |
+| Secret   | `R2_SECRET_ACCESS_KEY` | Secret Access Key do token |
+| Variable | `R2_BUCKET`            | `flomo-backups`            |
+| Variable | `BACKUP_AGE_RECIPIENT` | chave pública (`age1...`)  |
+
+O workflow usa o mesmo `DATABASE_URL_MIGRATIONS` e o mesmo `FLOMO_PROD_DB_REF` das migrations.
+
+Depois, em **Actions > Backup (produção) > Run workflow**, rode uma vez, confira o arquivo no bucket e tente apagá-lo pelo painel: o bloqueio tem de recusar.
+
+### J.2 O que fica guardado
+
+- Entram os papéis, a estrutura, os dados (inclusive contas e senhas em hash), o histórico das migrations e os gatilhos do app em `auth.users`.
+- Ficam de fora as sessões e os tokens de login e os **arquivos** do Storage (as fotos de perfil).
+- Os logs do workflow são públicos e não mostram a saída das ferramentas. Para investigar uma falha, rode o comando que falhou em um computador de confiança.
+
+### J.3 Acompanhar
+
+- Falha do workflow gera e-mail do GitHub para quem acompanha o repositório: confira se as notificações de Actions estão ligadas.
+- O workflow falha, depois de guardar o backup, quando o banco passa de 350 MB (70% dos 500 MB do plano Free).
+- Com **Required reviewers** ligado no `supabase-prod`, cada execução fica esperando aprovação.
+- O GitHub desliga workflows agendados de repositório público após 60 dias sem atividade: reative em **Actions**.
+
+### J.4 Restaurar em um projeto novo
+
+Precisa de `bash` (no Windows, o Git Bash), `psql`, `tar`, `age` e a chave privada.
+
+1. Baixe o arquivo mais recente pelo painel do R2.
+2. Crie um projeto novo no Supabase (A.1 e A.2), sem rodar migrations.
+3. Salve a chave privada em um arquivo temporário e rode, na pasta do repositório:
+
+   ```bash
+   read -rs DESTINO_DB_URL && export DESTINO_DB_URL   # cole a URL do Session pooler do projeto novo
+   scripts/backup/restaurar.sh <arquivo>.tar.gz.age <chave>.key
+   ```
+
+4. Apague a chave temporária e o arquivo baixado.
+5. Passos finais: defina a senha do `flomo_app` (A.3), troque as variáveis na Vercel (B.2) e o segredo no GitHub (A.4.1), configure o login (D.1) e refaça o deploy. Todos precisam entrar de novo.
+6. **Contas excluídas depois da data do backup voltam com a restauração.** Exclua de novo as que tiverem sido pedidas nesse intervalo.
+
+Para **testar** a restauração sem um projeto novo, use um banco local vazio (`supabase init` em uma pasta temporária e `supabase db start`, com Docker). Não restaure dados de produção no `flomo-dev`, que é usado em desenvolvimento e previews. Apague o banco de teste em seguida (`supabase stop --no-backup`).
+
+### J.5 Quando passar para o Supabase Pro
+
+O Pro inclui backups diários. Passar quando ocorrer o primeiro destes casos: banco acima de 300 MB, usuários além dos de teste, ou antes de qualquer monetização.
+
+---
+
 ## Armadilhas conhecidas
 
 | Sintoma                                                                                                                     | Causa e solução                                                                                                                                                                     |
