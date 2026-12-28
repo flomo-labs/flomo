@@ -737,6 +737,10 @@ function discoverParams(
     params["vote_average.gte"] = Number(query.minRating) * 2;
     minVotes = DISCOVER_MIN_VOTES;
   }
+  if (query.maxRating) {
+    params["vote_average.lte"] = Number(query.maxRating) * 2;
+    minVotes = DISCOVER_MIN_VOTES;
+  }
   if (query.sort === "rating") {
     minVotes = Math.max(minVotes, DISCOVER_MIN_VOTES_BY_RATING);
   }
