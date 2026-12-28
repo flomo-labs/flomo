@@ -8,6 +8,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Dá para baixar os próprios dados em Configurações > Conta, num .zip com JSON e planilhas (#90).
+- O Flomo passa a guardar os registros de acesso (IP, data e hora) por 6 meses, como o Marco Civil da Internet prevê (#90).
 - Dá para silenciar uma pessoa pelo menu do perfil: os comentários e a atividade dela deixam de aparecer para quem silenciou, sem avisar ninguém. A lista fica em Configurações > Privacidade (#800).
 - Busca por título dentro da sua biblioteca e da biblioteca de outra pessoa (#1054).
 - Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
