@@ -1,0 +1,158 @@
+import { eq, getTableColumns, inArray, or } from "drizzle-orm";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import type {
+  AccountExport,
+  AccountExportRepository,
+  ExportRecord,
+} from "@/domain/account/export-data";
+import type { Tx } from "./client";
+import {
+  accountPrivacy,
+  appVersionSeen,
+  blocks,
+  characterVotes,
+  commentLikes,
+  comments,
+  discoverPreferences,
+  earlyAccessMembers,
+  earlyAccessRequests,
+  episodes,
+  extensionTokens,
+  featureIdeas,
+  featureIdeaVotes,
+  follows,
+  importBatches,
+  importUnmatched,
+  itemReactions,
+  moderationContests,
+  mutes,
+  notificationPreferences,
+  notifications,
+  profiles,
+  ratings,
+  recentSearches,
+  reports,
+  seasons,
+  titles,
+  userEpisodeProgress,
+  userTitles,
+  watchEvents,
+} from "./schema";
+
+// Fora da exportação: hashes, ids de quem moderou e detalhes internos.
+const HIDDEN = new Set(["userId", "tokenHash", "dedupeKey", "reviewerId"]);
+
+// Roda dentro do `withUser`. O filtro por pessoa é explícito em todas as
+// consultas porque o RLS deixa moderador e admin lerem linhas de outras contas.
+export function createAccountExportRepository(tx: Tx): AccountExportRepository {
+  return {
+    async collect(userId) {
+      const data: AccountExport = {};
+      const datasets: [string, PgTable, PgColumn[]][] = [
+        ["perfil", profiles, [profiles.id]],
+        ["privacidade", accountPrivacy, [accountPrivacy.userId]],
+        ["versaoVista", appVersionSeen, [appVersionSeen.userId]],
+        ["biblioteca", userTitles, [userTitles.userId]],
+        [
+          "episodiosAssistidos",
+          userEpisodeProgress,
+          [userEpisodeProgress.userId],
+        ],
+        ["registrosAssistido", watchEvents, [watchEvents.userId]],
+        ["notas", ratings, [ratings.userId]],
+        ["comentarios", comments, [comments.userId]],
+        ["curtidas", commentLikes, [commentLikes.userId]],
+        ["reacoes", itemReactions, [itemReactions.userId]],
+        ["votosEmPersonagem", characterVotes, [characterVotes.userId]],
+        ["seguidores", follows, [follows.followerId, follows.followeeId]],
+        ["bloqueios", blocks, [blocks.blockerId]],
+        ["silenciados", mutes, [mutes.muterId]],
+        ["buscasRecentes", recentSearches, [recentSearches.userId]],
+        [
+          "preferenciasDescobrir",
+          discoverPreferences,
+          [discoverPreferences.userId],
+        ],
+        ["importacoes", importBatches, [importBatches.userId]],
+        ["pendenciasDeImportacao", importUnmatched, [importUnmatched.userId]],
+        ["tokensDaExtensao", extensionTokens, [extensionTokens.userId]],
+        ["notificacoes", notifications, [notifications.userId]],
+        [
+          "preferenciasDeNotificacao",
+          notificationPreferences,
+          [notificationPreferences.userId],
+        ],
+        ["acessoAntecipado", earlyAccessMembers, [earlyAccessMembers.userId]],
+        [
+          "pedidosDeAcessoAntecipado",
+          earlyAccessRequests,
+          [earlyAccessRequests.userId],
+        ],
+        ["ideias", featureIdeas, [featureIdeas.authorId]],
+        ["votosEmIdeias", featureIdeaVotes, [featureIdeaVotes.userId]],
+        ["denunciasFeitas", reports, [reports.reporterId]],
+        ["contestacoes", moderationContests, [moderationContests.userId]],
+      ];
+
+      // Uma consulta de cada vez dentro da transação (#527).
+      for (const [name, table, owners] of datasets) {
+        const columns = Object.fromEntries(
+          Object.entries(getTableColumns(table)).filter(
+            ([key]) => !HIDDEN.has(key),
+          ),
+        );
+        data[name] = await tx
+          .select(columns)
+          .from(table)
+          .where(or(...owners.map((column) => eq(column, userId))));
+      }
+
+      await nameTitles(tx, data);
+      return data;
+    },
+  };
+}
+
+// Junta o nome da obra e o número do episódio, para o arquivo fazer sentido
+// fora do Flomo.
+async function nameTitles(tx: Tx, data: AccountExport) {
+  const records: ExportRecord[] = Object.values(data).flat();
+  const idsOf = (key: string) => [
+    ...new Set(
+      records.flatMap((r) => (typeof r[key] === "string" ? [r[key]] : [])),
+    ),
+  ];
+
+  const titleIds = idsOf("titleId");
+  const episodeIds = idsOf("episodeId");
+  const titleRows = titleIds.length
+    ? await tx
+        .select({ id: titles.id, name: titles.originalTitle })
+        .from(titles)
+        .where(inArray(titles.id, titleIds))
+    : [];
+  const episodeRows = episodeIds.length
+    ? await tx
+        .select({
+          id: episodes.id,
+          season: seasons.seasonNumber,
+          episode: episodes.episodeNumber,
+        })
+        .from(episodes)
+        .innerJoin(seasons, eq(episodes.seasonId, seasons.id))
+        .where(inArray(episodes.id, episodeIds))
+    : [];
+
+  const names = new Map(titleRows.map((r) => [r.id, r.name]));
+  const numbers = new Map(episodeRows.map((r) => [r.id, r]));
+  for (const record of records) {
+    if (typeof record.titleId === "string") {
+      record.titulo = names.get(record.titleId) ?? null;
+    }
+    if (typeof record.episodeId === "string") {
+      const found = numbers.get(record.episodeId);
+      record.temporada = found?.season ?? null;
+      record.episodio = found?.episode ?? null;
+    }
+  }
+}
