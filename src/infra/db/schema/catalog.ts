@@ -142,6 +142,32 @@ export const externalIds = pgTable(
   ],
 ).enableRLS();
 
+// O que o provedor respondeu para um id de outro serviço (TheTVDB ou IMDb), para
+// a importação não repetir a consulta (#526). Fica à parte de `external_ids`
+// porque vale antes de o título entrar no catálogo e inclui episódios. Só o
+// servidor lê e grava, e só a partir da resposta do provedor: o id vindo do
+// arquivo de quem importa nunca vira resultado.
+export const externalIdLookups = pgTable(
+  "external_id_lookups",
+  {
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    match: jsonb("match").notNull(),
+    // Para vencer: a resposta antiga volta a ser pedida ao provedor.
+    fetchedAt: timestamp("fetched_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.source, t.externalId] }),
+    check(
+      "external_id_lookups_source",
+      sql`${t.source} in ('tvdb_id', 'imdb_id')`,
+    ),
+    writableByApp("external_id_lookups"),
+  ],
+).enableRLS();
+
 // Nome no idioma do catálogo (pt-BR).
 export const genres = pgTable(
   "genres",

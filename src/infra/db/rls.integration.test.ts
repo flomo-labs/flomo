@@ -239,6 +239,7 @@ describe("médias públicas", () => {
 // permissões dele, mas não o login; o papel em si é conferido no catálogo.
 const CATALOG_TABLES = [
   "episodes",
+  "external_id_lookups",
   "external_ids",
   "genres",
   "provider_payloads",
