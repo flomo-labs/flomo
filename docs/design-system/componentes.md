@@ -193,6 +193,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - `PersonIdentity`: `Avatar` (foto ou iniciais), nome exibido em `font-medium` e nome de usuário `text-sm muted` abaixo; quem administra vê de qualquer perfil, também privado.
   - Linhas `rounded-card bg-surface shadow-card p-3` com nome à esquerda e ação à direita (`Select` do estado; `Button` `sm` `outline` Revogar/Recusar/Desativar, `default` Aprovar); avisos por `toast`; vazio em `text-sm muted`; o código recém-criado aparece em bloco `rounded-card bg-muted/50 p-3` com `Copiar` e só nessa tela.
+  - `FeatureStateList` tem a coluna "Neste estado desde", com a data curta e os dias corridos ("Sem data" quando desligada ou sem registro).
   - Textos vêm de `messages` (`acessoAntecipado.admin`) e entram por `labels`
 
 ### `RedeemCodeForm`, `RequestAccessCard` (`early-access/`, #450)

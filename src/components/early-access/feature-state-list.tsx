@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FEATURE_STATES, type FeatureState } from "@/contracts/early-access";
-import { fill, type AdminLabels } from "./labels";
+import { fill, formatShortDate, type AdminLabels } from "./labels";
 import { useEarlyAccessAction } from "./use-early-access-action";
 
 export type FeatureItem = {
@@ -19,6 +19,9 @@ export type FeatureItem = {
   name: string;
   description: string | null;
   state: FeatureState;
+  // Desde quando está no estado atual e há quantos dias (`null`: desligada).
+  since: Date | null;
+  days: number | null;
 };
 
 // Funcionalidades em tabela (#851): nome, chave, estado editável na própria
@@ -46,6 +49,16 @@ export function FeatureStateList({
       : state === "all"
         ? labels.audienceEveryone
         : fill(labels.audienceMembers, { count: memberCount });
+  const sinceText = ({ since, days }: FeatureItem) => {
+    if (!since || days === null) return labels.sinceNone;
+    const text =
+      days === 0
+        ? labels.sinceToday
+        : days === 1
+          ? labels.sinceOneDay
+          : labels.sinceDays;
+    return fill(text, { date: formatShortDate(since), days });
+  };
 
   const columns: DataTableColumn<FeatureItem>[] = [
     {
@@ -97,6 +110,12 @@ export function FeatureStateList({
           </SelectContent>
         </Select>
       ),
+    },
+    {
+      id: "since",
+      header: labels.sinceColumn,
+      sortValue: (f) => f.since?.getTime() ?? null,
+      cell: sinceText,
     },
     {
       id: "audience",

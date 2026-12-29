@@ -11,6 +11,7 @@ import {
 } from "@/contracts/early-access";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
+import { stateSince } from "./state-since";
 import type {
   AccessRequest,
   AccessRequestStatus,
@@ -58,10 +59,25 @@ export async function isFeatureEnabled(
 
 export async function listFeatures(
   deps: EarlyAccessDeps,
-): Promise<Result<{ features: EarlyAccessFeature[] }, "FORBIDDEN">> {
+): Promise<
+  Result<
+    { features: (EarlyAccessFeature & { since: Date | null })[] },
+    "FORBIDDEN"
+  >
+> {
   const denied = await adminOnly(deps);
   if (denied) return denied;
-  return ok({ features: await deps.earlyAccess.listFeatures() });
+  const features = await deps.earlyAccess.listFeatures();
+  const changes = await deps.earlyAccess.listFeatureStateChanges();
+  return ok({
+    features: features.map((f) => ({
+      ...f,
+      since: stateSince(
+        f.state,
+        changes.filter((c) => c.key === f.key),
+      ),
+    })),
+  });
 }
 
 export async function createFeature(

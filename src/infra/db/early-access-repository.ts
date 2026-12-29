@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
+import { FEATURE_STATES, type FeatureState } from "@/contracts/early-access";
 import type {
   AccessRequestStatus,
   EarlyAccessRepository,
@@ -8,6 +9,7 @@ import type {
 } from "@/domain/early-access/ports";
 import type { Tx } from "./client";
 import {
+  earlyAccessAudit,
   earlyAccessCodes,
   earlyAccessFeatures,
   earlyAccessMembers,
@@ -101,6 +103,27 @@ export function createEarlyAccessRepository(tx: Tx): EarlyAccessRepository {
         description: r.description,
         state: r.state as "off" | "early_access" | "all",
       }));
+    },
+
+    // A auditoria (só admin lê) guarda `chave:de->para` em `ref`.
+    async listFeatureStateChanges() {
+      const rows = await tx
+        .select({
+          ref: earlyAccessAudit.ref,
+          createdAt: earlyAccessAudit.createdAt,
+        })
+        .from(earlyAccessAudit)
+        .where(eq(earlyAccessAudit.action, "feature_state_changed"))
+        .orderBy(asc(earlyAccessAudit.createdAt), asc(earlyAccessAudit.id));
+      const isState = (v: string): v is FeatureState =>
+        (FEATURE_STATES as readonly string[]).includes(v);
+      return rows.flatMap((r) => {
+        const [key, transition = ""] = (r.ref ?? "").split(":");
+        const [from = "", to = ""] = transition.split("->");
+        return isState(from) && isState(to)
+          ? [{ key, from, to, at: r.createdAt }]
+          : [];
+      });
     },
 
     async createFeature(input) {

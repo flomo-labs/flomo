@@ -34,6 +34,14 @@ export type EarlyAccessFeature = {
   state: FeatureState;
 };
 
+// Uma mudança de estado registrada na auditoria.
+export type FeatureStateChange = {
+  key: string;
+  from: FeatureState;
+  to: FeatureState;
+  at: Date;
+};
+
 // Código de convite como quem administra o vê: nunca o texto nem o hash.
 export type InviteCodeSummary = {
   id: string;
@@ -53,6 +61,8 @@ export interface EarlyAccessRepository {
   isFeatureEnabled(key: string): Promise<boolean>;
 
   listFeatures(): Promise<EarlyAccessFeature[]>;
+  // Da mais antiga para a mais nova.
+  listFeatureStateChanges(): Promise<FeatureStateChange[]>;
   // `exists` se a chave já está em uso.
   createFeature(input: {
     key: string;

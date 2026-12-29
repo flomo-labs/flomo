@@ -26,7 +26,12 @@ export async function loadAdminData(user: CurrentUser) {
     if (!features.ok || !members.ok || !requests.ok || !codes.ok) return null;
     const now = Date.now();
     return {
-      features: features.value.features,
+      features: features.value.features.map((f) => ({
+        ...f,
+        days: f.since
+          ? Math.floor((now - f.since.getTime()) / 86_400_000)
+          : null,
+      })),
       members: members.value.members,
       requests: requests.value.requests,
       codes: codes.value.codes.map((c) => ({

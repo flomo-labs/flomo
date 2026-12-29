@@ -3,6 +3,7 @@ import type {
   AccessRequestStatus,
   EarlyAccessDeps,
   EarlyAccessFeature,
+  FeatureStateChange,
   InviteCodeSummary,
 } from "./ports";
 
@@ -19,6 +20,7 @@ export function createFakeEarlyAccess(world: {
   const members = new Set<string>();
   const requests = new Map<string, AccessRequestStatus>();
   const codes: (InviteCodeSummary & { code: string })[] = [];
+  const changes: FeatureStateChange[] = [];
   let attempts = 0;
   let maxAttempts = Infinity;
 
@@ -46,6 +48,9 @@ export function createFakeEarlyAccess(world: {
       async listFeatures() {
         return [...features.values()];
       },
+      async listFeatureStateChanges() {
+        return [...changes];
+      },
       async createFeature(input) {
         if (features.has(input.key)) return "exists";
         features.set(input.key, {
@@ -59,6 +64,9 @@ export function createFakeEarlyAccess(world: {
       async setFeatureState(key, next) {
         const f = features.get(key);
         if (!f) return "not_found";
+        if (f.state !== next) {
+          changes.push({ key, from: f.state, to: next, at: new Date() });
+        }
         f.state = next;
         return "ok";
       },
