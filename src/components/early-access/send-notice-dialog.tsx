@@ -1,6 +1,5 @@
 "use client";
 
-import type { NoticeEmailItem } from "@/app/_notice-emails/queries";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,43 +11,39 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { fill, type AdminLabels } from "./labels";
 
-// Confirmação do envio a todos: o e-mail não volta depois de sair.
+// Confirmação antes de um envio a todos: o e-mail não volta depois de sair.
 export function SendNoticeDialog({
-  item,
+  open,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
   onClose,
   onConfirm,
-  labels,
 }: {
-  item: NoticeEmailItem | null;
+  open: boolean;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel: string;
   onClose: () => void;
-  onConfirm: (item: NoticeEmailItem) => void;
-  labels: AdminLabels;
+  onConfirm: () => void;
 }) {
   return (
-    <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{labels.noticeConfirmTitle}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <DialogBody>
-          <DialogDescription>
-            {item
-              ? fill(labels.noticeConfirmDescription, {
-                  name: item.title,
-                  count: item.pending,
-                })
-              : ""}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
-            {labels.noticeCancel}
+            {cancelLabel}
           </DialogClose>
-          <Button onClick={() => item && onConfirm(item)}>
-            {labels.noticeConfirm}
-          </Button>
+          <Button onClick={onConfirm}>{confirmLabel}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -29,7 +29,7 @@ export const noticeEmails: Readonly<Record<string, NoticeEmail>> = {
     buttonLabel: "Ver privacidade",
     registeredBefore: "2026-12-13T00:00:00Z",
   },
-  // Enviar só depois de a funcionalidade estar liberada para todos (H.4).
+  // Liberada para todos em 29/12: só quem já tinha conta recebe.
   "atividade-amigos": {
     subject: "Atividade dos amigos no Flomo",
     preheader: "Confira o que você compartilha com quem segue você.",
@@ -39,6 +39,6 @@ export const noticeEmails: Readonly<Record<string, NoticeEmail>> = {
       "Você escolhe o que compartilha, item por item, nos seus ajustes de privacidade.",
     ],
     buttonLabel: "Ver privacidade",
-    registeredBefore: "2027-01-15T00:00:00Z",
+    registeredBefore: "2026-12-30T00:00:00Z",
   },
 };

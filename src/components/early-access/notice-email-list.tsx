@@ -2,33 +2,15 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  sendNoticeEmailBatch,
-  sendNoticeEmailTest,
-} from "@/app/_notice-emails/actions";
+import { sendNoticeEmailTest } from "@/app/_notice-emails/actions";
 import type { NoticeEmailItem } from "@/app/_notice-emails/queries";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Spinner } from "@/components/ui/spinner";
-import { ok } from "@/domain/result";
 import { fill, type AdminLabels } from "./labels";
 import { SendNoticeDialog } from "./send-notice-dialog";
+import { sendToAll, sentMessage } from "./send-to-all";
 import { useEarlyAccessAction } from "./use-early-access-action";
-
-// Envia lote a lote até não faltar ninguém. Para no primeiro lote com falha ou
-// sem envio, para não insistir num provedor que está recusando.
-async function sendToAll(noticeId: string) {
-  let sent = 0;
-  for (;;) {
-    const result = await sendNoticeEmailBatch({ noticeId });
-    if (!result.ok) return result;
-    sent += result.value.sent;
-    const { failed, remaining } = result.value;
-    if (remaining === 0 || failed > 0 || result.value.sent === 0) {
-      return ok({ sent, remaining });
-    }
-  }
-}
 
 // Avisos que têm e-mail: quantas contas faltam, teste só para quem está na tela
 // e envio a todos, com confirmação.
@@ -89,12 +71,10 @@ export function NoticeEmailList({
           setSending(null);
         }
       },
-      ({ sent, remaining }) => {
-        if (remaining === 0) {
-          toast.success(fill(labels.noticeSent, { sent }));
-        } else {
-          toast.error(fill(labels.noticeStopped, { sent, remaining }));
-        }
+      (result) => {
+        const { complete, text } = sentMessage(result, labels);
+        if (complete) toast.success(text);
+        else toast.error(text);
       },
     );
   }
@@ -132,10 +112,20 @@ export function NoticeEmailList({
         )}
       />
       <SendNoticeDialog
-        item={confirming}
+        open={confirming !== null}
+        title={labels.noticeConfirmTitle}
+        description={
+          confirming
+            ? fill(labels.noticeConfirmDescription, {
+                name: confirming.title,
+                count: confirming.pending,
+              })
+            : ""
+        }
+        confirmLabel={labels.noticeConfirm}
+        cancelLabel={labels.noticeCancel}
         onClose={() => setConfirming(null)}
-        onConfirm={send}
-        labels={labels}
+        onConfirm={() => confirming && send(confirming)}
       />
     </>
   );
