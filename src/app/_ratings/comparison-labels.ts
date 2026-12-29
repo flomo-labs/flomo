@@ -1,7 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { MAX_ROUNDS } from "@/domain/rating/comparison-search";
-import type { ComparisonLabels } from "./rating-comparison";
+import type { ComparisonLabels } from "./comparison-flow";
 
 export async function getComparisonLabels(
   kind: "movie" | "episode",

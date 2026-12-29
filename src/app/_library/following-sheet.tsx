@@ -25,6 +25,11 @@ import {
   RatingControl,
   type RatingControlLabels,
 } from "@/app/_ratings/rating-control";
+import { ComparisonButton } from "@/app/_ratings/comparison-button";
+import {
+  ComparisonFlow,
+  type ComparisonLabels,
+} from "@/app/_ratings/comparison-flow";
 import { FollowingSheetSubview } from "./following-sheet-subviews";
 import { SheetWatchControl, type SheetSubview } from "./following-sheet-watch";
 import type { WatchControlLabels } from "./watch-control";
@@ -40,6 +45,8 @@ export type FollowingSheetLabels = {
   watchEpisode: WatchControlLabels;
   watchMovie: WatchControlLabels;
   rating: RatingControlLabels;
+  comparisonEpisode: ComparisonLabels;
+  comparisonMovie: ComparisonLabels;
   noOverview: string;
   openEpisode: string;
   openTitle: string;
@@ -84,7 +91,7 @@ function SheetBody({
   const [loaded, setLoaded] = useState(false);
   const [panel, setPanel] = useState<ReactionPanelData | null>(null);
   // Subtela aberta no lugar do corpo (trocar a data, registros, confirmar).
-  const [sub, setSub] = useState<SheetSubview | null>(null);
+  const [sub, setSub] = useState<SheetSubview | "compare" | null>(null);
 
   const target =
     row.mark.kind === "episode"
@@ -122,8 +129,11 @@ function SheetBody({
   // desmarcar (o servidor apaga as reações junto).
   const watched = details?.watched ?? null;
   const isWatched = watched !== null;
+  // Com uma subtela aberta o painel sai da tela, então é relido na volta para
+  // não mostrar as reações de antes.
+  const inSubview = sub !== null;
   useEffect(() => {
-    if (!isWatched) return;
+    if (!isWatched || inSubview) return;
     let cancelled = false;
     loadReactionPanel(target)
       .then((data) => {
@@ -133,9 +143,9 @@ function SheetBody({
     return () => {
       cancelled = true;
     };
-    // Só quando o item passa de não visto para visto.
+    // `target` não muda enquanto a folha está aberta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isWatched]);
+  }, [isWatched, inSubview]);
 
   // "No dia em que foi ao ar/do lançamento" só aparece com a data no catálogo.
   const watchLabels = {
@@ -145,6 +155,34 @@ function SheetBody({
           .airDate
       : undefined,
   };
+
+  function openSubview(view: SheetSubview | "compare") {
+    setPanel(null);
+    setSub(view);
+  }
+
+  const comparisonLabels =
+    row.mark.kind === "episode"
+      ? labels.comparisonEpisode
+      : labels.comparisonMovie;
+
+  if (sub === "compare") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ComparisonFlow
+          target={target}
+          starLabels={labels.rating.stars}
+          labels={comparisonLabels}
+          backLabel={watchLabels.back}
+          onLeave={() => setSub(null)}
+          onSaved={() => {
+            setSub(null);
+            void refresh();
+          }}
+        />
+      </div>
+    );
+  }
 
   if (sub && details && watched) {
     return (
@@ -215,11 +253,11 @@ function SheetBody({
               }
               watched={watched}
               labels={watchLabels}
-              onOpen={setSub}
+              onOpen={openSubview}
               onChanged={() => void refresh()}
             />
             {isWatched ? (
-              <div className="flex justify-center">
+              <div className="flex flex-col items-center gap-3">
                 <RatingControl
                   layout="page"
                   target={target}
@@ -227,6 +265,11 @@ function SheetBody({
                   canRate
                   labels={labels.rating}
                   onChanged={() => void refresh()}
+                />
+                <ComparisonButton
+                  label={comparisonLabels.trigger}
+                  className="w-full shrink-0"
+                  onClick={() => openSubview("compare")}
                 />
               </div>
             ) : null}

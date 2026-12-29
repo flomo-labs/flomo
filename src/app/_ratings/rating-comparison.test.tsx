@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { rateItem } from "./actions";
 import { compareItemRating } from "./comparison-actions";
-import { type ComparisonLabels, RatingComparison } from "./rating-comparison";
+import { ComparisonFlow, type ComparisonLabels } from "./comparison-flow";
+import { RatingComparison } from "./rating-comparison";
 
 vi.mock("./actions", () => ({ rateItem: vi.fn() }));
 vi.mock("./comparison-actions", () => ({ compareItemRating: vi.fn() }));
@@ -96,8 +104,27 @@ describe("RatingComparison", () => {
       },
     });
     open();
-    expect(
-      await screen.findByText(/pelo menos 5 filmes/),
-    ).toBeDefined();
+    expect(await screen.findByText(/pelo menos 5 filmes/)).toBeDefined();
+  });
+
+  it("dentro de outra folha, volta sem abrir um diálogo novo", () => {
+    vi.mocked(compareItemRating).mockReturnValue(new Promise(() => {}));
+    const onLeave = vi.fn();
+    render(
+      <Dialog open>
+        <DialogContent>
+          <ComparisonFlow
+            target={{ titleId: "novo" }}
+            starLabels={{ group: "Sua nota", options: [] }}
+            labels={labels}
+            backLabel="Voltar"
+            onLeave={onLeave}
+          />
+        </DialogContent>
+      </Dialog>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(onLeave).toHaveBeenCalled();
+    expect(rateItem).not.toHaveBeenCalled();
   });
 });

@@ -8,7 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Tira-teima: na tela de um filme ou episódio assistido, o Flomo compara com outros que já têm nota e sugere a nota em até 4 perguntas. Ela só é salva com confirmação (#286).
+- Tira-teima: na tela de um filme ou episódio assistido e na folha dos Seguintes, o Flomo compara com outros que já têm nota e sugere a nota em até 4 perguntas. Ela só é salva com confirmação (#286).
 - Dá para baixar os próprios dados em Configurações > Conta, num .zip com JSON e planilhas (#90).
 - O Flomo passa a guardar os registros de acesso (IP, data e hora) por 6 meses, como o Marco Civil da Internet prevê (#90).
 - Dá para silenciar uma pessoa pelo menu do perfil: os comentários e a atividade dela deixam de aparecer para quem silenciou, sem avisar ninguém. A lista fica em Configurações > Privacidade (#800).

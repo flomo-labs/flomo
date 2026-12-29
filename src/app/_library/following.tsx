@@ -5,6 +5,7 @@ import type { FollowingItem } from "@/domain/library/ports";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { getReactionsPanelLabels } from "@/app/_reactions/reactions-section";
+import { getComparisonLabels } from "@/app/_ratings/comparison-labels";
 import { getRatingControlLabels } from "@/app/_ratings/rating-labels";
 import { getWatchControlLabels } from "./watch-labels";
 import type { FollowingLabels, FollowingRow } from "./following-list";
@@ -140,6 +141,8 @@ export async function followingLabels(): Promise<FollowingLabels> {
         previousUnwatched: 0,
       }),
       rating: await getRatingControlLabels(null),
+      comparisonEpisode: await getComparisonLabels("episode"),
+      comparisonMovie: await getComparisonLabels("movie"),
       noOverview: t("sheet.noOverview"),
       openEpisode: t("sheet.openEpisode"),
       openTitle: t("sheet.openTitle"),
