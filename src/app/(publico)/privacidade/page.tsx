@@ -299,7 +299,8 @@ export default function PrivacidadePage() {
           <li>
             Vercel Web Analytics, para contar visitas e páginas mais acessadas
             de forma agregada, sem cookies e sem identificar você entre uma
-            visita e outra.
+            visita e outra. Os endereços das páginas vão sem o nome de usuário
+            e sem o que foi digitado na busca.
           </li>
         </ul>
         <p>
