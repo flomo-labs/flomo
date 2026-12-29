@@ -322,12 +322,13 @@ export class Renderer {
     gl.uniform3fv(u.S, RAMPS.steel.flat());
     gl.uniform1f(u.D, this.scale);
     gl.uniform1f(u.G, this.density);
+    // Um triângulo só em volta do disco, que o shader recorta pelo raio. Com
+    // dois, a emenda na diagonal às vezes aparece como um risco no aço.
     const disc = (z: number, radius: number, layer: number): Strip =>
       [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
+        [-Math.sqrt(3), -1],
+        [Math.sqrt(3), -1],
+        [0, 2],
       ].flatMap(([a, b]) => [
         ...[a * radius, b * radius, z],
         ...[0, 0, 1],
