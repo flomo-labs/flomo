@@ -27,6 +27,7 @@ import {
   episodes,
   follows,
   itemReactions,
+  ratingComparisons,
   ratings,
   reportAttempts,
   profileContentRemovals,
@@ -132,6 +133,14 @@ async function seedEverything(tx: Tx, userId: string) {
     await utx
       .insert(ratings)
       .values({ userId, titleId: movie.id, halfStars: 7 });
+    await utx.insert(ratingComparisons).values({
+      userId,
+      sessionId: crypto.randomUUID(),
+      titleId: movie.id,
+      otherTitleId: series.id,
+      otherHalfStars: 7,
+      answer: "same",
+    });
     await utx
       .insert(accountPrivacy)
       .values({ userId, birthDate: "1990-01-01", shareLikes: false });

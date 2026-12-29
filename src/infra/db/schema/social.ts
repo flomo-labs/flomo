@@ -12,6 +12,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -87,6 +88,76 @@ export const ratings = pgTable(
     // (app.title_rating_summary, migration 0013).
     index("ratings_title_idx").on(t.titleId),
     ownRowsOnly("ratings", t.userId),
+  ],
+);
+
+// Respostas do "Não sei que nota dar" (#1104). Uma sessão (`session_id`)
+// compara um filme com filmes, ou um episódio com episódios, já avaliados.
+// `other_half_stars` guarda a nota do outro item no momento da resposta,
+// porque ela pode mudar depois. Sem UPDATE: cada resposta é gravada uma vez.
+export const ratingComparisons = pgTable(
+  "rating_comparisons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").notNull(),
+    titleId: uuid("title_id")
+      .notNull()
+      .references(() => titles.id, { onDelete: "restrict" }),
+    episodeId: uuid("episode_id").references(() => episodes.id, {
+      onDelete: "restrict",
+    }),
+    otherTitleId: uuid("other_title_id")
+      .notNull()
+      .references(() => titles.id, { onDelete: "restrict" }),
+    otherEpisodeId: uuid("other_episode_id").references(() => episodes.id, {
+      onDelete: "restrict",
+    }),
+    otherHalfStars: smallint("other_half_stars").notNull(),
+    // `subject`: gostou mais do item avaliado. `other`: do outro.
+    answer: text("answer").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "rating_comparisons_answer",
+      sql`${t.answer} in ('subject', 'other', 'same', 'skip')`,
+    ),
+    check(
+      "rating_comparisons_other_half_stars",
+      sql`${t.otherHalfStars} between 1 and 10`,
+    ),
+    check(
+      "rating_comparisons_same_kind",
+      sql`(${t.episodeId} is null) = (${t.otherEpisodeId} is null)`,
+    ),
+    check(
+      "rating_comparisons_not_self",
+      sql`(${t.titleId}, ${t.episodeId}) is distinct from (${t.otherTitleId}, ${t.otherEpisodeId})`,
+    ),
+    // Cada item é oferecido uma vez por sessão.
+    unique("rating_comparisons_session_other_uq")
+      .on(t.userId, t.sessionId, t.otherTitleId, t.otherEpisodeId)
+      .nullsNotDistinct(),
+    pgPolicy("rating_comparisons_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("rating_comparisons_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("rating_comparisons_delete_own", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
   ],
 );
 
