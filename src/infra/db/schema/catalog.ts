@@ -171,6 +171,54 @@ export const titleGenres = pgTable(
   ],
 );
 
+// Correção de gênero feita por quem administra (#468), à parte de
+// `title_genres` para sobreviver a uma nova leitura do provedor. `add`
+// acrescenta o gênero ao título, `remove` esconde o que o provedor mandou.
+// Qualquer pessoa logada lê, só admin escreve.
+export const titleGenreCorrections = pgTable(
+  "title_genre_corrections",
+  {
+    titleId: uuid("title_id")
+      .notNull()
+      .references(() => titles.id, { onDelete: "cascade" }),
+    genreId: uuid("genre_id")
+      .notNull()
+      .references(() => genres.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ columns: [t.titleId, t.genreId] }),
+    index("title_genre_corrections_genre_id_idx").on(t.genreId),
+    check(
+      "title_genre_corrections_action",
+      sql`${t.action} in ('add', 'remove')`,
+    ),
+    readableByAuthenticated("title_genre_corrections"),
+    pgPolicy("title_genre_corrections_select_flomo_app", {
+      for: "select",
+      to: flomoAppRole,
+      using: sql`true`,
+    }),
+    pgPolicy("title_genre_corrections_admin_insert", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`(select app.is_admin())`,
+    }),
+    pgPolicy("title_genre_corrections_admin_update", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`(select app.is_admin())`,
+      withCheck: sql`(select app.is_admin())`,
+    }),
+    pgPolicy("title_genre_corrections_admin_delete", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`(select app.is_admin())`,
+    }),
+  ],
+);
+
 export const seasons = pgTable(
   "seasons",
   {

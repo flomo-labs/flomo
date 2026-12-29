@@ -10,6 +10,7 @@ import type { Tx } from "./client";
 import {
   episodes,
   genres,
+  titleGenreCorrections,
   ratings,
   seasons,
   titleGenres,
@@ -383,5 +384,23 @@ describe("app.stats_*", () => {
       ]);
       // Filme só com o mês entra no balde mês; oculto nunca.
       expect(pick("app", true)).toEqual([["Drama", 1]]);
+
+      // Correções de administrador (#468): tira um gênero e acrescenta outro.
+      await tx.insert(titleGenreCorrections).values([
+        { titleId: c.movieId, genreId: drama.id, action: "remove" },
+        { titleId: c.movieId, genreId: comedia.id, action: "add" },
+      ]);
+      const corrected = await asUser(tx, user, (utx) =>
+        createStatsRepository(utx).genres({
+          bucket: "month",
+          from: null,
+          to: null,
+        }),
+      );
+      expect(
+        corrected
+          .filter((g) => g.source === "app" && g.isMovie)
+          .map((g) => [g.genreName, g.total]),
+      ).toEqual([["Comédia", 1]]);
     }));
 });
