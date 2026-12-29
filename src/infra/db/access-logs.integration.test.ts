@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   asUser,
@@ -58,7 +58,11 @@ describe("registros de acesso", () => {
 
       await tx.execute(sql`select app.purge_access_logs()`);
 
-      const left = await tx.select({ ip: accessLogs.ip }).from(accessLogs);
+      // Só os registros desta pessoa: o banco de desenvolvimento já tem outros.
+      const left = await tx
+        .select({ ip: accessLogs.ip })
+        .from(accessLogs)
+        .where(eq(accessLogs.userId, userId));
       expect(left.map((r) => r.ip)).toEqual(["203.0.113.2"]);
     });
   });
