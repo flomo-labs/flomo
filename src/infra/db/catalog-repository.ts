@@ -22,6 +22,7 @@ import {
   titles,
   titleTranslations,
 } from "./schema";
+import { effectiveGenreIds } from "./effective-genres";
 
 // Inserções em lote ficam abaixo do limite de parâmetros do Postgres
 // (séries com centenas de episódios numa temporada).
@@ -295,9 +296,8 @@ export function createCatalogStore(
       const [genreRows, seasonRows] = await Promise.all([
         db
           .select({ name: genres.name })
-          .from(titleGenres)
-          .innerJoin(genres, eq(genres.id, titleGenres.genreId))
-          .where(eq(titleGenres.titleId, id))
+          .from(genres)
+          .where(sql`${genres.id} in ${effectiveGenreIds(sql`${id}::uuid`)}`)
           .orderBy(asc(genres.name)),
         db
           .select({

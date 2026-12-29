@@ -1,6 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { providerTitle } from "@/domain/catalog/test-fakes";
+import { createCatalogStore } from "./catalog-repository";
 import type { Tx } from "./client";
+import { createGenreCorrectionRepository } from "./genre-correction-repository";
 import {
   asUser,
   closeTestDb,
@@ -9,7 +12,8 @@ import {
 } from "./integration-test-utils";
 import { genres, titleGenreCorrections, titles, userRoles } from "./schema";
 
-// Correções de gênero (migration 0108, #468): quem lê, quem escreve.
+// Correções de gênero (migration 0108, #468): quem lê, quem escreve e o
+// efeito na leitura do título.
 afterAll(closeTestDb);
 
 const INSUFFICIENT_PRIVILEGE = "42501";
@@ -96,5 +100,54 @@ describe("correções de gênero", () => {
           await sp.select().from(titleGenreCorrections);
         }),
       ).rejects.toEqual(pgError(INSUFFICIENT_PRIVILEGE));
+    }));
+
+  it("a página do título e a lista de quem administra aplicam as correções", () =>
+    inRollback(async (tx) => {
+      const { admin } = await fixture(tx);
+      const store = createCatalogStore(tx, "teste");
+      const titleId = await store.writeTitle(
+        providerTitle(),
+        new Date("2030-01-01T00:00:00Z"),
+      );
+      const [extra] = await tx
+        .insert(genres)
+        .values({ name: "Aventura de Teste" })
+        .returning({ id: genres.id });
+      const read = async () =>
+        (await store.readTitle(titleId, "pt-BR"))?.value.title.genres;
+      const asAdmin = <T>(
+        run: (
+          repo: ReturnType<typeof createGenreCorrectionRepository>,
+        ) => Promise<T>,
+      ) =>
+        asUser(tx, admin, (utx) => run(createGenreCorrectionRepository(utx)));
+      const list = await asAdmin((repo) => repo.listTitleGenres(titleId));
+      const drama = list!.find((g) => g.present)!;
+
+      await asAdmin((repo) => repo.setTitleGenre(titleId, extra.id, true));
+      await asAdmin((repo) =>
+        repo.setTitleGenre(titleId, drama.genreId, false),
+      );
+      expect(await read()).toEqual(["Aventura de Teste"]);
+      // Uma nova leitura do provedor não desfaz a correção.
+      await store.writeTitle(providerTitle(), new Date("2030-01-01T00:00:00Z"));
+      expect(await read()).toEqual(["Aventura de Teste"]);
+      expect(
+        (await asAdmin((repo) => repo.listTitleGenres(titleId)))!.find(
+          (g) => g.genreId === drama.genreId,
+        ),
+      ).toMatchObject({ present: false, fromProvider: true });
+
+      // Voltar ao que o provedor manda apaga as linhas.
+      await asAdmin((repo) => repo.setTitleGenre(titleId, extra.id, false));
+      await asAdmin((repo) => repo.setTitleGenre(titleId, drama.genreId, true));
+      expect(await read()).toEqual(["Drama"]);
+      expect(
+        await tx
+          .select()
+          .from(titleGenreCorrections)
+          .where(eq(titleGenreCorrections.titleId, titleId)),
+      ).toEqual([]);
     }));
 });
