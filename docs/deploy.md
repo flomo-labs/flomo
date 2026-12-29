@@ -415,7 +415,8 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 7. Quem pede para não receber (link do e-mail ou botão "cancelar inscrição" do app de e-mail) deixa de receber avisos por e-mail. Os e-mails da conta (confirmação, redefinição de senha) não são afetados.
 8. Quem recebe: conta criada antes da data de corte do aviso, com e-mail confirmado, data de nascimento informada e 18 anos ou mais. Menores e quem não informou a data veem só o banner.
 9. Operadores de dados: a Resend recebe o endereço de e-mail e o texto de cada envio. Confira que a política de privacidade cita a Resend (H.3).
-10. **E-mails de notificação (#828):** usam as mesmas variáveis e `CRON_SECRET`, sem passo manual. Saem logo após a ação e, o que sobrar, na rotina diária `/api/cron/enviar-emails` (12:00 UTC, no `vercel.json`). Sem `RESEND_API_KEY` e `EMAIL_UNSUBSCRIBE_SECRET` nada sai.
+10. **Atividade dos amigos (`atividade-amigos`, #731):** enviar só depois de a funcionalidade estar em **Para todos** em `/admin/acesso-antecipado`, o que também liga o banner. Repita os passos 4 a 6 com `aviso=atividade-amigos`. Se a liberação passar de 14 de janeiro de 2027, ajuste antes o `registeredBefore` em `src/content/notice-emails.ts`.
+11. **E-mails de notificação (#828):** usam as mesmas variáveis e `CRON_SECRET`, sem passo manual. Saem logo após a ação e, o que sobrar, na rotina diária `/api/cron/enviar-emails` (12:00 UTC, no `vercel.json`). Sem `RESEND_API_KEY` e `EMAIL_UNSUBSCRIBE_SECRET` nada sai.
 
 ---
 
