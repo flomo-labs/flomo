@@ -64,20 +64,25 @@ const movieDetails = {
 
 const emptyList = { page: 1, total_pages: 1, total_results: 0, results: [] };
 
+const searchPage = (results) => ({
+  page: 1,
+  total_pages: 1,
+  total_results: results.length,
+  results,
+});
+
 function route(url) {
   const path = url.pathname.replace(/^\/3\//, "");
-  if (path === "search/multi") {
+  // /buscar usa a busca multi, as sugestões buscam por tipo.
+  if (/^search\/(multi|movie|tv)$/.test(path)) {
     const query = (url.searchParams.get("query") ?? "").toLowerCase();
     if (!query.includes("flomo")) return emptyList;
-    return {
-      page: 1,
-      total_pages: 1,
-      total_results: 2,
-      results: [
-        { media_type: "tv", ...seriesDetails },
-        { media_type: "movie", ...movieDetails },
-      ],
-    };
+    if (path === "search/movie") return searchPage([movieDetails]);
+    if (path === "search/tv") return searchPage([seriesDetails]);
+    return searchPage([
+      { media_type: "tv", ...seriesDetails },
+      { media_type: "movie", ...movieDetails },
+    ]);
   }
   if (path === `tv/${SERIES.id}`) {
     const append = url.searchParams.get("append_to_response") ?? "";
