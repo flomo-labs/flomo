@@ -6,6 +6,7 @@ import {
   decideRequest,
   grantAccess,
   isFeatureEnabled,
+  listFeatures,
   listInviteCodes,
   listMembers,
   listPendingRequests,
@@ -102,6 +103,25 @@ describe("acesso antecipado nos casos de uso, com o banco real", () => {
       expect(
         await com(tx, comum, (d) => isFeatureEnabled(d, { id: comum }, "nova")),
       ).toBe(true);
+    }));
+
+  it("admin vê desde quando a funcionalidade está no estado atual", () =>
+    inRollback(async (tx) => {
+      const adm = await admin(tx);
+      await com(tx, adm, (d) =>
+        createFeature(d, { key: "nova", name: "Nova" }),
+      );
+      const desde = async () => {
+        const result = await com(tx, adm, (d) => listFeatures(d));
+        if (!result.ok) throw new Error(result.error.code);
+        return result.value.features.find((f) => f.key === "nova")?.since;
+      };
+      expect(await desde()).toBeNull();
+
+      await com(tx, adm, (d) =>
+        setFeatureState(d, { key: "nova", state: "early_access" }),
+      );
+      expect(await desde()).toBeInstanceOf(Date);
     }));
 
   it("admin lista vários membros e pedidos com nome, handle e foto, inclusive de perfil privado", () =>
