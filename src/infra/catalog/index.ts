@@ -5,6 +5,8 @@ import {
 } from "@/domain/catalog/ports";
 import { getDb } from "../db/client";
 import { createCatalogStore } from "../db/catalog-repository";
+import { createExternalIdLookupStore } from "../db/external-id-lookup-repository";
+import { cachedFindByExternalId } from "./cached-external-id";
 import {
   createTmdbClient,
   localTmdbBaseUrl,
@@ -45,7 +47,12 @@ export function createCatalogDeps(
   // está no banco continua sendo servido.
   const provider: CatalogProvider = {
     findByExternalId: (...args) =>
-      createTmdbProvider(getTmdbClient()).findByExternalId(...args),
+      cachedFindByExternalId(
+        (source, id) =>
+          createTmdbProvider(getTmdbClient()).findByExternalId(source, id),
+        createExternalIdLookupStore(getDb()),
+        (error) => console.error("Falha no cache de ids externos:", error),
+      )(...args),
     search: (...args) => createTmdbProvider(getTmdbClient()).search(...args),
     discover: (...args) =>
       createTmdbProvider(getTmdbClient()).discover(...args),
