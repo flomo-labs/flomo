@@ -51,15 +51,18 @@ async function EarlyAccessAdmin() {
         <FeatureStateList
           features={data.features}
           memberCount={data.members.length}
+          noticeEmails={noticeEmails}
           labels={labels}
         />
       </SettingsSection>
-      <SettingsSection
-        title={labels.noticeEmailsTitle}
-        description={labels.noticeEmailsDescription}
-      >
-        <NoticeEmailList items={noticeEmails} labels={labels} />
-      </SettingsSection>
+      {noticeEmails.length > 0 ? (
+        <SettingsSection
+          title={labels.noticeEmailsTitle}
+          description={labels.noticeEmailsDescription}
+        >
+          <NoticeEmailList items={noticeEmails} labels={labels} />
+        </SettingsSection>
+      ) : null}
       <SettingsSection
         title={labels.requestsTitle}
         description={labels.requestsDescription}
