@@ -51,21 +51,11 @@ const GLYPHS = {
       />
     ),
   },
-  // Comparação (Tira-teima): dois pôsteres com um × por cima, que abre os
-  // lados de dentro. Desenho próprio, pensado para não ser lido como "pausar".
+  // Comparação (Tira-teima): dois pôsteres lado a lado. Desenho próprio, usado
+  // sempre com o nome, para não ser lido como "pausar".
   compare: {
-    outline: (
-      <>
-        {stroke("M232 168V104a24 24 0 0 0-24-24H72a24 24 0 0 0-24 24v304a24 24 0 0 0 24 24h136a24 24 0 0 0 24-24v-64M280 168v-64a24 24 0 0 1 24-24h136a24 24 0 0 1 24 24v304a24 24 0 0 1-24 24H304a24 24 0 0 1-24-24v-64")}
-        {stroke("m184 184 144 144M328 184 184 328")}
-      </>
-    ),
-    filled: (
-      <>
-        {stroke("M232 168V104a24 24 0 0 0-24-24H72a24 24 0 0 0-24 24v304a24 24 0 0 0 24 24h136a24 24 0 0 0 24-24v-64M280 168v-64a24 24 0 0 1 24-24h136a24 24 0 0 1 24 24v304a24 24 0 0 1-24 24H304a24 24 0 0 1-24-24v-64")}
-        {stroke("m184 184 144 144M328 184 184 328")}
-      </>
-    ),
+    outline: stroke("M80 104h104a32 32 0 0 1 32 32v240a32 32 0 0 1-32 32H80a32 32 0 0 1-32-32V136a32 32 0 0 1 32-32ZM328 104h104a32 32 0 0 1 32 32v240a32 32 0 0 1-32 32H328a32 32 0 0 1-32-32V136a32 32 0 0 1 32-32Z"),
+    filled: stroke("M80 104h104a32 32 0 0 1 32 32v240a32 32 0 0 1-32 32H80a32 32 0 0 1-32-32V136a32 32 0 0 1 32-32ZM328 104h104a32 32 0 0 1 32 32v240a32 32 0 0 1-32 32H328a32 32 0 0 1-32-32V136a32 32 0 0 1 32-32Z"),
   },
   search: {
     outline: (

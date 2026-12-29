@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
 import { StarRating, type StarRatingLabels } from "@/components/star-rating";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
 import {
   Dialog,
   DialogBody,
@@ -115,27 +114,17 @@ export function RatingComparison({
 
   return (
     <>
-      {/* Celular: botão com nome, na largura do cartão. De `md` para cima:
-          só o ícone, ao lado das estrelas, com o nome na dica. */}
+      {/* O ícone vai sempre com o nome, na largura do cartão. */}
       <Button
         type="button"
         variant="outline"
         size="lg"
-        className="basis-full rounded-full md:hidden"
+        className="basis-full rounded-full"
         onClick={start}
       >
         <Icon name="compare" className="size-5 text-accent-text" />
         {labels.trigger}
       </Button>
-      <IconButton
-        type="button"
-        aria-label={labels.trigger}
-        title={labels.trigger}
-        className="hidden text-accent-text md:inline-flex"
-        onClick={start}
-      >
-        <Icon name="compare" className="size-6" />
-      </IconButton>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader closeLabel={labels.close}>

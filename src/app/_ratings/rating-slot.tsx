@@ -54,9 +54,9 @@ export async function RatingSlot({
       <Card
         variant="raised"
         padding="lg"
-        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 md:gap-x-2 md:px-3"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3"
       >
-        <p className="mr-auto font-medium">{t("group")}</p>
+        <p className="font-medium">{t("group")}</p>
         {control}
         {/* Tira-teima (#286): só na tela do filme e na do episódio, e só
             para o que foi assistido. */}

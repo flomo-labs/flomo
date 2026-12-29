@@ -47,7 +47,7 @@ function open() {
       labels={labels}
     />,
   );
-  fireEvent.click(screen.getAllByRole("button", { name: "Tira-teima" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Tira-teima" }));
 }
 
 describe("RatingComparison", () => {
