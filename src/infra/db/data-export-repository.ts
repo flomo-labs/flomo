@@ -30,6 +30,7 @@ import {
   notificationPreferences,
   notifications,
   profiles,
+  ratingComparisons,
   ratings,
   recentSearches,
   reports,
@@ -72,6 +73,7 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
         ],
         ["registrosAssistido", watchEvents, [watchEvents.userId]],
         ["notas", ratings, [ratings.userId]],
+        ["comparacoesDeNota", ratingComparisons, [ratingComparisons.userId]],
         ["comentarios", comments, [comments.userId]],
         ["curtidas", commentLikes, [commentLikes.userId]],
         ["reacoes", itemReactions, [itemReactions.userId]],
@@ -145,14 +147,16 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
 // fora do Flomo.
 async function nameTitles(tx: Tx, data: AccountExport) {
   const records: ExportRecord[] = Object.values(data).flat();
-  const idsOf = (key: string) => [
+  const idsOf = (...keys: string[]) => [
     ...new Set(
-      records.flatMap((r) => (typeof r[key] === "string" ? [r[key]] : [])),
+      records.flatMap((r) =>
+        keys.flatMap((key) => (typeof r[key] === "string" ? [r[key]] : [])),
+      ),
     ),
   ];
 
-  const titleIds = idsOf("titleId");
-  const episodeIds = idsOf("episodeId");
+  const titleIds = idsOf("titleId", "otherTitleId");
+  const episodeIds = idsOf("episodeId", "otherEpisodeId");
   const titleRows = titleIds.length
     ? await tx
         .select({
@@ -191,6 +195,15 @@ async function nameTitles(tx: Tx, data: AccountExport) {
       const found = numbers.get(record.episodeId);
       record.temporada = found?.season ?? null;
       record.episodio = found?.episode ?? null;
+    }
+    // O item comparado com este, nas comparações de nota.
+    if (typeof record.otherTitleId === "string") {
+      record.outroTitulo = names.get(record.otherTitleId) ?? null;
+    }
+    if (typeof record.otherEpisodeId === "string") {
+      const found = numbers.get(record.otherEpisodeId);
+      record.outraTemporada = found?.season ?? null;
+      record.outroEpisodio = found?.episode ?? null;
     }
   }
 }
@@ -233,10 +246,14 @@ async function nameProfiles(tx: Tx, data: AccountExport) {
 // identificado pela série, temporada e número. Roda fora do `withUser`:
 // `external_ids` é catálogo, lido só pelo usuário do app (migration 0019).
 export async function addTmdbIds(data: AccountExport, db: Db | Tx = getDb()) {
-  const records = Object.values(data)
-    .flat()
-    .filter((r) => typeof r.titleId === "string");
-  const titleIds = [...new Set(records.map((r) => r.titleId as string))];
+  const records = Object.values(data).flat();
+  const titleIds = [
+    ...new Set(
+      records.flatMap((r) =>
+        [r.titleId, r.otherTitleId].filter((id) => typeof id === "string"),
+      ),
+    ),
+  ];
   if (!titleIds.length) return;
 
   const rows = await db
@@ -255,8 +272,14 @@ export async function addTmdbIds(data: AccountExport, db: Db | Tx = getDb()) {
     );
   const found = new Map(rows.map((r) => [r.id, r]));
   for (const record of records) {
-    const title = found.get(record.titleId as string);
-    record.tipo = title?.type ?? null;
-    record.tmdbId = title ? Number(title.tmdbId) : null;
+    if (typeof record.titleId === "string") {
+      const title = found.get(record.titleId);
+      record.tipo = title?.type ?? null;
+      record.tmdbId = title ? Number(title.tmdbId) : null;
+    }
+    if (typeof record.otherTitleId === "string") {
+      const other = found.get(record.otherTitleId);
+      record.outroTmdbId = other ? Number(other.tmdbId) : null;
+    }
   }
 }

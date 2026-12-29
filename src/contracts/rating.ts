@@ -18,3 +18,24 @@ export const deleteRatingInputSchema = z.union([
 ]);
 
 export const titleRatingsInputSchema = z.object({ titleId: z.uuid() });
+
+// Um passo do "Não sei que nota dar": o item avaliado, a sessão (criada por
+// quem chama) e, a partir da segunda chamada, a resposta sobre o item
+// oferecido antes. `subject` = gostou mais do item avaliado, `other` = do
+// oferecido.
+const comparisonItemSchema = z.union([
+  z.strictObject({ titleId: z.uuid() }),
+  z.strictObject({ episodeId: z.uuid() }),
+]);
+
+export const comparisonAnswerSchema = z.enum(["subject", "other", "same", "skip"]);
+
+export const compareRatingInputSchema = z.object({
+  item: comparisonItemSchema,
+  sessionId: z.uuid(),
+  answer: z
+    .object({ other: comparisonItemSchema, choice: comparisonAnswerSchema })
+    .optional(),
+});
+
+export type ComparisonAnswer = z.infer<typeof comparisonAnswerSchema>;

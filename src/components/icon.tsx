@@ -51,6 +51,18 @@ const GLYPHS = {
       />
     ),
   },
+  // Comparação (Tira-teima): dois pôsteres lado a lado. Desenho próprio, usado
+  // sempre com o nome, para não ser lido como "pausar".
+  compare: {
+    outline: stroke(
+      "M85.33 106.67h96a32 32 0 0 1 32 32v234.66a32 32 0 0 1-32 32h-96a32 32 0 0 1-32-32V138.67a32 32 0 0 1 32-32ZM330.67 106.67h96a32 32 0 0 1 32 32v234.66a32 32 0 0 1-32 32h-96a32 32 0 0 1-32-32V138.67a32 32 0 0 1 32-32Z",
+      42.67,
+    ),
+    filled: stroke(
+      "M85.33 106.67h96a32 32 0 0 1 32 32v234.66a32 32 0 0 1-32 32h-96a32 32 0 0 1-32-32V138.67a32 32 0 0 1 32-32ZM330.67 106.67h96a32 32 0 0 1 32 32v234.66a32 32 0 0 1-32 32h-96a32 32 0 0 1-32-32V138.67a32 32 0 0 1 32-32Z",
+      42.67,
+    ),
+  },
   search: {
     outline: (
       <>

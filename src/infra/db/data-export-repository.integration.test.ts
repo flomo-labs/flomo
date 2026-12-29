@@ -13,6 +13,7 @@ import {
   blocks,
   earlyAccessMembers,
   externalIds,
+  ratingComparisons,
   recentSearches,
   titles,
 } from "./schema";
@@ -53,6 +54,21 @@ describe("exportação dos dados da conta", () => {
         grantedBy: bia,
       });
       await tx.insert(blocks).values({ blockerId: ana, blockedId: bia });
+      const [subject, other] = await tx
+        .insert(titles)
+        .values([
+          { mediaType: "movie", originalTitle: "Avaliado" },
+          { mediaType: "movie", originalTitle: "Comparado" },
+        ])
+        .returning({ id: titles.id });
+      await tx.insert(ratingComparisons).values({
+        userId: ana,
+        sessionId: crypto.randomUUID(),
+        titleId: subject.id,
+        otherTitleId: other.id,
+        otherHalfStars: 7,
+        answer: "same",
+      });
       await tx.insert(recentSearches).values([
         { userId: ana, kind: "query", term: "da ana" },
         { userId: bia, kind: "query", term: "da bia" },
@@ -70,6 +86,9 @@ describe("exportação dos dados da conta", () => {
       expect(data.bloqueios).toHaveLength(1);
       expect(data.buscasRecentes.map((r) => r.term)).toEqual(["da ana"]);
       expect(data.buscasRecentes[0]).not.toHaveProperty("userId");
+      expect(data.comparacoesDeNota).toMatchObject([
+        { titulo: "Avaliado", outroTitulo: "Comparado" },
+      ]);
     });
   });
 });
