@@ -67,15 +67,15 @@ export default function PrivacidadePage() {
           </li>
           <li>
             <strong>Do seu perfil</strong>: nome de usuário (handle), nome de
-            exibição, foto, bio, país, fuso horário, idioma e se o perfil é
-            público ou privado.
+            exibição, foto, bio, país, fuso horário, idioma, data de nascimento
+            e se o perfil é público ou privado.
           </li>
           <li>
             <strong>Do que você faz no Flomo</strong>: a sua biblioteca (títulos
             e a situação de cada um), os episódios que marcou como vistos e as
-            datas, notas, comentários, curtidas, quem você segue e quem segue
-            você, pessoas que você bloqueou ou silenciou e as suas buscas
-            recentes.
+            datas, notas, reações e voto em personagem, comentários, curtidas,
+            quem você segue e quem segue você, pessoas que você bloqueou ou
+            silenciou e as suas buscas recentes.
           </li>
           <li>
             <strong>Das suas notificações</strong>: os avisos que o Flomo cria
@@ -115,6 +115,19 @@ export default function PrivacidadePage() {
             a sua biblioteca, calcular suas estatísticas e permitir seguir,
             comentar e avaliar: execução do serviço que você pediu ao criar a
             conta.
+          </li>
+          <li>
+            <strong>Mostrar a sua atividade a quem segue você</strong>, e a
+            deles a você: legítimo interesse, com a escolha de desligar cada
+            tipo (veja &ldquo;O que os outros usuários veem&rdquo;).
+          </li>
+          <li>
+            <strong>
+              Definir as configurações iniciais de privacidade pela sua idade
+            </strong>
+            , a partir da data de nascimento: cumprimento de obrigação legal
+            (ECA Digital, Lei 15.211/2025). A data e a idade não aparecem para
+            outras pessoas.
           </li>
           <li>
             <strong>Enviar e-mails do serviço</strong>, como confirmação de
@@ -177,12 +190,28 @@ export default function PrivacidadePage() {
           Rewatch, também. Num perfil privado, isso só aparece para quem você
           aceitou como seguidor. A tela de Estatísticas, com os gráficos e o
           detalhe por período, é só sua e não aparece para mais ninguém. As suas
-          notas são só suas: outras pessoas veem apenas médias que somam todos
-          os usuários, sem identificar ninguém. Você pode bloquear alguém para
-          deixar de ver e de ser visto por essa pessoa, ou silenciar alguém para
-          deixar de ver os comentários e a atividade dessa pessoa, sem que ela
-          seja avisada. O histórico importado não gera atividade para os seus
-          amigos.
+          notas entram em médias que somam todos os usuários, sem identificar
+          ninguém. Com o seu nome, elas aparecem na sua biblioteca, para quem
+          pode ver o seu perfil, e na atividade dos amigos, para quem segue
+          você. Em Configurações &gt; Privacidade você escolhe cada uma dessas
+          exibições. Você pode bloquear alguém para deixar de ver e de ser visto
+          por essa pessoa, ou silenciar alguém para deixar de ver os comentários
+          e a atividade dessa pessoa, sem que ela seja avisada. O histórico
+          importado não gera atividade para os seus amigos.
+        </p>
+        <p>
+          <strong>Atividade dos amigos:</strong> quem segue você, com o pedido
+          aceito quando o perfil é privado, pode ver o que você marcou como
+          assistido na hora e o seu voto em personagem, as notas, os comentários
+          publicados e o que você curtiu. Isso aparece num painel de atividade,
+          no Descobrir e na tela do título, onde o seu nome pode aparecer entre
+          os amigos que assistiram mesmo tempos depois. O painel e o Descobrir
+          mostram os últimos 30 dias. São quatro escolhas separadas: o que você
+          assistiu, as notas, as curtidas e os comentários. Enquanto você não
+          escolhe, elas ficam ligadas para quem informou a data de nascimento e
+          tem 18 anos ou mais, e desligadas nos outros casos. Desligar vale
+          também para o que já foi registrado. Os ajustes ficam em Configurações
+          &gt; Privacidade, nas contas que já têm a atividade disponível.
         </p>
       </ProseSection>
 
@@ -299,8 +328,8 @@ export default function PrivacidadePage() {
           <li>
             Vercel Web Analytics, para contar visitas e páginas mais acessadas
             de forma agregada, sem cookies e sem identificar você entre uma
-            visita e outra. Os endereços das páginas vão sem o nome de usuário
-            e sem o que foi digitado na busca.
+            visita e outra. Os endereços das páginas vão sem o nome de usuário e
+            sem o que foi digitado na busca.
           </li>
         </ul>
         <p>

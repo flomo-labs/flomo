@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/app/_auth/session";
+import { featureEnabled } from "@/app/_early-access/feature";
 import { NoticeBanner } from "@/components/notice-banner";
 import { notices } from "@/content/notices";
 
@@ -8,5 +9,13 @@ export async function NoticeHost() {
   if (notices.length === 0) return null;
   const user = await getCurrentUser();
   if (!user) return null;
-  return <NoticeBanner notices={notices} dismissLabel="Dispensar aviso" />;
+  const released = await Promise.all(
+    notices.map((n) => (n.feature ? featureEnabled(n.feature) : true)),
+  );
+  return (
+    <NoticeBanner
+      notices={notices.filter((_, i) => released[i])}
+      dismissLabel="Dispensar aviso"
+    />
+  );
 }
