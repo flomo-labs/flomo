@@ -122,7 +122,7 @@ export function RatingComparison({
         className="basis-full rounded-full"
         onClick={start}
       >
-        <Icon name="compare" className="size-5 text-accent-text" />
+        <Icon name="compare" className="size-4.5 text-accent-text" />
         {labels.trigger}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
