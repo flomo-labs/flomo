@@ -20,10 +20,16 @@ export function formatAgo(iso: string, now = Date.now()): string {
 
 // Uma linha do drawer: foto, "fulano assistiu Título T1 E1 a T1 E3" e, se
 // houver, a nota (★) ou o comentário (com o aviso no lugar se tiver spoiler).
+// Sem pré-carregamento: a barra fica aberta e cada ação refaria o de todas as
+// linhas, e cada pedido passa pelo proxy.
 export function ActivityItem({ item }: { item: DrawerItem }) {
   return (
     <li className="flex gap-3 py-3">
-      <Link href={`/@${item.actor.handle}`} className="shrink-0">
+      <Link
+        href={`/@${item.actor.handle}`}
+        prefetch={false}
+        className="shrink-0"
+      >
         <UserAvatar
           avatarUrl={item.actor.avatarUrl}
           displayName={item.actor.displayName}
@@ -34,12 +40,17 @@ export function ActivityItem({ item }: { item: DrawerItem }) {
         <p className="text-sm break-words text-muted-foreground">
           <Link
             href={`/@${item.actor.handle}`}
+            prefetch={false}
             className="font-semibold text-foreground"
           >
             {item.actor.name}
           </Link>{" "}
           {item.verb}{" "}
-          <Link href={item.titleHref} className="font-semibold text-foreground">
+          <Link
+            href={item.titleHref}
+            prefetch={false}
+            className="font-semibold text-foreground"
+          >
             {item.titleName}
           </Link>
           {item.range ? <span> {item.range}</span> : null}
