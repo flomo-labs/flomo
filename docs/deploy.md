@@ -409,13 +409,15 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 1. Na Resend, crie uma chave **Sending access** só para o app (nome `flomo-app`, domínio `flomo.com.br`). Não reaproveite a chave do SMTP do Supabase.
 2. Vercel, projeto `flomo`, só em **Production**, com **Sensitive**: `RESEND_API_KEY` (a chave `re_...`), `EMAIL_JOB_SECRET` e `EMAIL_UNSUBSCRIBE_SECRET` (dois valores longos e aleatórios, `openssl rand -hex 32`, diferentes entre si). Faça **Redeploy**. `EMAIL_FROM` só se o remetente mudar. Trocar o `EMAIL_UNSUBSCRIBE_SECRET` invalida os links de descadastro dos e-mails já enviados.
 3. A migration 0085 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
+O envio do dia a dia é em `/admin/acesso-antecipado`, seção **E-mails de aviso**, que mostra quantas contas faltam, envia um teste para a própria conta e envia a todos. Os passos 4 a 6 são a alternativa por linha de comando.
+
 4. Ensaio, sem enviar nada (devolve quantas pessoas receberiam): `curl -X POST -H "Authorization: Bearer <EMAIL_JOB_SECRET>" "https://www.flomo.com.br/api/emails/aviso?aviso=biblioteca-no-perfil&ensaio=1"`.
 5. Primeiro envio só para a própria conta (a conta precisa ter e-mail confirmado e data de nascimento de adulto): acrescente `&usuario=<uuid da conta>` e tire `ensaio=1`. Confira no Gmail (**Mostrar original**) SPF, DKIM e DMARC `PASS`, o visual claro e escuro e o link de descadastro.
 6. Envio a todos: repita sem `usuario`. Cada chamada envia no máximo 50 pessoas, e a resposta traz `sent`, `failed` e `remaining`. Repita até `remaining` chegar a zero. Repetir nunca reenvia a quem já recebeu, e quem falhou volta a entrar na próxima chamada.
 7. Quem pede para não receber (link do e-mail ou botão "cancelar inscrição" do app de e-mail) deixa de receber avisos por e-mail. Os e-mails da conta (confirmação, redefinição de senha) não são afetados.
 8. Quem recebe: conta criada antes da data de corte do aviso, com e-mail confirmado, data de nascimento informada e 18 anos ou mais. Menores e quem não informou a data veem só o banner.
 9. Operadores de dados: a Resend recebe o endereço de e-mail e o texto de cada envio. Confira que a política de privacidade cita a Resend (H.3).
-10. **Atividade dos amigos (`atividade-amigos`, #731):** enviar só depois de a funcionalidade estar em **Para todos** em `/admin/acesso-antecipado`, o que também liga o banner. Repita os passos 4 a 6 com `aviso=atividade-amigos`. Se a liberação passar de 14 de janeiro de 2027, ajuste antes o `registeredBefore` em `src/content/notice-emails.ts`.
+10. **Atividade dos amigos (`atividade-amigos`, #731):** enviar só depois de a funcionalidade estar em **Para todos** em `/admin/acesso-antecipado`, o que também liga o banner. Na mesma tela, em **E-mails de aviso**, use **Testar em mim**, confira o e-mail como no passo 5 e depois **Enviar a todos**. Se a liberação passar de 14 de janeiro de 2027, ajuste antes o `registeredBefore` em `src/content/notice-emails.ts`.
 11. **E-mails de notificação (#828):** usam as mesmas variáveis e `CRON_SECRET`, sem passo manual. Saem logo após a ação e, o que sobrar, na rotina diária `/api/cron/enviar-emails` (12:00 UTC, no `vercel.json`). Sem `RESEND_API_KEY` e `EMAIL_UNSUBSCRIBE_SECRET` nada sai.
 
 ---

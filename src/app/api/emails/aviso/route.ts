@@ -1,15 +1,16 @@
 import * as Sentry from "@sentry/nextjs";
 import { timingSafeEqual } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
-import { sendNoticeEmails } from "@/domain/email/send-notice-emails";
-import { getDb } from "@/infra/db/client";
-import { createEmailNoticeRepository } from "@/infra/db/email-notice-repository";
 import { planNoticeEmail } from "@/infra/email/notice-emails";
-import { createEmailSenderFromEnv } from "@/infra/email/resend";
+import {
+  countPendingNotice,
+  deliverNotice,
+  MAX_PER_CALL,
+} from "@/app/_notice-emails/delivery";
 
 // Envio único de um aviso por e-mail a quem já tem conta (#783). Rota
-// protegida por segredo (`EMAIL_JOB_SECRET`), chamada à mão por quem
-// administra, sem sessão (o proxy não passa por aqui).
+// protegida por segredo (`EMAIL_JOB_SECRET`), sem sessão (o proxy não passa
+// por aqui). O envio do dia a dia é pelo botão do admin.
 //
 //   POST /api/emails/aviso?aviso=<id>[&ensaio=1][&usuario=<uuid>][&limite=<n>]
 //
@@ -21,8 +22,6 @@ import { createEmailSenderFromEnv } from "@/infra/email/resend";
 export const maxDuration = 60;
 
 const NO_STORE = { "cache-control": "private, no-store" };
-const MAX_PER_CALL = 50;
-const PAUSE_MS = 600;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function error(code: string, message: string, status: number) {
@@ -72,18 +71,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const repository = createEmailNoticeRepository(getDb());
     if (params.get("ensaio") === "1") {
-      const pending = await repository.countPending(plan.audience);
+      const pending = await countPendingNotice(plan);
       return NextResponse.json(
         { dryRun: true, pending },
         { headers: NO_STORE },
       );
     }
-    const result = await sendNoticeEmails(
-      { repository, sender: createEmailSenderFromEnv() },
-      { audience: plan.audience, limit, build: plan.build, pauseMs: PAUSE_MS },
-    );
+    const result = await deliverNotice(plan, limit);
     return NextResponse.json(result, { headers: NO_STORE });
   } catch (cause) {
     console.error("Falha no envio do aviso por e-mail:", cause);

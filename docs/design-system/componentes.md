@@ -187,13 +187,14 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - `FollowButton`: `Button` `sm`, `default` (magenta) em "Seguir" e `outline` em "Seguindo"/"Solicitado"; no cartão do perfil usa `pill` (pílula `rounded-full`, "Seguindo"/"Solicitado" em `secondary`, cinza sem destaque), no canto inferior direito no desktop e na largura toda embaixo no celular; clicar em "Seguindo" abre `UnfollowDialog` (confirmação "Deixar de seguir {nome}?", rodapé **Cancelar** `outline` e **Deixar de seguir** `destructive`; também no item do menu das listas), enquanto cancelar "Solicitado" age direto; quando a pessoa já segue quem está logado, "Seguir" vira "Seguir de volta" (`followsYou`, #297) e o cabeçalho mostra o `Badge` `outline` "Segue você" ao lado do @handle (só vínculo aceito); `Spinner` e desabilitado durante a ação; avisos por `toast`.
   - `FollowRequests`: seção `h2` "Solicitações para seguir (N)" com linhas de `PersonRow` (`Card` `li`; avatar de iniciais, nome, @handle e botões `sm` Aceitar `default` / Recusar `outline`); some quando vazia
 
-### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity` (`early-access/`, #450)
+### `FeatureStateList`, `MemberList`, `RequestQueue`, `InviteCodeManager`, `GrantAccessForm`, `PersonIdentity`, `NoticeEmailList`, `SendNoticeDialog` (`early-access/`, #450)
 
 - **Para quê:** `/admin/acesso-antecipado`, cada um dentro de um `SettingsSection`
 - **Detalhes:**
   - `PersonIdentity`: `Avatar` (foto ou iniciais), nome exibido em `font-medium` e nome de usuário `text-sm muted` abaixo; quem administra vê de qualquer perfil, também privado.
   - Linhas `rounded-card bg-surface shadow-card p-3` com nome à esquerda e ação à direita (`Select` do estado; `Button` `sm` `outline` Revogar/Recusar/Desativar, `default` Aprovar); avisos por `toast`; vazio em `text-sm muted`; o código recém-criado aparece em bloco `rounded-card bg-muted/50 p-3` com `Copiar` e só nessa tela.
   - `FeatureStateList` tem a coluna "Neste estado desde", com a data curta e os dias corridos ("Sem data" quando desligada ou sem registro).
+  - `NoticeEmailList` (seção "E-mails de aviso"): `DataTable` com o aviso e quantas contas faltam, "Testar em mim" (`sm` `outline`) e "Enviar a todos" (`sm` `default`, desabilitado enquanto a funcionalidade não vale para todos). O envio a todos confirma no `SendNoticeDialog` e mostra `Spinner` no botão enquanto roda.
   - Textos vêm de `messages` (`acessoAntecipado.admin`) e entram por `labels`
 
 ### `RedeemCodeForm`, `RequestAccessCard` (`early-access/`, #450)
