@@ -292,6 +292,7 @@ async function ResultCard({
         <h2 className="font-semibold break-words">
           <Link
             href={titleRefPath(item.ref)}
+            prefetch={false}
             className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
           >
             {item.title}

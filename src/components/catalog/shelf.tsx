@@ -24,6 +24,7 @@ export async function Shelf({
           {ranked ? (
             <Link
               href={titleRefPath(item.ref)}
+              prefetch={false}
               className="group flex flex-col gap-1.5"
             >
               <div className="relative">
