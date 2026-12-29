@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { noticeEmails } from "@/content/notice-emails";
 import { planNoticeEmail } from "./notice-emails";
 import { readUnsubscribeToken } from "./unsubscribe-token";
 
@@ -36,12 +37,12 @@ describe("planNoticeEmail", () => {
     expect(email.text).toContain("/emails/descadastrar?token=");
   });
 
-  it("não usa ponto e vírgula nos textos", () => {
-    const plan = planNoticeEmail("biblioteca-no-perfil", {
-      unsubscribeSecret: "s",
-      env,
-    })!;
-    const email = plan.build({ userId: ID, email: "a@exemplo.com" });
-    expect(email.text.replace(/https?:\/\/\S+/g, "")).not.toContain(";");
-  });
+  it.each(Object.keys(noticeEmails))(
+    "%s tem aviso correspondente e não usa ponto e vírgula",
+    (id) => {
+      const plan = planNoticeEmail(id, { unsubscribeSecret: "s", env });
+      const email = plan!.build({ userId: ID, email: "a@exemplo.com" });
+      expect(email.text.replace(/https?:\/\/\S+/g, "")).not.toContain(";");
+    },
+  );
 });
