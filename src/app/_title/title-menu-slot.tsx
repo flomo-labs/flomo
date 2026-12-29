@@ -1,12 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { TitleMenu } from "@/components/catalog/title-menu";
 import { getStoryShareLabels } from "@/components/story/story-share-labels";
+import { loadRoles } from "../_early-access/admin";
 import { getLibraryState } from "../_library/state";
 import { getUserRatings } from "../_ratings/state";
 
 // Menu "..." do cabeçalho do título (#928). Visitante só compartilha; quem
 // entrou e tem o título na biblioteca também oculta e remove, e quem marcou o
-// filme como assistido compartilha o story.
+// filme como assistido compartilha o story. Quem administra corrige os gêneros
+// (só esconde o item: a ação e o banco conferem o cargo de novo).
 export async function TitleMenuSlot({
   titleId,
   title,
@@ -16,10 +18,12 @@ export async function TitleMenuSlot({
   title: string;
   isMovie: boolean;
 }) {
-  const [t, tl, view] = await Promise.all([
+  const [t, tl, tg, view, roles] = await Promise.all([
     getTranslations("Title"),
     getTranslations("Library"),
+    getTranslations("GenreCorrection"),
     getLibraryState(titleId),
+    loadRoles(),
   ]);
   const inLibrary = view.kind === "ok" && view.state.status != null;
   // Filme visto é o registro sem episódio; série compartilha pelo episódio.
@@ -42,6 +46,26 @@ export async function TitleMenuSlot({
       inLibrary={inLibrary}
       hidden={view.kind === "ok" && view.state.hidden}
       story={story}
+      genreLabels={
+        roles.includes("admin")
+          ? {
+              item: tg("item"),
+              title: tg("title"),
+              hint: tg("hint"),
+              close: tg("close"),
+              loading: tg("loading"),
+              loadFailed: tg("loadFailed"),
+              retry: tg("retry"),
+              added: tg("added"),
+              removed: tg("removed"),
+              // `raw`: o "{genre}" é preenchido no navegador.
+              addedToast: tg.raw("addedToast"),
+              removedToast: tg.raw("removedToast"),
+              undo: tg("undo"),
+              failed: tg("failed"),
+            }
+          : undefined
+      }
       labels={{
         menu: t("menu"),
         share: t("share"),

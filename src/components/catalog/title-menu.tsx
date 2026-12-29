@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeTitleHidden, removeFromLibrary } from "@/app/_library/actions";
+import {
+  GenreCorrectionDialog,
+  type GenreCorrectionLabels,
+} from "@/components/catalog/genre-correction-dialog";
 import { Icon } from "@/components/icon";
 import {
   StoryShareDialog,
@@ -44,13 +48,14 @@ export type TitleMenuLabels = {
 // Menu "..." do cabeçalho da tela do título (#928): compartilhar (qualquer
 // pessoa), o story (só filme marcado como assistido, #957) e, para quem tem o título na biblioteca, ocultar da lista e remover
 // (com confirmação). Marcar, desmarcar e a situação ficam nos botões do
-// cabeçalho.
+// cabeçalho. Quem administra também corrige os gêneros (#469).
 export function TitleMenu({
   titleId,
   title,
   inLibrary,
   hidden,
   story,
+  genreLabels,
   labels,
 }: {
   titleId: string;
@@ -58,11 +63,14 @@ export function TitleMenu({
   inLibrary: boolean;
   hidden: boolean;
   story?: { hasRating: boolean; labels: StoryShareLabels };
+  // Só para quem administra: sem isto o item de gêneros não aparece.
+  genreLabels?: GenreCorrectionLabels;
   labels: TitleMenuLabels;
 }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [sharingStory, setSharingStory] = useState(false);
+  const [editingGenres, setEditingGenres] = useState(false);
 
   function run(action: () => Promise<{ ok: boolean }>) {
     startTransition(async () => {
@@ -105,6 +113,11 @@ export function TitleMenu({
               {labels.shareStory}
             </DropdownMenuItem>
           ) : null}
+          {genreLabels ? (
+            <DropdownMenuItem onClick={() => setEditingGenres(true)}>
+              {genreLabels.item}
+            </DropdownMenuItem>
+          ) : null}
           {inLibrary ? (
             <>
               <DropdownMenuSeparator />
@@ -132,6 +145,14 @@ export function TitleMenu({
           target={{ titleId }}
           hasRating={story.hasRating}
           labels={story.labels}
+        />
+      ) : null}
+      {genreLabels ? (
+        <GenreCorrectionDialog
+          titleId={titleId}
+          open={editingGenres}
+          onOpenChange={setEditingGenres}
+          labels={genreLabels}
         />
       ) : null}
       <Dialog open={confirming} onOpenChange={setConfirming}>
