@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Icon } from "@/components/icon";
 import { StarRating, type StarRatingLabels } from "@/components/star-rating";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   Dialog,
   DialogBody,
@@ -45,8 +47,7 @@ function episodeDetail(item: Asked["other"]) {
     : `T${item.seasonNumber} · E${item.episodeNumber}`;
 }
 
-// "Não sei que nota dar" (#286): botão junto das estrelas que abre a folha de
-// comparação. A nota sugerida só é salva em "Salvar nota".
+// Tira-teima (#286): botão junto das estrelas que abre a folha de comparação. A nota sugerida só é salva em "Salvar nota".
 export function RatingComparison({
   target,
   starLabels,
@@ -114,15 +115,27 @@ export function RatingComparison({
 
   return (
     <>
+      {/* Celular: botão com nome, na largura do cartão. De `md` para cima:
+          só o ícone, ao lado das estrelas, com o nome na dica. */}
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
-        className="rounded-full text-accent-text"
+        variant="outline"
+        size="lg"
+        className="basis-full rounded-full md:hidden"
         onClick={start}
       >
+        <Icon name="compare" className="size-5 text-accent-text" />
         {labels.trigger}
       </Button>
+      <IconButton
+        type="button"
+        aria-label={labels.trigger}
+        title={labels.trigger}
+        className="hidden text-accent-text md:inline-flex"
+        onClick={start}
+      >
+        <Icon name="compare" className="size-6" />
+      </IconButton>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader closeLabel={labels.close}>

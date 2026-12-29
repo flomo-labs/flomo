@@ -54,22 +54,18 @@ export async function RatingSlot({
       <Card
         variant="raised"
         padding="lg"
-        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 md:gap-x-2 md:px-3"
       >
-        <p className="font-medium">{t("group")}</p>
+        <p className="mr-auto font-medium">{t("group")}</p>
         {control}
-        {/* "Não sei que nota dar" (#286): só na tela do filme e na do
-            episódio, e só para o que foi assistido. */}
+        {/* Tira-teima (#286): só na tela do filme e na do episódio, e só
+            para o que foi assistido. */}
         {watched ? (
-          <div className="flex basis-full justify-center lg:justify-start">
-            <RatingComparison
-              target={target}
-              starLabels={labels.stars}
-              labels={await getComparisonLabels(
-                episodeId ? "episode" : "movie",
-              )}
-            />
-          </div>
+          <RatingComparison
+            target={target}
+            starLabels={labels.stars}
+            labels={await getComparisonLabels(episodeId ? "episode" : "movie")}
+          />
         ) : null}
       </Card>
     );

@@ -23,7 +23,7 @@ const title = (name: string) => ({
 });
 
 const labels: ComparisonLabels = {
-  trigger: "Não sei que nota dar",
+  trigger: "Tira-teima",
   close: "Fechar",
   question: "De qual filme você gostou mais?",
   rounds: ["1", "2", "3", "4"],
@@ -47,7 +47,7 @@ function open() {
       labels={labels}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Não sei que nota dar" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Tira-teima" })[0]);
 }
 
 describe("RatingComparison", () => {

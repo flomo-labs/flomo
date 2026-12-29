@@ -51,6 +51,22 @@ const GLYPHS = {
       />
     ),
   },
+  // Comparação (Tira-teima): dois pôsteres com um × no meio. O × evita que
+  // as duas barras sejam lidas como "pausar". Desenho próprio.
+  compare: {
+    outline: (
+      <>
+        {stroke("M32 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24H56a24 24 0 0 1-24-24ZM372 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24h-60a24 24 0 0 1-24-24Z")}
+        {stroke("m198 198 116 116M314 198 198 314")}
+      </>
+    ),
+    filled: (
+      <>
+        {stroke("M32 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24H56a24 24 0 0 1-24-24ZM372 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24h-60a24 24 0 0 1-24-24Z")}
+        {stroke("m198 198 116 116M314 198 198 314")}
+      </>
+    ),
+  },
   search: {
     outline: (
       <>
