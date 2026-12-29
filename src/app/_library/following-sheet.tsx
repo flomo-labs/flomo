@@ -26,6 +26,7 @@ import {
   type RatingControlLabels,
 } from "@/app/_ratings/rating-control";
 import { ComparisonButton } from "@/app/_ratings/comparison-button";
+import { RatingCard } from "@/app/_ratings/rating-card";
 import {
   ComparisonFlow,
   type ComparisonLabels,
@@ -257,7 +258,7 @@ function SheetBody({
               onChanged={() => void refresh()}
             />
             {isWatched ? (
-              <div className="flex flex-col items-center gap-3">
+              <RatingCard title={labels.rating.stars.group}>
                 <RatingControl
                   layout="page"
                   target={target}
@@ -268,10 +269,10 @@ function SheetBody({
                 />
                 <ComparisonButton
                   label={comparisonLabels.trigger}
-                  className="w-full shrink-0"
+                  className="basis-full"
                   onClick={() => openSubview("compare")}
                 />
-              </div>
+              </RatingCard>
             ) : null}
             {isWatched && panel ? (
               <ReactionsPanel

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Card } from "@/components/ui/card";
 import { getLibraryState } from "../_library/state";
+import { RatingCard } from "./rating-card";
 import { getComparisonLabels } from "./comparison-labels";
 import { RatingComparison } from "./rating-comparison";
 import { getRatingControlLabels } from "./rating-labels";
@@ -51,12 +51,7 @@ export async function RatingSlot({
     // Tela do título (#928): "Sua nota" à esquerda e as estrelas à direita,
     // num cartão secundário.
     return (
-      <Card
-        variant="raised"
-        padding="lg"
-        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3"
-      >
-        <p className="font-medium">{t("group")}</p>
+      <RatingCard title={t("group")}>
         {control}
         {/* Tira-teima (#286): só na tela do filme e na do episódio, e só
             para o que foi assistido. */}
@@ -67,7 +62,7 @@ export async function RatingSlot({
             labels={await getComparisonLabels(episodeId ? "episode" : "movie")}
           />
         ) : null}
-      </Card>
+      </RatingCard>
     );
   }
   return (

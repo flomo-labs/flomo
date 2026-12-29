@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,7 +88,7 @@ export function SheetWatchControl({
             title={labels.unmark}
             disabled={pending}
             onClick={() => onOpen("unmark")}
-            className="h-14 min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
+            className="min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
           >
             <Icon name="check" className="size-5 animate-confirm" />
             <span className="truncate">{seen.text}</span>
@@ -95,16 +96,14 @@ export function SheetWatchControl({
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button
+                <IconButton
                   type="button"
-                  variant="outline"
                   aria-label={labels.history}
                   title={labels.history}
-                  className="size-14! shrink-0 rounded-full p-0"
                 />
               }
             >
-              <Icon name="ellipsisHorizontal" className="size-5" />
+              <Icon name="ellipsisHorizontal" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuItem onClick={() => onOpen("date")}>
@@ -126,7 +125,7 @@ export function SheetWatchControl({
           size="lg"
           disabled={pending}
           onClick={mark}
-          className="h-14 w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
+          className="w-full gap-2 px-8 text-base font-bold shadow-elevation-1"
         >
           <Icon name="check" className="size-6" />
           {labels.markWatched}
