@@ -64,6 +64,15 @@ export const titleIdSchema = z.object({
   titleId: z.uuid("Título inválido."),
 });
 
+// Correção de gênero por quem administra (#468): `present` diz se o gênero
+// deve valer para o título.
+export const setTitleGenreInputSchema = z.object({
+  titleId: z.uuid(),
+  genreId: z.uuid(),
+  present: z.boolean(),
+});
+export type SetTitleGenreInput = z.infer<typeof setTitleGenreInputSchema>;
+
 // Elenco de um título; com `seasonNumber` e `episodeNumber` juntos, o do
 // episódio (elenco fixo da série mais os convidados daquele episódio).
 export const titleCastInputSchema = z

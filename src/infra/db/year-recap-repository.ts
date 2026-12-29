@@ -3,6 +3,7 @@ import { reactionSchema } from "@/contracts/reaction";
 import { CATALOG_LOCALE } from "@/domain/catalog/types";
 import type { RecapEvent, YearRecapRepository } from "@/domain/recap/ports";
 import type { Tx } from "./client";
+import { effectiveGenreIds } from "./effective-genres";
 
 // Resumo do ano (#459), sem função nova no banco: lê pelo RLS do `withUser`,
 // sempre filtrando o próprio usuário. Os filtros dos registros são os de
@@ -93,9 +94,8 @@ export function createYearRecapRepository(tx: Tx): YearRecapRepository {
           ut.status = 'watched' as finished,
           coalesce(
             (select json_agg(json_build_object('id', g.id, 'name', g.name))
-              from public.title_genres tg
-              join public.genres g on g.id = tg.genre_id
-              where tg.title_id = t.id),
+              from public.genres g
+              where g.id in ${effectiveGenreIds(sql`t.id`)}),
             '[]'::json
           ) as genres
         from public.titles t
