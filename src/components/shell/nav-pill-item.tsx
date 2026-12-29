@@ -25,6 +25,9 @@ export function NavPillItem({
   return (
     <Link
       href={item.href}
+      // Sem pré-carregamento: cada ação refaz o das abas, e cada pedido passa
+      // pelo proxy.
+      prefetch={false}
       aria-current={active ? "page" : undefined}
       title={stack ? undefined : item.label}
       className={cn(

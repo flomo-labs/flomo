@@ -77,7 +77,8 @@ export function SiteHeader() {
 function HeaderLogo({ href }: { href: string }) {
   return (
     <div className="pointer-events-auto flex h-12.5 items-center justify-self-start rounded-full border border-border nav-glass bg-nav-surface px-4 shadow-elevation-1 md:backdrop-blur-md">
-      <Link href={href}>
+      {/* Leva ao Seguintes, que as abas também não pré-carregam. */}
+      <Link href={href} prefetch={false}>
         <Logo />
       </Link>
     </div>

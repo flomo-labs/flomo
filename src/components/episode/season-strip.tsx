@@ -30,6 +30,7 @@ export function SeasonStrip({
             <li key={item.id} className="min-w-0 flex-1">
               <Link
                 href={`/episodio/${item.id}`}
+                prefetch={false}
                 aria-label={item.label}
                 aria-current={current ? "page" : undefined}
                 className="group flex h-4 items-center rounded-full pointer-coarse:h-touch focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
