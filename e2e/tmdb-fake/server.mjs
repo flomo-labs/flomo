@@ -7,13 +7,13 @@ const PORT = Number(process.env.TMDB_FAKE_PORT ?? 3999);
 
 const SERIES = {
   id: 900001,
-  name: "Série de Teste do Flomo",
-  original_name: "Flomo Test Series",
+  name: process.env.TMDB_FAKE_SERIES_NAME ?? "Série de Teste do Flomo",
+  original_name: process.env.TMDB_FAKE_SERIES_NAME ?? "Flomo Test Series",
 };
 const MOVIE = {
   id: 900002,
-  title: "Filme de Teste do Flomo",
-  original_title: "Flomo Test Movie",
+  title: process.env.TMDB_FAKE_MOVIE_NAME ?? "Filme de Teste do Flomo",
+  original_title: process.env.TMDB_FAKE_MOVIE_NAME ?? "Flomo Test Movie",
 };
 
 const EPISODES = [1, 2, 3].map((n) => ({

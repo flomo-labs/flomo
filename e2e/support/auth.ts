@@ -8,7 +8,10 @@ import { assertLocalEnv } from "./local-only";
 // confirmação, só lá) e põe no navegador os mesmos cookies de sessão que o
 // app gravaria, no formato do @supabase/ssr. Daí em diante tudo passa pelo
 // app, como num login de verdade.
-export async function signUpAndSignIn(context: BrowserContext) {
+export async function signUpAndSignIn(
+  context: BrowserContext,
+  fullName = "Pessoa do E2E",
+) {
   assertLocalEnv(["NEXT_PUBLIC_SUPABASE_URL"]);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -32,7 +35,7 @@ export async function signUpAndSignIn(context: BrowserContext) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password: `Senha-${randomUUID()}`,
-    options: { data: { full_name: "Pessoa do E2E" } },
+    options: { data: { full_name: fullName } },
   });
   if (error || !data.session) {
     throw new Error(`Cadastro no Supabase local falhou: ${error?.message}`);

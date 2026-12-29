@@ -701,3 +701,8 @@ Vale para toda tela que filtra ou ordena uma lista (#893).
 - **`inline`** (padrão): dentro de texto corrido (Termos, Privacidade, e-mail de contato, "Sobre"). `text-accent-text`, sublinhado fino sempre visível (`underline-offset-4`), que engrossa no hover.
 - **`standalone`**: link solto (contagens de seguidores/seguindo, rodapé). Sem sublinhado; no hover, `bg-muted` e `text-foreground`, com `-mx-1 px-1` para o texto não sair do lugar. Foco visível com anel.
 - Fora (de propósito): `Button variant="link"` e `Badge variant="link"` (continuam), nome do título na lista de seguindo (todo o cartão é o link; o hover só muda a cor para `accent-text`) e o `Prose`.
+
+### `HelpItem` e `HelpScreenshot` (`help/`, #479)
+
+- **`HelpItem`:** pergunta em sanfona na Ajuda (`/ajuda`), feita com `details` e `summary` do navegador, com `chevronForward` que gira ao abrir. Várias ficam abertas ao mesmo tempo. O grupo é um `Card` `padding="none"` com `divide-y`. A resposta usa `TextLink` para levar aonde a ação acontece. Perguntas em `src/content/help.ts`.
+- **`HelpScreenshot`:** imagem de um trecho da interface, uma por tema (`.dark` escolhe), com o controle citado contornado. As imagens (`public/ajuda/`) e os tamanhos (`src/content/help-images.json`) são geradas por `e2e/ajuda-capturas.spec.ts`, com títulos inventados e sem pôsteres. Ao mudar uma tela citada, gerar de novo.
