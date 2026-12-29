@@ -26,6 +26,10 @@ grant select, insert, update, delete on table public.title_genre_corrections to 
 --> statement-breakpoint
 grant select on table public.title_genre_corrections to flomo_app;
 --> statement-breakpoint
+create trigger title_genre_corrections_set_updated_at
+before update on public.title_genre_corrections
+for each row execute function app.set_updated_at();
+--> statement-breakpoint
 -- Os gêneros das Estatísticas (0080) passam a considerar as correções. Com a
 -- tabela vazia o resultado é o mesmo de antes.
 create or replace function app.stats_genres(
