@@ -22,6 +22,7 @@ import {
   importUnmatched,
   itemReactions,
   notifications,
+  ratingComparisons,
   ratings,
   recentSearches,
   seasons,
@@ -45,6 +46,7 @@ const CLEARED = new Set([
   "user_episode_progress",
   "watch_events",
   "ratings",
+  "rating_comparisons",
   "item_reactions",
   "character_votes",
   "import_batches",
@@ -162,6 +164,14 @@ async function seedHistory(
     await utx
       .insert(ratings)
       .values({ userId, titleId: movie.id, halfStars: 7 });
+    await utx.insert(ratingComparisons).values({
+      userId,
+      sessionId: crypto.randomUUID(),
+      titleId: movie.id,
+      otherTitleId: series.id,
+      otherHalfStars: 7,
+      answer: "same",
+    });
     await utx.insert(itemReactions).values({
       userId,
       titleId: series.id,
