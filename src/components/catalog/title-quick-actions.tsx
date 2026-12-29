@@ -251,10 +251,10 @@ export function TitleQuickActions({
             }
           }}
         >
-          <DropdownMenuRadioItem value="paused">
+          <DropdownMenuRadioItem value="paused" closeOnClick>
             {labels.paused}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dropped">
+          <DropdownMenuRadioItem value="dropped" closeOnClick>
             {labels.dropped}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

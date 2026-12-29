@@ -73,7 +73,8 @@ test("sugestões, ação rápida, 'Ver tudo' e menu de ações", async ({ page }
     page.getByRole("img", { name: `${SERIES} está em Pausado` }),
   ).toBeVisible({ timeout: SLOW });
 
-  // Escolher uma situação não fecha o menu: Remover segue à mão.
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await menu.click();
   await page
     .getByRole("menuitem", { name: "Remover da biblioteca" })
     .click();

@@ -155,6 +155,8 @@ describe("TitleQuickActions", () => {
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Pausado" }),
     );
+    // Escolher uma situação fecha o menu, como os demais itens.
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     await waitFor(() =>
       expect(changeTitleStatus).toHaveBeenCalledWith({
         titleId: "t1",
