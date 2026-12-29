@@ -139,6 +139,30 @@ export const helpGroups: readonly HelpGroup[] = [
           "Busca de usuários, com a aba Usuários e o menu da pessoa em destaque",
       },
       {
+        id: "amigos",
+        question: "Como vejo o que meus amigos estão assistindo?",
+        answer: [
+          "Siga as pessoas e toque no botão Atividade dos amigos, no topo da tela no celular e na borda direita no computador. Ele mostra os últimos 30 dias. O ",
+          { label: "Descobrir", href: "/descobrir" },
+          " também ganha listas com o que eles viram, e a página de um título mostra quem já assistiu.",
+        ],
+        imageAlt: "Cabeçalho do app, com o botão Atividade dos amigos em destaque",
+      },
+      {
+        id: "compartilhar",
+        question: "O que meus amigos veem sobre mim?",
+        answer: [
+          "Quem segue você pode ver o que você assistiu, suas notas, curtidas e comentários. Só entra o que foi marcado na hora, nunca datas antigas nem itens importados. Escolha o que compartilhar em ",
+          {
+            label: "Configurações > Privacidade",
+            href: "/configuracoes/privacidade",
+          },
+          ".",
+        ],
+        imageAlt:
+          "Interruptores do que compartilhar com quem segue, em Privacidade",
+      },
+      {
         id: "privado",
         question: "Como funciona o perfil privado?",
         answer: [

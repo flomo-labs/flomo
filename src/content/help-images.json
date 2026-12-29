@@ -70,5 +70,13 @@
   "excluir": {
     "width": 728,
     "height": 312
+  },
+  "amigos": {
+    "width": 668,
+    "height": 128
+  },
+  "compartilhar": {
+    "width": 808,
+    "height": 902
   }
 }

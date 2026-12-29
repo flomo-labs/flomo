@@ -8,6 +8,7 @@ import {
 } from "@playwright/test";
 import postgres from "postgres";
 import { signUpAndSignIn } from "./support/auth";
+import { ensureFollowLimits } from "./support/follow-limits";
 import { finishBirthDate, SLOW } from "./support/profile";
 
 // Gera as imagens da Ajuda (`public/ajuda/`) e os tamanhos delas
@@ -122,7 +123,12 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   await sql`insert into early_access_features (key, name, state)
     values ('importacao', 'Importar histórico', 'all')
     on conflict (key) do update set state = 'all'`;
+  await sql`insert into early_access_features (key, name, state)
+    values ('atividade-amigos', 'Atividade dos amigos', 'all')
+    on conflict (key) do update set state = 'all'`;
   await sql.end();
+
+  await ensureFollowLimits();
 
   await signUpAndSignIn(context, "Ana Souza");
   await register(page, "ana.souza");
@@ -131,7 +137,6 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   await signUpAndSignIn(otherContext, "Marina Alves");
   const other = await otherContext.newPage();
   await register(other, "marina.alves");
-  await otherContext.close();
 
   const main = page.getByRole("main");
 
@@ -295,6 +300,46 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
     ],
     [deleteButton],
   );
+
+  // Atividade dos amigos: a outra pessoa marca um episódio depois de seguida.
+  await open(page, "/@marina.alves");
+  await page.getByRole("button", { name: "Seguir Marina Alves" }).click();
+  await expect(
+    page
+      .getByRole("button", { name: /Marina Alves$/ })
+      .filter({ hasText: "Seguindo" }),
+  ).toBeVisible({
+    timeout: SLOW,
+  });
+  await open(other, titleUrl);
+  await other
+    .getByRole("button", { name: "Marcar como assistido" })
+    .first()
+    .click();
+  await expect(
+    other.getByRole("button", { name: /^Assistido/ }).first(),
+  ).toBeVisible({ timeout: SLOW });
+  await otherContext.close();
+
+  await open(page, "/seguintes");
+  const friends = page
+    .getByRole("banner")
+    .getByRole("button", { name: "Atividade dos amigos" })
+    .locator("visible=true");
+  await capture(
+    page,
+    "amigos",
+    [page.getByRole("banner").locator("a:visible").first(), friends, bell],
+    [friends],
+    { keepFixed: true },
+  );
+
+  await open(page, "/configuracoes/privacidade");
+  const shared = main
+    .locator("section")
+    .filter({ has: page.locator('[id^="share-"]') })
+    .last();
+  await capture(page, "compartilhar", [shared]);
 
   writeFileSync(
     "src/content/help-images.json",
