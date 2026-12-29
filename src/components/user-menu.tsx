@@ -171,6 +171,9 @@ export function UserMenu({
             Administração
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem render={<Link href="/ajuda" />}>
+          Ajuda
+        </DropdownMenuItem>
         <RoadmapMenuItem />
         <form action={signOut}>
           <DropdownMenuItem
@@ -185,7 +188,7 @@ export function UserMenu({
         <SiteInfoMenuItems
           tmdbNotice={tmdbNotice}
           className="md:hidden"
-          omitHref={ROADMAP_PATH}
+          omitHrefs={["/ajuda", ROADMAP_PATH]}
           leadingSeparator
         />
       </DropdownMenuContent>

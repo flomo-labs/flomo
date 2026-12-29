@@ -1,0 +1,82 @@
+{
+  "guardar": {
+    "width": 808,
+    "height": 256
+  },
+  "marcar": {
+    "width": 760,
+    "height": 460
+  },
+  "data": {
+    "width": 760,
+    "height": 466
+  },
+  "nota": {
+    "width": 760,
+    "height": 466
+  },
+  "rever": {
+    "width": 824,
+    "height": 618
+  },
+  "pausar": {
+    "width": 824,
+    "height": 874
+  },
+  "comentar": {
+    "width": 808,
+    "height": 712
+  },
+  "seguintes": {
+    "width": 808,
+    "height": 358
+  },
+  "situacoes": {
+    "width": 808,
+    "height": 1136
+  },
+  "descobrir": {
+    "width": 808,
+    "height": 242
+  },
+  "seguir": {
+    "width": 808,
+    "height": 326
+  },
+  "bloquear": {
+    "width": 488,
+    "height": 432
+  },
+  "privado": {
+    "width": 728,
+    "height": 280
+  },
+  "notificacoes": {
+    "width": 668,
+    "height": 128
+  },
+  "tema": {
+    "width": 728,
+    "height": 318
+  },
+  "importar": {
+    "width": 808,
+    "height": 882
+  },
+  "exportar": {
+    "width": 728,
+    "height": 352
+  },
+  "excluir": {
+    "width": 728,
+    "height": 312
+  },
+  "amigos": {
+    "width": 668,
+    "height": 128
+  },
+  "compartilhar": {
+    "width": 808,
+    "height": 902
+  }
+}

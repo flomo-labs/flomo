@@ -3,6 +3,7 @@ import { TextLink } from "@/components/text-link";
 
 export const FOOTER_LINKS = [
   { href: "/sobre", label: "Sobre" },
+  { href: "/ajuda", label: "Ajuda" },
   { href: ROADMAP_PATH, label: ROADMAP_TITLE },
   { href: "/privacidade", label: "Privacidade" },
   { href: "/termos", label: "Termos de uso" },
