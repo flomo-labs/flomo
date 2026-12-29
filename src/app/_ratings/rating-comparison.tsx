@@ -119,7 +119,7 @@ export function RatingComparison({
         type="button"
         variant="outline"
         size="lg"
-        className="basis-full rounded-full"
+        className="basis-full"
         onClick={start}
       >
         <Icon name="compare" className="size-4.5 text-accent-text" />
