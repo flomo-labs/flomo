@@ -1,0 +1,55 @@
+name: Atualização das migrations
+
+# Simula a produção: banco no estado da última versão lançada, com dados
+# sintéticos, recebendo as migrations do PR (#457). Só usa o Postgres
+# descartável do job, sem segredo e sem acesso a banco de verdade.
+on:
+  pull_request:
+    paths:
+      - "drizzle/**"
+      - "scripts/ci/atualizacao-*"
+      - "scripts/ci/supabase-stub.sql"
+      - ".github/workflows/atualizacao-migrations.yml"
+
+concurrency:
+  group: atualizacao-migrations-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  atualizacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      # Histórico completo para o script achar a tag da última versão.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+
+      - name: Atualizar o banco da última versão
+        env:
+          DATABASE_URL_UPGRADE: postgres://postgres:postgres@localhost:5432/postgres
+        run: node scripts/ci/atualizacao-migrations.mjs

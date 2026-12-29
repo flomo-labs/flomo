@@ -106,6 +106,8 @@ No GitHub, em **flomo-labs/flomo > Settings > Environments > New environment**:
 
 #### A.4.2 A cada migration
 
+Antes do merge, o PR que muda `drizzle/` passa pelo workflow **Atualização das migrations** (`.github/workflows/atualizacao-migrations.yml`, #457): um Postgres descartável é montado no estado da última versão lançada, recebe os dados sintéticos de `scripts/ci/atualizacao-semente.sql` e depois as migrations do PR. Ele falha se uma migration der erro, for pulada pelo Drizzle ou apagar linhas. Uma remoção proposital entra em `PERDAS_ESPERADAS`, em `scripts/ci/atualizacao-migrations.mjs`. A contagem não percebe dado perdido dentro de uma coluna, e o workflow não é uma checagem obrigatória do merge, então um resultado vermelho precisa ser visto antes de mesclar.
+
 1. Confira que o CI do PR está verde **antes** do merge: sem a trava de aprovação, a migration roda logo depois do merge e não espera o CI da `main`. Faça o merge do PR com a migration.
 2. O workflow **Migrations (produção)** (aba **Actions**) começa sozinho. Se a trava de aprovação estiver ligada (A.4.1), ele aparece como **Waiting**: clique nele, em **Review deployments**, marque `supabase-prod` e **Approve and deploy**.
 3. O job termina verde quando as migrations foram aplicadas; o log do passo **Aplicar migrations no flomo-prod** mostra o que rodou. Se falhar, o `drizzle-kit` desfaz as migrations pendentes, porque rodam numa única transação (exceto comandos que o Postgres não aceita em transação, como `CREATE INDEX CONCURRENTLY`: esses vão numa migration separada). Confira em A.5.
