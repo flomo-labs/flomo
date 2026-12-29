@@ -27,6 +27,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- A medição de visitas deixa de receber o nome de usuário dos perfis, o texto buscado e os códigos presentes em links (#456).
 - Na folha dos Seguintes, o botão "⋯" ficou do mesmo tamanho do botão "Assistido" (#763).
 - Em telas estreitas, o cabeçalho de quem está logado cabe na largura, sem rolagem para o lado (#1017).
 - Nas pendências da importação, a busca por outro título aceita um único caractere, como o filme "M" ou a série "V" (#1048).
