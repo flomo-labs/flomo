@@ -1954,5 +1954,20 @@
       "failed": "Não foi possível gerar a imagem agora. Tente de novo.",
       "shareFailed": "Não foi possível compartilhar. Baixe a imagem."
     }
+  },
+  "GenreCorrection": {
+    "item": "Corrigir gêneros",
+    "title": "Corrigir gêneros",
+    "hint": "Os gêneros marcados valem para este título. Cada mudança é salva na hora.",
+    "close": "Fechar",
+    "loading": "Carregando gêneros",
+    "loadFailed": "Não foi possível carregar os gêneros.",
+    "retry": "Tentar de novo",
+    "added": "Acrescentado",
+    "removed": "Retirado",
+    "addedToast": "{genre} acrescentado",
+    "removedToast": "{genre} retirado",
+    "undo": "Desfazer",
+    "failed": "Não foi possível salvar. Tente de novo."
   }
 }
