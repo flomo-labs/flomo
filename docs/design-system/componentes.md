@@ -479,8 +479,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - `ReactionsPanel` (`src/app/_reactions/`): estado e gravação (otimista, desfaz e mostra o erro `text-destructive` se falhar); `ReactionsSection` é o servidor que lê o estado e o elenco (#105) e embrulha tudo num `Card` `padding="md"`.
 
 ### `RatingAverage`, `TmdbRating` (#254)
-
-- Espaçamento (#928, conforme os mockups): os dois cartões usam `Card` `raised` `padding="lg"` e `min-h-20`, para ter a mesma altura lado a lado.
+  - Espaçamento (#928, conforme os mockups): os dois cartões usam `Card` `raised` `padding="lg"` e `min-h-20`, para ter a mesma altura lado a lado.
 
 - **Para quê:** médias na ficha do título
 - **Detalhes:**
