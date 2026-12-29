@@ -51,19 +51,19 @@ const GLYPHS = {
       />
     ),
   },
-  // Comparação (Tira-teima): dois pôsteres com um × no meio. O × evita que
-  // as duas barras sejam lidas como "pausar". Desenho próprio.
+  // Comparação (Tira-teima): dois pôsteres com um × por cima, que abre os
+  // lados de dentro. Desenho próprio, pensado para não ser lido como "pausar".
   compare: {
     outline: (
       <>
-        {stroke("M32 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24H56a24 24 0 0 1-24-24ZM372 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24h-60a24 24 0 0 1-24-24Z")}
-        {stroke("m198 198 116 116M314 198 198 314")}
+        {stroke("M232 168V104a24 24 0 0 0-24-24H72a24 24 0 0 0-24 24v304a24 24 0 0 0 24 24h136a24 24 0 0 0 24-24v-64M280 168v-64a24 24 0 0 1 24-24h136a24 24 0 0 1 24 24v304a24 24 0 0 1-24 24H304a24 24 0 0 1-24-24v-64")}
+        {stroke("m176 196 160 120M336 196 176 316")}
       </>
     ),
     filled: (
       <>
-        {stroke("M32 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24H56a24 24 0 0 1-24-24ZM372 120a24 24 0 0 1 24-24h60a24 24 0 0 1 24 24v272a24 24 0 0 1-24 24h-60a24 24 0 0 1-24-24Z")}
-        {stroke("m198 198 116 116M314 198 198 314")}
+        {stroke("M232 168V104a24 24 0 0 0-24-24H72a24 24 0 0 0-24 24v304a24 24 0 0 0 24 24h136a24 24 0 0 0 24-24v-64M280 168v-64a24 24 0 0 1 24-24h136a24 24 0 0 1 24 24v304a24 24 0 0 1-24 24H304a24 24 0 0 1-24-24v-64")}
+        {stroke("m176 196 160 120M336 196 176 316")}
       </>
     ),
   },
