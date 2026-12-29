@@ -38,7 +38,7 @@ Como usar: copie a lista do portão para o corpo do PR e marque cada item com a 
 Migrations desta entrega: `0026` a `0041` (a pasta `drizzle/` da `develop` é a fonte; conferir se a numeração não mudou).
 
 - [ ] **Banco do zero:** `pnpm db:migrate` seguido de `pnpm test:integration` num banco vazio passam (o CI faz isso; conferir também num `flomo-dev` recriado).
-- [ ] **Atualização a partir da `main`:** um banco no estado da `main` (v0.12.4), com dados sintéticos, recebe as migrations `0026` a `0041` sem erro e sem perder dados. Hoje o CI não cobre esse caminho (#457). Se a #457 não estiver pronta, a verificação é manual, num banco de teste descartável, nunca na produção.
+- [ ] **Atualização a partir da `main`:** um banco no estado da `main` (v0.12.4), com dados sintéticos, recebe as migrations `0026` a `0041` sem erro e sem perder dados. O workflow **Atualização das migrations** cobre esse caminho a partir da última versão lançada (#457, `docs/deploy.md`, seção A.4.2). Uma verificação à mão, se preciso, usa um banco de teste descartável, nunca a produção.
 - [ ] **Migrations compatíveis com o código da `main`:** nenhum `drop` ou `rename` que o código da `main` ainda use durante a janela entre a migration e o deploy. Revisar cada arquivo de `0026` a `0041`. A única incompatibilidade conhecida é a `0029` (próximo item), aceita como exceção com a mitigação descrita.
 - [ ] **Revisão cruzada** de todo `security definer`, de todo `grant` para `flomo_app` e de toda mudança de RLS nessas migrations (regra do `AGENTS.md`).
 - [ ] **Grants de banco novo:** as tabelas anteriores à `0035` têm grant explícito (migration `0038`, #427), de modo que um banco criado do zero não dá `permission denied`.
