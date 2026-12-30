@@ -14,6 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("../_auth/session", () => ({ getCurrentUser }));
 vi.mock("server-only", () => ({}));
 vi.mock("../_early-access/feature", () => ({ featureEnabled }));
+vi.mock("../_early-access/feedback", () => ({ recordFeatureUsage: vi.fn() }));
 vi.mock("@/infra/catalog", () => ({
   createCatalogDeps: () => ({ provider: {} }),
 }));

@@ -29,7 +29,12 @@ export type FeedbackAnswer = {
   createdAt: Date;
 };
 
+export type FeatureInTest = { key: string; name: string };
+
 export interface FeatureFeedbackRepository {
+  // O que está em acesso antecipado para quem chama (nada para quem não é
+  // membro, e nada do que já foi liberado para todos).
+  featuresInTest(): Promise<FeatureInTest[]>;
   // `already_answered`: o cartão desta funcionalidade já foi respondido.
   add(
     userId: string,

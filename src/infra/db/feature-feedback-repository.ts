@@ -19,6 +19,13 @@ export function createFeatureFeedbackRepository(
   tx: Tx,
 ): FeatureFeedbackRepository {
   return {
+    async featuresInTest() {
+      const rows = await tx.execute<{ key: string; name: string }>(
+        sql`select key, name from app.early_access_features_in_test()`,
+      );
+      return rows.map((r) => ({ key: r.key, name: r.name }));
+    },
+
     async add(userId, input) {
       const rows = await tx
         .insert(featureFeedback)

@@ -18,6 +18,7 @@ function setup({ enabled = true, admin = false } = {}) {
     state: enabled ? "all" : "off",
   });
   const feedback = {
+    featuresInTest: vi.fn(async () => []),
     add: vi.fn(async () => "ok" as const),
     hasCardAnswer: vi.fn(async () => false),
     addEvent: vi.fn(async () => {}),
