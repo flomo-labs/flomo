@@ -16,12 +16,15 @@ export type CommentFormLabels = {
   body: string;
   placeholder: string;
   spoilers: string;
-  // Modelo com {count} e {max}, preenchido a cada tecla.
+  // Modelo com {count} e {max}, mostrado perto do limite.
   counter: string;
   submit: string;
   cancel: string;
   failed: string;
 };
+
+// O contador só aparece perto do limite, para a linha de ações ficar curta.
+const COUNTER_FROM = COMMENT_MAX_LENGTH - 500;
 
 // Formulário de comentário, usado para escrever (`target.titleId`, com
 // `seasonId` ou `episodeId` para comentar numa temporada ou episódio) e para
@@ -83,7 +86,7 @@ export function CommentForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-2">
       <Label className="sr-only" htmlFor={id}>
         {labels.body}
       </Label>
@@ -95,14 +98,21 @@ export function CommentForm({
         aria-invalid={tooLong}
         disabled={pending}
         onFocus={() => setFocused(true)}
-        className={expanded ? undefined : "min-h-control-lg"}
-        rows={expanded ? undefined : 1}
+        // Uma linha, que cresce com o texto até a altura de umas seis.
+        className="max-h-40 min-h-control-lg resize-none py-2"
+        rows={1}
       />
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+          {restricted ? <RestrictionLink /> : null}
+        </p>
+      ) : null}
       <div
         hidden={!expanded}
-        className="flex flex-wrap items-center justify-between gap-3 [&[hidden]]:hidden"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 [&[hidden]]:hidden"
       >
-        <Label className="gap-2 font-normal">
+        <Label className="mr-auto gap-2 font-normal">
           <Checkbox
             checked={containsSpoilers}
             onCheckedChange={setContainsSpoilers}
@@ -110,28 +120,19 @@ export function CommentForm({
           />
           {labels.spoilers}
         </Label>
-        <span
-          className={
-            tooLong
-              ? "text-sm text-destructive"
-              : "text-sm text-muted-foreground"
-          }
-        >
-          {labels.counter
-            .replace("{count}", String(length))
-            .replace("{max}", String(COMMENT_MAX_LENGTH))}
-        </span>
-      </div>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-          {restricted ? <RestrictionLink /> : null}
-        </p>
-      ) : null}
-      <div hidden={!expanded} className="flex gap-2 [&[hidden]]:hidden">
-        <Button type="submit" size="lg" disabled={pending || blank || tooLong}>
-          {labels.submit}
-        </Button>
+        {length >= COUNTER_FROM ? (
+          <span
+            className={
+              tooLong
+                ? "text-sm text-destructive"
+                : "text-sm text-muted-foreground"
+            }
+          >
+            {labels.counter
+              .replace("{count}", String(length))
+              .replace("{max}", String(COMMENT_MAX_LENGTH))}
+          </span>
+        ) : null}
         {onCancel ? (
           <Button
             type="button"
@@ -142,6 +143,9 @@ export function CommentForm({
             {labels.cancel}
           </Button>
         ) : null}
+        <Button type="submit" disabled={pending || blank || tooLong}>
+          {labels.submit}
+        </Button>
       </div>
     </form>
   );
