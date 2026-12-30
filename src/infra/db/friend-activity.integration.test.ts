@@ -334,6 +334,61 @@ describe("atividade dos amigos", () => {
       expect(segunda[0].event_key).not.toBe(primeira[0].event_key);
     }));
 
+  it("o comentário volta com o alvo: título, temporada ou episódio", () =>
+    inRollback(async (tx) => {
+      await ligarFuncionalidade(tx);
+      const eu = await createUser(tx);
+      const amigo = await createUser(tx);
+      const curtidor = await createUser(tx);
+      await adulto(tx, amigo);
+      await adulto(tx, curtidor);
+      await seguir(tx, eu, amigo);
+      await seguir(tx, eu, curtidor);
+      const s = await serie(tx);
+      const [{ seasonId }] = await tx
+        .select({ seasonId: episodes.seasonId })
+        .from(episodes)
+        .where(sql`id = ${s.eps[1].id}`);
+      const base = { userId: amigo, titleId: s.titleId };
+      await tx
+        .insert(comments)
+        .values({ ...base, body: "No título", createdAt: atras(3) });
+      await tx
+        .insert(comments)
+        .values({
+          ...base,
+          seasonId,
+          body: "Na temporada",
+          createdAt: atras(2),
+        });
+      const [noEpisodio] = await tx
+        .insert(comments)
+        .values({
+          ...base,
+          episodeId: s.eps[1].id,
+          body: "No episódio",
+          createdAt: atras(1),
+        })
+        .returning({ id: comments.id });
+      await tx.insert(commentLikes).values({
+        commentId: noEpisodio.id,
+        userId: curtidor,
+        createdAt: atras(0.5),
+      });
+      const alvo = (await feed(tx, eu)).map((r) => [
+        r.kind,
+        r.comment_body,
+        r.comment_season,
+        r.comment_episode,
+      ]);
+      expect(alvo).toEqual([
+        ["like", "No episódio", 1, 2],
+        ["comment", "No episódio", 1, 2],
+        ["comment", "Na temporada", 1, null],
+        ["comment", "No título", null, null],
+      ]);
+    }));
+
   it("visitante não chama a função", () =>
     inRollback(async (tx) => {
       await expect(
