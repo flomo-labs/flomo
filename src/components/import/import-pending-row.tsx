@@ -17,16 +17,14 @@ const refKey = (r: CatalogRef) => `${r.mediaType}:${r.externalId}`;
 
 function describe(p: PendingData, count: number): string {
   const year = p.year ? ` (${p.year})` : "";
-  if (p.kind === "episode" && count > 1) {
-    return `${p.rawTitle} (${count} episódios)`;
-  }
-  if (p.kind === "episode" && p.seasonNumber !== null) {
-    return `${p.rawTitle} T${p.seasonNumber}:E${p.episodeNumber ?? "?"}`;
+  // A pendência é da série, nunca do episódio (#581).
+  if (p.kind === "episode") {
+    return `${p.rawTitle} (${count} ${count === 1 ? "episódio" : "episódios"})`;
   }
   return `${p.rawTitle}${year}`;
 }
 
-const KIND_LABEL = { series: "Série", episode: "Episódio", movie: "Filme" };
+const KIND_LABEL = { series: "Série", episode: "Série", movie: "Filme" };
 
 // Um item sem correspondência certa (#224): o título do arquivo, até 5
 // candidatos do catálogo (o mais provável já marcado) e Confirmar ou Ignorar.
@@ -100,7 +98,7 @@ export function ImportPendingRow({
     <li className="flex flex-col gap-3 py-4">
       <div className="flex flex-col gap-0.5">
         <p className="text-xs text-muted-foreground">
-          {count > 1 ? "Episódios" : KIND_LABEL[pending.kind]} do arquivo
+          {KIND_LABEL[pending.kind]} do arquivo
         </p>
         <p className="font-medium break-words">{describe(pending, count)}</p>
       </div>
@@ -213,20 +211,23 @@ export function ImportPendingRow({
       <div className="flex flex-wrap gap-2">
         {/* Tamanho padrão de propósito: com `size="sm"` o `cn` do projeto perde a
             cor do texto do `default` (ver PR). */}
-        <Button
-          disabled={busy || !selected}
-          onClick={() =>
-            selected &&
-            onConfirm(
-              selected.ref,
-              !pending.candidates.some(
-                (c) => refKey(c.ref) === refKey(selected.ref),
-              ),
-            )
-          }
-        >
-          Confirmar
-        </Button>
+        {/* Sem título para escolher, não há o que confirmar (#581). */}
+        {shown.length > 0 ? (
+          <Button
+            disabled={busy || !selected}
+            onClick={() =>
+              selected &&
+              onConfirm(
+                selected.ref,
+                !pending.candidates.some(
+                  (c) => refKey(c.ref) === refKey(selected.ref),
+                ),
+              )
+            }
+          >
+            Confirmar
+          </Button>
+        ) : null}
         <Button variant="outline" disabled={busy} onClick={onIgnore}>
           Ignorar
         </Button>
