@@ -60,3 +60,13 @@ export const IMPORT_CHANGE_FIELDS = [
   "rating",
 ] as const;
 export type ImportChangeField = (typeof IMPORT_CHANGE_FIELDS)[number];
+
+// Fila da importação em segundo plano (#580). `uploading`: o navegador ainda
+// envia os itens. `queued`: o servidor grava. `done` e `failed` são finais.
+export const IMPORT_JOB_STATUSES = [
+  "uploading",
+  "queued",
+  "done",
+  "failed",
+] as const;
+export type ImportJobStatus = (typeof IMPORT_JOB_STATUSES)[number];

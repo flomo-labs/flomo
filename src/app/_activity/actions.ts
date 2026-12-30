@@ -11,10 +11,18 @@ import { withUser } from "@/infra/db/client";
 import { createFriendActivityRepository } from "@/infra/db/friend-activity-repository";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
+import { loadFollowCounts } from "../_follow/queries";
 import { toDrawerItem, type DrawerItem } from "./drawer-items";
 
 export type DrawerPage =
-  | { ok: true; items: DrawerItem[]; hasMore: boolean }
+  | {
+      ok: true;
+      items: DrawerItem[];
+      hasMore: boolean;
+      // Só importa com a lista vazia: separa "não segue ninguém" de "sem
+      // atividade recente" (#738).
+      followsAnyone: boolean;
+    }
   | { ok: false };
 
 // Uma página da atividade dos amigos para o drawer (#722). Só roda quando a
@@ -27,7 +35,7 @@ export async function loadFriendActivityAction(
   if (!cursor.success) return { ok: false };
   const user = await getCurrentUser();
   if (!user || !(await featureEnabled("atividade-amigos"))) {
-    return { ok: true, items: [], hasMore: false };
+    return { ok: true, items: [], hasMore: false, followsAnyone: false };
   }
   try {
     const result = await withUser(user.claims, (tx) =>
@@ -46,6 +54,9 @@ export async function loadFriendActivityAction(
       ok: true,
       items,
       hasMore: items.length === FRIEND_ACTIVITY_DEFAULT_PAGE_SIZE,
+      followsAnyone:
+        items.length > 0 ||
+        (await loadFollowCounts(user, user.id)).following > 0,
     };
   } catch (error) {
     console.error("Falha ao ler a atividade dos amigos:", error);

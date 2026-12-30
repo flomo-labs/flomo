@@ -764,6 +764,48 @@
       "when": 1798553151993,
       "tag": "0108_correcao_de_generos",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798574128091,
+      "tag": "0109_cache_ids_externos",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798589541122,
+      "tag": "0110_fila_de_importacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1798592748482,
+      "tag": "0111_serie_de_origem",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1798605485334,
+      "tag": "0112_feedback_acesso_antecipado",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798609267063,
+      "tag": "0113_funcionalidades_em_teste",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798614567755,
+      "tag": "0114_alvo_do_comentario",
+      "breakpoints": true
     }
   ]
 }

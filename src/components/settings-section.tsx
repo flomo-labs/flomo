@@ -10,12 +10,15 @@ export function SettingsSection({
   description,
   destructive = false,
   className,
+  action,
   children,
 }: {
   title: string;
   description?: string;
   destructive?: boolean;
   className?: string;
+  // Botão à direita do título.
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -28,11 +31,14 @@ export function SettingsSection({
         className,
       )}
     >
-      <header className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
+      <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {description ? (
+            <p className="text-sm text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+        {action ? <div className="ml-auto">{action}</div> : null}
       </header>
       {children}
     </Card>

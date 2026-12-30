@@ -11,6 +11,7 @@ import {
 import type { Tx } from "./client";
 import { createEpisodeRepository } from "./episode-repository";
 import { createImportRepository } from "./import-repository";
+import { purgeExpiredUndo } from "@/domain/import/undo";
 import {
   asUser,
   closeTestDb,
@@ -21,6 +22,7 @@ import { createLibraryRepository } from "./library-repository";
 import {
   episodes,
   importBatches,
+  importChanges,
   ratings,
   seasons,
   titles,
@@ -81,6 +83,7 @@ const episode = (titleId: string, number: number, halfStars: number | null) =>
   ({
     kind: "episode",
     show: SHOW,
+    seriesTvdb: 100,
     season: 1,
     number,
     watchedAt: "2020-03-01T12:00:00.000Z",
@@ -222,6 +225,43 @@ describe("importação: gravação (#223)", () => {
           done.value.batchId,
         );
         expect(!twice.ok && twice.error.code).toBe("BATCH_UNDONE");
+      });
+    });
+  });
+
+  it("depois do prazo o desfazer é recusado e só o material de desfazer some", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      const c = await catalog(tx);
+      await asUser(tx, a, async (utx) => {
+        // Série em Quero ver: o episódio do lote muda o que já existia.
+        await utx
+          .insert(userTitles)
+          .values({ userId: a, titleId: c.seriesId, status: "watchlist" });
+        const done = await commitImport(
+          deps(utx),
+          { id: a },
+          params([episode(c.seriesId, 1, null)]),
+        );
+        if (!done.ok) throw new Error("falhou");
+        const changes = () => utx.select().from(importChanges);
+        expect((await changes()).length).toBeGreaterThan(0);
+        const later = new Date(Date.now() + 92 * 24 * 60 * 60 * 1000);
+
+        await purgeExpiredUndo(createImportRepository(utx), a, new Date());
+        expect((await changes()).length).toBeGreaterThan(0);
+
+        const refused = await undoImport(
+          deps(utx),
+          { id: a },
+          done.value.batchId,
+          later,
+        );
+        expect(!refused.ok && refused.error.code).toBe("UNDO_EXPIRED");
+
+        await purgeExpiredUndo(createImportRepository(utx), a, later);
+        expect(await changes()).toHaveLength(0);
+        expect(await utx.select().from(watchEvents)).toHaveLength(1);
       });
     });
   });
@@ -704,6 +744,42 @@ describe("importação: repetições assistidas (#1002)", () => {
         );
         expect(confirmed.ok).toBe(true);
         expect(await utx.select().from(watchEvents)).toHaveLength(2);
+      });
+    });
+  });
+});
+
+describe("importação: série de origem na pendência (#582)", () => {
+  it("grava e devolve o id da série do arquivo", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      await asUser(tx, a, async (utx) => {
+        const split = splitEntries([
+          {
+            item: {
+              kind: "series",
+              tvdb: 100,
+              title: "Série",
+              state: "paused",
+            },
+            match: {
+              status: "unmatched",
+              kind: "series",
+              reason: "no_match",
+              candidates: [],
+              preselected: null,
+            },
+          },
+        ]);
+        if (!split.ok) throw new Error("falhou");
+        const repo = createImportRepository(utx);
+        const batchId = await repo.createBatch(a, "tvtime", "tvtime_gdpr");
+        await repo.insertPending(a, batchId, split.value.pending);
+        const [row] = await repo.listPending(a, batchId, "pending");
+        expect(row.seriesTvdb).toBe(100);
+        expect(await repo.findPending(a, row.id)).toMatchObject({
+          seriesTvdb: 100,
+        });
       });
     });
   });

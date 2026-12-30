@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { DrawerItem } from "@/app/_activity/drawer-items";
+import { Icon } from "@/components/icon";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { cn } from "@/lib/utils";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86_400_000],
@@ -22,7 +24,14 @@ export function formatAgo(iso: string, now = Date.now()): string {
 // houver, a nota (★) ou o comentário (com o aviso no lugar se tiver spoiler).
 // Sem pré-carregamento: a barra fica aberta e cada ação refaria o de todas as
 // linhas, e cada pedido passa pelo proxy.
-export function ActivityItem({ item }: { item: DrawerItem }) {
+export function ActivityItem({
+  item,
+  onNavigate,
+}: {
+  item: DrawerItem;
+  // Chamado ao abrir o comentário (a folha do celular se fecha).
+  onNavigate?: () => void;
+}) {
   return (
     <li className="flex gap-3 py-3">
       <Link
@@ -58,15 +67,22 @@ export function ActivityItem({ item }: { item: DrawerItem }) {
           {item.team ? <span> · {item.team}</span> : null}
         </p>
         {item.comment ? (
-          <p
-            className={
+          <Link
+            href={item.comment.href}
+            prefetch={false}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-2 rounded-field text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
               item.comment.spoiler
-                ? "text-sm text-muted-foreground italic"
-                : "line-clamp-3 rounded-field bg-muted px-3 py-2 text-sm break-words"
-            }
+                ? "text-muted-foreground italic hover:text-foreground"
+                : "bg-muted px-3 py-2 hover:bg-foreground/10",
+            )}
           >
-            {item.comment.text}
-          </p>
+            <span className="line-clamp-3 min-w-0 flex-1 break-words">
+              {item.comment.text}
+            </span>
+            <Icon name="chevronForward" className="size-4 shrink-0" />
+          </Link>
         ) : null}
         <time
           dateTime={item.occurredAt}

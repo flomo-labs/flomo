@@ -67,7 +67,7 @@ export async function WatchSlot({
           title={t("signIn")}
           className={cn(
             buttonVariants({ variant: "outline" }),
-            "col-start-3 row-start-1 row-span-1 mt-0! sm:row-span-3 size-touch self-center rounded-full",
+            "size-touch self-center rounded-full",
           )}
         />
       );

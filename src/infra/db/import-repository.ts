@@ -1,4 +1,25 @@
-import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { importWatchSchema, type ImportWatch } from "@/contracts/import";
 import type { CatalogRef } from "@/domain/catalog/types";
@@ -59,6 +80,7 @@ function toPending(r: typeof importUnmatched.$inferSelect): ImportPendingRow {
     batchId: r.batchId,
     kind: r.kind as ImportPendingRow["kind"],
     rawTitle: r.rawTitle,
+    seriesTvdb: r.seriesTvdb ?? null,
     year: r.year,
     seasonNumber: r.seasonNumber,
     episodeNumber: r.episodeNumber,
@@ -76,6 +98,48 @@ function toPending(r: typeof importUnmatched.$inferSelect): ImportPendingRow {
       : [],
     preselected: (r.preselected as CatalogRef | null) ?? null,
   };
+}
+
+// Temporário (#582): a migration 0111 e o código sobem juntos, e por alguns
+// minutos a coluna `series_tvdb` pode não existir. Sai depois de publicada.
+const importUnmatchedSemSerie = pgTable("import_unmatched", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  batchId: uuid("batch_id").notNull(),
+  kind: text("kind").notNull(),
+  rawTitle: text("raw_title").notNull(),
+  year: smallint("year"),
+  seasonNumber: smallint("season_number"),
+  episodeNumber: integer("episode_number"),
+  reason: text("reason").notNull(),
+  resolution: text("resolution").notNull().default("pending"),
+  watchedAt: timestamp("watched_at", { withTimezone: true }),
+  watchedAtPrecision: text("watched_at_precision"),
+  ratingHalfStars: smallint("rating_half_stars"),
+  watched: boolean("watched"),
+  watchlist: boolean("watchlist"),
+  seriesState: text("series_state"),
+  candidates: jsonb("candidates"),
+  preselected: jsonb("preselected"),
+  extraWatches: jsonb("extra_watches"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+let hasSeriesColumn = false;
+
+export async function unmatchedTable(tx: Tx): Promise<typeof importUnmatched> {
+  if (!hasSeriesColumn) {
+    const found = await tx.execute(
+      sql`select 1 from pg_attribute where attrelid = 'public.import_unmatched'::regclass and attname = 'series_tvdb' and not attisdropped`,
+    );
+    hasSeriesColumn = found.length > 0;
+  }
+  // Mesmas colunas, menos a nova: quem lê trata a falta dela como vazio.
+  return hasSeriesColumn
+    ? importUnmatched
+    : (importUnmatchedSemSerie as unknown as typeof importUnmatched);
 }
 
 // Instante anterior ao primeiro registro do item; `steps` mantém a ordem
@@ -489,8 +553,10 @@ export function createImportRepository(tx: Tx): ImportRepository {
 
     async insertPending(userId, batchId, rows) {
       if (rows.length === 0) return;
-      await tx.insert(importUnmatched).values(
+      const table = await unmatchedTable(tx);
+      await tx.insert(table).values(
         rows.map((r) => ({
+          ...(table === importUnmatched ? { seriesTvdb: r.seriesTvdb } : {}),
           userId,
           batchId,
           kind: r.kind,
@@ -513,27 +579,27 @@ export function createImportRepository(tx: Tx): ImportRepository {
     },
 
     async listPending(userId, batchId, resolution) {
+      const table = await unmatchedTable(tx);
       const rows = await tx
         .select()
-        .from(importUnmatched)
+        .from(table)
         .where(
           and(
-            eq(importUnmatched.userId, userId),
-            eq(importUnmatched.batchId, batchId),
-            eq(importUnmatched.resolution, resolution),
+            eq(table.userId, userId),
+            eq(table.batchId, batchId),
+            eq(table.resolution, resolution),
           ),
         )
-        .orderBy(importUnmatched.createdAt, importUnmatched.id);
+        .orderBy(table.createdAt, table.id);
       return rows.map(toPending);
     },
 
     async findPending(userId, id) {
+      const table = await unmatchedTable(tx);
       const [row] = await tx
         .select()
-        .from(importUnmatched)
-        .where(
-          and(eq(importUnmatched.id, id), eq(importUnmatched.userId, userId)),
-        )
+        .from(table)
+        .where(and(eq(table.id, id), eq(table.userId, userId)))
         .for("update");
       return row ? toPending(row) : null;
     },
@@ -545,6 +611,26 @@ export function createImportRepository(tx: Tx): ImportRepository {
         .where(
           and(eq(importUnmatched.id, id), eq(importUnmatched.userId, userId)),
         );
+    },
+
+    async purgeUndoData(userId, createdBefore) {
+      await tx.delete(importChanges).where(
+        and(
+          eq(importChanges.userId, userId),
+          inArray(
+            importChanges.batchId,
+            tx
+              .select({ id: importBatches.id })
+              .from(importBatches)
+              .where(
+                and(
+                  eq(importBatches.userId, userId),
+                  lt(importBatches.createdAt, createdBefore),
+                ),
+              ),
+          ),
+        ),
+      );
     },
 
     async undoBatch(userId, batchId) {

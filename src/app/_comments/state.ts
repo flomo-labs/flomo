@@ -1,11 +1,18 @@
 import "server-only";
 import { cache } from "react";
 import {
+  countTitleComments,
+  findComment,
   listMyComments,
   listTitleComments,
-  type CommentPage,
 } from "@/domain/comment/comments";
-import type { CommentLikes, CommentRecord } from "@/domain/comment/ports";
+import type {
+  CommentCount,
+  CommentLikes,
+  CommentRecord,
+  PublicComment,
+} from "@/domain/comment/ports";
+import { COMMENT_PAGE_SIZE } from "@/components/comments/constants";
 import { withUser } from "@/infra/db/client";
 import { createCommentRepository } from "@/infra/db/comment-repository";
 import { createLibraryRepository } from "@/infra/db/library-repository";
@@ -39,32 +46,49 @@ export const getMyComments = cache(
   },
 );
 
-// Primeira página de comentários de outras pessoas no título (só os do próprio
-// título; temporada e episódio são pedidos ao abrir). Número de comentários
-// por página: o mesmo de "Carregar mais".
-export const getOtherComments = cache(
-  async (
-    titleId: string,
-    limit: number,
-  ): Promise<{ kind: "ok"; page: CommentPage } | { kind: "unavailable" }> => {
+export type CommentOverview =
+  | { kind: "anonymous" }
+  | { kind: "unavailable" }
+  | {
+      kind: "ok";
+      counts: CommentCount[];
+      // Os mais recentes do próprio título (nunca de temporada), sem spoiler.
+      preview: PublicComment[];
+    };
+
+// Contagem por alvo e a prévia, lidas uma vez por requisição (cartão, botão de
+// cada temporada, lista de episódios e painel).
+export const getCommentOverview = cache(
+  async (titleId: string): Promise<CommentOverview> => {
     const user = await getCurrentUser();
-    if (!user) return { kind: "unavailable" };
+    if (!user) return { kind: "anonymous" };
     try {
-      const result = await withUser(user.claims, (tx) =>
-        listTitleComments(
-          {
-            comments: createCommentRepository(tx),
-            library: createLibraryRepository(tx),
-          },
+      return await withUser(user.claims, async (tx) => {
+        const deps = {
+          comments: createCommentRepository(tx),
+          library: createLibraryRepository(tx),
+        };
+        const counts = await countTitleComments(
+          deps,
           { id: user.id },
-          { titleId, limit },
-        ),
-      );
-      return result.ok
-        ? { kind: "ok", page: result.value }
-        : { kind: "unavailable" };
+          { titleId },
+        );
+        const page = await listTitleComments(
+          deps,
+          { id: user.id },
+          { titleId, limit: COMMENT_PAGE_SIZE },
+        );
+        if (!counts.ok || !page.ok) return { kind: "unavailable" };
+        return {
+          kind: "ok",
+          counts: counts.value,
+          preview: page.value.items
+            .filter((c) => !c.containsSpoilers)
+            .slice(0, 2),
+        };
+      });
     } catch (error) {
-      console.error("Falha ao ler os comentários de outras pessoas:", error);
+      console.error("Falha ao ler o resumo dos comentários:", error);
       return { kind: "unavailable" };
     }
   },
@@ -84,4 +108,26 @@ export function commentsFor<T extends CommentRecord>(
         ? c.seasonId === scope.seasonId
         : c.seasonId === null && c.episodeId === null,
   );
+}
+
+// O comentário apontado por `?comentario=` (link da atividade dos amigos).
+// `null` sem login, com id inválido ou quando ele já não é visível.
+export async function getFocusedComment(
+  commentId: string,
+): Promise<PublicComment | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const result = await withUser(user.claims, (tx) =>
+      findComment(
+        { comments: createCommentRepository(tx) },
+        { id: user.id },
+        { commentId },
+      ),
+    );
+    return result.ok ? result.value : null;
+  } catch (error) {
+    console.error("Falha ao ler o comentário:", error);
+    return null;
+  }
 }

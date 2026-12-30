@@ -5,7 +5,7 @@ import type { LibraryRepository } from "../library/ports";
 import {
   commitImport,
   confirmPendingGroup,
-  episodeGroupOf,
+  seriesGroupOf,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -82,6 +82,7 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     addBatchCounts: vi.fn(async (_u, _b, c) => void calls.counts.push(c)),
     finishBatch: vi.fn(async () => {}),
     listBatches: vi.fn(async () => []),
+    purgeUndoData: vi.fn(async () => {}),
     countBatchesSince: vi.fn(async () => 0),
     findEpisodeIds: vi.fn(async () => new Map([["1:1", "ep-1"]])),
     findWatchedEpisodeIds: vi.fn(async () => new Set<string>()),
@@ -136,6 +137,7 @@ function deps(imports: ImportRepository): ImportDeps {
 const prepared = (over = {}) => ({
   kind: "episode" as const,
   show: SHOW,
+  seriesTvdb: 121361 as number | null,
   season: 1,
   number: 1,
   watchedAt: "2020-01-01T12:00:00.000Z",
@@ -431,12 +433,12 @@ describe("finishImport e undoImport", () => {
 
   it("desfaz uma vez só", async () => {
     const { repo } = fakeImports();
-    const r = await undoImport(deps(repo), USER, "b1");
+    const r = await undoImport(deps(repo), USER, "b1", NOW);
     expect(r.ok && r.value.removed).toBe(3);
     const done = fakeImports({
       lockBatch: vi.fn(async () => batchRow({ status: "undone" })),
     });
-    const again = await undoImport(deps(done.repo), USER, "b1");
+    const again = await undoImport(deps(done.repo), USER, "b1", NOW);
     expect(!again.ok && again.error.code).toBe("BATCH_UNDONE");
     expect(done.repo.undoBatch).not.toHaveBeenCalled();
   });
@@ -448,6 +450,7 @@ describe("pendências", () => {
     batchId: "b1",
     kind: "movie",
     rawTitle: "Filme",
+    seriesTvdb: null,
     year: 2010,
     seasonNumber: null,
     episodeNumber: null,
@@ -522,6 +525,7 @@ describe("confirmar a série do arquivo de uma vez", () => {
       batchId: "b1",
       kind: "episode",
       rawTitle: "Game of Thrones",
+      seriesTvdb: 121361,
       year: null,
       seasonNumber: 1,
       episodeNumber: 1,
@@ -538,16 +542,29 @@ describe("confirmar a série do arquivo de uma vez", () => {
       ...over,
     }) as ImportPendingRow;
 
-  it("junta só os episódios abertos da mesma série do arquivo", () => {
+  it("junta episódios e estado da série pelo id, sem misturar homônimas", () => {
     const a = epRow("a");
     const open = [
       a,
       epRow("b", { episodeNumber: 2 }),
-      epRow("c", { rawTitle: "Outra" }),
-      epRow("d", { kind: "movie" }),
+      epRow("c", { seriesTvdb: 999 }),
+      epRow("d", { kind: "movie", seriesTvdb: null }),
+      epRow("e", { kind: "series", seriesState: "paused" }),
     ];
-    expect(episodeGroupOf(a, open).map((r) => r.id)).toEqual(["a", "b"]);
-    expect(episodeGroupOf(open[3], open)).toEqual([open[3]]);
+    expect(seriesGroupOf(a, open).map((r) => r.id)).toEqual(["a", "b", "e"]);
+    expect(seriesGroupOf(open[3], open)).toEqual([open[3]]);
+  });
+
+  it("linha antiga, sem id, junta só os episódios pelo nome", () => {
+    const old = { seriesTvdb: null };
+    const open = [
+      epRow("a", old),
+      epRow("b", old),
+      epRow("c", { ...old, rawTitle: "Outra" }),
+      epRow("d", { ...old, kind: "series" }),
+    ];
+    expect(seriesGroupOf(open[0], open).map((r) => r.id)).toEqual(["a", "b"]);
+    expect(seriesGroupOf(open[3], open)).toEqual([open[3]]);
   });
 
   it("grava o que o título tem e ignora o que ele não tem", async () => {

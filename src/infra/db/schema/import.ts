@@ -6,15 +6,18 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import {
   IMPORT_BATCH_STATUSES,
   IMPORT_CHANGE_FIELDS,
   IMPORT_FILE_FORMAT_MAX,
+  IMPORT_JOB_STATUSES,
   IMPORT_RAW_TITLE_MAX,
   IMPORT_SOURCES,
   IMPORT_UNMATCHED_KINDS,
@@ -114,6 +117,10 @@ export const importUnmatched = pgTable(
     // Vezes assistidas além da primeira (#1001), que fica em `watched_at`:
     // lista de datas com precisão. Sem repetição, fica vazio.
     extraWatches: jsonb("extra_watches"),
+    // Série de origem no arquivo (#582): junta os episódios e a própria série
+    // numa decisão só, sem misturar séries de mesmo nome. Vazio em filme e nas
+    // linhas anteriores à 0111.
+    seriesTvdb: integer("series_tvdb"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -245,5 +252,75 @@ export const importMetrics = pgTable(
     ),
     index("import_metrics_created_idx").on(t.createdAt),
     ownRowsOnly("import_metrics", t.userId),
+  ],
+);
+
+// Fila da importação em segundo plano (#580): depois que a pessoa confirma a
+// prévia, o servidor grava os itens mesmo com a tela fechada. Uma linha por
+// lote, apagada em cascata com ele. Os itens (já normalizados e casados, nunca
+// o arquivo) ficam em `import_job_chunks` só até serem gravados.
+export const importJobs = pgTable(
+  "import_jobs",
+  {
+    batchId: uuid("batch_id")
+      .primaryKey()
+      .references(() => importBatches.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("uploading"),
+    totalItems: integer("total_items").notNull(),
+    doneItems: integer("done_items").notNull().default(0),
+    // Quem está gravando: enquanto o prazo vale, ninguém mais pega o lote.
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    // Tentativas seguidas sem avançar.
+    attempts: smallint("attempts").notNull().default(0),
+    errorCode: text("error_code"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("import_jobs_status", inList(t.status, IMPORT_JOB_STATUSES)),
+    check(
+      "import_jobs_counts",
+      sql`${t.totalItems} > 0 and ${t.doneItems} >= 0 and ${t.doneItems} <= ${t.totalItems} and ${t.attempts} >= 0`,
+    ),
+    check(
+      "import_jobs_error_code",
+      sql`${t.errorCode} is null or ${t.errorCode} ~ '^[A-Z][A-Z_]{0,39}$'`,
+    ),
+    // Um envio por pessoa de cada vez: dois ao mesmo tempo não disputam os
+    // mesmos itens.
+    uniqueIndex("import_jobs_user_active_unique")
+      .on(t.userId)
+      .where(sql`${t.status} in ('uploading', 'queued')`),
+    ownRowsOnly("import_jobs", t.userId),
+  ],
+);
+
+export const importJobChunks = pgTable(
+  "import_job_chunks",
+  {
+    batchId: uuid("batch_id")
+      .notNull()
+      .references(() => importJobs.batchId, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    entries: jsonb("entries").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.batchId, t.position] }),
+    check("import_job_chunks_position", sql`${t.position} >= 0`),
+    check(
+      "import_job_chunks_entries",
+      sql`jsonb_typeof(${t.entries}) = 'array'`,
+    ),
+    ownRowsOnly("import_job_chunks", t.userId),
   ],
 );

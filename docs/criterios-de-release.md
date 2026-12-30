@@ -83,6 +83,10 @@ Cada funcionalidade liberada só ao grupo beta só é ligada para todos quando:
 - [ ] não há bug crítico aberto sobre ela e os bugs menores têm issue;
 - [ ] nenhum erro novo relevante no Sentry ligado a ela no período;
 - [ ] o changelog e o `/em-breve` estão coerentes com a liberação;
+- [ ] há respostas de pelo menos 3 pessoas, ou de metade dos membros ativos quando forem menos de 6 (sem esse mínimo a janela é estendida);
+- [ ] a nota mediana é 4 ou mais, e cada nota 2 ou menos tem issue aberta ou motivo registrado no PR de liberação;
+- [ ] de quem ativou, pelo menos 60% concluiu e no máximo 20% de quem concluiu desfez (fora disso, investigar antes);
+- [ ] todo texto de resposta foi lido e virou issue ou foi descartado com o motivo no PR de liberação;
 - [ ] a pessoa que decide a release deu o ok.
 
 ### 1.7 Depois do merge

@@ -13,11 +13,14 @@ export function ImportProgress({
   done,
   total,
   waiting = false,
+  note,
 }: {
   label: string;
   done: number;
   total: number;
   waiting?: boolean;
+  // O que a pessoa precisa saber nesta etapa (pode ou não sair da tela).
+  note: string;
 }) {
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
@@ -31,11 +34,7 @@ export function ImportProgress({
           ? "Aguardando alguns segundos para não sobrecarregar o catálogo. Continua sozinho."
           : `${done} de ${total} itens`}
       </p>
-      <p className="text-xs text-muted-foreground">
-        Mantenha esta tela aberta até terminar. Se você sair, o envio para; o
-        que já foi gravado fica salvo e dá para desfazer em Importações
-        anteriores.
-      </p>
+      <p className="text-xs text-muted-foreground">{note}</p>
     </div>
   );
 }

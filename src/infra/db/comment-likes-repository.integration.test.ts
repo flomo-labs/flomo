@@ -8,7 +8,7 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
-import { comments, profiles, titles } from "./schema";
+import { blocks, comments, mutes, profiles, titles } from "./schema";
 
 // Repositório de comentários com curtidas (#396), sobre a migration 0036: o
 // SQL da regra já é coberto em comment-likes.integration.test.ts.
@@ -87,5 +87,55 @@ describe("repositório de comentários: curtidas", () => {
       expect(mine).toMatchObject([
         { id: commentId, likeCount: 2, likedByMe: true },
       ]);
+    }));
+});
+
+describe("repositório de comentários: contagem por alvo", () => {
+  it("conta os publicados e deixa de fora oculto, bloqueado e silenciado", () =>
+    inRollback(async (tx) => {
+      const { author, titleId } = await scene(tx);
+      const viewer = await person(tx);
+      const blocked = await person(tx);
+      const muted = await person(tx);
+      await tx.insert(comments).values([
+        { userId: viewer, titleId, body: "meu" },
+        { userId: author, titleId, body: "x", moderationStatus: "hidden" },
+        { userId: blocked, titleId, body: "bloqueado" },
+        { userId: muted, titleId, body: "silenciado" },
+      ]);
+      await tx.insert(blocks).values({ blockerId: viewer, blockedId: blocked });
+      await tx.insert(mutes).values({ muterId: viewer, mutedId: muted });
+      const counts = await asUser(tx, viewer, (t) =>
+        createCommentRepository(t).countByTarget(viewer, titleId),
+      );
+      expect(counts).toEqual([{ seasonId: null, episodeId: null, count: 2 }]);
+    }));
+
+  it("findVisible traz o publicado e nada do oculto, bloqueado ou silenciado", () =>
+    inRollback(async (tx) => {
+      const { author, titleId } = await scene(tx);
+      const viewer = await person(tx);
+      const blocked = await person(tx);
+      const muted = await person(tx);
+      const rows = await tx
+        .insert(comments)
+        .values([
+          { userId: viewer, titleId, body: "meu" },
+          { userId: author, titleId, body: "x", moderationStatus: "hidden" },
+          { userId: blocked, titleId, body: "bloqueado" },
+          { userId: muted, titleId, body: "silenciado" },
+        ])
+        .returning({ id: comments.id });
+      await tx.insert(blocks).values({ blockerId: viewer, blockedId: blocked });
+      await tx.insert(mutes).values({ muterId: viewer, mutedId: muted });
+      const found = await asUser(tx, viewer, async (t) => {
+        const repo = createCommentRepository(t);
+        const bodies = [];
+        for (const { id } of rows) {
+          bodies.push((await repo.findVisible(viewer, id))?.body ?? null);
+        }
+        return bodies;
+      });
+      expect(found).toEqual(["meu", null, null, null]);
     }));
 });

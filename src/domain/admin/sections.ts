@@ -8,7 +8,13 @@ import type { ModeratorPermission } from "@/contracts/moderation";
 export type AdminRole = "admin" | "moderator";
 
 export type AdminSection = {
-  key: "acesso-antecipado" | "denuncias" | "contas" | "ideias" | "moderadores";
+  key:
+    | "acesso-antecipado"
+    | "feedback"
+    | "denuncias"
+    | "contas"
+    | "ideias"
+    | "moderadores";
   href: string;
   label: string;
   roles: readonly AdminRole[];
@@ -21,6 +27,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     key: "acesso-antecipado",
     href: "/admin/acesso-antecipado",
     label: "Acesso antecipado",
+    roles: ["admin"],
+  },
+  // Respostas e uso do que está em acesso antecipado (#646).
+  {
+    key: "feedback",
+    href: "/admin/feedback",
+    label: "Feedback",
     roles: ["admin"],
   },
   // Fila de denúncias (#798). `admin` também tem o cargo de moderador; a

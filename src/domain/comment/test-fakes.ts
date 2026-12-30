@@ -40,6 +40,18 @@ export function createFakeComments(catalog: {
   const tick = () => new Date((clock += 1000));
 
   const repo: CommentRepository = {
+    async findVisible(viewerId, commentId) {
+      const row = rows.find((r) => r.id === commentId);
+      if (!row || !canRead(viewerId, row)) return undefined;
+      const { userId, moderationStatus, ...record } = row;
+      void moderationStatus;
+      return {
+        ...record,
+        ...summaryOf(viewerId, row),
+        author: catalog.authors?.[userId] ?? null,
+        cursorAt: row.createdAt.toISOString(),
+      };
+    },
     async like(userId, commentId) {
       const row = rows.find((r) => r.id === commentId);
       if (
@@ -54,9 +66,7 @@ export function createFakeComments(catalog: {
     async unlike(userId, commentId) {
       likes.delete(`${commentId}|${userId}`);
       const row = rows.find((r) => r.id === commentId);
-      return row && canRead(userId, row)
-        ? summaryOf(userId, row)
-        : undefined;
+      return row && canRead(userId, row) ? summaryOf(userId, row) : undefined;
     },
     async insert(userId, titleId, scope, body, containsSpoilers) {
       const at = tick();
@@ -87,7 +97,9 @@ export function createFakeComments(catalog: {
       return strip(row);
     },
     async delete(userId, commentId) {
-      const i = rows.findIndex((r) => r.id === commentId && r.userId === userId);
+      const i = rows.findIndex(
+        (r) => r.id === commentId && r.userId === userId,
+      );
       if (i >= 0) rows.splice(i, 1);
     },
     async listMine(userId, titleId) {
@@ -100,6 +112,9 @@ export function createFakeComments(catalog: {
       return "seasonId" in scope
         ? catalog.seasons?.[scope.seasonId]
         : catalog.episodes?.[scope.episodeId];
+    },
+    async countByTarget() {
+      return [];
     },
     async listOthers(viewerId, titleId, scope, limit, after) {
       const cursorOf = (r: CommentRecord) =>

@@ -5,6 +5,7 @@ import type {
   CommentLikes,
   CommentRecord,
   CommentRepository,
+  PublicComment,
 } from "@/domain/comment/ports";
 import type { Tx } from "./client";
 import {
@@ -65,9 +66,103 @@ export function createCommentRepository(tx: Tx): CommentRepository {
     return map;
   }
 
+  // O que o RLS não cobre ao ler comentários: quem o viewer bloqueou (a 0032
+  // já esconde quem bloqueou o viewer), quem ele silenciou (#800) e o que não
+  // está publicado.
+  function visibleToViewer(viewerId: string) {
+    return [
+      notExists(
+        tx
+          .select({ one: sql`1` })
+          .from(blocks)
+          .where(
+            and(
+              eq(blocks.blockerId, viewerId),
+              eq(blocks.blockedId, comments.userId),
+            ),
+          ),
+      ),
+      notExists(
+        tx
+          .select({ one: sql`1` })
+          .from(mutes)
+          .where(
+            and(
+              eq(mutes.muterId, viewerId),
+              eq(mutes.mutedId, comments.userId),
+            ),
+          ),
+      ),
+      eq(comments.moderationStatus, "published"),
+    ];
+  }
+
+  // Linhas legíveis viram `PublicComment`: autor por `app.comment_authors` e
+  // curtidas pela função de resumo.
+  async function toPublic(
+    rows: { comment: typeof comments.$inferSelect; cursorAt: string }[],
+  ): Promise<PublicComment[]> {
+    const authorIds = [...new Set(rows.map((r) => r.comment.userId))];
+    const authors = new Map<string, CommentAuthor>();
+    if (authorIds.length > 0) {
+      const found = await tx.execute<{
+        id: string;
+        handle: string;
+        display_name: string | null;
+        avatar_url: string | null;
+      }>(
+        sql`select id, handle, display_name, avatar_url from app.comment_authors(array[${sql.join(
+          authorIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )}])`,
+      );
+      for (const a of found) {
+        authors.set(a.id, {
+          id: a.id,
+          handle: a.handle,
+          displayName: a.display_name,
+          avatarUrl: a.avatar_url,
+        });
+      }
+    }
+    const likes = await likeSummaries(rows.map((r) => r.comment.id));
+    return rows.map((r) => {
+      const { moderationStatus, ...record } = toRecord(r.comment);
+      void moderationStatus;
+      return {
+        ...record,
+        ...(likes.get(r.comment.id) ?? noLikes),
+        author: authors.get(r.comment.userId) ?? null,
+        cursorAt: r.cursorAt,
+      };
+    });
+  }
+
   const noLikes: CommentLikes = { likeCount: 0, likedByMe: false };
 
+  const cursorAtColumn = sql<string>`to_char(${comments.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
   return {
+    async findVisible(viewerId, commentId) {
+      const rows = await tx
+        .select({ comment: comments, cursorAt: cursorAtColumn })
+        .from(comments)
+        .where(and(eq(comments.id, commentId), ...visibleToViewer(viewerId)));
+      return (await toPublic(rows))[0];
+    },
+
+    async countByTarget(viewerId, titleId) {
+      return tx
+        .select({
+          seasonId: comments.seasonId,
+          episodeId: comments.episodeId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(comments)
+        .where(and(eq(comments.titleId, titleId), ...visibleToViewer(viewerId)))
+        .groupBy(comments.seasonId, comments.episodeId);
+    },
+
     async like(userId, commentId) {
       // `app.can_like_comment` é a mesma regra da policy de insert; checar antes
       // devolve "não pode" sem depender de erro 42501. A policy segue como
@@ -175,7 +270,6 @@ export function createCommentRepository(tx: Tx): CommentRepository {
     // vêm de `app.comment_authors` (migration 0033), que libera também o autor
     // de perfil privado seguido; sem linha lá, `author` fica nulo.
     async listOthers(viewerId, titleId, scope, limit, after) {
-      const cursorAt = sql<string>`to_char(${comments.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
       const target = !scope
         ? sql`${comments.seasonId} is null and ${comments.episodeId} is null`
         : "seasonId" in scope
@@ -184,7 +278,7 @@ export function createCommentRepository(tx: Tx): CommentRepository {
       const rows = await tx
         .select({
           comment: comments,
-          cursorAt,
+          cursorAt: cursorAtColumn,
         })
         .from(comments)
         .where(
@@ -192,32 +286,7 @@ export function createCommentRepository(tx: Tx): CommentRepository {
             eq(comments.titleId, titleId),
             target,
             ne(comments.userId, viewerId),
-            // Bloqueio nos dois sentidos: quem o viewer bloqueou
-            // não aparece (a 0032 já esconde quem bloqueou o viewer).
-            notExists(
-              tx
-                .select({ one: sql`1` })
-                .from(blocks)
-                .where(
-                  and(
-                    eq(blocks.blockerId, viewerId),
-                    eq(blocks.blockedId, comments.userId),
-                  ),
-                ),
-            ),
-            // Silenciado (#800): some só para quem silenciou.
-            notExists(
-              tx
-                .select({ one: sql`1` })
-                .from(mutes)
-                .where(
-                  and(
-                    eq(mutes.muterId, viewerId),
-                    eq(mutes.mutedId, comments.userId),
-                  ),
-                ),
-            ),
-            eq(comments.moderationStatus, "published"),
+            ...visibleToViewer(viewerId),
             after
               ? sql`(${comments.createdAt}, ${comments.id}) < (${after.at}::timestamptz, ${after.id}::uuid)`
               : undefined,
@@ -225,40 +294,7 @@ export function createCommentRepository(tx: Tx): CommentRepository {
         )
         .orderBy(desc(comments.createdAt), desc(comments.id))
         .limit(limit);
-      const authorIds = [...new Set(rows.map((r) => r.comment.userId))];
-      const authors = new Map<string, CommentAuthor>();
-      if (authorIds.length > 0) {
-        const found = await tx.execute<{
-          id: string;
-          handle: string;
-          display_name: string | null;
-          avatar_url: string | null;
-        }>(
-          sql`select id, handle, display_name, avatar_url from app.comment_authors(array[${sql.join(
-            authorIds.map((id) => sql`${id}::uuid`),
-            sql`, `,
-          )}])`,
-        );
-        for (const a of found) {
-          authors.set(a.id, {
-            id: a.id,
-            handle: a.handle,
-            displayName: a.display_name,
-            avatarUrl: a.avatar_url,
-          });
-        }
-      }
-      const likes = await likeSummaries(rows.map((r) => r.comment.id));
-      return rows.map((r) => {
-        const { moderationStatus, ...record } = toRecord(r.comment);
-        void moderationStatus;
-        return {
-          ...record,
-          ...(likes.get(r.comment.id) ?? noLikes),
-          author: authors.get(r.comment.userId) ?? null,
-          cursorAt: r.cursorAt,
-        };
-      });
+      return toPublic(rows);
     },
   };
 }

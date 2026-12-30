@@ -32,6 +32,9 @@ type Row = {
   comment_author_handle: string | null;
   comment_author_display_name: string | null;
   character_name: string | null;
+  // Ausentes enquanto a 0114 não roda (o deploy não espera a migration).
+  comment_season?: number | null;
+  comment_episode?: number | null;
 };
 
 function position(season: number | null, episode: number | null) {
@@ -70,6 +73,8 @@ function toEvent(r: Row): FriendActivityEvent {
             id: r.comment_id,
             body: r.comment_body,
             containsSpoilers: r.contains_spoilers ?? false,
+            seasonNumber: r.comment_season ?? null,
+            episodeNumber: r.comment_episode ?? null,
             author: {
               id: r.comment_author_id,
               handle: r.comment_author_handle,

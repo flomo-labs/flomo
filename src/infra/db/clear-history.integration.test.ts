@@ -18,6 +18,8 @@ import {
   follows,
   importBatches,
   importChanges,
+  importJobChunks,
+  importJobs,
   importMetrics,
   importUnmatched,
   itemReactions,
@@ -50,6 +52,8 @@ const CLEARED = new Set([
   "item_reactions",
   "character_votes",
   "import_batches",
+  "import_jobs",
+  "import_job_chunks",
   "import_changes",
   "import_unmatched",
   "import_metrics",
@@ -82,6 +86,8 @@ const KEPT = new Set([
   "early_access_members",
   "early_access_redemptions",
   "early_access_requests",
+  "feature_feedback",
+  "feature_usage_events",
   "email_notice_sends",
   "email_preferences",
   "extension_tokens",
@@ -186,6 +192,12 @@ async function seedHistory(
       personName: "Ana Lima",
       character: "Clara",
     });
+    await utx
+      .insert(importJobs)
+      .values({ batchId: batch.id, userId, totalItems: 1 });
+    await utx
+      .insert(importJobChunks)
+      .values({ batchId: batch.id, userId, position: 0, entries: [] });
     await utx.insert(importUnmatched).values({
       userId,
       batchId: batch.id,

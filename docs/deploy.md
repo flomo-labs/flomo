@@ -220,6 +220,8 @@ Pontos importantes:
 
 A rota `/api/cron/atualizar-titulos` atualiza as datas de lançamento dos títulos que estão em bibliotecas (#740). O `vercel.json` a agenda seis vezes por dia, a cada 4 horas (03, 07, 11, 15, 19 e 23 UTC), o que dá até 240 títulos por dia. A Vercel manda sozinha o cabeçalho `Authorization: Bearer <CRON_SECRET>` quando a variável existe, e a rota responde 401 sem ela. Cadastre `CRON_SECRET` só em Production, com **Sensitive**, e faça **Redeploy**. Em Preview não há cron. Para testar à mão, com o valor em mãos: `curl -H "Authorization: Bearer <valor>" https://<domínio>/api/cron/atualizar-titulos` devolve as contagens da execução. No plano Hobby cada entrada roda no máximo uma vez por dia e pode atrasar até 59 minutos, por isso há uma entrada por horário com o mesmo caminho. Cada execução escreve as contagens no registro da função, que no Hobby dura pouco. Quando o lote vem cheio (`queueFull`) ou o tempo acaba (`stoppedByTime`), também vai ao Sentry o aviso "Atualização de títulos: fila cheia". Um aviso isolado é normal (depois de uma importação, por exemplo). Avisos repetidos ao longo do dia indicam que a capacidade ficou pequena. Se o agendador mudar, só o agendamento muda (`docs/troca-de-ferramentas.md`, seção 3.10).
 
+A rota `/api/cron/continuar-importacoes` retoma as importações em segundo plano (#580). Usa o mesmo `CRON_SECRET`. O próprio servidor a chama (em `NEXT_PUBLIC_SITE_URL`, só em Production) quando o tempo de uma execução acaba, e o `vercel.json` a agenda uma vez por dia (06:30 UTC) como garantia. A tela de importar também retoma um envio parado quando é aberta.
+
 ### B.3 Primeiro deploy
 
 Clique em **Deploy** e espere o build (1 a 3 minutos). Se falhar, abra o deploy, **Build Logs**, e leia as últimas linhas em vermelho.
@@ -380,7 +382,7 @@ No cliente `Flomo prod`, acrescente `https://www.flomo.com.br` em **Origens Java
 6. O provedor de e-mail em **Sign In / Providers** está ligado em produção (D.1, passo 3). Com ele desligado, o Supabase recusa o envio com "Email logins are disabled": esse erro não é falha do SMTP, é o provedor desligado.
 7. Para testar sem ligar nada em produção, repita o SMTP no `flomo-dev` (com outra chave, `supabase-flomo-dev`) e use **Send password recovery** num usuário de teste. A Resend mostra o e-mail como **Delivered**, e no Gmail (**Mostrar original**) SPF, DKIM e DMARC devem estar `PASS`.
 8. Template **Confirm signup** (**Authentication > Emails > Templates**): assunto `Confirme seu e-mail no Flomo` e corpo igual a [`docs/emails/confirm-signup.html`](emails/confirm-signup.html), com o visual do app (tema claro, com versão escura em `prefers-color-scheme`, botão em pílula na cor primária) e a variável `{{ .ConfirmationURL }}`. Os três arquivos de `docs/emails/` são gerados por `node scripts/emails/gerar.mjs` (estrutura única em `scripts/emails/gerar.mjs`, conferida por teste): mude texto ou cor lá, rode o comando e cole o HTML novo nos painéis do `flomo-dev` **e** do `flomo-prod`. O logo vai como imagem de `public/emails/` (servida em `https://www.flomo.com.br/emails/`).
-9. Template **Reset password** (mesmo menu): assunto `Redefina sua senha no Flomo` e corpo igual a [`docs/emails/recovery.html`](emails/recovery.html). O link volta para `/auth/callback` (a Redirect URL do D.1) e dali para `/redefinir-senha`.
+9. Template **Reset password** (mesmo menu): assunto `Redefina sua senha no Flomo` e corpo igual a [`docs/emails/recovery.html`](emails/recovery.html). O link leva o token para `<Site URL>/redefinir-senha`, que só o usa depois do botão "Continuar", então abre em qualquer navegador (#715). Cole o modelo **só depois** que o código que aceita `token_hash` estiver publicado. O modelo anterior continua funcionando até lá, no navegador do pedido. Como o link usa o **Site URL** do projeto, um pedido feito num preview leva ao Site URL do `flomo-dev` (para testar ali, troque o endereço no começo do link).
 10. Template **Change email address** (mesmo menu): assunto `Confirme seu e-mail no Flomo` e corpo igual a [`docs/emails/change-email.html`](emails/change-email.html). É o e-mail que confirma quem adiciona e-mail e senha a uma conta do Google, em Configurações.
 11. Limite de envios: em **Authentication > Rate Limits**, deixe o de e-mails no padrão e confira que ele protege o pedido de redefinição. Ao mudar os arquivos de `docs/emails/`, cole o novo HTML no painel do `flomo-prod`.
 
@@ -409,7 +411,7 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 1. Na Resend, crie uma chave **Sending access** só para o app (nome `flomo-app`, domínio `flomo.com.br`). Não reaproveite a chave do SMTP do Supabase.
 2. Vercel, projeto `flomo`, só em **Production**, com **Sensitive**: `RESEND_API_KEY` (a chave `re_...`), `EMAIL_JOB_SECRET` e `EMAIL_UNSUBSCRIBE_SECRET` (dois valores longos e aleatórios, `openssl rand -hex 32`, diferentes entre si). Faça **Redeploy**. `EMAIL_FROM` só se o remetente mudar. Trocar o `EMAIL_UNSUBSCRIBE_SECRET` invalida os links de descadastro dos e-mails já enviados.
 3. A migration 0085 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
-O envio do dia a dia é em `/admin/acesso-antecipado`, seção **E-mails de aviso**, que mostra quantas contas faltam, envia um teste para a própria conta e envia a todos. Os passos 4 a 6 são a alternativa por linha de comando.
+   O envio do dia a dia é em `/admin/acesso-antecipado`, seção **E-mails de aviso**, que mostra quantas contas faltam, envia um teste para a própria conta e envia a todos. Os passos 4 a 6 são a alternativa por linha de comando.
 
 4. Ensaio, sem enviar nada (devolve quantas pessoas receberiam): `curl -X POST -H "Authorization: Bearer <EMAIL_JOB_SECRET>" "https://www.flomo.com.br/api/emails/aviso?aviso=biblioteca-no-perfil&ensaio=1"`.
 5. Primeiro envio só para a própria conta (a conta precisa ter e-mail confirmado e data de nascimento de adulto): acrescente `&usuario=<uuid da conta>` e tire `ensaio=1`. Confira no Gmail (**Mostrar original**) SPF, DKIM e DMARC `PASS`, o visual claro e escuro e o link de descadastro.
@@ -577,11 +579,20 @@ O Pro inclui backups diários. Passar quando ocorrer o primeiro destes casos: ba
 
 A Vercel Hobby dá 4 h de CPU ativa por mês; o consumo é conferido à mão em vercel.com/flomo/~/usage (alertas só existem no Pro), toda semana e depois de importações grandes. Passou de 3 h dentro do ciclo de 30 dias: trocar para o Pro.
 
-Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 1` (casar, prévia e gravar, mais o fechamento), fora pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. O que reduz o custo:
+Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 2` (casar, prévia e enviar as partes à fila, mais abrir e fechar o envio), fora as consultas de andamento e as pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. A gravação roda no servidor, em execuções de até 180 s encadeadas pela rota `/api/cron/continuar-importacoes` (#580). O que reduz o custo:
 
 - O navegador agrupa os itens da mesma série no mesmo lote (`groupBySeries`), então cada série é consultada e preparada uma vez por lote, e não em todo lote em que aparece. Em teste com 3 séries intercaladas, as séries por lote caem de 36 para 12.
 - Teto por pessoa: 5 importações novas em 24 horas (`IMPORT_DAILY_BATCH_LIMIT`), com mensagem clara ao atingir.
+- A consulta de andamento começa em 5 s, se espaça até 30 s e para com a aba escondida. Num envio de 5 minutos com a aba aberta, cai de cerca de 60 consultas para cerca de 13.
 
-Medição em produção (CPU por importação real) ainda não foi feita: precisa de uma importação grande acompanhada em Usage antes e depois. Registrar o resultado aqui.
+Medição em produção, de 12 a 29/12/2026 (`import_metrics`, só totais), com a gravação ainda feita com a tela aberta:
+
+| Ação    | Chamadas | Itens  | CPU total | CPU por item |
+| ------- | -------- | ------ | --------- | ------------ |
+| match   | 100      | 9.681  | 13,2 s    | 1,36 ms      |
+| preview | 119      | 11.581 | 4,7 s     | 0,41 ms      |
+| apply   | 144      | 13.920 | 44,0 s    | 3,16 ms      |
+
+São cerca de 4,9 ms de CPU por item: uma importação de 20 mil itens gasta perto de 100 s, menos de 1% das 4 h do mês. O número não inclui o proxy, o envio das partes à fila, o fechamento nem as pendências, e não há medição anterior às otimizações para comparar.
 
 Medição automática: cada chamada de importação (`match`, `preview`, `apply`) grava uma linha em `import_metrics` (ação, itens, CPU em ms, tempo em ms; sem dado do arquivo, apagada com a conta). CPU por item = `sum(cpu_ms) / sum(items)` por ação. Chamadas simultâneas na mesma instância somam CPU, então vale a média de muitas chamadas. Quem administra lê pela conexão de administração do banco (o app só insere).

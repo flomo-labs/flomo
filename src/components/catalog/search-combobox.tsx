@@ -117,6 +117,8 @@ export function SearchCombobox({
   startEngaged = false,
   pageHideDelay = 0,
   onScreenClose,
+  beforeDismiss,
+  closing = false,
   replaceNavigation = false,
   recentLabels,
 }: {
@@ -142,6 +144,11 @@ export function SearchCombobox({
   // Avisa quem abriu a tela cheia que ela fechou: "dismiss" no X/Esc, "navigate"
   // ao escolher uma sugestão ou enviar a busca.
   onScreenClose?: (reason: "dismiss" | "navigate") => void;
+  // Chamado no X/Esc antes de a tela cheia se desfazer: quem abriu pode animar
+  // a saída e resolver quando terminar.
+  beforeDismiss?: () => Promise<void>;
+  // Saída em andamento: a página de baixo volta a aparecer.
+  closing?: boolean;
   // Navega com replace: a tela cheia aberta pela lupa ocupa uma entrada do
   // histórico (para o botão voltar do Android), e a escolha a substitui.
   replaceNavigation?: boolean;
@@ -368,7 +375,7 @@ export function SearchCombobox({
   useEffect(() => {
     const layer = root.current;
     const viewport = window.visualViewport;
-    if (!screen || !layer) return;
+    if (!screen || closing || !layer) return;
     // O iOS ignora `overflow: hidden` no body e rola a página por baixo quando
     // o toque cai fora da lista. Então a página inteira fica invisível
     // enquanto a busca ocupa a tela; a camada, filha do body, se mostra de
@@ -414,7 +421,7 @@ export function SearchCombobox({
       window.clearTimeout(hideTimer);
       body.style.visibility = previousVisibility;
     };
-  }, [screen, pageHideDelay]);
+  }, [screen, closing, pageHideDelay]);
 
   // Relê as recentes, só com o campo vazio (digitando a lista não aparece).
   function refreshRecents() {
@@ -422,13 +429,14 @@ export function SearchCombobox({
   }
 
   // Fecha a tela cheia e apaga o que foi digitado (como o X do iOS).
-  function closeScreen() {
+  async function closeScreen() {
+    input.current?.blur();
+    await beforeDismiss?.();
     setValue("");
     setTyped(false);
     setEngaged(false);
     setOpen(false);
     setActive(-1);
-    input.current?.blur();
     onScreenClose?.("dismiss");
   }
 
@@ -583,7 +591,15 @@ export function SearchCombobox({
           screen && "max-md:gap-2 max-md:p-3",
         )}
       >
-        <div className="relative min-w-0 flex-1">
+        {/* Na tela cheia o campo tem base opaca: o preenchimento é translúcido
+            e mostraria a pílula por trás durante a animação (#604). */}
+        <div
+          data-slot="search-field"
+          className={cn(
+            "relative min-w-0 flex-1",
+            screen && "max-md:rounded-full max-md:bg-background",
+          )}
+        >
           {withIcon ? (
             <Icon
               name="search"
@@ -657,6 +673,7 @@ export function SearchCombobox({
         </div>
         {screen && mobileScreen ? (
           <Button
+            data-slot="search-close"
             type="button"
             variant="outline"
             size="icon-touch"
@@ -671,6 +688,7 @@ export function SearchCombobox({
       </div>
       <div
         ref={list}
+        data-slot="search-results"
         hidden={!expanded}
         // Mantém o foco no campo ao clicar numa sugestão ou em "Ver tudo".
         onMouseDown={(event) => event.preventDefault()}

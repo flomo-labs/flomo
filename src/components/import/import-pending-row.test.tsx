@@ -20,6 +20,7 @@ const pending = (over: Partial<PendingData> = {}): PendingData => ({
   batchId: "b1",
   kind: "movie",
   rawTitle: "Filme A",
+  seriesTvdb: null,
   year: 2010,
   seasonNumber: null,
   episodeNumber: null,
@@ -240,11 +241,7 @@ describe("ImportPendingRow", () => {
         />
       </ul>,
     );
-    expect(
-      screen
-        .getByRole("button", { name: "Confirmar" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Confirmar" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Ignorar" }));
     expect(onIgnore).toHaveBeenCalled();
   });
@@ -270,5 +267,26 @@ describe("ImportPendingRow", () => {
       </ul>,
     );
     expect(screen.getByText("Black Mirror (12 episódios)")).toBeTruthy();
+  });
+
+  it("série com um só episódio pendente aparece como série, com a contagem", () => {
+    render(
+      <ul>
+        <ImportPendingRow
+          pending={pending({
+            kind: "episode",
+            rawTitle: "Black Mirror",
+            seasonNumber: 5,
+            episodeNumber: 19,
+          })}
+          busy={false}
+          onConfirm={() => {}}
+          onIgnore={() => {}}
+          onSearch={async () => null}
+        />
+      </ul>,
+    );
+    expect(screen.getByText("Black Mirror (1 episódio)")).toBeTruthy();
+    expect(screen.getByText("Série do arquivo")).toBeTruthy();
   });
 });

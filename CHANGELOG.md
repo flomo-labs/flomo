@@ -8,17 +8,28 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Quem está no acesso antecipado pode contar o que achou: botão "Enviar feedback", lista "Em teste para você" e um cartão depois da primeira importação (#646).
 - Tela de Ajuda, no rodapé e no menu da foto, com perguntas frequentes ilustradas, as novidades da versão e o contato (#479).
 - Tira-teima: na tela de um filme ou episódio assistido e na folha dos Seguintes, o Flomo compara com outros que já têm nota e sugere a nota em até 4 perguntas. Ela só é salva com confirmação (#286).
+- A importação de histórico continua com a tela fechada: depois de confirmar a prévia, o servidor grava sozinho e um aviso aparece nas notificações ao terminar (#580).
 - Dá para baixar os próprios dados em Configurações > Conta, num .zip com JSON e planilhas (#90).
 - O Flomo passa a guardar os registros de acesso (IP, data e hora) por 6 meses, como o Marco Civil da Internet prevê (#90).
 - Dá para silenciar uma pessoa pelo menu do perfil: os comentários e a atividade dela deixam de aparecer para quem silenciou, sem avisar ninguém. A lista fica em Configurações > Privacidade (#800).
 - Busca por título dentro da sua biblioteca e da biblioteca de outra pessoa (#1054).
+- Na importação, a série que não casa sozinha vem com sugestões pelo nome, e a escolha vale para todos os episódios dela (#582).
 - Área de medalhas no perfil, com a medalha "Rewatch 2026" para toda conta criada até 10 de janeiro de 2027 (#1042).
 - Quem abre o Rewatch ganha a insígnia do seu time nas medalhas do perfil, visível depois da temporada (#1043).
 
 ### Alterado
 
+- Os comentários da série e das temporadas abrem num painel ao lado (no celular, numa folha), com aviso de spoiler em temporada não terminada. Os de episódio ficam na página do episódio, e "Onde assistir" ficou mais compacto (#1166).
+- Na atividade dos amigos, tocar no comentário leva até ele, destacado, com o spoiler ainda escondido (#747).
+- No computador, a capa da tela do título aparece mais nítida (#665).
+- A atividade dos amigos vazia explica o caso (ninguém seguido ou nada recente) e traz o botão "Buscar pessoas". No Descobrir, o convite vira um cartão baixo (#738).
+- O link para redefinir a senha abre em qualquer aparelho ou navegador, não só no que fez o pedido (#715).
+- Uma importação pode ser desfeita por 90 dias, e o histórico de importações mostra até quando (#644).
+- No celular, a pílula do cabeçalho se transforma na barra de busca ao tocar na lupa e encolhe de volta ao fechar (#604).
+- Na fila de pendências da importação, a série com um só episódio pendente também aparece como série, com a contagem, e o botão Confirmar só aparece quando há um título para escolher (#581).
 - A atividade dos amigos sai do acesso antecipado e passa a valer para todas as contas, com aviso no app sobre o que é compartilhado (#731).
 - A Política de privacidade explica o que quem segue você pode ver e o uso da data de nascimento (#731).
 - O banco de dados passa a ter cópia de segurança diária e criptografada, e a Política de privacidade explica por quanto tempo ela é guardada (#657).

@@ -21,6 +21,7 @@ import {
   discoverPreferences,
   earlyAccessAttempts,
   earlyAccessCodes,
+  earlyAccessFeatures,
   earlyAccessMembers,
   earlyAccessRedemptions,
   earlyAccessRequests,
@@ -41,13 +42,17 @@ import {
   userTitles,
   importBatches,
   importChanges,
+  importJobChunks,
+  importJobs,
   importMetrics,
   importUnmatched,
   watchEvents,
   notifications,
   notificationPreferences,
+  featureFeedback,
   featureIdeas,
   featureIdeaVotes,
+  featureUsageEvents,
   ideaAttempts,
   emailNoticeSends,
   notificationEmailSends,
@@ -174,6 +179,12 @@ async function seedEverything(tx: Tx, userId: string) {
       .insert(importBatches)
       .values({ userId, source: "tvtime", fileFormat: "tvtime_gdpr" })
       .returning({ id: importBatches.id });
+    await utx
+      .insert(importJobs)
+      .values({ batchId: batch.id, userId, totalItems: 1 });
+    await utx
+      .insert(importJobChunks)
+      .values({ batchId: batch.id, userId, position: 0, entries: [] });
     await utx.insert(importUnmatched).values({
       userId,
       batchId: batch.id,
@@ -241,6 +252,26 @@ async function seedEverything(tx: Tx, userId: string) {
     .values({ codeHash: randomBytes(32).toString("hex"), maxUses: 5 })
     .returning({ id: earlyAccessCodes.id });
   await tx.insert(earlyAccessRedemptions).values({ codeId: code.id, userId });
+
+  // Feedback e sinais de uso (#645), gravados pela própria pessoa.
+  await tx
+    .insert(earlyAccessFeatures)
+    .values({ key: "exclusao-teste", name: "Teste", state: "all" })
+    .onConflictDoNothing();
+  await asUser(tx, userId, async (utx) => {
+    await utx.insert(featureFeedback).values({
+      userId,
+      featureKey: "exclusao-teste",
+      kind: "card",
+      rating: 4,
+      comment: "Texto de teste",
+    });
+    await utx.insert(featureUsageEvents).values({
+      userId,
+      featureKey: "exclusao-teste",
+      event: "activated",
+    });
+  });
 }
 
 // Os dois se seguem: cobre as duas colunas de `follows` (seguidor e seguido).

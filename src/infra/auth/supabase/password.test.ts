@@ -4,6 +4,7 @@ const auth = {
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   signOut: vi.fn(),
+  verifyOtp: vi.fn(),
 };
 
 vi.mock("@supabase/ssr", () => ({
@@ -50,6 +51,20 @@ describe("requestPasswordReset", () => {
     expect(await adapter().requestPasswordReset("a@b.com", "u")).toEqual({
       ok: false,
       code: "UNKNOWN",
+    });
+  });
+});
+
+describe("completeRecovery", () => {
+  it("troca o token do e-mail pela sessão, só como redefinição", async () => {
+    auth.verifyOtp.mockResolvedValue({
+      data: { session: null },
+      error: { code: "otp_expired" },
+    });
+    expect(await adapter().completeRecovery("abc")).toBeNull();
+    expect(auth.verifyOtp).toHaveBeenCalledWith({
+      type: "recovery",
+      token_hash: "abc",
     });
   });
 });

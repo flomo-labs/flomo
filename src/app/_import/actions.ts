@@ -1,7 +1,7 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import {
   importApplyInputSchema,
   importFinishInputSchema,
@@ -15,7 +15,7 @@ import {
 import {
   commitImport,
   confirmPendingGroup,
-  episodeGroupOf,
+  seriesGroupOf,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -28,7 +28,12 @@ import {
   type ImportErrorCode,
 } from "@/domain/import/apply";
 import type { ImportConflicts } from "@/domain/import/plan";
-import type { ImportBatchRow, ImportPendingRow } from "@/domain/import/ports";
+import type { ImportPendingRow } from "@/domain/import/ports";
+import {
+  purgeExpiredUndo,
+  toHistoryRow,
+  type ImportHistoryRow,
+} from "@/domain/import/undo";
 import { matchImportItems, type MatchResult } from "@/domain/import/match";
 import { fail, ok, type Result } from "@/domain/result";
 import { createCatalogDeps } from "@/infra/catalog";
@@ -40,10 +45,12 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
 import { searchCatalog } from "../_catalog/gateway";
 import { featureEnabled } from "../_early-access/feature";
+import { recordFeatureUsage } from "../_early-access/feedback";
 import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
 } from "../_moderation/restriction-guard";
+import { catalogForImport } from "./process-job";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
 // (o arquivo bruto nunca chega aqui), casa com o catálogo e devolve o
@@ -110,21 +117,6 @@ type ImportWriteError =
   | "FEATURE_DISABLED"
   | "RATE_LIMITED"
   | typeof ACCOUNT_RESTRICTED;
-
-const noteCatalogFailure = (error: unknown) =>
-  console.error("Falha ao atualizar o cache do catálogo:", error);
-
-function catalogForImport() {
-  return createCatalogDeps((task) =>
-    after(async () => {
-      try {
-        await task();
-      } catch (error) {
-        noteCatalogFailure(error);
-      }
-    }),
-  );
-}
 
 async function guard(): Promise<
   Result<
@@ -229,6 +221,9 @@ async function applyImportBatchRun(
       ),
     ),
   );
+  if (result.ok && !parsed.data.batchId) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "activated");
+  }
   return result;
 }
 
@@ -274,7 +269,10 @@ export async function finishImportBatch(
       finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
     ),
   );
-  if (result.ok) revalidateLibrary();
+  if (result.ok) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "completed");
+    revalidateLibrary();
+  }
   return result;
 }
 
@@ -302,22 +300,35 @@ export async function undoImportBatch(
       undoImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
     ),
   );
-  if (result.ok) revalidateLibrary();
+  if (result.ok) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "undone");
+    revalidateLibrary();
+  }
   return result;
 }
 
 // Leitura para a tela: histórico de lotes e a fila de pendências de um lote.
+// Abrir o histórico também apaga o material de desfazer já vencido (#644).
 export async function listImportBatches(): Promise<
-  Result<ImportBatchRow[], ImportWriteError>
+  Result<ImportHistoryRow[], ImportWriteError>
 > {
   const g = await guard();
   if (!g.ok) return g;
   const user = g.value;
-  return ok(
+  const now = new Date();
+  // Em transação própria: falha na limpeza não esconde o histórico.
+  try {
     await withUser(user.claims, (tx) =>
-      createImportRepository(tx).listBatches(user.id, 50),
-    ),
+      purgeExpiredUndo(createImportRepository(tx), user.id, now),
+    );
+  } catch (error) {
+    console.error("Falha na limpeza do desfazer da importação:", error);
+    Sentry.captureException(error);
+  }
+  const batches = await withUser(user.claims, (tx) =>
+    createImportRepository(tx).listBatches(user.id, 50),
   );
+  return ok(batches.map((b) => toHistoryRow(b, now)));
 }
 
 export async function listImportPending(
@@ -499,8 +510,9 @@ export async function searchImportCatalog(
   );
 }
 
-// Confirmar ou ignorar de uma vez todos os episódios pendentes da mesma série
-// do arquivo (as séries que o catálogo não achou). O título vem da busca.
+// Confirmar ou ignorar de uma vez tudo o que está pendente da mesma série do
+// arquivo (as séries que o catálogo não achou). O título é um dos sugeridos ou
+// vem da busca.
 export async function resolveImportPendingGroup(
   input: unknown,
 ): Promise<
@@ -526,7 +538,7 @@ export async function resolveImportPendingGroup(
     const row = await imports.findPending(user.id, id);
     if (!row) return null;
     const open = await imports.listPending(user.id, row.batchId, "pending");
-    return { row, group: episodeGroupOf(row, open) };
+    return { row, group: seriesGroupOf(row, open) };
   });
   if (!found) return fail("PENDING_NOT_FOUND", "Pendência não encontrada.");
   const { row, group } = found;

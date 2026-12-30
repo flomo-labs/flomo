@@ -5,12 +5,17 @@ import { getTranslations } from "next-intl/server";
 import { cache, Suspense } from "react";
 import { getCurrentUser } from "@/app/_auth/session";
 import { listTitleEpisodes } from "@/app/_catalog/gateway";
-import { CommentLabelsProvider } from "@/app/_comments/comment-labels-context";
+import { CommentBlock } from "@/app/_comments/comment-block";
 import { getCommentLabels } from "@/app/_comments/labels";
-import { ScopedCommentBlock } from "@/app/_comments/scoped-comment-block";
-import { commentsFor, getMyComments } from "@/app/_comments/state";
+import { FOCUS_PARAM } from "@/app/_comments/focus-param";
+import {
+  commentsFor,
+  getFocusedComment,
+  getMyComments,
+} from "@/app/_comments/state";
 import { EpisodeReactionsSlot } from "@/app/_episode/episode-reactions-slot";
 import { loadEpisode } from "@/app/_episode/queries";
+import { getOwnProfile } from "@/app/_profile/queries";
 import { getLibraryState } from "@/app/_library/state";
 import { WatchSlot } from "@/app/_library/watch-slot";
 import { getRatingSummary } from "@/app/_ratings/state";
@@ -32,6 +37,7 @@ import { SeasonRatingChart } from "@/components/episode/season-rating-chart";
 import { SectionHeader } from "@/components/section-header";
 import { textLinkVariants } from "@/components/text-link";
 import { Card } from "@/components/ui/card";
+import { isProvisionalHandle } from "@/contracts/profile";
 import { formatAverageStars } from "@/domain/rating/format";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
 
@@ -56,7 +62,10 @@ export async function generateMetadata({
   };
 }
 
-export default function EpisodePage({ params }: PageProps<"/episodio/[id]">) {
+export default function EpisodePage({
+  params,
+  searchParams,
+}: PageProps<"/episodio/[id]">) {
   return (
     <Suspense
       fallback={
@@ -65,14 +74,15 @@ export default function EpisodePage({ params }: PageProps<"/episodio/[id]">) {
         </LoadingRegion>
       }
     >
-      <EpisodeContent params={params} />
+      <EpisodeContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function EpisodeContent({
   params,
-}: Pick<PageProps<"/episodio/[id]">, "params">) {
+  searchParams,
+}: Pick<PageProps<"/episodio/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const result = await getEpisode(id);
   if (result.status === "not-found") notFound();
@@ -240,6 +250,7 @@ async function EpisodeContent({
             titleId={view.title.id}
             episodeId={view.id}
             loginHref={loginHref}
+            searchParams={searchParams}
           />
         </Suspense>
       </div>
@@ -407,16 +418,26 @@ async function EpisodeComments({
   titleId,
   episodeId,
   loginHref,
+  searchParams,
 }: {
   titleId: string;
   episodeId: string;
   loginHref: string;
+  searchParams: PageProps<"/episodio/[id]">["searchParams"];
 }) {
-  const [t, labels, view] = await Promise.all([
+  const user = await getCurrentUser();
+  // Comentário pedido pelo link da atividade dos amigos (#747).
+  const requested = (await searchParams)[FOCUS_PARAM];
+  const focused =
+    typeof requested === "string" ? await getFocusedComment(requested) : null;
+  const [t, labels, view, profile] = await Promise.all([
     getTranslations("Comments"),
     getCommentLabels(),
     getMyComments(titleId),
+    user ? getOwnProfile(user).catch(() => null) : null,
   ]);
+  const handle =
+    profile && !isProvisionalHandle(profile.handle) ? profile.handle : null;
   return (
     <section className="flex flex-col gap-4" aria-labelledby="comentarios">
       <SectionHeader id="comentarios" title={t("title")} />
@@ -429,12 +450,19 @@ async function EpisodeComments({
       ) : view.kind === "unavailable" ? (
         <p className="text-muted-foreground">{t("unavailable")}</p>
       ) : (
-        <CommentLabelsProvider labels={labels}>
-          <ScopedCommentBlock
+        <Card>
+          <CommentBlock
             scope={{ titleId, episodeId }}
             own={commentsFor(view.comments, { episodeId })}
+            me={{
+              handle,
+              displayName: profile?.displayName ?? null,
+              avatarUrl: profile?.avatarUrl ?? null,
+            }}
+            focus={focused?.episodeId === episodeId ? focused : undefined}
+            labels={labels}
           />
-        </CommentLabelsProvider>
+        </Card>
       )}
     </section>
   );

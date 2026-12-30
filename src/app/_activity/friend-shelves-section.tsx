@@ -1,10 +1,13 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { EmptyState } from "@/components/empty-state";
+import { FindPeopleButton } from "@/components/follow/find-people-button";
 import { ShelfSection } from "@/components/catalog/shelf-section";
 import { FriendShelf } from "@/components/catalog/friend-shelf";
 import type { FriendShelfKind } from "@/contracts/friend-shelves";
 import type { MediaSegment } from "../_catalog/segments";
+import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
+import { loadFollowCounts } from "../_follow/queries";
 import { getFriendShelves } from "./friend-shelves";
 
 const SHELVES: { kind: FriendShelfKind; id: string; titleKey: string }[] = [
@@ -16,8 +19,8 @@ const SHELVES: { kind: FriendShelfKind; id: string; titleKey: string }[] = [
 // Prateleiras de amigos no Descobrir (#723, ADR-005): assistidos, em alta e
 // bem avaliados por quem a pessoa segue. Só com a funcionalidade
 // `atividade-amigos` liberada; cada prateleira some sem dados e, sem nenhuma,
-// aparece uma chamada discreta para seguir pessoas. Respeita o tipo escolhido
-// na barra (séries ou filmes).
+// quem não segue ninguém vê um convite compacto (#738). Respeita o tipo
+// escolhido na barra (séries ou filmes).
 export async function FriendShelvesSection({
   media,
   labels,
@@ -36,13 +39,13 @@ export async function FriendShelvesSection({
   })).filter((s) => s.items.length > 0);
 
   if (visible.length === 0) {
+    if (await followsSomeone()) return null;
     return (
-      <p className="text-sm text-muted-foreground">
-        {t("followPrompt")}{" "}
-        <Link href="/buscar?tipo=pessoas" className="underline">
-          {t("followLink")}
-        </Link>
-      </p>
+      <EmptyState
+        compact
+        title={t("followPrompt")}
+        action={<FindPeopleButton label={t("followLink")} />}
+      />
     );
   }
   return (
@@ -54,4 +57,16 @@ export async function FriendShelvesSection({
       ))}
     </>
   );
+}
+
+// Na dúvida (sem login ou falha na leitura) o convite não aparece.
+async function followsSomeone() {
+  const user = await getCurrentUser();
+  if (!user) return true;
+  try {
+    return (await loadFollowCounts(user, user.id)).following > 0;
+  } catch (error) {
+    console.error("Falha ao contar quem a pessoa segue:", error);
+    return true;
+  }
 }

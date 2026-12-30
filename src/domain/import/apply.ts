@@ -22,6 +22,8 @@ import type {
   NewImportChange,
   NewImportPending,
 } from "./ports";
+import { seriesKeyOf } from "./series-key";
+import { undoExpired } from "./undo";
 import type { ImportSource } from "./values";
 
 // Gravação da importação (#223). O arquivo já foi lido e casado com o
@@ -35,6 +37,7 @@ export type ImportErrorCode =
   | "BATCH_NOT_FOUND"
   | "BATCH_CLOSED"
   | "BATCH_UNDONE"
+  | "UNDO_EXPIRED"
   | "PENDING_NOT_FOUND"
   | "PENDING_RESOLVED"
   | "NO_CANDIDATE"
@@ -51,12 +54,14 @@ type Resolved =
   | {
       kind: "series";
       ref: CatalogRef;
+      seriesTvdb: number | null;
       state: SeriesState | null;
       rawTitle: string;
     }
   | {
       kind: "episode";
       show: CatalogRef;
+      seriesTvdb: number | null;
       season: number;
       number: number;
       watchedAt: string | null;
@@ -120,6 +125,7 @@ function pendingFrom(
     watched: null as boolean | null,
     watchlist: null as boolean | null,
     seriesState: null as ImportPendingRow["seriesState"],
+    seriesTvdb: r.kind === "movie" ? null : r.seriesTvdb,
     year: null as number | null,
     seasonNumber: null as number | null,
     episodeNumber: null as number | null,
@@ -179,12 +185,19 @@ const NO_REF: CatalogRef = { mediaType: "tv", externalId: "0" };
 
 function itemToResolved(item: ImportEntry["item"], ref: CatalogRef): Resolved {
   if (item.kind === "series") {
-    return { kind: "series", ref, state: item.state, rawTitle: item.title };
+    return {
+      kind: "series",
+      ref,
+      seriesTvdb: item.tvdb,
+      state: item.state,
+      rawTitle: item.title,
+    };
   }
   if (item.kind === "episode") {
     return {
       kind: "episode",
       show: ref,
+      seriesTvdb: item.seriesTvdb,
       season: item.season,
       number: item.number,
       watchedAt: item.watchedAt,
@@ -456,6 +469,27 @@ const SOURCE_OF: Record<string, ImportWatchSource> = {
   bingers: "import_bingers",
 };
 
+// Teto por pessoa e por dia (#656): cada importação grande gasta CPU de função;
+// o limite protege a franquia mensal da hospedagem.
+export async function openBatch(
+  deps: ImportDeps,
+  user: AuthenticatedUser,
+  source: ImportSource,
+  fileFormat: string,
+): Promise<Result<string, "DAILY_LIMIT">> {
+  const since = new Date(deps.now().getTime() - 24 * 60 * 60 * 1000);
+  if (
+    (await deps.imports.countBatchesSince(user.id, since)) >=
+    IMPORT_DAILY_BATCH_LIMIT
+  ) {
+    return fail(
+      "DAILY_LIMIT",
+      `Você já começou ${IMPORT_DAILY_BATCH_LIMIT} importações nas últimas 24 horas. Tente de novo amanhã.`,
+    );
+  }
+  return ok(await deps.imports.createBatch(user.id, source, fileFormat));
+}
+
 export async function commitImport(
   deps: ImportDeps,
   user: AuthenticatedUser,
@@ -466,23 +500,14 @@ export async function commitImport(
 
   let batchId = params.batchId;
   if (batchId === null) {
-    // Teto por pessoa e por dia (#656): cada importação grande gasta CPU de
-    // função; o limite protege a franquia mensal da hospedagem.
-    const since = new Date(deps.now().getTime() - 24 * 60 * 60 * 1000);
-    if (
-      (await deps.imports.countBatchesSince(user.id, since)) >=
-      IMPORT_DAILY_BATCH_LIMIT
-    ) {
-      return fail(
-        "DAILY_LIMIT",
-        `Você já começou ${IMPORT_DAILY_BATCH_LIMIT} importações nas últimas 24 horas. Tente de novo amanhã.`,
-      );
-    }
-    batchId = await deps.imports.createBatch(
-      user.id,
+    const opened = await openBatch(
+      deps,
+      user,
       params.source,
       params.fileFormat,
     );
+    if (!opened.ok) return opened;
+    batchId = opened.value;
   } else {
     const batch = await deps.imports.lockBatch(user.id, batchId);
     if (!batch) return fail("BATCH_NOT_FOUND", "Importação não encontrada.");
@@ -651,11 +676,15 @@ export async function undoImport(
   deps: ImportDeps,
   user: AuthenticatedUser,
   batchId: string,
+  now: Date = new Date(),
 ): Promise<Result<{ removed: number }, ImportErrorCode>> {
   const batch = await deps.imports.lockBatch(user.id, batchId);
   if (!batch) return fail("BATCH_NOT_FOUND", "Importação não encontrada.");
   if (batch.status === "undone") {
     return fail("BATCH_UNDONE", "Esta importação já foi desfeita.");
+  }
+  if (undoExpired(batch.createdAt, now)) {
+    return fail("UNDO_EXPIRED", "O prazo para desfazer terminou.");
   }
   const removed = await deps.imports.undoBatch(user.id, batchId);
   return ok({ removed });
@@ -677,6 +706,7 @@ export function resolvedFromPending(
     return {
       kind: "series",
       ref,
+      seriesTvdb: row.seriesTvdb,
       state: row.seriesState,
       rawTitle: row.rawTitle,
     };
@@ -685,6 +715,7 @@ export function resolvedFromPending(
     return {
       kind: "episode",
       show: ref,
+      seriesTvdb: row.seriesTvdb,
       season: row.seasonNumber ?? 0,
       number: row.episodeNumber ?? 0,
       halfStars: row.ratingHalfStars,
@@ -729,8 +760,8 @@ export function pickCandidate(
   return offered ? ref : null;
 }
 
-// Confirma de uma vez todas as pendências de episódio de uma mesma série do
-// arquivo (as que não achamos no catálogo) com o título escolhido. Episódio que
+// Confirma de uma vez todas as pendências de uma mesma série do arquivo (os
+// episódios e o estado dela) com o título escolhido. Episódio que
 // o título escolhido não tem vira ignorado; os demais são gravados com a data
 // e a nota do arquivo, sem sobrescrever nada que a pessoa já tinha.
 export async function confirmPendingGroup(
@@ -747,7 +778,7 @@ export async function confirmPendingGroup(
     return fail("INVALID_INPUT", "Grupo inválido.");
   }
   const titleId = prepared[0].titleId;
-  if (!titleId || prepared.some((p) => p.kind !== "episode")) {
+  if (!titleId || prepared.some((p) => p.kind === "movie")) {
     return fail("NOT_FOUND", "O catálogo não conhece esse título.");
   }
   const wanted = prepared.flatMap((p) =>
@@ -755,7 +786,7 @@ export async function confirmPendingGroup(
   );
   const found = await deps.imports.findEpisodeIds(titleId, wanted);
   const has = (p: Prepared) =>
-    p.kind === "episode" && found.has(`${p.season}:${p.number}`);
+    p.kind !== "episode" || found.has(`${p.season}:${p.number}`);
   const present = prepared.filter(has);
   if (present.length > 0) {
     const committed = await commitImport(deps, user, {
@@ -788,16 +819,14 @@ export async function confirmPendingGroup(
   return ok({ confirmed: rows.length - ignored, ignored });
 }
 
-// As pendências de episódio abertas que vieram da mesma série do arquivo.
-export function episodeGroupOf(
+// As pendências abertas que vieram da mesma série do arquivo, decididas juntas.
+export function seriesGroupOf(
   row: ImportPendingRow,
   open: readonly ImportPendingRow[],
 ): ImportPendingRow[] {
-  if (row.kind !== "episode") return [row];
+  const key = seriesKeyOf(row);
+  if (key === null) return [row];
   return open.filter(
-    (p) =>
-      p.kind === "episode" &&
-      p.batchId === row.batchId &&
-      p.rawTitle === row.rawTitle,
+    (p) => p.batchId === row.batchId && seriesKeyOf(p) === key,
   );
 }

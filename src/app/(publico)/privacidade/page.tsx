@@ -99,6 +99,14 @@ export default function PrivacidadePage() {
             cujas novidades você já viu, as funções em teste liberadas para a
             sua conta e, se você abrir o Rewatch, o seu time de cada ano.
           </li>
+          <li>
+            <strong>Opinião sobre funções em teste</strong>: a nota, o texto e
+            as respostas que você enviar, e o registro de quando você usou,
+            concluiu, abandonou ou desfez uma dessas funções, sem título, nota
+            de obra nem texto. Só você e quem administra o Flomo leem, para
+            decidir quando a função vale para todas as contas. Evite escrever
+            dados de outras pessoas. Tudo é apagado junto com a conta.
+          </li>
         </ul>
         <p>
           Não pedimos documentos, localização, contatos nem dados sensíveis.
@@ -256,11 +264,19 @@ export default function PrivacidadePage() {
           arquivo possa ter, e o arquivo em si nunca é guardado.
         </p>
         <p>
+          Depois que você confirma, esses itens ficam guardados no servidor só
+          enquanto a gravação acontece, para ela continuar com a tela fechada.
+          São apagados à medida que são gravados. Se a importação parar antes do
+          fim, o que sobrar é apagado na própria falha ou em até 8 dias.
+        </p>
+        <p>
           Guardamos o registro de cada importação (origem, quantidades, situação
           e o que ela criou ou preencheu, para poder desfazer) e, enquanto você
           não resolve, os itens que não conseguimos associar a um título (nome,
           tipo e ano do arquivo e a sua decisão). Tudo isso fica ligado só à sua
-          conta e é apagado com ela.
+          conta e é apagado com ela. O que serve só para desfazer alterações em
+          itens que você já tinha vale por 90 dias e é apagado na primeira vez
+          que você abrir a tela de importar depois disso.
         </p>
       </ProseSection>
 
@@ -274,8 +290,9 @@ export default function PrivacidadePage() {
         <p>
           Guardamos no próprio aparelho, sem enviar a ninguém, o tema escolhido
           (claro, escuro ou automático), outras preferências de aparência, a
-          marca de que você já viu a página de novidades e, para quem não entrou
-          na conta, as buscas recentes da visita atual.
+          marca de que você já viu a página de novidades, a escolha de adiar ou
+          não ver mais o pedido de feedback e, para quem não entrou na conta, as
+          buscas recentes da visita atual.
         </p>
       </ProseSection>
 

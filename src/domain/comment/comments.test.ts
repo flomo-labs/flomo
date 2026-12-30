@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { USER } from "../library/test-fakes";
 import {
   createComment,
+  findComment,
   deleteComment,
   likeComment,
   listMyComments,
@@ -538,5 +539,27 @@ describe("likeComment e unlikeComment", () => {
       ok: false,
       error: { code: "INVALID_INPUT" },
     });
+  });
+});
+
+describe("findComment (#747)", () => {
+  it("traz o comentário pelo id e null quando não existe mais", async () => {
+    const s = setup();
+    const created = await createComment(s.deps, USER, {
+      titleId: MOVIE,
+      body: "oi",
+      containsSpoilers: true,
+    });
+    if (!created.ok) throw new Error("não criou");
+    const found = await findComment(s.deps, OTHER_USER, {
+      commentId: created.value.id,
+    });
+    expect(found.ok && found.value?.body).toBe("oi");
+    expect(
+      await findComment(s.deps, OTHER_USER, { commentId: MISSING }),
+    ).toEqual({ ok: true, value: null });
+    expect(
+      await findComment(s.deps, OTHER_USER, { commentId: "nada" }),
+    ).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
   });
 });

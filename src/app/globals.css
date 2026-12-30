@@ -3,6 +3,20 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Duas colunas da tela do título (#1166): a partir de 64rem ou, com o painel
+   lateral aberto (24rem a menos), só a partir de 88rem. */
+@custom-variant two-col {
+  @media (min-width: 64rem) {
+    body:not([data-side-panel="open"]) & {
+      @slot;
+    }
+  }
+  @media (min-width: 88rem) {
+    body[data-side-panel="open"] & {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -709,40 +723,6 @@ body:has([data-auth]) > footer {
   animation: confirm-pop var(--duration-base) var(--ease-spring) both;
 }
 
-/* Abertura da busca em tela cheia no celular (#601): a tela cresce a partir
-   da pílula do cabeçalho (retângulo de cantos redondos, `--reveal-t/r/b/l` em
-   px, definidos no componente) até ocupar tudo, e o conteúdo (campo e lista)
-   aparece em seguida. Só `clip-path` e `opacity`, uma vez ao abrir. Com
-   "reduzir movimento" a regra global no fim do arquivo a torna instantânea. */
-@keyframes search-reveal {
-  from {
-    clip-path: inset(
-      var(--reveal-t, 0) var(--reveal-r, 0) var(--reveal-b, 100%)
-        var(--reveal-l, 0) round 25px
-    );
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 0);
-  }
-}
-
-@keyframes search-reveal-content {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-search-reveal {
-  animation: search-reveal 450ms cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-.animate-search-reveal > * > * {
-  animation: search-reveal-content var(--duration-base) ease-out 150ms both;
-}
-
 /* Onda do mosaico da landing: cada pôster sobe e desce no mesmo ritmo, com
    atraso conforme a posição (definido no componente). Parada com "reduzir
    movimento". */
@@ -830,11 +810,11 @@ body:has([data-auth]) > footer {
   }
 }
 
-/* Drawer de atividade dos amigos (#722) no desktop: o painel fica fixo à
+/* Painel lateral (atividade dos amigos, #722, e comentários, #1166) no desktop: o painel fica fixo à
    direita (24rem) e a página inteira, cabeçalho incluso, abre espaço para ele
-   em vez de ficar por baixo. Quem liga o atributo é o `ActivityDrawer`. */
+   em vez de ficar por baixo. Quem liga o atributo é o `SidePanel`. */
 @media (min-width: 48rem) {
-  body[data-activity-dock="open"] {
+  body[data-side-panel="open"] {
     padding-right: 24rem;
   }
 }

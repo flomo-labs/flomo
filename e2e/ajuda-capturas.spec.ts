@@ -187,15 +187,17 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   await capture(page, "pausar", [dialog], [], { keepFixed: true });
 
   await open(page, titleUrl);
+  await page.getByRole("button", { name: "Ver todos os comentários" }).click();
+  const comments = page.getByRole("complementary", { name: "Comentários" });
+  await comments.getByRole("textbox", { name: "Seu comentário" }).click();
   const spoiler = page.getByRole("checkbox", {
-    name: "Este comentário tem spoiler",
+    name: "Tem spoiler",
   });
-  const comments = page.getByRole("region", { name: "Comentários" });
   await capture(
     page,
     "comentar",
     [comments],
-    [page.getByText("Este comentário tem spoiler").first()],
+    [page.getByText("Tem spoiler").first()],
   );
   await expect(spoiler).toBeAttached();
 

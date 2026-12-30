@@ -19,11 +19,12 @@ import {
   episodes,
   extensionTokens,
   externalIds,
+  featureFeedback,
   featureIdeas,
   featureIdeaVotes,
+  featureUsageEvents,
   follows,
   importBatches,
-  importUnmatched,
   itemReactions,
   moderationContests,
   mutes,
@@ -41,6 +42,7 @@ import {
   userTitles,
   watchEvents,
 } from "./schema";
+import { unmatchedTable } from "./import-repository";
 
 // Fora da exportação: hashes, detalhes internos, ids de quem moderou ou
 // administrou e de quem gerou um aviso (o app não lista quem curtiu, #396).
@@ -61,6 +63,8 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
   return {
     async collect(userId) {
       const data: AccountExport = {};
+      // A coluna da 0111 pode ainda não existir (#582).
+      const pending = await unmatchedTable(tx);
       const datasets: [string, PgTable, PgColumn[]][] = [
         ["perfil", profiles, [profiles.id]],
         ["privacidade", accountPrivacy, [accountPrivacy.userId]],
@@ -88,7 +92,7 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
           [discoverPreferences.userId],
         ],
         ["importacoes", importBatches, [importBatches.userId]],
-        ["pendenciasDeImportacao", importUnmatched, [importUnmatched.userId]],
+        ["pendenciasDeImportacao", pending, [pending.userId]],
         ["tokensDaExtensao", extensionTokens, [extensionTokens.userId]],
         ["notificacoes", notifications, [notifications.userId]],
         [
@@ -107,6 +111,25 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
         ["denunciasFeitas", reports, [reports.reporterId]],
         ["contestacoes", moderationContests, [moderationContests.userId]],
       ];
+
+      // As tabelas da 0112 podem ainda não existir (#645).
+      const [feedback] = await tx.execute<{ ok: boolean }>(
+        sql`select to_regclass('public.feature_feedback') is not null as ok`,
+      );
+      if (feedback?.ok) {
+        datasets.push(
+          [
+            "feedbackDoAcessoAntecipado",
+            featureFeedback,
+            [featureFeedback.userId],
+          ],
+          [
+            "usoDeFuncionalidadesEmTeste",
+            featureUsageEvents,
+            [featureUsageEvents.userId],
+          ],
+        );
+      }
 
       // Uma consulta de cada vez dentro da transação (#527).
       for (const [name, table, owners] of datasets) {
