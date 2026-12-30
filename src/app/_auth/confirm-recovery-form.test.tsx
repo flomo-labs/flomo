@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const confirmRecovery = vi.fn();
+const { confirmRecovery } = vi.hoisted(() => ({ confirmRecovery: vi.fn() }));
 vi.mock("./actions", () => ({ confirmRecovery }));
 
 import { ConfirmRecoveryForm } from "./confirm-recovery-form";
