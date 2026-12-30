@@ -759,7 +759,7 @@
   },
   "atividadePrivacidade": {
     "sectionTitle": "Atividade para quem segue você",
-    "sectionDescription": "Escolha o que quem segue você pode ver da sua atividade. Desligar vale também para o que já foi registrado. A mudança é salva na hora.",
+    "sectionDescription": "Escolha o que compartilhar com quem segue você. Vale também para o que já foi registrado. A mudança é salva na hora.",
     "reminder": "Informe sua data de nascimento para ajustar suas configurações de privacidade.",
     "reminderLink": "Informar em Conta",
     "watched": "O que assisti",
@@ -774,12 +774,12 @@
   },
   "bibliotecaPrivacidade": {
     "sectionTitle": "Biblioteca no seu perfil",
-    "sectionDescription": "Escolha o que as pessoas que podem ver o seu perfil veem da sua biblioteca. A mudança é salva na hora.",
+    "sectionDescription": "Escolha o que compartilhar com quem pode ver o seu perfil. A mudança é salva na hora.",
     "reminder": "Informe sua data de nascimento para ajustar suas configurações de privacidade.",
     "reminderLink": "Informar em Conta",
-    "open": "Mostrar minha biblioteca",
+    "open": "Compartilhar a minha biblioteca",
     "openHint": "Suas séries e filmes, sem os que você ocultou.",
-    "ratings": "Mostrar minhas notas",
+    "ratings": "Compartilhar as minhas notas",
     "ratingsHint": "A nota aparece junto de cada filme.",
     "failed": "Não foi possível salvar agora. Tente de novo."
   },

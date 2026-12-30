@@ -35,7 +35,7 @@ export const noticeEmails: Readonly<Record<string, NoticeEmail>> = {
     preheader: "Confira o que você compartilha com quem segue você.",
     title: "Atividade dos amigos",
     paragraphs: [
-      "Quem segue você no Flomo pode ver o que você assiste, comenta e curte, e as suas notas. Você também vê a atividade de quem segue.",
+      "Quem segue você no Flomo pode ver o que você assiste, comenta e curte, e as suas notas. O que você vê dos outros acompanha o que você compartilha.",
       "Você escolhe o que compartilha, item por item, nos seus ajustes de privacidade.",
     ],
     buttonLabel: "Ver privacidade",

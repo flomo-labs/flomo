@@ -39,7 +39,7 @@ export const notices: readonly Notice[] = [
     id: "atividade-amigos",
     title: "Atividade dos amigos",
     description:
-      "Quem segue você pode ver o que você assiste, comenta e curte, e as suas notas. Você também vê a atividade de quem segue. Vale conferir o que você compartilha.",
+      "Quem segue você pode ver o que você assiste, comenta e curte, e as suas notas. O que você vê dos outros acompanha o que você compartilha. Vale conferir o que você compartilha.",
     href: "/configuracoes/privacidade",
     actionLabel: "Ver privacidade",
     feature: "atividade-amigos",

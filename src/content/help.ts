@@ -152,7 +152,7 @@ export const helpGroups: readonly HelpGroup[] = [
         id: "compartilhar",
         question: "O que meus amigos veem sobre mim?",
         answer: [
-          "Quem segue você pode ver o que você assistiu, suas notas, curtidas e comentários. Só entra o que foi marcado na hora, nunca datas antigas nem itens importados. Escolha o que compartilhar em ",
+          "Quem segue você pode ver o que você assistiu, suas notas, curtidas e comentários. Só entra o que foi marcado na hora, nunca datas antigas nem itens importados. O que você vê dos outros acompanha o que você compartilha. Escolha o que compartilhar em ",
           {
             label: "Configurações > Privacidade",
             href: "/configuracoes/privacidade",
