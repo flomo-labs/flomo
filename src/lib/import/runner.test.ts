@@ -3,6 +3,7 @@ import type { ImportItem } from "@/contracts/import";
 import {
   applyAll,
   chunk,
+  enqueueAll,
   groupBySeries,
   matchAll,
   previewAll,
@@ -153,5 +154,32 @@ describe("groupBySeries", () => {
       );
     expect(distinctPerBatch(input)).toBe(36);
     expect(distinctPerBatch(groupBySeries(input))).toBeLessThanOrEqual(15);
+  });
+});
+
+describe("enqueueAll (#580)", () => {
+  it("envia os itens em partes e só então fecha o envio", async () => {
+    const sent: number[] = [];
+    const seal = vi.fn(async (batchId: string) => ({
+      ok: true as const,
+      value: { batchId },
+    }));
+    const batchId = await enqueueAll(
+      items(150).map((item) => ({ item }) as never),
+      { source: "tvtime", fileFormat: "tvtime_gdpr" },
+      {
+        start: async () => ({ ok: true, value: { batchId: "b" } }),
+        chunk: async (input) => {
+          expect(seal).not.toHaveBeenCalled();
+          sent.push(input.position, input.entries.length);
+          return { ok: true, value: null };
+        },
+        seal,
+      },
+      noop,
+    );
+    expect(batchId).toBe("b");
+    expect(sent).toEqual([0, 100, 1, 50]);
+    expect(seal).toHaveBeenCalledWith("b");
   });
 });

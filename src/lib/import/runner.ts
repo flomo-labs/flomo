@@ -23,7 +23,7 @@ export type ImportApi = {
   finish(batchId: string): Promise<Result<{ batchId: string }, string>>;
 };
 
-export type Phase = "matching" | "previewing" | "applying";
+export type Phase = "matching" | "previewing" | "applying" | "uploading";
 export type Progress = {
   phase: Phase;
   done: number;
@@ -275,4 +275,46 @@ export async function applyAll(
     hooks,
   );
   return { ...counts, batchId: finalBatchId };
+}
+
+export type QueueApi = {
+  start(input: {
+    source: ImportSourceId;
+    fileFormat: ImportFormat;
+    total: number;
+  }): Promise<Result<{ batchId: string }, string>>;
+  chunk(input: {
+    batchId: string;
+    position: number;
+    entries: ImportEntry[];
+  }): Promise<Result<null, string>>;
+  seal(batchId: string): Promise<Result<{ batchId: string }, string>>;
+};
+
+// Manda os itens casados para o servidor gravar em segundo plano (#580).
+export async function enqueueAll(
+  entries: readonly ImportEntry[],
+  meta: { source: ImportSourceId; fileFormat: ImportFormat },
+  api: QueueApi,
+  hooks: Hooks,
+): Promise<string> {
+  const state = { done: 0, total: entries.length };
+  const { batchId } = await call(
+    () => api.start({ ...meta, total: entries.length }),
+    "uploading",
+    state,
+    hooks,
+  );
+  for (const [position, batch] of chunk(entries).entries()) {
+    await call(
+      () => api.chunk({ batchId, position, entries: batch }),
+      "uploading",
+      state,
+      hooks,
+    );
+    state.done += batch.length;
+    hooks.onProgress({ phase: "uploading", ...state, waiting: false });
+  }
+  await call(() => api.seal(batchId), "uploading", state, hooks);
+  return batchId;
 }

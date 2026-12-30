@@ -256,6 +256,12 @@ export default function PrivacidadePage() {
           arquivo possa ter, e o arquivo em si nunca é guardado.
         </p>
         <p>
+          Depois que você confirma, esses itens ficam guardados no servidor só
+          enquanto a gravação acontece, para ela continuar com a tela fechada.
+          São apagados à medida que são gravados. Se a importação parar antes do
+          fim, o que sobrar é apagado na própria falha ou em até 8 dias.
+        </p>
+        <p>
           Guardamos o registro de cada importação (origem, quantidades, situação
           e o que ela criou ou preencheu, para poder desfazer) e, enquanto você
           não resolve, os itens que não conseguimos associar a um título (nome,

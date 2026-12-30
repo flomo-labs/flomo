@@ -456,6 +456,27 @@ const SOURCE_OF: Record<string, ImportWatchSource> = {
   bingers: "import_bingers",
 };
 
+// Teto por pessoa e por dia (#656): cada importação grande gasta CPU de função;
+// o limite protege a franquia mensal da hospedagem.
+export async function openBatch(
+  deps: ImportDeps,
+  user: AuthenticatedUser,
+  source: ImportSource,
+  fileFormat: string,
+): Promise<Result<string, "DAILY_LIMIT">> {
+  const since = new Date(deps.now().getTime() - 24 * 60 * 60 * 1000);
+  if (
+    (await deps.imports.countBatchesSince(user.id, since)) >=
+    IMPORT_DAILY_BATCH_LIMIT
+  ) {
+    return fail(
+      "DAILY_LIMIT",
+      `Você já começou ${IMPORT_DAILY_BATCH_LIMIT} importações nas últimas 24 horas. Tente de novo amanhã.`,
+    );
+  }
+  return ok(await deps.imports.createBatch(user.id, source, fileFormat));
+}
+
 export async function commitImport(
   deps: ImportDeps,
   user: AuthenticatedUser,
@@ -466,23 +487,14 @@ export async function commitImport(
 
   let batchId = params.batchId;
   if (batchId === null) {
-    // Teto por pessoa e por dia (#656): cada importação grande gasta CPU de
-    // função; o limite protege a franquia mensal da hospedagem.
-    const since = new Date(deps.now().getTime() - 24 * 60 * 60 * 1000);
-    if (
-      (await deps.imports.countBatchesSince(user.id, since)) >=
-      IMPORT_DAILY_BATCH_LIMIT
-    ) {
-      return fail(
-        "DAILY_LIMIT",
-        `Você já começou ${IMPORT_DAILY_BATCH_LIMIT} importações nas últimas 24 horas. Tente de novo amanhã.`,
-      );
-    }
-    batchId = await deps.imports.createBatch(
-      user.id,
+    const opened = await openBatch(
+      deps,
+      user,
       params.source,
       params.fileFormat,
     );
+    if (!opened.ok) return opened;
+    batchId = opened.value;
   } else {
     const batch = await deps.imports.lockBatch(user.id, batchId);
     if (!batch) return fail("BATCH_NOT_FOUND", "Importação não encontrada.");

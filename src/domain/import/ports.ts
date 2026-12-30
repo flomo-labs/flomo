@@ -5,6 +5,7 @@ import type { LibraryStatus, WatchedAtPrecision } from "../library/values";
 import type {
   ImportBatchStatus,
   ImportChangeField,
+  ImportJobStatus,
   ImportSource,
   ImportUnmatchedKind,
   ImportUnmatchedReason,
@@ -234,4 +235,72 @@ export interface ImportRepository {
   // Desfaz o lote inteiro e devolve quantos registros apagou. Não toca no
   // que a pessoa já tinha antes nem no que fez depois fora do lote.
   undoBatch(userId: string, batchId: string): Promise<number>;
+}
+
+// Fila da importação em segundo plano (#580). Uma linha por lote: os itens
+// casados ficam guardados em partes até o servidor gravar. Roda dentro do
+// `withUser` (RLS), como o resto da importação.
+export type ImportJobRow = {
+  batchId: string;
+  status: ImportJobStatus;
+  totalItems: number;
+  doneItems: number;
+  attempts: number;
+  errorCode: string | null;
+  leaseUntil: Date | null;
+  updatedAt: Date;
+};
+
+export interface ImportJobRepository {
+  createJob(userId: string, batchId: string, total: number): Promise<void>;
+  // O envio em andamento da pessoa (há no máximo um).
+  findActiveJob(userId: string): Promise<ImportJobRow | null>;
+  latestJob(userId: string): Promise<ImportJobRow | null>;
+  // Trava a linha até o fim da transação.
+  lockJob(userId: string, batchId: string): Promise<ImportJobRow | null>;
+  // Repetir o envio da mesma parte não muda nada.
+  addChunk(
+    userId: string,
+    batchId: string,
+    position: number,
+    entries: unknown[],
+  ): Promise<void>;
+  queuedItems(userId: string, batchId: string): Promise<number>;
+  nextChunk(
+    userId: string,
+    batchId: string,
+  ): Promise<{ position: number; entries: unknown } | null>;
+  // Apaga a parte gravada, soma os itens feitos e renova o prazo de quem grava.
+  completeChunk(
+    userId: string,
+    batchId: string,
+    position: number,
+    items: number,
+    leaseUntil: Date,
+  ): Promise<void>;
+  queueJob(userId: string, batchId: string): Promise<void>;
+  // Encerra o envio e apaga o que ainda estiver guardado.
+  closeJob(
+    userId: string,
+    batchId: string,
+    status: "done" | "failed",
+    errorCode: string | null,
+  ): Promise<void>;
+  // Só marca como interrompido o lote que ainda está em andamento.
+  failBatch(userId: string, batchId: string): Promise<void>;
+  // Verdadeiro se o lote estava na fila e sem ninguém gravando.
+  claim(
+    userId: string,
+    batchId: string,
+    now: Date,
+    leaseUntil: Date,
+  ): Promise<boolean>;
+  // Solta o lote. Com `retryAt`, a execução falhou: conta uma tentativa e
+  // ninguém pega o lote antes dessa hora. Devolve o total de tentativas.
+  release(
+    userId: string,
+    batchId: string,
+    retryAt: Date | null,
+  ): Promise<number>;
+  notifyDone(batchId: string): Promise<void>;
 }

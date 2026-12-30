@@ -716,6 +716,8 @@
     "commentLikeHint": "Quando alguém curte um comentário seu.",
     "ideaStatus": "Andamento das suas ideias",
     "ideaStatusHint": "Quando uma ideia que você sugeriu muda de situação.",
+    "importDone": "Importações concluídas",
+    "importDoneHint": "Quando uma importação de histórico termina.",
     "fixedTitle": "Avisos que não podem ser desligados",
     "fixedDescription": "Fazem parte do funcionamento da conta e não podem ser desligados.",
     "alwaysOn": "Sempre",
@@ -1458,6 +1460,7 @@
       "ideaShipped": "Sua ideia “{title}” foi lançada",
       "ideaDeclined": "Sua ideia “{title}” não foi aceita: {reason}",
       "ideaMerged": "Sua ideia “{title}” foi juntada à ideia “{target}”",
+      "importDone": "Sua importação terminou",
       "ideaUpdated": "Uma ideia que você sugeriu mudou de situação"
     },
     "openUnreadOne": "Notificações, 1 não lida",
