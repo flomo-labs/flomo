@@ -44,7 +44,7 @@ function pgCode(error: unknown): string | undefined {
 // máximo 200 ids por chamada, por isso em lotes). Os ids entram como
 // `array[$1::uuid, $2::uuid]`: passar o array JS direto vira `($1, $2)::uuid[]`,
 // que só funciona com um id e quebra com dois ou mais.
-async function loadProfileSummaries(
+export async function loadProfileSummaries(
   tx: Tx,
   ids: string[],
 ): Promise<Map<string, ProfileSummary>> {

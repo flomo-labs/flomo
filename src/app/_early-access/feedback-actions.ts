@@ -1,0 +1,48 @@
+"use server";
+
+import * as Sentry from "@sentry/nextjs";
+import {
+  submitFeedback as submitFeedbackUseCase,
+  type FeedbackErrorCode,
+} from "@/domain/early-access/feedback";
+import { fail, type Result } from "@/domain/result";
+import { withUser } from "@/infra/db/client";
+import { createEarlyAccessRepository } from "@/infra/db/early-access-repository";
+import { createFeatureFeedbackRepository } from "@/infra/db/feature-feedback-repository";
+import { getCurrentUser } from "../_auth/session";
+import {
+  ACCOUNT_RESTRICTED,
+  guardRestriction,
+} from "../_moderation/restriction-guard";
+import { safeError } from "./safe-error";
+
+export async function submitFeedback(
+  input: unknown,
+): Promise<
+  Result<
+    Record<string, never>,
+    FeedbackErrorCode | "UNAUTHENTICATED" | "FAILED" | typeof ACCOUNT_RESTRICTED
+  >
+> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
+  }
+  try {
+    return await guardRestriction(user, () =>
+      withUser(user.claims, (tx) =>
+        submitFeedbackUseCase(
+          {
+            earlyAccess: createEarlyAccessRepository(tx),
+            feedback: createFeatureFeedbackRepository(tx),
+          },
+          user,
+          input,
+        ),
+      ),
+    );
+  } catch (error) {
+    Sentry.captureException(safeError("feature feedback", error));
+    return fail("FAILED", "Não foi possível enviar. Tente de novo.");
+  }
+}
