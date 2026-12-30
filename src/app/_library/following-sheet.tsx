@@ -266,15 +266,21 @@ function SheetBody({
           className="relative min-h-40 content-end overflow-hidden px-4! pt-12! pb-4!"
           showCloseButton={false}
         >
-          <EpisodeStillBackdrop path={details?.stillPath ?? null} />
-          <DialogTitle className="text-page-title">
+          {/* A grade do `DialogHeader` prenderia a imagem dentro do
+              respiro; sem coluna definida ela cobre o cabeçalho todo. */}
+          <div aria-hidden className="absolute inset-0 col-auto!">
+            <EpisodeStillBackdrop path={details?.stillPath ?? null} />
+          </div>
+          <DialogTitle className="relative text-page-title">
             {row.position ?? row.title}
           </DialogTitle>
           {row.position ? (
-            <DialogDescription>{row.title}</DialogDescription>
+            <DialogDescription className="relative">
+              {row.title}
+            </DialogDescription>
           ) : null}
           {row.episodeName ? (
-            <DialogDescription className="text-base">
+            <DialogDescription className="relative text-base">
               {row.episodeName}
             </DialogDescription>
           ) : null}
@@ -410,23 +416,26 @@ function SheetBody({
           {panel ? (
             <div
               className={cn(
-                "w-(--col) shrink-0 overflow-hidden transition-[opacity,visibility] duration-slow motion-reduce:transition-none",
-                !wide &&
-                  "invisible absolute top-4 bottom-4 left-[calc(var(--col)+2rem)] opacity-0",
+                "shrink-0 overflow-hidden transition-[width,opacity,visibility] duration-slow motion-reduce:transition-none",
+                wide
+                  ? "w-(--col)"
+                  : "invisible absolute top-4 bottom-4 left-[calc(var(--col)+2rem)] w-0 opacity-0",
               )}
               inert={!wide || marking}
             >
-              <ReactionsPanel
-                key={panelVersion}
-                compact
-                target={target}
-                candidates={panel.candidates}
-                initialReactions={panel.reactions}
-                initialVoteId={panel.voteId}
-                initialReactionCounts={panel.reactionCounts}
-                initialVoteCounts={panel.voteCounts}
-                labels={labels.reactions}
-              />
+              <div className="w-(--col)">
+                <ReactionsPanel
+                  key={panelVersion}
+                  compact
+                  target={target}
+                  candidates={panel.candidates}
+                  initialReactions={panel.reactions}
+                  initialVoteId={panel.voteId}
+                  initialReactionCounts={panel.reactionCounts}
+                  initialVoteCounts={panel.voteCounts}
+                  labels={labels.reactions}
+                />
+              </div>
             </div>
           ) : null}
         </DialogBody>
