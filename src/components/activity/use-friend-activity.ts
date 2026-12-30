@@ -22,6 +22,7 @@ export function useFriendActivity({
 }) {
   const [items, setItems] = useState<DrawerItem[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
+  const [followsAnyone, setFollowsAnyone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const lastFetch = useRef(0);
@@ -38,6 +39,7 @@ export function useFriendActivity({
         lastFetch.current = Date.now();
         setFailed(false);
         setHasMore(page.hasMore);
+        setFollowsAnyone(page.followsAnyone);
         setItems((current) =>
           after && current ? [...current, ...page.items] : page.items,
         );
@@ -80,5 +82,5 @@ export function useFriendActivity({
     };
   }, [active, autoRefresh, load]);
 
-  return { items, hasMore, failed, pending, load };
+  return { items, followsAnyone, hasMore, failed, pending, load };
 }
