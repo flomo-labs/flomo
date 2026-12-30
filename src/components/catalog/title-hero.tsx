@@ -43,7 +43,7 @@ export function TitleHero({
         padding="lg"
         className="relative overflow-hidden lg:flex lg:min-h-[22rem] lg:items-end"
       >
-        <EpisodeStillBackdrop path={backdropPath} />
+        <EpisodeStillBackdrop path={backdropPath} wide />
         <div className="absolute top-3 left-3 z-10">{topLeft}</div>
         {topRight ? (
           <div className="absolute top-3 right-3 z-10">{topRight}</div>
