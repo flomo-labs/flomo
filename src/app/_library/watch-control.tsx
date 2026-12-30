@@ -106,8 +106,9 @@ type Props = {
 
 // Marcar com a data de hoje é o padrão (DEFAULT_WATCH_DATE no domínio); a
 // data se tira ou se troca depois, sem sair da lista. No episódio o controle
-// é o check em círculo (44px) e o resto vai numa linha abaixo; o pai deve ser
-// uma grade de três colunas (data, nota, check). No filme, botões de texto.
+// é o check em círculo (44px) e o resto vai numa linha abaixo; o pai é um flex
+// que quebra, com os dados do episódio na largura menos o check. Nele a data
+// vai sem "Assistido", que o check já diz. No filme, botões de texto.
 export function WatchControl({
   kind,
   targetId,
@@ -213,6 +214,18 @@ export function WatchControl({
 
   const pageLayout = layout === "page";
   const seen = watched ? watchedLabel(labels, watched) : null;
+  // Na linha do episódio, só a data (com "2×" quando há repetição). O nome
+  // acessível continua com "Assistido".
+  const rowSeen =
+    isEpisode && !pageLayout && watched && seen
+      ? {
+          text:
+            watched.records.length < 2
+              ? watched.dateLabel
+              : `${watched.records.length}× · ${watched.dateLabel}`,
+          spoken: seen.spoken ?? seen.text,
+        }
+      : seen;
 
   return (
     <>
@@ -258,23 +271,25 @@ export function WatchControl({
           animateCheck
           disabled={pending}
           onClick={watched ? () => setChoosing(true) : mark}
-          className="col-start-3 row-start-1 row-span-1 sm:row-span-3 self-center"
+          className="self-center"
         />
       ) : null}
       {showBody && !pageLayout ? (
         <div className="flex flex-col gap-2">
-          {seen ? (
+          {rowSeen ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
-                aria-label={seen.spoken}
+                aria-label={rowSeen.spoken}
                 title={labels.history}
                 disabled={pending}
                 onClick={() => setRecordsOpen(true)}
-                className="rounded-full px-4"
+                className={
+                  isEpisode ? "rounded-full px-3" : "rounded-full px-4"
+                }
               >
-                {seen.text}
+                {rowSeen.text}
               </Button>
               {isEpisode ? null : (
                 <>

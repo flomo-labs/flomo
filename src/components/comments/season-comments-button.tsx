@@ -20,7 +20,7 @@ export function SeasonCommentsButton({
     <Button
       type="button"
       variant="outline"
-      className="h-auto min-h-control-sm gap-1.5 px-3 py-1.5 pointer-coarse:h-auto pointer-coarse:min-h-touch"
+      className="gap-1.5 px-3"
       aria-label={ariaLabel}
       onClick={() => panel.open({ seasonId })}
     >
