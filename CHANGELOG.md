@@ -22,6 +22,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Na atividade dos amigos, cada pessoa vê dos outros só os tipos que também compartilha (assistidos, notas, curtidas e comentários) (#777).
 - Os avisos de limite de uso usam um texto único, e algumas telas deixaram de detalhar regras internas, como o formato do código de convite (#757).
 - Os comentários da série e das temporadas abrem num painel ao lado (no celular, numa folha), com aviso de spoiler em temporada não terminada. Os de episódio ficam na página do episódio, e "Onde assistir" ficou mais compacto (#1166).
 - Na atividade dos amigos, tocar no comentário leva até ele, destacado, com o spoiler ainda escondido (#747).
