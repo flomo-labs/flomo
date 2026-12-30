@@ -44,7 +44,17 @@ export type PublicComment = Omit<CommentRecord, "moderationStatus"> &
     cursorAt: string;
   };
 
+// Comentários que o usuário vê num alvo (os dele publicados e os de outras
+// pessoas); os dois ids nulos são o título.
+export type CommentCount = {
+  seasonId: string | null;
+  episodeId: string | null;
+  count: number;
+};
+
 export interface CommentRepository {
+  // Contagem por alvo do título, com o mesmo filtro de `listOthers`.
+  countByTarget(viewerId: string, titleId: string): Promise<CommentCount[]>;
   // "rate_limited" quando a pessoa passou do limite de publicações (#820).
   insert(
     userId: string,

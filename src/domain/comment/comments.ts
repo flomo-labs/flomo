@@ -10,6 +10,7 @@ import {
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
 import type {
+  CommentCount,
   CommentDeps,
   CommentLikes,
   CommentRecord,
@@ -132,6 +133,18 @@ export type CommentPage = {
   // Cursor da próxima página; `null` quando não há mais.
   next: CommentListCursor | null;
 };
+
+// Quantos comentários há em cada alvo do título, para a prévia, o botão de
+// cada temporada e a lista de episódios.
+export async function countTitleComments(
+  deps: Pick<CommentDeps, "comments">,
+  user: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<CommentCount[], "INVALID_INPUT">> {
+  const parsed = listMyCommentsInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Título inválido.");
+  return ok(await deps.comments.countByTarget(user.id, parsed.data.titleId));
+}
 
 // Comentários de outras pessoas num título, numa temporada ou num episódio
 // (conforme `seasonId` e `episodeId`; sem eles, só os do próprio título). Só

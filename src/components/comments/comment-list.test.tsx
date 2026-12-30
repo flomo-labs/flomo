@@ -28,6 +28,7 @@ const labels: CommentListLabels = {
       failed: "Não foi possível curtir este comentário.",
     },
     report: reportLabelsFixture,
+    menu: "Opções do comentário de {name}",
   },
   empty: "Ninguém comentou ainda.",
   loadMore: "Carregar mais",

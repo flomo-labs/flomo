@@ -254,7 +254,22 @@
     "loadFailed": "Não foi possível carregar os comentários agora.",
     "retry": "Tentar de novo",
     "openFor": "Comentários: {target}",
-    "failed": "Não foi possível salvar o comentário. Tente de novo."
+    "failed": "Não foi possível salvar o comentário. Tente de novo.",
+    "you": "Você",
+    "menu": "Opções do comentário de {name}",
+    "ownMenu": "Opções do seu comentário",
+    "seeAll": "Ver todos",
+    "close": "Fechar comentários",
+    "scope": "Comentários de",
+    "series": "Série",
+    "specials": "Especiais",
+    "season": "Temporada {number}",
+    "count": "{count, plural, one {# comentário} other {# comentários}}",
+    "unfinishedTitle": "Você ainda não terminou: {target}",
+    "unfinishedHint": "Os comentários podem ter spoilers.",
+    "reveal": "Mostrar comentários",
+    "openAll": "Ver todos os comentários",
+    "episodeLink": "{count, plural, one {# comentário} other {# comentários}} no episódio {number}"
   },
   "Library": {
     "markWatched": "Marcar como assistido",

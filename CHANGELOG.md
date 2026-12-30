@@ -22,6 +22,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Os comentários da série e das temporadas abrem num painel ao lado (no celular, numa folha), com aviso de spoiler em temporada não terminada. Os de episódio ficam na página do episódio, e "Onde assistir" ficou mais compacto (#1166).
 - A atividade dos amigos vazia explica o caso (ninguém seguido ou nada recente) e traz o botão "Buscar pessoas". No Descobrir, o convite vira um cartão baixo (#738).
 - O link para redefinir a senha abre em qualquer aparelho ou navegador, não só no que fez o pedido (#715).
 - Uma importação pode ser desfeita por 90 dias, e o histórico de importações mostra até quando (#644).

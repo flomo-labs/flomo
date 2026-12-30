@@ -56,7 +56,10 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
     rating.getByRole("radio", { name: "3,5 de 5 estrelas" }),
   ).toBeChecked();
 
-  const comments = page.getByRole("region", { name: "Comentários" });
+  const openComments = () =>
+    page.getByRole("button", { name: "Ver todos os comentários" }).click();
+  const comments = page.getByRole("complementary", { name: "Comentários" });
+  await openComments();
   for (const text of [
     "Primeiro comentário do E2E.",
     "Segundo comentário do E2E.",
@@ -68,6 +71,8 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
     await expect(box).toHaveValue("");
     await box.fill(text);
     await comments.getByRole("button", { name: "Comentar" }).click();
+    // Enquanto grava, o texto ainda está no campo e o getByText o encontraria.
+    await expect(box).toHaveValue("", { timeout: SLOW });
     await expect(comments.getByText(text)).toBeVisible({ timeout: SLOW });
   }
 
@@ -78,6 +83,7 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
       .getByRole("radiogroup", { name: "Sua nota" })
       .getByRole("radio", { name: "3,5 de 5 estrelas" }),
   ).toBeChecked();
+  await openComments();
   await expect(comments.getByText("Primeiro comentário do E2E.")).toBeVisible({
     timeout: SLOW,
   });

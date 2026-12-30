@@ -17,6 +17,7 @@ export function SeasonAccordionItem({
   progress,
   summary,
   actions,
+  extra,
   children,
 }: {
   id: string;
@@ -28,6 +29,8 @@ export function SeasonAccordionItem({
   progress: { watched: number; total: number; label: string } | null;
   summary?: string;
   actions?: ReactNode;
+  // No celular, fica sob o progresso: ao lado das ações não caberia.
+  extra?: ReactNode;
   children?: ReactNode;
 }) {
   const panelId = `${id}-painel`;
@@ -73,17 +76,22 @@ export function SeasonAccordionItem({
                 value={progress.watched}
                 max={progress.total}
                 aria-valuetext={progress.label}
-                className="flex-nowrap items-center gap-2 [&_[data-slot=progress-track]]:w-28"
+                className="flex-nowrap items-center gap-2 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
               >
-                <span className="order-last text-xs text-muted-foreground tabular-nums">
+                <span className="order-last text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                   {progress.label}
                 </span>
               </Progress>
             ) : summary ? (
               <p className="text-xs text-muted-foreground">{summary}</p>
             ) : null}
+            {extra ? (
+              // Acima da área esticada do botão do título.
+              <div className="relative z-10 w-fit sm:hidden">{extra}</div>
+            ) : null}
           </div>
         </div>
+        {extra ? <div className="hidden sm:block">{extra}</div> : null}
         {actions}
       </div>
       {open ? (

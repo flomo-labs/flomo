@@ -29,6 +29,7 @@ const labels: CommentCardLabels = {
     failed: "Não foi possível curtir este comentário.",
   },
   report: reportLabelsFixture,
+  menu: "Opções do comentário de {name}",
 };
 
 const base: CommentCardData = {
@@ -45,12 +46,17 @@ const base: CommentCardData = {
 afterEach(cleanup);
 
 describe("CommentCard: denunciar", () => {
-  it("o botão abre o diálogo de denúncia", async () => {
+  it("o menu do comentário abre o diálogo de denúncia", async () => {
     const user = userEvent.setup();
     render(<CommentCard comment={base} labels={labels} />);
     await user.click(
       screen.getByRole("button", {
-        name: "Denunciar comentário de Maria Souza",
+        name: "Opções do comentário de Maria Souza",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", {
+        name: reportLabelsFixture.label,
       }),
     );
     expect(screen.getByRole("dialog")).toBeTruthy();
@@ -60,9 +66,10 @@ describe("CommentCard: denunciar", () => {
 describe("CommentCard", () => {
   it("mostra autor com link para o perfil, data e texto", () => {
     render(<CommentCard comment={base} labels={labels} />);
-    expect(
-      screen.getByRole("link", { name: /^MSMaria Souza$/ }),
-    ).toHaveProperty("href", expect.stringContaining("/@maria"));
+    expect(screen.getByRole("link", { name: "Maria Souza" })).toHaveProperty(
+      "href",
+      expect.stringContaining("/@maria"),
+    );
     expect(screen.getByText("Que final!")).toBeTruthy();
     expect(screen.getByText("17 de nov. de 2026")).toBeTruthy();
     expect(screen.queryByText("editado")).toBeNull();

@@ -1,8 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useState, useSyncExternalStore } from "react";
 import {
   ActivityList,
   type ActivityListLabels,
@@ -10,12 +9,17 @@ import {
 import { useFriendActivity } from "@/components/activity/use-friend-activity";
 import { Icon } from "@/components/icon";
 import {
+  releaseSidePanel,
+  SidePanel,
+  useIsDesktop,
+  useSidePanelClaimed,
+} from "@/components/side-panel";
+import {
   DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
 export type ActivityDrawerLabels = ActivityListLabels & {
@@ -24,16 +28,8 @@ export type ActivityDrawerLabels = ActivityListLabels & {
   title: string;
 };
 
-const DESKTOP_QUERY = "(min-width: 48rem)";
 const STORAGE_KEY = "flomo:activity-dock";
 
-const subscribeDesktop = (onChange: () => void) => {
-  const mq = window.matchMedia(DESKTOP_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-};
-const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
-const getServerDesktop = () => false;
 const subscribeNothing = () => () => {};
 
 // Estado do painel lateral, lembrado entre visitas (localStorage). Fica fora do
@@ -71,11 +67,8 @@ export function ActivityDrawer({
   // aparecerem duas vezes.
   placement: "inline" | "edge";
 }) {
-  const desktop = useSyncExternalStore(
-    subscribeDesktop,
-    getDesktop,
-    getServerDesktop,
-  );
+  const desktop = useIsDesktop();
+  const claimed = useSidePanelClaimed();
   const mounted = useSyncExternalStore(
     subscribeNothing,
     () => true,
@@ -91,14 +84,10 @@ export function ActivityDrawer({
     else setSheetOpen(next);
   }
 
+  // Com os comentários abertos, o painel deles ocupa este lugar; a atividade
+  // continua ligada e volta como estava quando eles fecham.
   const dockOpen = open && desktop; // `open` já exige o modo deste botão
-  useEffect(() => {
-    if (!dockOpen) return;
-    document.body.dataset.activityDock = "open";
-    return () => {
-      delete document.body.dataset.activityDock;
-    };
-  }, [dockOpen]);
+  const dockShown = dockOpen && !claimed;
 
   const data = useFriendActivity({ active: open, autoRefresh: desktop });
   const list = (
@@ -116,14 +105,21 @@ export function ActivityDrawer({
         <button
           type="button"
           aria-label={labels.open}
-          aria-expanded={open}
-          onClick={() => set(!open)}
+          aria-expanded={dockShown}
+          onClick={() => {
+            if (!claimed) return set(!open);
+            releaseSidePanel();
+            set(true);
+          }}
           className={cn(
             "fixed top-1/2 z-sticky hidden h-14 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-l-field border border-r-0 border-border bg-nav-surface text-muted-foreground shadow-elevation-1 transition-[right] duration-base ease-standard hover:text-foreground md:flex",
-            open ? "right-96" : "right-0",
+            dockOpen || claimed ? "right-96" : "right-0",
           )}
         >
-          <Icon name={open ? "chevronForward" : "time"} className="size-5" />
+          <Icon
+            name={dockShown ? "chevronForward" : "time"}
+            className="size-5"
+          />
         </button>
       ) : (
         <div className="md:hidden">
@@ -138,41 +134,19 @@ export function ActivityDrawer({
           </button>
         </div>
       )}
-      {mounted && dockOpen
-        ? createPortal(
-            <aside
-              aria-label={labels.title}
-              className="fixed inset-y-0 right-0 z-sticky flex w-96 flex-col border-l border-border bg-background"
-            >
-              <PanelHeader labels={labels} onClose={() => set(false)} />
-              <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-                {list}
-              </div>
-            </aside>,
-            document.body,
-          )
-        : null}
+      {mounted && dockShown ? (
+        <SidePanel
+          title={labels.title}
+          closeLabel={labels.close}
+          onClose={() => set(false)}
+        >
+          {list}
+        </SidePanel>
+      ) : null}
       <DialogPrimitive.Root open={open && !desktop} onOpenChange={set}>
         <Sheet labels={labels}>{list}</Sheet>
       </DialogPrimitive.Root>
     </>
-  );
-}
-
-function PanelHeader({
-  labels,
-  onClose,
-}: {
-  labels: ActivityDrawerLabels;
-  onClose: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 p-4">
-      <h2 className="text-section-title min-w-0 break-words">{labels.title}</h2>
-      <IconButton size="sm" aria-label={labels.close} onClick={onClose}>
-        <Icon name="close" />
-      </IconButton>
-    </div>
   );
 }
 

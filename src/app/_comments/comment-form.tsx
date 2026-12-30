@@ -50,6 +50,9 @@ export function CommentForm({
   const [error, setError] = useState<string | null>(null);
   const [restricted, setRestricted] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Novo comentário: só o campo até ganhar o foco; o resto aparece depois.
+  const [focused, setFocused] = useState(false);
+  const expanded = Boolean(initial) || focused || body !== "";
   const length = [...body].length;
   const blank = !/[^\s\u0085]/.test(body);
   const tooLong = length > COMMENT_MAX_LENGTH;
@@ -91,8 +94,14 @@ export function CommentForm({
         placeholder={labels.placeholder}
         aria-invalid={tooLong}
         disabled={pending}
+        onFocus={() => setFocused(true)}
+        className={expanded ? undefined : "min-h-control-lg"}
+        rows={expanded ? undefined : 1}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div
+        hidden={!expanded}
+        className="flex flex-wrap items-center justify-between gap-3 [&[hidden]]:hidden"
+      >
         <Label className="gap-2 font-normal">
           <Checkbox
             checked={containsSpoilers}
@@ -119,7 +128,7 @@ export function CommentForm({
           {restricted ? <RestrictionLink /> : null}
         </p>
       ) : null}
-      <div className="flex gap-2">
+      <div hidden={!expanded} className="flex gap-2 [&[hidden]]:hidden">
         <Button type="submit" size="lg" disabled={pending || blank || tooLong}>
           {labels.submit}
         </Button>

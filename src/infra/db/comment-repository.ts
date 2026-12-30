@@ -65,9 +65,52 @@ export function createCommentRepository(tx: Tx): CommentRepository {
     return map;
   }
 
+  // O que o RLS não cobre ao ler comentários: quem o viewer bloqueou (a 0032
+  // já esconde quem bloqueou o viewer), quem ele silenciou (#800) e o que não
+  // está publicado.
+  function visibleToViewer(viewerId: string) {
+    return [
+      notExists(
+        tx
+          .select({ one: sql`1` })
+          .from(blocks)
+          .where(
+            and(
+              eq(blocks.blockerId, viewerId),
+              eq(blocks.blockedId, comments.userId),
+            ),
+          ),
+      ),
+      notExists(
+        tx
+          .select({ one: sql`1` })
+          .from(mutes)
+          .where(
+            and(
+              eq(mutes.muterId, viewerId),
+              eq(mutes.mutedId, comments.userId),
+            ),
+          ),
+      ),
+      eq(comments.moderationStatus, "published"),
+    ];
+  }
+
   const noLikes: CommentLikes = { likeCount: 0, likedByMe: false };
 
   return {
+    async countByTarget(viewerId, titleId) {
+      return tx
+        .select({
+          seasonId: comments.seasonId,
+          episodeId: comments.episodeId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(comments)
+        .where(and(eq(comments.titleId, titleId), ...visibleToViewer(viewerId)))
+        .groupBy(comments.seasonId, comments.episodeId);
+    },
+
     async like(userId, commentId) {
       // `app.can_like_comment` é a mesma regra da policy de insert; checar antes
       // devolve "não pode" sem depender de erro 42501. A policy segue como
@@ -192,32 +235,7 @@ export function createCommentRepository(tx: Tx): CommentRepository {
             eq(comments.titleId, titleId),
             target,
             ne(comments.userId, viewerId),
-            // Bloqueio nos dois sentidos: quem o viewer bloqueou
-            // não aparece (a 0032 já esconde quem bloqueou o viewer).
-            notExists(
-              tx
-                .select({ one: sql`1` })
-                .from(blocks)
-                .where(
-                  and(
-                    eq(blocks.blockerId, viewerId),
-                    eq(blocks.blockedId, comments.userId),
-                  ),
-                ),
-            ),
-            // Silenciado (#800): some só para quem silenciou.
-            notExists(
-              tx
-                .select({ one: sql`1` })
-                .from(mutes)
-                .where(
-                  and(
-                    eq(mutes.muterId, viewerId),
-                    eq(mutes.mutedId, comments.userId),
-                  ),
-                ),
-            ),
-            eq(comments.moderationStatus, "published"),
+            ...visibleToViewer(viewerId),
             after
               ? sql`(${comments.createdAt}, ${comments.id}) < (${after.at}::timestamptz, ${after.id}::uuid)`
               : undefined,

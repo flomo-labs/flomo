@@ -2,10 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { SectionHeader } from "@/components/section-header";
 import { getWatchProviders } from "@/app/_catalog/gateway";
 import { Poster } from "@/components/catalog/poster";
-import type {
-  WatchProvider,
-  WatchProviders as WatchProvidersData,
-} from "@/domain/catalog/types";
+import type { WatchProviders as WatchProvidersData } from "@/domain/catalog/types";
 import { textLinkVariants } from "@/components/text-link";
 
 const GROUPS = ["flatrate", "free", "rent", "buy"] as const;
@@ -39,27 +36,44 @@ export async function WatchProviders({ titleId }: { titleId: string }) {
   );
 }
 
+// Compacto (#1166): cada serviço aparece uma vez no desenho dos logos, e uma
+// linha por tipo de oferta diz quais são.
 async function Offers({ providers }: { providers: WatchProvidersData }) {
   const t = await getTranslations("Watch");
   const groups = GROUPS.filter((group) => providers[group].length > 0);
+  const logos = new Map(
+    groups.flatMap((group) => providers[group].map((p) => [p.id, p] as const)),
+  );
 
   return (
     <>
       {groups.length === 0 ? (
         <p className="text-muted-foreground">{t("none")}</p>
       ) : (
-        groups.map((group) => (
-          <div key={group} className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              {t(group)}
-            </h3>
-            <ul className="flex flex-wrap gap-3">
-              {providers[group].map((provider) => (
-                <ProviderLogo key={provider.id} provider={provider} />
-              ))}
-            </ul>
-          </div>
-        ))
+        <>
+          <ul className="flex flex-wrap gap-2" aria-hidden>
+            {[...logos.values()].map((provider) => (
+              <li key={provider.id} title={provider.name}>
+                <Poster
+                  path={provider.logoPath}
+                  size="w92"
+                  alt=""
+                  className="aspect-square w-10 rounded-field"
+                />
+              </li>
+            ))}
+          </ul>
+          <dl className="flex flex-col gap-1 text-sm">
+            {groups.map((group) => (
+              <div key={group} className="flex flex-wrap gap-x-2">
+                <dt className="text-muted-foreground">{t(group)}</dt>
+                <dd className="min-w-0 break-words">
+                  {providers[group].map((p) => p.name).join(", ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
       )}
       {providers.link ? (
         <a
@@ -72,21 +86,5 @@ async function Offers({ providers }: { providers: WatchProvidersData }) {
         </a>
       ) : null}
     </>
-  );
-}
-
-function ProviderLogo({ provider }: { provider: WatchProvider }) {
-  return (
-    <li className="flex w-14 min-w-0 flex-col items-center gap-1 text-center">
-      <Poster
-        path={provider.logoPath}
-        size="w92"
-        alt=""
-        className="aspect-square w-12 rounded-field"
-      />
-      <span className="text-caption leading-tight text-muted-foreground break-words">
-        {provider.name}
-      </span>
-    </li>
   );
 }
