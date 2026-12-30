@@ -591,7 +591,15 @@ export function SearchCombobox({
           screen && "max-md:gap-2 max-md:p-3",
         )}
       >
-        <div data-slot="search-field" className="relative min-w-0 flex-1">
+        {/* Na tela cheia o campo tem base opaca: o preenchimento é translúcido
+            e mostraria a pílula por trás durante a animação (#604). */}
+        <div
+          data-slot="search-field"
+          className={cn(
+            "relative min-w-0 flex-1",
+            screen && "max-md:rounded-full max-md:bg-background",
+          )}
+        >
           {withIcon ? (
             <Icon
               name="search"

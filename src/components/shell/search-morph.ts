@@ -16,10 +16,12 @@ const EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
 // Os arredores (lista, X) entram depois que a barra já se formou.
 const CONTENT_DELAY_MS = 150;
 const CONTENT_MS = 200;
-// No fim o recorte sobra para fora do campo, para não cortar o anel de foco.
+// O anel de foco surge depois: recortar para fora do campo, para não cortá-lo,
+// deixaria a ponta da barra deformada durante o movimento.
+const RING_MS = 150;
 const FIELD_OPEN = {
   transform: "translate(0px, 0px)",
-  clipPath: "inset(-8px -8px -8px -8px round 999px)",
+  clipPath: "inset(0px 0px 0px 0px round 999px)",
 };
 
 // Quadro do campo com o tamanho e a posição da pílula.
@@ -72,6 +74,15 @@ export async function searchMorph(
     timing,
   );
   backdrop.animate(open ? fade(0, 1) : fade(1, 0), timing);
+  if (open) {
+    field
+      .querySelector("input")
+      ?.animate([{ boxShadow: "0 0 0 0 transparent", offset: 0 }], {
+        duration: RING_MS,
+        delay: OPEN_MS,
+        fill: "backwards",
+      });
+  }
   for (const slot of ["search-close", "search-results"]) {
     part(slot)?.animate(
       open ? fade(0, 1) : fade(1, 0),
@@ -80,15 +91,25 @@ export async function searchMorph(
         : { duration: CONTENT_MS / 2, fill: "forwards" },
     );
   }
-  // O conteúdo da pílula (lupa, foto) sai de cena logo no começo e volta só no
-  // fim: o fundo do campo é translúcido e o mostraria por trás do texto. Nada
-  // fica preso nela depois da animação.
-  pill.animate(
+  // Troca sem corte seco: o campo aparece enquanto o conteúdo da pílula (lupa,
+  // foto) some, e na saída o campo se apaga enquanto o conteúdo volta. Só o
+  // conteúdo: o fundo da pílula fica, para a forma não sumir por um instante. O
+  // tempo é linear, porque a curva do movimento concentraria a troca no começo.
+  const duration = open ? OPEN_MS : CLOSE_MS;
+  field.animate(
     open
-      ? [{ opacity: 1 }, { opacity: 0, offset: 0.2 }, { opacity: 0 }]
-      : [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }],
-    { duration: open ? OPEN_MS : CLOSE_MS },
+      ? [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }]
+      : [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }],
+    { duration, fill: open ? "backwards" : "forwards" },
   );
+  for (const child of pill.children) {
+    child.animate(
+      open
+        ? [{ opacity: 1 }, { opacity: 0, offset: 0.2 }, { opacity: 0 }]
+        : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
+      { duration },
+    );
+  }
   // `finished` rejeita quando a tela sai do documento no meio do movimento.
   await movement.finished.catch(() => {});
   if (open) layer.style.backgroundColor = "";
