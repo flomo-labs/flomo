@@ -8,8 +8,10 @@ import {
   pgPolicy,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole } from "drizzle-orm/supabase";
@@ -388,3 +390,106 @@ export const moderatorPermissions = pgTable(
     }),
   ],
 ).enableRLS();
+
+// Opinião de quem testa (#645). Uma resposta de cartão por pessoa e
+// funcionalidade (índice parcial); pelo botão, quantas quiser. Ninguém edita.
+// O texto é livre e só a própria pessoa e quem administra o leem.
+export const featureFeedback = pgTable(
+  "feature_feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    featureKey: text("feature_key")
+      .notNull()
+      .references(() => earlyAccessFeatures.key, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    rating: smallint("rating"),
+    comment: text("comment"),
+    wouldUseWeekly: text("would_use_weekly"),
+    // Resposta fixa da pergunta própria de cada funcionalidade.
+    extraAnswer: text("extra_answer"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("feature_feedback_card_uq")
+      .on(t.userId, t.featureKey)
+      .where(sql`${t.kind} = 'card'`),
+    index("feature_feedback_feature_created_idx").on(t.featureKey, t.createdAt),
+    index("feature_feedback_user_idx").on(t.userId),
+    check("feature_feedback_kind", sql`${t.kind} in ('card', 'button')`),
+    check("feature_feedback_rating", sql`${t.rating} between 1 and 5`),
+    check(
+      "feature_feedback_comment",
+      sql`char_length(${t.comment}) between 1 and 1000`,
+    ),
+    check(
+      "feature_feedback_would_use",
+      sql`${t.wouldUseWeekly} in ('yes', 'maybe', 'no')`,
+    ),
+    check(
+      "feature_feedback_extra",
+      sql`char_length(${t.extraAnswer}) between 1 and 40`,
+    ),
+    pgPolicy("feature_feedback_select_own_or_admin", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
+    }),
+    pgPolicy("feature_feedback_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId} and app.feature_enabled(${t.featureKey})`,
+    }),
+    pgPolicy("feature_feedback_delete_own", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+  ],
+);
+
+// Sinais de uso (#645): só quem, qual funcionalidade, o que e quando. Nunca
+// título, nota ou texto.
+export const featureUsageEvents = pgTable(
+  "feature_usage_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    featureKey: text("feature_key")
+      .notNull()
+      .references(() => earlyAccessFeatures.key, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("feature_usage_events_feature_idx").on(t.featureKey, t.event),
+    index("feature_usage_events_user_idx").on(t.userId),
+    check(
+      "feature_usage_events_event",
+      sql`${t.event} in ('activated', 'completed', 'abandoned', 'undone')`,
+    ),
+    pgPolicy("feature_usage_events_select_own_or_admin", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
+    }),
+    pgPolicy("feature_usage_events_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId} and app.feature_enabled(${t.featureKey})`,
+    }),
+    pgPolicy("feature_usage_events_delete_own", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+  ],
+);

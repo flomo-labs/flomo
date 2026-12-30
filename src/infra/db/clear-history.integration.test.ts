@@ -86,6 +86,8 @@ const KEPT = new Set([
   "early_access_members",
   "early_access_redemptions",
   "early_access_requests",
+  "feature_feedback",
+  "feature_usage_events",
   "email_notice_sends",
   "email_preferences",
   "extension_tokens",
