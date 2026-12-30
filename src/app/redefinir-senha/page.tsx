@@ -52,7 +52,12 @@ async function ResetPasswordContent() {
       RESET_PASSWORD_MAX_AGE_MS,
     )
   ) {
-    return <ResetPasswordForm />;
+    const { email } = user.claims;
+    return (
+      <ResetPasswordForm
+        email={typeof email === "string" ? email : undefined}
+      />
+    );
   }
 
   return (
