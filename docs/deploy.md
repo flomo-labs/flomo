@@ -411,7 +411,7 @@ O app envia um e-mail único de aviso de lançamento a quem já tem conta (prime
 1. Na Resend, crie uma chave **Sending access** só para o app (nome `flomo-app`, domínio `flomo.com.br`). Não reaproveite a chave do SMTP do Supabase.
 2. Vercel, projeto `flomo`, só em **Production**, com **Sensitive**: `RESEND_API_KEY` (a chave `re_...`), `EMAIL_JOB_SECRET` e `EMAIL_UNSUBSCRIBE_SECRET` (dois valores longos e aleatórios, `openssl rand -hex 32`, diferentes entre si). Faça **Redeploy**. `EMAIL_FROM` só se o remetente mudar. Trocar o `EMAIL_UNSUBSCRIBE_SECRET` invalida os links de descadastro dos e-mails já enviados.
 3. A migration 0085 precisa estar aplicada no banco de produção antes do envio (o merge em `main` aplica).
-O envio do dia a dia é em `/admin/acesso-antecipado`, seção **E-mails de aviso**, que mostra quantas contas faltam, envia um teste para a própria conta e envia a todos. Os passos 4 a 6 são a alternativa por linha de comando.
+   O envio do dia a dia é em `/admin/acesso-antecipado`, seção **E-mails de aviso**, que mostra quantas contas faltam, envia um teste para a própria conta e envia a todos. Os passos 4 a 6 são a alternativa por linha de comando.
 
 4. Ensaio, sem enviar nada (devolve quantas pessoas receberiam): `curl -X POST -H "Authorization: Bearer <EMAIL_JOB_SECRET>" "https://www.flomo.com.br/api/emails/aviso?aviso=biblioteca-no-perfil&ensaio=1"`.
 5. Primeiro envio só para a própria conta (a conta precisa ter e-mail confirmado e data de nascimento de adulto): acrescente `&usuario=<uuid da conta>` e tire `ensaio=1`. Confira no Gmail (**Mostrar original**) SPF, DKIM e DMARC `PASS`, o visual claro e escuro e o link de descadastro.
@@ -579,11 +579,20 @@ O Pro inclui backups diários. Passar quando ocorrer o primeiro destes casos: ba
 
 A Vercel Hobby dá 4 h de CPU ativa por mês; o consumo é conferido à mão em vercel.com/flomo/~/usage (alertas só existem no Pro), toda semana e depois de importações grandes. Passou de 3 h dentro do ciclo de 30 dias: trocar para o Pro.
 
-Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 1` (casar, prévia e gravar, mais o fechamento), fora pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. O que reduz o custo:
+Invocações por importação (lotes de 100 itens): `3 × ceil(N / 100) + 2` (casar, prévia e enviar as partes à fila, mais abrir e fechar o envio), fora as consultas de andamento e as pendências resolvidas à mão. Exemplo: 20 mil episódios = cerca de 600 invocações. A gravação roda no servidor, em execuções de até 180 s encadeadas pela rota `/api/cron/continuar-importacoes` (#580). O que reduz o custo:
 
 - O navegador agrupa os itens da mesma série no mesmo lote (`groupBySeries`), então cada série é consultada e preparada uma vez por lote, e não em todo lote em que aparece. Em teste com 3 séries intercaladas, as séries por lote caem de 36 para 12.
 - Teto por pessoa: 5 importações novas em 24 horas (`IMPORT_DAILY_BATCH_LIMIT`), com mensagem clara ao atingir.
+- A consulta de andamento começa em 5 s, se espaça até 30 s e para com a aba escondida. Num envio de 5 minutos com a aba aberta, cai de cerca de 60 consultas para cerca de 13.
 
-Medição em produção (CPU por importação real) ainda não foi feita: precisa de uma importação grande acompanhada em Usage antes e depois. Registrar o resultado aqui.
+Medição em produção, de 12 a 29/12/2026 (`import_metrics`, só totais), com a gravação ainda feita com a tela aberta:
+
+| Ação    | Chamadas | Itens  | CPU total | CPU por item |
+| ------- | -------- | ------ | --------- | ------------ |
+| match   | 100      | 9.681  | 13,2 s    | 1,36 ms      |
+| preview | 119      | 11.581 | 4,7 s     | 0,41 ms      |
+| apply   | 144      | 13.920 | 44,0 s    | 3,16 ms      |
+
+São cerca de 4,9 ms de CPU por item: uma importação de 20 mil itens gasta perto de 100 s, menos de 1% das 4 h do mês. O número não inclui o proxy, o envio das partes à fila, o fechamento nem as pendências, e não há medição anterior às otimizações para comparar.
 
 Medição automática: cada chamada de importação (`match`, `preview`, `apply`) grava uma linha em `import_metrics` (ação, itens, CPU em ms, tempo em ms; sem dado do arquivo, apagada com a conta). CPU por item = `sum(cpu_ms) / sum(items)` por ação. Chamadas simultâneas na mesma instância somam CPU, então vale a média de muitas chamadas. Quem administra lê pela conexão de administração do banco (o app só insere).

@@ -18,6 +18,7 @@ import {
   type DetectedImport,
   type ImportSourceId,
 } from "@/lib/import/detect";
+import { pollWhileVisible } from "@/lib/import/poll";
 import {
   ImportFileTooLargeError,
   readImportFiles,
@@ -70,9 +71,6 @@ const queue: QueueApi = {
   cancel: (batchId) =>
     cancelImportQueue({ batchId }) as ReturnType<QueueApi["cancel"]>,
 };
-
-// Intervalo entre as consultas do andamento no servidor.
-const POLL_MS = 5_000;
 
 type Stage =
   | { name: "choose" }
@@ -183,10 +181,9 @@ export function ImportPanel({
   useEffect(() => {
     if (!queuedId) return;
     let active = true;
-    let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
+    async function poll(): Promise<boolean> {
       const r = await getImportJob().catch(() => null);
-      if (!active) return;
+      if (!active) return false;
       const job = r?.ok ? r.value : null;
       if (job?.batchId === queuedId && job.status === "done") {
         setStage({
@@ -202,17 +199,17 @@ export function ImportPanel({
         setStage({ name: "choose" });
       } else {
         if (job?.batchId === queuedId) setStage({ name: "queued", job });
-        timer = setTimeout(() => void poll(), POLL_MS);
-        return;
+        return true;
       }
       void syncImportViews()
         .catch(() => {})
         .then(() => router.refresh());
+      return false;
     }
-    timer = setTimeout(() => void poll(), POLL_MS);
+    const stop = pollWhileVisible(poll);
     return () => {
       active = false;
-      clearTimeout(timer);
+      stop();
     };
   }, [queuedId, router]);
 
