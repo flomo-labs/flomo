@@ -117,6 +117,10 @@ export const importUnmatched = pgTable(
     // Vezes assistidas além da primeira (#1001), que fica em `watched_at`:
     // lista de datas com precisão. Sem repetição, fica vazio.
     extraWatches: jsonb("extra_watches"),
+    // Série de origem no arquivo (#582): junta os episódios e a própria série
+    // numa decisão só, sem misturar séries de mesmo nome. Vazio em filme e nas
+    // linhas anteriores à 0111.
+    seriesTvdb: integer("series_tvdb"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

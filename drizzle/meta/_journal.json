@@ -778,6 +778,13 @@
       "when": 1798589541122,
       "tag": "0110_fila_de_importacao",
       "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1798592748482,
+      "tag": "0111_serie_de_origem",
+      "breakpoints": true
     }
   ]
 }
