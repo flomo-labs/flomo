@@ -3,7 +3,7 @@ import { SectionHeader } from "@/components/section-header";
 import { getWatchProviders } from "@/app/_catalog/gateway";
 import { Poster } from "@/components/catalog/poster";
 import type { WatchProviders as WatchProvidersData } from "@/domain/catalog/types";
-import { textLinkVariants } from "@/components/text-link";
+import { Icon } from "@/components/icon";
 import { Card } from "@/components/ui/card";
 
 const GROUPS = ["flatrate", "free", "rent", "buy"] as const;
@@ -26,32 +26,40 @@ export async function WatchProviders({ titleId }: { titleId: string }) {
       ) : (
         <Offers providers={result.value} />
       )}
-      {/* Link do TMDB e crédito do JustWatch numa linha só. */}
-      <p className="text-xs text-muted-foreground">
+      {/* Link do TMDB e crédito do JustWatch numa linha só, no tom do texto
+          de apoio: a seta diz que são links sem disputar com as ofertas. */}
+      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         {result.ok && result.value.link ? (
           <>
-            <a
-              href={result.value.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={textLinkVariants()}
-            >
-              {t("seeAll")}
-            </a>
-            {" · "}
+            <ExternalLink href={result.value.link}>{t("seeAll")}</ExternalLink>
+            <span aria-hidden>·</span>
           </>
         ) : null}
-        {t("credit")}{" "}
-        <a
-          href="https://www.justwatch.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={textLinkVariants()}
-        >
-          JustWatch
-        </a>
+        <ExternalLink href="https://www.justwatch.com/">
+          {t("credit")} JustWatch
+        </ExternalLink>
       </p>
     </Card>
+  );
+}
+
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-0.5 rounded-sm py-1 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      {children}
+      <Icon name="arrowUp" className="rotate-45" />
+    </a>
   );
 }
 
@@ -68,9 +76,10 @@ async function Offers({ providers }: { providers: WatchProvidersData }) {
     return <p className="text-muted-foreground">{t("none")}</p>;
   }
   return (
-    // As linhas ficam ao lado dos logos quando cabem, senão embaixo.
-    <div className="flex flex-wrap items-center gap-3">
-      <ul className="flex max-w-full flex-wrap gap-2" aria-hidden>
+    // Logos numa linha e nomes embaixo: com muitos serviços, uma coluna de
+    // nomes ao lado não cabe.
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-wrap gap-2" aria-hidden>
         {[...logos.values()].map((provider) => (
           <li key={provider.id} title={provider.name}>
             <Poster
@@ -82,7 +91,7 @@ async function Offers({ providers }: { providers: WatchProvidersData }) {
           </li>
         ))}
       </ul>
-      <dl className="flex min-w-40 flex-1 flex-col gap-1 text-sm">
+      <dl className="flex flex-col gap-1 text-sm">
         {groups.map((group) => (
           <div key={group} className="flex flex-wrap gap-x-2">
             <dt className="text-muted-foreground">{t(group)}</dt>

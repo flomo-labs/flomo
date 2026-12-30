@@ -130,14 +130,25 @@ describe("contagem de vezes assistido (#1003)", () => {
       const button = screen.getByRole("button", {
         name: "Assistido 3 vezes · 08/12/2026",
       });
-      expect(button.textContent).toBe("Assistido 3× · 08/12/2026");
+      // Na linha do episódio o check já diz que foi visto: fica só a data.
+      expect(button.textContent).toBe(
+        layout === "row" ? "3× · 08/12/2026" : "Assistido 3× · 08/12/2026",
+      );
     },
   );
 
-  it("vista uma vez, o rótulo não muda", () => {
-    render(<WatchControl {...base} labels={counted} watched={watched(1)} />);
-    expect(
-      screen.getByRole("button", { name: "Assistido · 08/12/2026" }),
-    ).toBeTruthy();
+  it("vista uma vez na linha, mostra só a data e lê com Assistido", () => {
+    render(
+      <WatchControl
+        {...base}
+        layout="row"
+        labels={counted}
+        watched={watched(1)}
+      />,
+    );
+    const button = screen.getByRole("button", {
+      name: "Assistido · 08/12/2026",
+    });
+    expect(button.textContent).toBe("08/12/2026");
   });
 });

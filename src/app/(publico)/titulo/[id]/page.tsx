@@ -44,6 +44,8 @@ import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
 import { computeSeasonProgress } from "@/domain/library/season-progress";
 import { todayIn } from "@/domain/library/watch-date";
 import { sharePreview } from "@/lib/share-preview";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo título: uma consulta por requisição (e, com
 // o cache do Next, nem isso: o título fica em memória por algumas horas).
@@ -328,11 +330,13 @@ async function EpisodeCommentCount({
       href={`/episodio/${episodeId}#comentarios`}
       prefetch={false}
       aria-label={t("episodeLink", { count, number: episodeNumber })}
-      // O `py` com `-my` aumenta a área de toque sem aumentar a linha.
-      className="-my-3 flex items-center gap-1 py-3 text-xs text-accent-text tabular-nums hover:underline"
+      className={cn(
+        buttonVariants({ variant: "outline" }),
+        "gap-1.5 px-3 tabular-nums",
+      )}
     >
       <Icon name="chatbubble" />
-      {t("count", { count })}
+      {count}
     </Link>
   );
 }
@@ -560,9 +564,9 @@ async function Episodes({
       {list.map((episode) => (
         <li
           key={episode.id}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-4 first:pt-1 last:pb-1 [&>*:not(:first-child):not(button)]:mt-3"
+          className="flex flex-wrap items-center gap-x-2 gap-y-3 py-4 first:pt-1 last:pb-1"
         >
-          <div className="col-span-2 flex min-w-0 flex-col gap-2">
+          <div className="flex w-[calc(100%-3.25rem)] min-w-0 flex-col gap-2">
             <p className="font-medium break-words">
               <span className="text-muted-foreground">
                 {episode.episodeNumber}.
@@ -590,14 +594,6 @@ async function Episodes({
               <Suspense fallback={null}>
                 <EpisodeAverage titleId={titleId} episodeId={episode.id} />
               </Suspense>
-              <Suspense fallback={null}>
-                <EpisodeCommentCount
-                  titleId={titleId}
-                  episodeId={episode.id}
-                  episodeNumber={episode.episodeNumber}
-                  airDate={episode.airDate}
-                />
-              </Suspense>
             </div>
           </div>
           <Suspense fallback={null}>
@@ -616,6 +612,14 @@ async function Episodes({
               )}
             />
             <RatingSlot titleId={titleId} episodeId={episode.id} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <EpisodeCommentCount
+              titleId={titleId}
+              episodeId={episode.id}
+              episodeNumber={episode.episodeNumber}
+              airDate={episode.airDate}
+            />
           </Suspense>
         </li>
       ))}
