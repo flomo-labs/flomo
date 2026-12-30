@@ -88,11 +88,18 @@ begin
     using public.import_jobs j
     where c.batch_id = j.batch_id and j.status in ('uploading', 'queued')
       and j.updated_at < now() - interval '7 days';
-  update public.import_jobs
-    set status = 'failed', error_code = 'EXPIRED', lease_until = null,
-      updated_at = now()
-    where status in ('uploading', 'queued')
-      and updated_at < now() - interval '7 days';
+  with expired as (
+    update public.import_jobs
+      set status = 'failed', error_code = 'EXPIRED', lease_until = null,
+        updated_at = now()
+      where status in ('uploading', 'queued')
+        and updated_at < now() - interval '7 days'
+      returning batch_id
+  )
+  update public.import_batches b
+    set status = 'failed', finished_at = now()
+    from expired e
+    where b.id = e.batch_id and b.status = 'applying';
   return query
     select j.batch_id, j.user_id from public.import_jobs j
     where j.status = 'queued'
