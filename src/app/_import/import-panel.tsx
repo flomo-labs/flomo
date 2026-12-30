@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ImportDropzone } from "@/components/import/import-dropzone";
 import { ImportPreview } from "@/components/import/import-preview";
 import { ImportProgress } from "@/components/import/import-progress";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/import/read-files";
 import {
   applyAll,
+  enqueueAll,
   ImportRunError,
   matchAll,
   previewAll,
@@ -30,7 +32,9 @@ import {
   type ImportApi,
   type Preview,
   type Progress,
+  type QueueApi,
 } from "@/lib/import/runner";
+import type { ImportJobView } from "@/lib/import/job-view";
 import {
   applyImportBatch,
   finishImportBatch,
@@ -39,6 +43,13 @@ import {
   syncImportViews,
 } from "./actions";
 import { ImportPendingList } from "./import-pending-list";
+import {
+  addImportQueueChunk,
+  cancelImportQueue,
+  getImportJob,
+  sealImportQueue,
+  startImportQueue,
+} from "./queue-actions";
 
 // Chamadas ao servidor tipadas como o runner espera (o resultado das ações é o
 // mesmo, só com os códigos de erro como texto).
@@ -51,6 +62,18 @@ const api: ImportApi = {
     finishImportBatch({ batchId }) as ReturnType<ImportApi["finish"]>,
 };
 
+const queue: QueueApi = {
+  start: (input) => startImportQueue(input) as ReturnType<QueueApi["start"]>,
+  chunk: (input) => addImportQueueChunk(input) as ReturnType<QueueApi["chunk"]>,
+  seal: (batchId) =>
+    sealImportQueue({ batchId }) as ReturnType<QueueApi["seal"]>,
+  cancel: (batchId) =>
+    cancelImportQueue({ batchId }) as ReturnType<QueueApi["cancel"]>,
+};
+
+// Intervalo entre as consultas do andamento no servidor.
+const POLL_MS = 5_000;
+
 type Stage =
   | { name: "choose" }
   | { name: "reading" }
@@ -62,12 +85,25 @@ type Stage =
       preview: Preview;
     }
   | { name: "applying"; progress: Progress }
+  | { name: "queued"; job: ImportJobView }
   | { name: "done"; outcome: ApplyOutcome };
 
 const PHASE_LABEL = {
   matching: "Procurando os títulos no catálogo",
   previewing: "Conferindo o que já existe",
   applying: "Importando",
+  uploading: "Enviando os itens",
+} as const;
+
+const PHASE_NOTE = {
+  matching:
+    "Mantenha esta tela aberta até a prévia aparecer. Nada é gravado antes de você confirmar.",
+  previewing:
+    "Mantenha esta tela aberta até a prévia aparecer. Nada é gravado antes de você confirmar.",
+  uploading:
+    "Mantenha esta tela aberta até o envio terminar. São só alguns segundos.",
+  applying:
+    "Mantenha esta tela aberta até terminar. Se você sair, o envio para. O que já foi gravado fica salvo e dá para desfazer em Importações anteriores.",
 } as const;
 
 const isAborted = (e: unknown) =>
@@ -85,6 +121,11 @@ function errorText(error: unknown): string {
   }
   if (error instanceof ImportFileTooLargeError) {
     return "Esse arquivo é grande demais para abrir aqui. Escolha só os arquivos de séries e filmes.";
+  }
+  if (error instanceof ImportRunError) {
+    if (error.code === "IMPORT_IN_PROGRESS" || error.code === "DAILY_LIMIT") {
+      return error.message;
+    }
   }
   if (error instanceof Error) {
     if (
@@ -111,9 +152,20 @@ function errorText(error: unknown): string {
 
 // Fluxo de importar (#224): origem, arquivo (lido no navegador), prévia só com
 // contagens, gravação em lotes e resultado com a fila de pendências.
-export function ImportPanel() {
-  const [source, setSource] = useState<ImportSourceId>("tvtime");
-  const [stage, setStage] = useState<Stage>({ name: "choose" });
+// Confirmado, o servidor grava em segundo plano (#580) e a tela só acompanha.
+export function ImportPanel({
+  initialJob,
+}: {
+  // Envio que ainda estava na fila quando a tela abriu.
+  initialJob: ImportJobView | null;
+}) {
+  const router = useRouter();
+  const [source, setSource] = useState<ImportSourceId>(
+    (initialJob?.source as ImportSourceId | undefined) ?? "tvtime",
+  );
+  const [stage, setStage] = useState<Stage>(
+    initialJob ? { name: "queued", job: initialJob } : { name: "choose" },
+  );
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -126,6 +178,43 @@ export function ImportPanel() {
           : { name: "applying", progress },
       ),
   });
+
+  const queuedId = stage.name === "queued" ? stage.job.batchId : null;
+  useEffect(() => {
+    if (!queuedId) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      const r = await getImportJob().catch(() => null);
+      if (!active) return;
+      const job = r?.ok ? r.value : null;
+      if (job?.batchId === queuedId && job.status === "done") {
+        setStage({
+          name: "done",
+          outcome: { ...job.counts, batchId: job.batchId },
+        });
+      } else if (job?.batchId === queuedId && job.status === "failed") {
+        setError(
+          job.errorCode === "BATCH_UNDONE"
+            ? null
+            : "A importação parou antes do fim. O que já foi gravado aparece em Importações anteriores, onde dá para desfazer. Envie o arquivo de novo para completar.",
+        );
+        setStage({ name: "choose" });
+      } else {
+        if (job?.batchId === queuedId) setStage({ name: "queued", job });
+        timer = setTimeout(() => void poll(), POLL_MS);
+        return;
+      }
+      void syncImportViews()
+        .catch(() => {})
+        .then(() => router.refresh());
+    }
+    timer = setTimeout(() => void poll(), POLL_MS);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [queuedId, router]);
 
   async function start(files: File[]) {
     setError(null);
@@ -150,13 +239,43 @@ export function ImportPanel() {
   async function confirm(s: Extract<Stage, { name: "preview" }>) {
     setError(null);
     abort.current = new AbortController();
+    const meta = {
+      source: s.detected.source,
+      fileFormat: s.detected.format,
+    };
     try {
-      const outcome = await applyAll(
-        s.entries,
-        { source: s.detected.source, fileFormat: s.detected.format },
-        api,
-        hooks("applying"),
-      );
+      try {
+        const batchId = await enqueueAll(
+          s.entries,
+          meta,
+          queue,
+          hooks("applying"),
+        );
+        if (abort.current?.signal.aborted) return;
+        setStage({
+          name: "queued",
+          job: {
+            batchId,
+            status: "queued",
+            total: s.entries.length,
+            done: 0,
+            errorCode: null,
+            source: meta.source,
+            counts: { imported: 0, merged: 0, ignored: 0, unmatched: 0 },
+          },
+        });
+        // O lote já aparece em "Importações anteriores".
+        void syncImportViews()
+          .catch(() => {})
+          .then(() => router.refresh());
+        return;
+      } catch (e) {
+        // Sem a fila (deploy antes da migration), grava com a tela aberta.
+        if (!(e instanceof ImportRunError && e.code === "QUEUE_UNAVAILABLE")) {
+          throw e;
+        }
+      }
+      const outcome = await applyAll(s.entries, meta, api, hooks("applying"));
       if (abort.current?.signal.aborted) return;
       setStage({ name: "done", outcome });
     } catch (e) {
@@ -207,16 +326,11 @@ export function ImportPanel() {
             done={stage.progress.done}
             total={stage.progress.total}
             waiting={stage.progress.waiting}
+            note={PHASE_NOTE[stage.progress.phase]}
           />
           <Button variant="outline" size="sm" className="w-fit" onClick={reset}>
             Cancelar
           </Button>
-          {stage.name === "applying" ? (
-            <p className="text-xs text-muted-foreground">
-              Se parar no meio, o que já foi importado fica no histórico e dá
-              para desfazer.
-            </p>
-          ) : null}
         </div>
       ) : null}
 
@@ -242,6 +356,15 @@ export function ImportPanel() {
               </Button>
             </>
           }
+        />
+      ) : null}
+
+      {stage.name === "queued" ? (
+        <ImportProgress
+          label={PHASE_LABEL.applying}
+          done={stage.job.done}
+          total={stage.job.total}
+          note="Pode sair desta tela ou fechar o Flomo: a importação continua e um aviso aparece nas notificações quando terminar. Para interromper, desfaça a importação em Importações anteriores."
         />
       ) : null}
 

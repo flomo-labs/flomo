@@ -34,6 +34,7 @@ describe("preferências de notificação", () => {
           new_follower: true,
           follow_accepted: true,
           idea_status: true,
+    import_done: true,
           comment_like: true,
         });
         await r.setPreference("comment_like", false);

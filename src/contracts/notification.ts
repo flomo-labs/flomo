@@ -17,6 +17,8 @@ export const NOTIFICATION_TYPES = [
   // Resultado da contestação de um aviso ou sanção (#835). O banco grava a
   // decisão em `target_type` (`contest_<status>`), sem quem decidiu.
   "contest_outcome",
+  // Importação em segundo plano concluída (#580).
+  "import_done",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -55,6 +57,7 @@ export const OPTIONAL_NOTIFICATION_TYPES = [
   "follow_accepted",
   "comment_like",
   "idea_status",
+  "import_done",
 ] as const satisfies readonly NotificationType[];
 
 export type OptionalNotificationType =

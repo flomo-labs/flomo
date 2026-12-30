@@ -164,6 +164,31 @@ export const importPreviewInputSchema = z.object({
   entries: z.array(importEntrySchema).min(1).max(IMPORT_BATCH_MAX_ITEMS),
 });
 
+// Fila em segundo plano (#580): depois da prévia, o navegador só envia os itens
+// já casados, em partes, e o servidor grava.
+export const IMPORT_QUEUE_MAX_ITEMS = 100_000;
+
+export const importQueueStartSchema = z.object({
+  source: z.enum(IMPORT_APPLY_SOURCES),
+  fileFormat: z.string().trim().min(1).max(40),
+  total: z.number().int().min(1).max(IMPORT_QUEUE_MAX_ITEMS),
+});
+
+export const importEntriesSchema = z
+  .array(importEntrySchema)
+  .min(1)
+  .max(IMPORT_BATCH_MAX_ITEMS);
+
+export const importQueueChunkSchema = z.object({
+  batchId: z.uuid(),
+  position: z
+    .number()
+    .int()
+    .min(0)
+    .max(IMPORT_QUEUE_MAX_ITEMS / IMPORT_BATCH_MAX_ITEMS),
+  entries: importEntriesSchema,
+});
+
 export const importFinishInputSchema = z.object({ batchId: z.uuid() });
 export const importUndoInputSchema = z.object({ batchId: z.uuid() });
 

@@ -107,6 +107,7 @@ async function OptionalSection() {
             follow_accepted: option("followAccepted", "followAcceptedHint"),
             comment_like: option("commentLike", "commentLikeHint"),
             idea_status: option("ideaStatus", "ideaStatusHint"),
+            import_done: option("importDone", "importDoneHint"),
             announcements: option("announcements", "announcementsHint"),
           },
           appOnly: t("appOnly"),

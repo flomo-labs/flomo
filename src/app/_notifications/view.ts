@@ -58,6 +58,8 @@ export function notificationHref(
       return null;
     case "idea_status":
       return "/em-breve";
+    case "import_done":
+      return "/configuracoes/importar";
   }
 }
 
@@ -126,6 +128,7 @@ export function notificationTextKey(
   | "contestUpheld"
   | "contestReversed"
   | "contestDecided"
+  | "importDone"
   | IdeaTextKey {
   switch (n.type) {
     case "follow_request":
@@ -146,6 +149,8 @@ export function notificationTextKey(
       return ideaTextKey(n.targetType, idea);
     case "contest_outcome":
       return contestTextKey(n.targetType);
+    case "import_done":
+      return "importDone";
   }
 }
 

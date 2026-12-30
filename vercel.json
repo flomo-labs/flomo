@@ -9,7 +9,8 @@
     { "path": "/api/cron/atualizar-titulos", "schedule": "0 19 * * *" },
     { "path": "/api/cron/atualizar-titulos", "schedule": "0 23 * * *" },
     { "path": "/api/cron/enviar-emails", "schedule": "0 12 * * *" },
-    { "path": "/api/cron/limpar-registros", "schedule": "0 5 * * *" }
+    { "path": "/api/cron/limpar-registros", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/continuar-importacoes", "schedule": "30 6 * * *" }
   ],
   "git": {
     "deploymentEnabled": {

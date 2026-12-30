@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import {
   importApplyInputSchema,
   importFinishInputSchema,
@@ -44,6 +43,7 @@ import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
 } from "../_moderation/restriction-guard";
+import { catalogForImport } from "./process-job";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
 // (o arquivo bruto nunca chega aqui), casa com o catálogo e devolve o
@@ -110,21 +110,6 @@ type ImportWriteError =
   | "FEATURE_DISABLED"
   | "RATE_LIMITED"
   | typeof ACCOUNT_RESTRICTED;
-
-const noteCatalogFailure = (error: unknown) =>
-  console.error("Falha ao atualizar o cache do catálogo:", error);
-
-function catalogForImport() {
-  return createCatalogDeps((task) =>
-    after(async () => {
-      try {
-        await task();
-      } catch (error) {
-        noteCatalogFailure(error);
-      }
-    }),
-  );
-}
 
 async function guard(): Promise<
   Result<

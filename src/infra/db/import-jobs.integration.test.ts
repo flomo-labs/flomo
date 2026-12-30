@@ -12,7 +12,20 @@ import {
   importJobChunks,
   importJobs,
   notifications,
+  titles,
 } from "./schema";
+import {
+  addImportChunk,
+  cancelImportJob,
+  commitImportChunk,
+  completeImportJob,
+  sealImportJob,
+  startImportJob,
+  type QueueDeps,
+} from "@/domain/import/queue";
+import { createImportJobRepository } from "./import-job-repository";
+import { createImportRepository } from "./import-repository";
+import { createLibraryRepository } from "./library-repository";
 
 // Exercita a migration 0110: fila da importação em segundo plano (#580), a
 // lista de envios parados e o aviso de conclusão.
@@ -125,6 +138,11 @@ describe("fila da importação", () => {
         .from(importJobChunks)
         .where(eq(importJobChunks.batchId, batchId));
       expect(chunks).toEqual([]);
+      const [batch] = await tx
+        .select()
+        .from(importBatches)
+        .where(eq(importBatches.id, batchId));
+      expect(batch.status).toBe("failed");
     }));
 
   it("avisa uma vez, só de lote próprio e concluído", () =>
@@ -154,5 +172,139 @@ describe("fila da importação", () => {
           targetId: done,
         }),
       ]);
+    }));
+});
+
+describe("gravação em segundo plano", () => {
+  const movieEntry = (titleId: string) => ({
+    kind: "movie" as const,
+    ref: { mediaType: "movie" as const, externalId: "1" },
+    watched: true,
+    watchlist: false,
+    watchedAt: null,
+    precision: "unknown" as const,
+    halfStars: null,
+    rawTitle: "Filme",
+    year: 2000,
+    titleId,
+  });
+
+  it("grava cada parte uma vez, conclui o lote e avisa", () =>
+    inRollback(async (tx) => {
+      const owner = await createUser(tx);
+      const user = { id: owner };
+      const [movie] = await tx
+        .insert(titles)
+        .values({ mediaType: "movie", originalTitle: "Filme" })
+        .returning({ id: titles.id });
+      const run = <T>(fn: (deps: QueueDeps) => Promise<T>) =>
+        asUser(tx, owner, (utx) =>
+          fn({
+            imports: createImportRepository(utx),
+            library: createLibraryRepository(utx),
+            jobs: createImportJobRepository(utx),
+            now: () => new Date(),
+          }),
+        );
+      const params = {
+        source: "tvtime" as const,
+        fileFormat: "tvtime_gdpr",
+        total: 1,
+      };
+
+      const started = await run((d) => startImportJob(d, user, params));
+      if (!started.ok) throw new Error(started.error.code);
+      const { batchId } = started.value;
+      expect(await run((d) => startImportJob(d, user, params))).toMatchObject({
+        ok: false,
+        error: { code: "IMPORT_IN_PROGRESS" },
+      });
+      expect(await run((d) => sealImportJob(d, user, batchId))).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_INPUT" },
+      });
+
+      const part = { batchId, position: 0, entries: [{}] };
+      await run((d) => addImportChunk(d, user, part));
+      await run((d) => addImportChunk(d, user, part));
+      expect((await run((d) => sealImportJob(d, user, batchId))).ok).toBe(true);
+
+      const chunk = {
+        batchId,
+        position: 0,
+        items: 1,
+        source: "tvtime" as const,
+        fileFormat: "tvtime_gdpr",
+        prepared: [movieEntry(movie.id)],
+        pending: [],
+        skipped: 0,
+      };
+      expect((await run((d) => commitImportChunk(d, user, chunk))).ok).toBe(
+        true,
+      );
+      // Outra execução com a mesma parte não grava de novo.
+      expect((await run((d) => commitImportChunk(d, user, chunk))).ok).toBe(
+        true,
+      );
+      expect((await run((d) => completeImportJob(d, user, batchId))).ok).toBe(
+        true,
+      );
+
+      const [batch] = await tx
+        .select()
+        .from(importBatches)
+        .where(eq(importBatches.id, batchId));
+      expect(batch).toMatchObject({ status: "applied", importedCount: 1 });
+      const [row] = await tx
+        .select()
+        .from(importJobs)
+        .where(eq(importJobs.batchId, batchId));
+      expect(row).toMatchObject({ status: "done", doneItems: 1 });
+      const sent = await tx
+        .select()
+        .from(notifications)
+        .where(eq(notifications.userId, owner));
+      expect(sent).toHaveLength(1);
+    }));
+
+  it("cancelar encerra o envio e libera o próximo", () =>
+    inRollback(async (tx) => {
+      const owner = await createUser(tx);
+      const batchId = await job(tx, owner, { status: "queued" });
+      await asUser(tx, owner, (utx) =>
+        cancelImportJob(
+          {
+            imports: createImportRepository(utx),
+            library: createLibraryRepository(utx),
+            jobs: createImportJobRepository(utx),
+            now: () => new Date(),
+          },
+          { id: owner },
+          batchId,
+        ),
+      );
+      const [row] = await tx
+        .select()
+        .from(importJobs)
+        .where(eq(importJobs.batchId, batchId));
+      expect(row).toMatchObject({ status: "failed", errorCode: "CANCELLED" });
+      await expect(job(tx, owner)).resolves.toBeTruthy();
+    }));
+
+  it("segura o lote até a hora de tentar de novo", () =>
+    inRollback(async (tx) => {
+      const owner = await createUser(tx);
+      const batchId = await job(tx, owner, { status: "queued" });
+      await asUser(tx, owner, async (utx) => {
+        const jobs = createImportJobRepository(utx);
+        const now = new Date();
+        const later = new Date(now.getTime() + 60_000);
+        expect(await jobs.claim(owner, batchId, now, later)).toBe(true);
+        expect(await jobs.claim(owner, batchId, now, later)).toBe(false);
+        expect(await jobs.release(owner, batchId, later)).toBe(1);
+        expect(await jobs.claim(owner, batchId, now, later)).toBe(false);
+        expect(await jobs.release(owner, batchId, null)).toBe(1);
+        expect(await jobs.claim(owner, batchId, now, later)).toBe(true);
+      });
     }));
 });
