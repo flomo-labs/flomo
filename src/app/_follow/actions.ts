@@ -22,6 +22,7 @@ import {
   guardRestriction,
 } from "../_moderation/restriction-guard";
 import { loadFollowList } from "./queries";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e atualiza a página do perfil. A regra fica em
@@ -113,10 +114,7 @@ export async function loadMorePeople(input: unknown) {
   const parsed = loadMorePeopleInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Pedido inválido.");
   if (!checkLoadMoreRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const { profileId, kind, after } = parsed.data;
   return ok(await loadFollowList(user, profileId, kind, after));
