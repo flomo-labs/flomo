@@ -50,6 +50,8 @@ describe("toDrawerItem", () => {
           id: "c",
           body: "o vilão é ele",
           containsSpoilers: true,
+          seasonNumber: null,
+          episodeNumber: null,
           author: { id: "a", handle: "ana", displayName: null },
         },
       },
