@@ -23,7 +23,6 @@ import {
   featureIdeaVotes,
   follows,
   importBatches,
-  importUnmatched,
   itemReactions,
   moderationContests,
   mutes,
@@ -41,6 +40,7 @@ import {
   userTitles,
   watchEvents,
 } from "./schema";
+import { unmatchedTable } from "./import-repository";
 
 // Fora da exportação: hashes, detalhes internos, ids de quem moderou ou
 // administrou e de quem gerou um aviso (o app não lista quem curtiu, #396).
@@ -61,6 +61,8 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
   return {
     async collect(userId) {
       const data: AccountExport = {};
+      // A coluna da 0111 pode ainda não existir (#582).
+      const pending = await unmatchedTable(tx);
       const datasets: [string, PgTable, PgColumn[]][] = [
         ["perfil", profiles, [profiles.id]],
         ["privacidade", accountPrivacy, [accountPrivacy.userId]],
@@ -88,7 +90,7 @@ export function createAccountExportRepository(tx: Tx): AccountExportRepository {
           [discoverPreferences.userId],
         ],
         ["importacoes", importBatches, [importBatches.userId]],
-        ["pendenciasDeImportacao", importUnmatched, [importUnmatched.userId]],
+        ["pendenciasDeImportacao", pending, [pending.userId]],
         ["tokensDaExtensao", extensionTokens, [extensionTokens.userId]],
         ["notificacoes", notifications, [notifications.userId]],
         [

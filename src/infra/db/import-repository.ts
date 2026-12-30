@@ -118,7 +118,7 @@ const importUnmatchedSemSerie = pgTable("import_unmatched", {
 
 let hasSeriesColumn = false;
 
-async function unmatchedTable(tx: Tx): Promise<typeof importUnmatched> {
+export async function unmatchedTable(tx: Tx): Promise<typeof importUnmatched> {
   if (!hasSeriesColumn) {
     const found = await tx.execute(
       sql`select 1 from pg_attribute where attrelid = 'public.import_unmatched'::regclass and attname = 'series_tvdb' and not attisdropped`,
