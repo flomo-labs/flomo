@@ -175,11 +175,33 @@ describe("enqueueAll (#580)", () => {
           return { ok: true, value: null };
         },
         seal,
+        cancel: vi.fn(),
       },
       noop,
     );
     expect(batchId).toBe("b");
     expect(sent).toEqual([0, 100, 1, 50]);
     expect(seal).toHaveBeenCalledWith("b");
+  });
+
+  it("cancela o envio aberto quando uma parte falha", async () => {
+    const cancel = vi.fn(async () => ({ ok: true as const, value: null }));
+    await expect(
+      enqueueAll(
+        items(1).map((item) => ({ item }) as never),
+        { source: "tvtime", fileFormat: "tvtime_gdpr" },
+        {
+          start: async () => ({ ok: true, value: { batchId: "b" } }),
+          chunk: async () => ({
+            ok: false,
+            error: { code: "INVALID_INPUT", message: "x" },
+          }),
+          seal: vi.fn(),
+          cancel,
+        },
+        noop,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" });
+    expect(cancel).toHaveBeenCalledWith("b");
   });
 });

@@ -49,7 +49,9 @@ export async function GET(request: NextRequest) {
           break;
         }
         const result = await runImportJob(job.userId, job.batchId, deadline);
-        pending ||= result === "more";
+        // Lote cheio e avançando: pode haver mais na fila.
+        pending ||=
+          result === "more" || (result === "done" && jobs.length === BATCH);
         retry ||= result === "retry";
       }
       if (retry) await waitForRetry();

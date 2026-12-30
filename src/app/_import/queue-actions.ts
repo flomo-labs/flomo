@@ -8,6 +8,7 @@ import {
 } from "@/contracts/import";
 import {
   addImportChunk,
+  cancelImportJob,
   sealImportJob,
   startImportJob,
   type QueueErrorCode,
@@ -117,6 +118,16 @@ export async function sealImportQueue(input: unknown) {
       after(() => driveImportJob(user.id, sealed.value.batchId));
     }
     return sealed;
+  });
+}
+
+export async function cancelImportQueue(input: unknown) {
+  return guarded<null>(async (user) => {
+    const parsed = importFinishInputSchema.safeParse(input);
+    if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
+    return withUser(user.claims, (tx) =>
+      cancelImportJob(queueDeps(tx), { id: user.id }, parsed.data.batchId),
+    );
   });
 }
 

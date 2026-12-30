@@ -45,6 +45,7 @@ import {
 import { ImportPendingList } from "./import-pending-list";
 import {
   addImportQueueChunk,
+  cancelImportQueue,
   getImportJob,
   sealImportQueue,
   startImportQueue,
@@ -66,6 +67,8 @@ const queue: QueueApi = {
   chunk: (input) => addImportQueueChunk(input) as ReturnType<QueueApi["chunk"]>,
   seal: (batchId) =>
     sealImportQueue({ batchId }) as ReturnType<QueueApi["seal"]>,
+  cancel: (batchId) =>
+    cancelImportQueue({ batchId }) as ReturnType<QueueApi["cancel"]>,
 };
 
 // Intervalo entre as consultas do andamento no servidor.

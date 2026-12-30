@@ -99,6 +99,21 @@ export async function sealImportJob(
   return ok({ batchId });
 }
 
+// A pessoa cancelou ou o envio falhou: nada mais é gravado deste lote, e o que
+// já tiver sido fica no histórico, com desfazer.
+export async function cancelImportJob(
+  deps: QueueDeps,
+  user: AuthenticatedUser,
+  batchId: string,
+): Promise<Result<null, QueueErrorCode>> {
+  const job = await deps.jobs.lockJob(user.id, batchId);
+  if (job?.status === "uploading" || job?.status === "queued") {
+    await deps.jobs.closeJob(user.id, batchId, "failed", "CANCELLED");
+    await deps.jobs.failBatch(user.id, batchId);
+  }
+  return ok(null);
+}
+
 export type ChunkCommit = {
   batchId: string;
   position: number;

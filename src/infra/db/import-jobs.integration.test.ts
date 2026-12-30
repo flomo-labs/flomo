@@ -16,6 +16,7 @@ import {
 } from "./schema";
 import {
   addImportChunk,
+  cancelImportJob,
   commitImportChunk,
   completeImportJob,
   sealImportJob,
@@ -137,6 +138,11 @@ describe("fila da importação", () => {
         .from(importJobChunks)
         .where(eq(importJobChunks.batchId, batchId));
       expect(chunks).toEqual([]);
+      const [batch] = await tx
+        .select()
+        .from(importBatches)
+        .where(eq(importBatches.id, batchId));
+      expect(batch.status).toBe("failed");
     }));
 
   it("avisa uma vez, só de lote próprio e concluído", () =>
@@ -259,6 +265,30 @@ describe("gravação em segundo plano", () => {
         .from(notifications)
         .where(eq(notifications.userId, owner));
       expect(sent).toHaveLength(1);
+    }));
+
+  it("cancelar encerra o envio e libera o próximo", () =>
+    inRollback(async (tx) => {
+      const owner = await createUser(tx);
+      const batchId = await job(tx, owner, { status: "queued" });
+      await asUser(tx, owner, (utx) =>
+        cancelImportJob(
+          {
+            imports: createImportRepository(utx),
+            library: createLibraryRepository(utx),
+            jobs: createImportJobRepository(utx),
+            now: () => new Date(),
+          },
+          { id: owner },
+          batchId,
+        ),
+      );
+      const [row] = await tx
+        .select()
+        .from(importJobs)
+        .where(eq(importJobs.batchId, batchId));
+      expect(row).toMatchObject({ status: "failed", errorCode: "CANCELLED" });
+      await expect(job(tx, owner)).resolves.toBeTruthy();
     }));
 
   it("segura o lote até a hora de tentar de novo", () =>

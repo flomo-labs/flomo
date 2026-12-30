@@ -23,8 +23,9 @@ import { isRestrictionError } from "../_moderation/restriction-guard";
 // Grava no servidor o que está na fila de um lote (#580), em nome da pessoa e
 // sob o RLS dela.
 
-// Fica abaixo do `maxDuration` de 300 s de quem chama.
-export const IMPORT_RUN_BUDGET_MS = 240_000;
+// Com a espera de uma nova tentativa (65 s) e a última parte, ainda cabe no
+// `maxDuration` de 300 s de quem chama.
+export const IMPORT_RUN_BUDGET_MS = 180_000;
 
 export function queueDeps(tx: Tx): QueueDeps {
   return {

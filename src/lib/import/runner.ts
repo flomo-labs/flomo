@@ -289,6 +289,7 @@ export type QueueApi = {
     entries: ImportEntry[];
   }): Promise<Result<null, string>>;
   seal(batchId: string): Promise<Result<{ batchId: string }, string>>;
+  cancel(batchId: string): Promise<Result<null, string>>;
 };
 
 // Manda os itens casados para o servidor gravar em segundo plano (#580).
@@ -299,22 +300,35 @@ export async function enqueueAll(
   hooks: Hooks,
 ): Promise<string> {
   const state = { done: 0, total: entries.length };
-  const { batchId } = await call(
-    () => api.start({ ...meta, total: entries.length }),
-    "uploading",
-    state,
-    hooks,
-  );
-  for (const [position, batch] of chunk(entries).entries()) {
-    await call(
-      () => api.chunk({ batchId, position, entries: batch }),
+  // Guardado fora do `call`: cancelar com a chamada em voo não pode perder o
+  // id do envio já aberto no servidor.
+  let opened: string | null = null;
+  try {
+    const { batchId } = await call(
+      async () => {
+        const r = await api.start({ ...meta, total: entries.length });
+        if (r.ok) opened = r.value.batchId;
+        return r;
+      },
       "uploading",
       state,
       hooks,
     );
-    state.done += batch.length;
-    hooks.onProgress({ phase: "uploading", ...state, waiting: false });
+    for (const [position, batch] of chunk(entries).entries()) {
+      await call(
+        () => api.chunk({ batchId, position, entries: batch }),
+        "uploading",
+        state,
+        hooks,
+      );
+      state.done += batch.length;
+      hooks.onProgress({ phase: "uploading", ...state, waiting: false });
+    }
+    await call(() => api.seal(batchId), "uploading", state, hooks);
+    return batchId;
+  } catch (error) {
+    // Envio que não terminou não fica segurando o próximo.
+    if (opened) await api.cancel(opened).catch(() => {});
+    throw error;
   }
-  await call(() => api.seal(batchId), "uploading", state, hooks);
-  return batchId;
 }
