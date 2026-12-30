@@ -237,6 +237,21 @@ export async function requestPasswordReset(
   };
 }
 
+// Usa o token do e-mail de redefinição, só depois do clique em "Continuar". Com
+// ou sem sucesso, volta à tela sem o token: ela mostra o formulário da senha
+// nova ou explica que o link venceu.
+export async function confirmRecovery(
+  _previous: null,
+  formData: FormData,
+): Promise<null> {
+  const tokenHash = formData.get("tokenHash");
+  if (typeof tokenHash === "string" && tokenHash) {
+    const auth = await getRequestAuth();
+    await auth.completeRecovery(tokenHash);
+  }
+  redirect(RESET_PASSWORD_PATH);
+}
+
 export type NewPasswordState = {
   error?:
     | "INVALID_PASSWORD"
@@ -277,8 +292,8 @@ async function savePassword(password: string): Promise<NewPasswordState> {
   }
 }
 
-// Define a senha nova na sessão aberta pelo link do e-mail (a volta de
-// /auth/callback). Sem sessão, o link venceu ou já foi usado; com sessão antiga,
+// Define a senha nova na sessão aberta pelo link do e-mail (`confirmRecovery`
+// ou a volta de /auth/callback). Sem sessão, o link venceu ou já foi usado; com sessão antiga,
 // qualquer outra entrada (inclusive uma sessão roubada) ficaria trocando a
 // senha sem conhecer a atual, então só vale a entrada dos últimos minutos.
 // Formato de `useActionState`.

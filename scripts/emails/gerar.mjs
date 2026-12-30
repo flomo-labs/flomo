@@ -49,7 +49,7 @@ export const modelos = {
     botao: "Redefinir senha",
     dica: "O link vale por tempo limitado e só pode ser usado uma vez.",
     // Leva o token no próprio link: vale em qualquer navegador (#715).
-    link: "{{ .SiteURL }}/auth/callback?next=/redefinir-senha&amp;token_hash={{ .TokenHash }}&amp;type=recovery",
+    link: "{{ .SiteURL }}/redefinir-senha?token_hash={{ .TokenHash }}",
     rodape:
       "Se você não pediu a redefinição, ignore esta mensagem: sua senha continua a mesma.",
   },
