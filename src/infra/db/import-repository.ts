@@ -8,7 +8,18 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { importWatchSchema, type ImportWatch } from "@/contracts/import";
 import type { CatalogRef } from "@/domain/catalog/types";
@@ -600,6 +611,26 @@ export function createImportRepository(tx: Tx): ImportRepository {
         .where(
           and(eq(importUnmatched.id, id), eq(importUnmatched.userId, userId)),
         );
+    },
+
+    async purgeUndoData(userId, createdBefore) {
+      await tx.delete(importChanges).where(
+        and(
+          eq(importChanges.userId, userId),
+          inArray(
+            importChanges.batchId,
+            tx
+              .select({ id: importBatches.id })
+              .from(importBatches)
+              .where(
+                and(
+                  eq(importBatches.userId, userId),
+                  lt(importBatches.createdAt, createdBefore),
+                ),
+              ),
+          ),
+        ),
+      );
     },
 
     async undoBatch(userId, batchId) {

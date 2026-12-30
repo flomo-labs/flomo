@@ -237,6 +237,8 @@ export interface ImportRepository {
   // Desfaz o lote inteiro e devolve quantos registros apagou. Não toca no
   // que a pessoa já tinha antes nem no que fez depois fora do lote.
   undoBatch(userId: string, batchId: string): Promise<number>;
+  // Apaga o material do desfazer dos lotes da pessoa criados antes da data (#644).
+  purgeUndoData(userId: string, createdBefore: Date): Promise<void>;
 }
 
 // Fila da importação em segundo plano (#580). Uma linha por lote: os itens
