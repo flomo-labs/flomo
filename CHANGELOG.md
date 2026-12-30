@@ -21,6 +21,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Na fila de pendências da importação, a série com um só episódio pendente também aparece como série, com a contagem, e o botão Confirmar só aparece quando há um título para escolher (#581).
 - A atividade dos amigos sai do acesso antecipado e passa a valer para todas as contas, com aviso no app sobre o que é compartilhado (#731).
 - A Política de privacidade explica o que quem segue você pode ver e o uso da data de nascimento (#731).
 - O banco de dados passa a ter cópia de segurança diária e criptografada, e a Política de privacidade explica por quanto tempo ela é guardada (#657).
