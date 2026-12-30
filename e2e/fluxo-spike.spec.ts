@@ -71,6 +71,8 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
     await expect(box).toHaveValue("");
     await box.fill(text);
     await comments.getByRole("button", { name: "Comentar" }).click();
+    // Enquanto grava, o texto ainda está no campo e o getByText o encontraria.
+    await expect(box).toHaveValue("", { timeout: SLOW });
     await expect(comments.getByText(text)).toBeVisible({ timeout: SLOW });
   }
 
