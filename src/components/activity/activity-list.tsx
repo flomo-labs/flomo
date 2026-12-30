@@ -39,7 +39,7 @@ export function ActivityList({
   failed: boolean;
   pending: boolean;
   onLoad: (after: DrawerItem["cursor"] | null) => void;
-  // Chamado ao seguir o botão do vazio (a folha do celular se fecha).
+  // Chamado ao navegar pela lista (a folha do celular se fecha).
   onNavigate?: () => void;
 }) {
   const last = items?.at(-1);
@@ -103,7 +103,7 @@ export function ActivityList({
       {items && items.length > 0 ? (
         <ul className="flex flex-col divide-y divide-border">
           {items.map((item) => (
-            <ActivityItem key={item.key} item={item} />
+            <ActivityItem key={item.key} item={item} onNavigate={onNavigate} />
           ))}
         </ul>
       ) : null}

@@ -60,3 +60,45 @@ describe("ActivityList", () => {
     expect(onLoad).toHaveBeenCalledWith(null);
   });
 });
+
+describe("comentário na atividade (#747)", () => {
+  it("é um link para o comentário e avisa a folha ao ser aberto", async () => {
+    const onNavigate = vi.fn();
+    render(
+      <ActivityList
+        {...props}
+        onNavigate={onNavigate}
+        items={[
+          {
+            key: "k",
+            kind: "comment",
+            actor: {
+              handle: "ana",
+              name: "Ana",
+              displayName: "Ana",
+              avatarUrl: null,
+            },
+            verb: "comentou em",
+            titleName: "Série",
+            titleHref: "/titulo/t",
+            range: null,
+            stars: null,
+            team: null,
+            comment: {
+              text: "Comentário com spoiler.",
+              spoiler: true,
+              href: "/titulo/t?comentario=c",
+            },
+            occurredAt: new Date().toISOString(),
+            cursor: { cursorAt: "x", eventKey: "k" },
+          },
+        ]}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Comentário com spoiler." });
+    expect(link.getAttribute("href")).toBe("/titulo/t?comentario=c");
+    link.addEventListener("click", (event) => event.preventDefault());
+    await userEvent.click(link);
+    expect(onNavigate).toHaveBeenCalled();
+  });
+});

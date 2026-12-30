@@ -89,6 +89,13 @@ export interface CommentRepository {
     limit: number,
     after: CommentListCursor | null,
   ): Promise<PublicComment[]>;
+  // Um comentário publicado que o usuário pode ler (dele ou de outra pessoa),
+  // com o mesmo filtro de `listOthers`. `undefined` se não existe ou não é
+  // visível para ele.
+  findVisible(
+    viewerId: string,
+    commentId: string,
+  ): Promise<PublicComment | undefined>;
   // Curte; curtir de novo o que já curtiu não muda nada. `undefined` se o
   // usuário não pode curtir (comentário inexistente, não publicado, de autor
   // que ele não vê, ou com bloqueio dele sobre o autor).

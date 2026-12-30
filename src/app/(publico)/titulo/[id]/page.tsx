@@ -15,6 +15,7 @@ import { WatchSlot } from "@/app/_library/watch-slot";
 import {
   CommentsPanelSlot,
   CommentsPreviewSlot,
+  FocusedCommentSlot,
   SeasonCommentsSlot,
 } from "@/app/_comments/comments-slots";
 import { getCommentOverview } from "@/app/_comments/state";
@@ -263,6 +264,9 @@ async function TitleContent({
           </div>
         </aside>
       </article>
+      <Suspense fallback={null}>
+        <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={null}>
         {isMovie ? (
           <CommentsPanelSlot titleId={title.id} isMovie seasons={[]} />

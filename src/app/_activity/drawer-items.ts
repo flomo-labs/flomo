@@ -1,5 +1,6 @@
 import type { FriendActivityEvent } from "@/domain/activity/ports";
 import { formatStars } from "@/domain/rating/format";
+import { FOCUS_PARAM } from "../_comments/focus-param";
 
 // Item do drawer de atividade (#722) já pronto para a tela: o texto sai
 // traduzido do servidor, então o componente do cliente não precisa de i18n.
@@ -23,7 +24,7 @@ export type DrawerItem = {
   // Voto em personagem: "#TeamTed" (brincadeira, não é hashtag de verdade).
   team: string | null;
   // Comentário (ou o aviso de spoiler no lugar dele).
-  comment: { text: string; spoiler: boolean } | null;
+  comment: { text: string; spoiler: boolean; href: string } | null;
   occurredAt: string;
   // Cursor para a página seguinte, a partir deste item.
   cursor: { cursorAt: string; eventKey: string };
@@ -58,9 +59,11 @@ export function teamTag(name: string | null): string {
 
 export function toDrawerItem(e: FriendActivityEvent, t: Translate): DrawerItem {
   const comment = e.comment
-    ? e.comment.containsSpoilers
-      ? { text: t("spoiler"), spoiler: true }
-      : { text: e.comment.body, spoiler: false }
+    ? {
+        text: e.comment.containsSpoilers ? t("spoiler") : e.comment.body,
+        spoiler: e.comment.containsSpoilers,
+        href: `/titulo/${e.title.id}?${FOCUS_PARAM}=${e.comment.id}`,
+      }
     : null;
   return {
     key: e.eventKey,

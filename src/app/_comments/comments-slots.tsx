@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CommentsPreview } from "@/components/comments/comments-preview";
 import { SeasonCommentsButton } from "@/components/comments/season-comments-button";
@@ -9,8 +10,10 @@ import { formatCommentDate } from "@/lib/format-comment-date";
 import { getCurrentUser } from "../_auth/session";
 import { getOwnProfile } from "../_profile/queries";
 import { CommentsPanel, type CommentsPanelScope } from "./comments-panel";
+import { FOCUS_PARAM } from "./focus-param";
 import { getCommentLabels } from "./labels";
-import { getCommentOverview, getMyComments } from "./state";
+import { OpenFocusedComment } from "./open-focused-comment";
+import { getCommentOverview, getFocusedComment, getMyComments } from "./state";
 
 // Peças de servidor dos comentários na tela do título. Todas precisam do
 // `CommentsPanelProvider` acima.
@@ -170,4 +173,24 @@ export async function CommentsPanelSlot({
       commentLabels={labels}
     />
   );
+}
+
+// Link da atividade dos amigos (#747): comentário de episódio leva à página
+// dele, e o do título ou de temporada abre o painel aqui. Apagado ou invisível,
+// a tela abre como sempre.
+export async function FocusedCommentSlot({
+  titleId,
+  searchParams,
+}: {
+  titleId: string;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const id = (await searchParams)[FOCUS_PARAM];
+  if (typeof id !== "string") return null;
+  const comment = await getFocusedComment(id);
+  if (!comment || comment.titleId !== titleId) return null;
+  if (comment.episodeId) {
+    redirect(`/episodio/${comment.episodeId}?${FOCUS_PARAM}=${comment.id}`);
+  }
+  return <OpenFocusedComment comment={comment} />;
 }

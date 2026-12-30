@@ -146,6 +146,20 @@ export async function countTitleComments(
   return ok(await deps.comments.countByTarget(user.id, parsed.data.titleId));
 }
 
+// Um comentário pelo id, para abrir o que veio da atividade dos amigos (#747).
+// `null` quando não existe mais ou não é visível: a tela abre sem destaque.
+export async function findComment(
+  deps: Pick<CommentDeps, "comments">,
+  user: AuthenticatedUser,
+  input: unknown,
+): Promise<Result<PublicComment | null, "INVALID_INPUT">> {
+  const parsed = likeCommentInputSchema.safeParse(input);
+  if (!parsed.success) return fail("INVALID_INPUT", "Dados inválidos.");
+  return ok(
+    (await deps.comments.findVisible(user.id, parsed.data.commentId)) ?? null,
+  );
+}
+
 // Comentários de outras pessoas num título, numa temporada ou num episódio
 // (conforme `seasonId` e `episodeId`; sem eles, só os do próprio título). Só
 // vem o que o usuário pode ler: o banco esconde perfil privado não seguido,

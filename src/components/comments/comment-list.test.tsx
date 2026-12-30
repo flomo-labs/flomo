@@ -157,4 +157,25 @@ describe("CommentList", () => {
     await waitFor(() => expect(screen.getByText("Segundo")).toBeTruthy());
     expect(screen.getAllByText("Primeiro")).toHaveLength(1);
   });
+
+  it("o comentário do link vem no topo, destacado, sem se repetir e com o spoiler protegido (#747)", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const focus = {
+      ...comment("c9", "O final muda tudo"),
+      containsSpoilers: true,
+    };
+    render(
+      <CommentList
+        scope={{ titleId: TITLE }}
+        initial={page([comment("c1", "Primeiro"), focus], null)}
+        focus={focus}
+        labels={labels}
+      />,
+    );
+    const items = screen.getAllByRole("article");
+    expect(items).toHaveLength(2);
+    expect(items[0].closest("[data-highlight]")).not.toBeNull();
+    expect(screen.queryByText("O final muda tudo")).toBeNull();
+    expect(screen.getByText("Este comentário tem spoiler.")).toBeTruthy();
+  });
 });
