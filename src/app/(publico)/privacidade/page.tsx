@@ -99,6 +99,14 @@ export default function PrivacidadePage() {
             cujas novidades você já viu, as funções em teste liberadas para a
             sua conta e, se você abrir o Rewatch, o seu time de cada ano.
           </li>
+          <li>
+            <strong>Opinião sobre funções em teste</strong>: a nota, o texto e
+            as respostas que você enviar, e o registro de quando você usou,
+            concluiu, abandonou ou desfez uma dessas funções, sem título, nota
+            de obra nem texto. Só você e quem administra o Flomo leem, para
+            decidir quando a função vale para todas as contas. Evite escrever
+            dados de outras pessoas. Tudo é apagado junto com a conta.
+          </li>
         </ul>
         <p>
           Não pedimos documentos, localização, contatos nem dados sensíveis.

@@ -1,0 +1,53 @@
+import type {
+  FeedbackKind,
+  SubmitFeedbackInput,
+  UsageEvent,
+  WeeklyUseAnswer,
+} from "@/contracts/feature-feedback";
+import type { EarlyAccessRepository, ProfileSummary } from "./ports";
+
+export type FeedbackSummary = {
+  members: number;
+  activated: number;
+  completed: number;
+  undone: number;
+  responses: number;
+  respondents: number;
+  ratingAverage: number | null;
+  ratingMedian: number | null;
+  weeklyYesPercent: number | null;
+};
+
+export type FeedbackAnswer = {
+  id: string;
+  profile: ProfileSummary | null;
+  kind: FeedbackKind;
+  rating: number | null;
+  comment: string | null;
+  wouldUseWeekly: WeeklyUseAnswer | null;
+  extraAnswer: string | null;
+  createdAt: Date;
+};
+
+export interface FeatureFeedbackRepository {
+  // `already_answered`: o cartão desta funcionalidade já foi respondido.
+  add(
+    userId: string,
+    input: SubmitFeedbackInput,
+  ): Promise<"ok" | "already_answered">;
+  hasCardAnswer(userId: string, featureKey: string): Promise<boolean>;
+  addEvent(
+    userId: string,
+    featureKey: string,
+    event: UsageEvent,
+  ): Promise<void>;
+  // Só quem administra (o banco recusa os demais).
+  summary(featureKey: string): Promise<FeedbackSummary>;
+  // Das mais novas para as mais antigas.
+  list(featureKey: string): Promise<FeedbackAnswer[]>;
+}
+
+export type FeedbackDeps = {
+  earlyAccess: EarlyAccessRepository;
+  feedback: FeatureFeedbackRepository;
+};
