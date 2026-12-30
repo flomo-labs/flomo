@@ -303,30 +303,36 @@ async function EpisodeAverage({
   return average ? <RatingAverage average={average} compact /> : null;
 }
 
-// Quantidade de comentários do episódio, com link para a página dele.
+// Atalho para os comentários, que ficam na página do episódio. Aparece em todo
+// episódio já lançado, mesmo sem comentários.
 async function EpisodeCommentCount({
   titleId,
   episodeId,
   episodeNumber,
+  airDate,
 }: {
   titleId: string;
   episodeId: string;
   episodeNumber: number;
+  airDate: string | null;
 }) {
   const view = await getCommentOverview(titleId);
   if (view.kind !== "ok") return null;
   const count = view.counts.find((c) => c.episodeId === episodeId)?.count ?? 0;
-  if (count === 0) return null;
+  const released =
+    airDate !== null && airDate <= todayIn(CATALOG_COUNTRY, new Date());
+  if (count === 0 && !released) return null;
   const t = await getTranslations("Comments");
   return (
     <Link
       href={`/episodio/${episodeId}#comentarios`}
       prefetch={false}
       aria-label={t("episodeLink", { count, number: episodeNumber })}
-      className="flex items-center gap-1 text-xs text-accent-text tabular-nums hover:underline"
+      // O `py` com `-my` aumenta a área de toque sem aumentar a linha.
+      className="-my-3 flex items-center gap-1 py-3 text-xs text-accent-text tabular-nums hover:underline"
     >
       <Icon name="chatbubble" />
-      {count}
+      {t("count", { count })}
     </Link>
   );
 }
@@ -589,6 +595,7 @@ async function Episodes({
                   titleId={titleId}
                   episodeId={episode.id}
                   episodeNumber={episode.episodeNumber}
+                  airDate={episode.airDate}
                 />
               </Suspense>
             </div>
