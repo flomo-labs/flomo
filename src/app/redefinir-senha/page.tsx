@@ -40,8 +40,8 @@ export default function RedefinirSenhaPage() {
 }
 
 // Sem sessão (ou com uma entrada de mais de 10 minutos, ver
-// RESET_PASSWORD_MAX_AGE_MS), o link do e-mail venceu, já foi usado ou foi aberto em outro
-// navegador: a tela explica e deixa pedir outro.
+// RESET_PASSWORD_MAX_AGE_MS), o link do e-mail venceu ou já foi usado: a tela explica e
+// deixa pedir outro.
 async function ResetPasswordContent() {
   const user = await getCurrentUser();
   if (
@@ -60,7 +60,7 @@ async function ResetPasswordContent() {
       <Icon name="mail" className="size-8 text-accent-text" />
       <h1 className="text-page-title">Link vencido ou já usado</h1>
       <p className="text-sm text-muted-foreground">
-        Peça um link novo e abra-o no mesmo navegador em que fez o pedido.
+        Peça um link novo para criar a senha.
       </p>
       <Button render={<Link href="/esqueci-senha" />} nativeButton={false}>
         Pedir outro link

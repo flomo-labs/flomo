@@ -47,7 +47,9 @@ export const modelos = {
     texto:
       "Recebemos um pedido para redefinir a senha da sua conta no Flomo. Use o botão abaixo para escolher uma senha nova.",
     botao: "Redefinir senha",
-    dica: "Abra o link no mesmo navegador em que você fez o pedido.",
+    dica: "O link vale por tempo limitado e só pode ser usado uma vez.",
+    // Leva o token no próprio link: vale em qualquer navegador (#715).
+    link: "{{ .SiteURL }}/auth/callback?next=/redefinir-senha&amp;token_hash={{ .TokenHash }}&amp;type=recovery",
     rodape:
       "Se você não pediu a redefinição, ignore esta mensagem: sua senha continua a mesma.",
   },
@@ -65,6 +67,7 @@ export const modelos = {
 
 export function gerar(m) {
   const { claro, escuro, botao, botaoTexto } = cores;
+  const link = m.link ?? "{{ .ConfirmationURL }}";
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -99,11 +102,11 @@ export function gerar(m) {
       <p class="apoio" style="margin:0 0 24px 0;font-size:14px;line-height:22px;color:${claro.apoio};">${m.texto}</p>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
         <tr><td align="center" bgcolor="${botao}" style="background-color:${botao};border-radius:999px;">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 28px;font-size:14px;line-height:20px;font-weight:600;color:${botaoTexto};text-decoration:none;border-radius:999px;">${m.botao}</a>
+          <a href="${link}" style="display:inline-block;padding:12px 28px;font-size:14px;line-height:20px;font-weight:600;color:${botaoTexto};text-decoration:none;border-radius:999px;">${m.botao}</a>
         </td></tr>
       </table>
       <p class="apoio" style="margin:0 0 8px 0;font-size:12px;line-height:18px;color:${claro.apoio};">${m.dica}</p>
-      <p class="apoio" style="margin:0;font-size:12px;line-height:18px;color:${claro.apoio};">O botão não funciona? Copie este endereço e cole no navegador:<br><a class="link" href="{{ .ConfirmationURL }}" style="color:${claro.link};word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+      <p class="apoio" style="margin:0;font-size:12px;line-height:18px;color:${claro.apoio};">O botão não funciona? Copie este endereço e cole no navegador:<br><a class="link" href="${link}" style="color:${claro.link};word-break:break-all;">${link}</a></p>
     </td></tr>
     <tr><td class="apoio" style="padding:20px 4px 0 4px;font-family:${fonte};font-size:12px;line-height:18px;color:${claro.apoio};">
       ${m.rodape}<br>

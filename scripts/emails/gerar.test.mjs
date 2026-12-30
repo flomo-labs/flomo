@@ -10,7 +10,11 @@ describe("modelos de e-mail de autenticação", () => {
     expect(readFileSync(new URL(caminho, raiz), "utf8")).toBe(html);
   });
 
-  it.each(arquivos())("%s mantém a variável do link", (_caminho, html) => {
-    expect(html).toContain("{{ .ConfirmationURL }}");
+  it.each(arquivos())("%s mantém a variável do link", (caminho, html) => {
+    expect(html).toContain(
+      caminho.endsWith("recovery.html")
+        ? "{{ .SiteURL }}/auth/callback?next=/redefinir-senha&amp;token_hash={{ .TokenHash }}&amp;type=recovery"
+        : "{{ .ConfirmationURL }}",
+    );
   });
 });
