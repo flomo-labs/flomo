@@ -264,12 +264,12 @@
     "series": "Série",
     "specials": "Especiais",
     "season": "Temporada {number}",
-    "count": "{count, plural, one {# comentário} other {# comentários}}",
+    "count": "{count, plural, =0 {0 comentários} one {# comentário} other {# comentários}}",
     "unfinishedTitle": "Você ainda não terminou: {target}",
     "unfinishedHint": "Os comentários podem ter spoilers.",
     "reveal": "Mostrar comentários",
     "openAll": "Ver todos os comentários",
-    "episodeLink": "{count, plural, one {# comentário} other {# comentários}} no episódio {number}"
+    "episodeLink": "{count, plural, =0 {0 comentários} one {# comentário} other {# comentários}} no episódio {number}"
   },
   "Library": {
     "markWatched": "Marcar como assistido",
@@ -592,8 +592,8 @@
     "buy": "Comprar",
     "none": "Nenhum serviço informado para este título no Brasil.",
     "unavailable": "Não foi possível carregar onde assistir agora.",
-    "seeAll": "Ver a lista completa no TMDB",
-    "credit": "Dados de onde assistir por"
+    "seeAll": "Lista completa no TMDB",
+    "credit": "Dados do"
   },
   "Profile": {
     "private": "Perfil privado",
