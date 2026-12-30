@@ -266,7 +266,9 @@ export default function PrivacidadePage() {
           e o que ela criou ou preencheu, para poder desfazer) e, enquanto você
           não resolve, os itens que não conseguimos associar a um título (nome,
           tipo e ano do arquivo e a sua decisão). Tudo isso fica ligado só à sua
-          conta e é apagado com ela.
+          conta e é apagado com ela. O que serve só para desfazer alterações em
+          itens que você já tinha vale por 90 dias e é apagado na primeira vez
+          que você abrir a tela de importar depois disso.
         </p>
       </ProseSection>
 

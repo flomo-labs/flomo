@@ -1,5 +1,6 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import {
   importApplyInputSchema,
@@ -27,7 +28,12 @@ import {
   type ImportErrorCode,
 } from "@/domain/import/apply";
 import type { ImportConflicts } from "@/domain/import/plan";
-import type { ImportBatchRow, ImportPendingRow } from "@/domain/import/ports";
+import type { ImportPendingRow } from "@/domain/import/ports";
+import {
+  purgeExpiredUndo,
+  toHistoryRow,
+  type ImportHistoryRow,
+} from "@/domain/import/undo";
 import { matchImportItems, type MatchResult } from "@/domain/import/match";
 import { fail, ok, type Result } from "@/domain/result";
 import { createCatalogDeps } from "@/infra/catalog";
@@ -292,17 +298,27 @@ export async function undoImportBatch(
 }
 
 // Leitura para a tela: histórico de lotes e a fila de pendências de um lote.
+// Abrir o histórico também apaga o material de desfazer já vencido (#644).
 export async function listImportBatches(): Promise<
-  Result<ImportBatchRow[], ImportWriteError>
+  Result<ImportHistoryRow[], ImportWriteError>
 > {
   const g = await guard();
   if (!g.ok) return g;
   const user = g.value;
-  return ok(
+  const now = new Date();
+  // Em transação própria: falha na limpeza não esconde o histórico.
+  try {
     await withUser(user.claims, (tx) =>
-      createImportRepository(tx).listBatches(user.id, 50),
-    ),
+      purgeExpiredUndo(createImportRepository(tx), user.id, now),
+    );
+  } catch (error) {
+    console.error("Falha na limpeza do desfazer da importação:", error);
+    Sentry.captureException(error);
+  }
+  const batches = await withUser(user.claims, (tx) =>
+    createImportRepository(tx).listBatches(user.id, 50),
   );
+  return ok(batches.map((b) => toHistoryRow(b, now)));
 }
 
 export async function listImportPending(

@@ -50,7 +50,7 @@ async function Importar() {
       </SettingsSection>
       <SettingsSection
         title="Importações anteriores"
-        description="Desfazer remove só o que aquela importação adicionou."
+        description="Desfazer remove só o que aquela importação adicionou e vale por 90 dias."
       >
         <ImportBatchHistory batches={history.ok ? history.value : []} />
       </SettingsSection>

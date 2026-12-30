@@ -12,23 +12,33 @@ import {
   DialogTitle,
   DialogBody,
 } from "@/components/ui/dialog";
-import type { ImportBatchRow } from "@/domain/import/ports";
+import type { ImportHistoryRow } from "@/domain/import/undo";
 import { undoImportBatch } from "./actions";
 import { ImportPendingList } from "./import-pending-list";
 import { SOURCE_LABELS } from "@/components/import/import-sources";
 
-const STATUS_LABEL: Record<ImportBatchRow["status"], string> = {
+const STATUS_LABEL: Record<ImportHistoryRow["status"], string> = {
   applying: "Em andamento",
   applied: "Concluída",
   undone: "Desfeita",
   failed: "Interrompida",
 };
 
+function calendarDay(value: Date): string {
+  const d = new Date(value);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 // Histórico de importações (#224): uma linha por lote, separadas por divisor
 // (sem cartão dentro do cartão da seção). Cada lote mostra as contagens, abre
 // a fila de pendências e desfaz o lote inteiro.
-export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
-  const [undoing, setUndoing] = useState<ImportBatchRow | null>(null);
+export function ImportBatchHistory({
+  batches,
+}: {
+  batches: ImportHistoryRow[];
+}) {
+  const [undoing, setUndoing] = useState<ImportHistoryRow | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,8 +67,6 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
     <>
       <ul className="flex flex-col divide-y divide-border">
         {batches.map((b) => {
-          const d = new Date(b.createdAt);
-          const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
           const open = reviewing === b.id;
           return (
             <li key={b.id} className="flex flex-col gap-3 py-4 first:pt-0">
@@ -67,7 +75,7 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
                   {SOURCE_LABELS[b.source as keyof typeof SOURCE_LABELS] ??
                     b.source}{" "}
                   <span className="text-sm font-normal text-muted-foreground">
-                    · <LocalDate value={day} />
+                    · <LocalDate value={calendarDay(b.createdAt)} />
                   </span>
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -78,6 +86,18 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
                 {b.importedCount} importados · {b.mergedCount} já existiam ·{" "}
                 {b.ignoredCount} ignorados · {b.unmatchedCount} para revisar
               </p>
+              {b.status !== "undone" ? (
+                <p className="text-sm text-muted-foreground">
+                  {b.undoExpired ? (
+                    "O prazo para desfazer terminou."
+                  ) : (
+                    <>
+                      Dá para desfazer até{" "}
+                      <LocalDate value={calendarDay(b.undoUntil)} />.
+                    </>
+                  )}
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 {b.unmatchedCount > 0 && b.status !== "undone" ? (
                   <Button
@@ -89,7 +109,7 @@ export function ImportBatchHistory({ batches }: { batches: ImportBatchRow[] }) {
                     {open ? "Fechar revisão" : "Revisar pendências"}
                   </Button>
                 ) : null}
-                {b.status !== "undone" ? (
+                {b.status !== "undone" && !b.undoExpired ? (
                   <Button
                     size="sm"
                     variant="outline"

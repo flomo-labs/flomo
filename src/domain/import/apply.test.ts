@@ -82,6 +82,7 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     addBatchCounts: vi.fn(async (_u, _b, c) => void calls.counts.push(c)),
     finishBatch: vi.fn(async () => {}),
     listBatches: vi.fn(async () => []),
+    purgeUndoData: vi.fn(async () => {}),
     countBatchesSince: vi.fn(async () => 0),
     findEpisodeIds: vi.fn(async () => new Map([["1:1", "ep-1"]])),
     findWatchedEpisodeIds: vi.fn(async () => new Set<string>()),
@@ -432,12 +433,12 @@ describe("finishImport e undoImport", () => {
 
   it("desfaz uma vez só", async () => {
     const { repo } = fakeImports();
-    const r = await undoImport(deps(repo), USER, "b1");
+    const r = await undoImport(deps(repo), USER, "b1", NOW);
     expect(r.ok && r.value.removed).toBe(3);
     const done = fakeImports({
       lockBatch: vi.fn(async () => batchRow({ status: "undone" })),
     });
-    const again = await undoImport(deps(done.repo), USER, "b1");
+    const again = await undoImport(deps(done.repo), USER, "b1", NOW);
     expect(!again.ok && again.error.code).toBe("BATCH_UNDONE");
     expect(done.repo.undoBatch).not.toHaveBeenCalled();
   });

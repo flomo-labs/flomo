@@ -23,6 +23,7 @@ import type {
   NewImportPending,
 } from "./ports";
 import { seriesKeyOf } from "./series-key";
+import { undoExpired } from "./undo";
 import type { ImportSource } from "./values";
 
 // Gravação da importação (#223). O arquivo já foi lido e casado com o
@@ -36,6 +37,7 @@ export type ImportErrorCode =
   | "BATCH_NOT_FOUND"
   | "BATCH_CLOSED"
   | "BATCH_UNDONE"
+  | "UNDO_EXPIRED"
   | "PENDING_NOT_FOUND"
   | "PENDING_RESOLVED"
   | "NO_CANDIDATE"
@@ -674,11 +676,15 @@ export async function undoImport(
   deps: ImportDeps,
   user: AuthenticatedUser,
   batchId: string,
+  now: Date = new Date(),
 ): Promise<Result<{ removed: number }, ImportErrorCode>> {
   const batch = await deps.imports.lockBatch(user.id, batchId);
   if (!batch) return fail("BATCH_NOT_FOUND", "Importação não encontrada.");
   if (batch.status === "undone") {
     return fail("BATCH_UNDONE", "Esta importação já foi desfeita.");
+  }
+  if (undoExpired(batch.createdAt, now)) {
+    return fail("UNDO_EXPIRED", "O prazo para desfazer terminou.");
   }
   const removed = await deps.imports.undoBatch(user.id, batchId);
   return ok({ removed });
