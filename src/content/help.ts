@@ -106,7 +106,7 @@ export const helpGroups: readonly HelpGroup[] = [
         id: "comentar",
         question: "Como comento sem dar spoiler?",
         answer: [
-          "Escreva o comentário e marque Este comentário tem spoiler. Ele fica escondido até a pessoa escolher ver.",
+          "Escreva o comentário e marque Tem spoiler. Ele fica escondido até a pessoa escolher ver.",
         ],
         imageAlt: "Campo de comentário, com a opção de spoiler em destaque",
       },

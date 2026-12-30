@@ -500,7 +500,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - `SeasonCommentsButton`: `Button` `ghost` `sm` com o balão e a quantidade, no cabeçalho de cada temporada. Na lista de episódios, só a quantidade (quando houver) com link para a página do episódio.
 - `CommentsPanel`: no desktop, `SidePanel`. No celular, `DialogContent resizable`. Seletor `Select` (Série, Temporada N), nunca fileira de botões, para não abrir uma temporada sem querer. Temporada com episódio lançado por ver pede "Mostrar comentários" antes de buscar qualquer texto. Formulário fixo na base. Filme não tem seletor.
 - `CommentThread`: os comentários próprios (`CommentItem`) e a `CommentList` das outras pessoas, separados por linhas. `CommentBlock` = `CommentForm` + `CommentThread` (página do episódio, num `Card`).
-- `CommentForm` novo mostra só o campo até ganhar o foco. Aí aparecem spoiler, contador e "Comentar".
+- `CommentForm`: o campo tem uma linha e cresce com o texto (até `max-h-40`). O novo mostra só o campo até ganhar o foco. Aí aparece uma linha só com "Tem spoiler" e "Comentar" (tamanho `default`, por ser barra de ações e não formulário de página). O contador só aparece a partir de 500 caracteres do limite.
 - `CommentCard` e `CommentItem`: foto, nome e data, texto, curtir e o `CommentMenu` "···" (denunciar, ou editar e apagar).
 
 ### `SidePanel` (`components/side-panel.tsx`, #722, #1166)
