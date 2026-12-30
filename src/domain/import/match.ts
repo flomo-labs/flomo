@@ -40,6 +40,11 @@ export type MatchResult =
   // Especial (temporada 0) que o catálogo não tem: não vai para a fila.
   | { status: "skipped"; kind: "episode" };
 
+type SeriesSuggestion = {
+  reason: "no_match" | "ambiguous";
+  candidates: SearchItem[];
+};
+
 export type MatchDeps = {
   provider: Pick<CatalogProvider, "findByExternalId" | "search">;
 };
@@ -72,6 +77,7 @@ export async function matchImportItems(
   // Uma consulta por série e por filme, mesmo que apareça em vários itens.
   const seriesMemo = new Map<number, Promise<CatalogRef | null>>();
   const movieMemo = new Map<string, Promise<MatchResult>>();
+  const nameMemo = new Map<number, Promise<SeriesSuggestion>>();
 
   // Uma consulta por id do TheTVDB, para série, episódio ou filme.
   const tvdbMemo = new Map<
@@ -95,6 +101,51 @@ export async function matchImportItems(
     return p;
   };
 
+  // Série que o id do TheTVDB não achou (#582): busca pelo nome, só para
+  // sugerir. O arquivo não traz o ano da série, então nada é escolhido sozinho.
+  async function searchSeries(title: string): Promise<SeriesSuggestion> {
+    // "Nome (2005)": o ano entre parênteses só ordena os candidatos.
+    const [, name, year] =
+      /^(.*?)(?:\s*\((\d{4})\))?$/.exec(title.trim()) ?? [];
+    const query = name || title;
+    const page = await provider.search(query, 1, SEARCH_LOCALE, "tv");
+    const wanted = normalizeTitle(query);
+    const sameName = page.items
+      .filter(
+        (c) =>
+          normalizeTitle(c.title) === wanted ||
+          normalizeTitle(c.originalTitle) === wanted,
+      )
+      .sort(byPopularity);
+    const fromYear = (c: SearchItem) =>
+      year !== undefined && yearOf(c.releaseDate) === Number(year) ? 0 : 1;
+    sameName.sort((a, b) => fromYear(a) - fromYear(b));
+    const rest = page.items
+      .filter((c) => !sameName.includes(c))
+      .sort(byPopularity);
+    return {
+      reason: sameName.length > 0 ? "ambiguous" : "no_match",
+      candidates: [...sameName, ...rest].slice(0, MAX_CANDIDATES),
+    };
+  }
+
+  // Uma busca por série do arquivo, mesmo com vários episódios.
+  async function unmatchedSeries(
+    kind: "series" | "episode",
+    tvdb: number,
+    title: string | null,
+  ): Promise<MatchResult> {
+    let p = nameMemo.get(tvdb);
+    if (!p) {
+      p = title
+        ? searchSeries(title)
+        : Promise.resolve({ reason: "no_match", candidates: [] });
+      // Sem nome, outro item da mesma série ainda pode trazer um.
+      if (title) nameMemo.set(tvdb, p);
+    }
+    return { status: "unmatched", kind, ...(await p), preselected: null };
+  }
+
   async function matchEpisode(item: ImportEpisodeItem): Promise<MatchResult> {
     // Pelo id do episódio: acerta mesmo quando a ordem de temporadas difere.
     if (item.episodeTvdb) {
@@ -116,13 +167,7 @@ export async function matchImportItems(
       };
     }
     if (item.season === 0) return { status: "skipped", kind: "episode" };
-    return {
-      status: "unmatched",
-      kind: "episode",
-      reason: "no_match",
-      candidates: [],
-      preselected: null,
-    };
+    return unmatchedSeries("episode", item.seriesTvdb, item.seriesTitle);
   }
 
   async function matchMovieByName(item: ImportMovieItem): Promise<MatchResult> {
@@ -216,15 +261,13 @@ export async function matchImportItems(
     items.map(async (item): Promise<MatchResult> => {
       if (item.kind === "series") {
         const ref = await findSeries(item.tvdb);
-        return ref
-          ? { status: "matched", kind: "series", ref }
-          : {
-              status: "unmatched",
-              kind: "series",
-              reason: "no_match",
-              candidates: [],
-              preselected: null,
-            };
+        if (ref) return { status: "matched", kind: "series", ref };
+        // Sem estado, a série sozinha não vai para a fila: não precisa buscar.
+        return unmatchedSeries(
+          "series",
+          item.tvdb,
+          item.state ? item.title : null,
+        );
       }
       if (item.kind === "episode") return matchEpisode(item);
       const key = `${item.tmdb ?? ""}|${item.imdb ?? ""}|${item.tvdb ?? ""}|${normalizeTitle(item.title)}|${item.year ?? ""}|${item.releaseYear ?? ""}`;

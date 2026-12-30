@@ -66,6 +66,8 @@ export type ImportPendingRow = {
   batchId: string;
   kind: ImportUnmatchedKind;
   rawTitle: string;
+  // Id da série no arquivo (#582); nulo em filme e em pendência antiga.
+  seriesTvdb: number | null;
   year: number | null;
   seasonNumber: number | null;
   episodeNumber: number | null;
