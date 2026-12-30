@@ -128,6 +128,18 @@ export function createCookieAuth(cookies: AuthCookies) {
       return verifyAccessToken(data.session.access_token);
     },
 
+    // Link de redefinição de senha: troca o token do e-mail pela sessão (grava
+    // os cookies). Não depende de cookie do pedido, então vale em qualquer
+    // navegador, uma vez só.
+    async completeRecovery(tokenHash: string): Promise<JwtClaims | null> {
+      const { data, error } = await supabase.auth.verifyOtp({
+        type: "recovery",
+        token_hash: tokenHash,
+      });
+      if (error || !data.session) return null;
+      return verifyAccessToken(data.session.access_token);
+    },
+
     // Cadastro com e-mail e senha. Com a confirmação ligada (padrão em
     // produção) não há sessão até a pessoa abrir o link do e-mail, e um
     // e-mail já cadastrado também devolve "pending", sem revelar que a conta
@@ -166,8 +178,9 @@ export function createCookieAuth(cookies: AuthCookies) {
       return claims ? { ok: true, claims } : { ok: false, code: "UNKNOWN" };
     },
 
-    // Pede o e-mail de redefinição de senha (PKCE: o link volta em
-    // `redirectTo` com um código, trocado por `completeSignIn`). O Supabase
+    // Pede o e-mail de redefinição de senha. O modelo do e-mail manda um
+    // `token_hash` para `completeRecovery`; o modelo padrão do Supabase (PKCE)
+    // volta em `redirectTo` com um código, trocado por `completeSignIn`. O Supabase
     // responde igual para e-mail com e sem conta, e aqui só o limite de envios
     // e a verificação anti-robô viram falha: a tela nunca revela se o e-mail
     // tem conta.

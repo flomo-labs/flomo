@@ -22,6 +22,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- O link para redefinir a senha abre em qualquer aparelho ou navegador, não só no que fez o pedido (#715).
 - Uma importação pode ser desfeita por 90 dias, e o histórico de importações mostra até quando (#644).
 - No celular, a pílula do cabeçalho se transforma na barra de busca ao tocar na lupa e encolhe de volta ao fechar (#604).
 - Na fila de pendências da importação, a série com um só episódio pendente também aparece como série, com a contagem, e o botão Confirmar só aparece quando há um título para escolher (#581).

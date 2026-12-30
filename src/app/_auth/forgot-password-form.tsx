@@ -47,8 +47,7 @@ export function ForgotPasswordForm({ back }: { back?: ReactNode }) {
         <Icon name="mail" className="size-8 text-accent-text" />
         <p className="text-sm text-muted-foreground break-words">
           Se <strong className="font-semibold">{email}</strong> tiver uma conta,
-          enviamos um link para redefinir a senha. Abra o link no mesmo
-          navegador em que fez o pedido.
+          enviamos um link para redefinir a senha.
         </p>
         <Button
           variant="outline"
