@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { CommentListCursor } from "@/contracts/comment";
 import type { CommentPage } from "@/domain/comment/comments";
+import type { PublicComment } from "@/domain/comment/ports";
 import { formatCommentDate } from "@/lib/format-comment-date";
 import { CommentCard, type CommentCardLabels } from "./comment-card";
+import { CommentHighlight } from "./comment-highlight";
 import { COMMENT_PAGE_SIZE } from "./constants";
 
 export type CommentListLabels = {
@@ -30,14 +32,17 @@ export type CommentListScope = {
 // servidor) a primeira página já vem pronta; sem ele (temporada e episódio) a
 // lista pede a primeira ao abrir. "Carregar mais" acrescenta a página seguinte
 // pelo cursor, então comentário novo ou apagado no meio não repete nem pula
-// ninguém.
+// ninguém. `focus` é o comentário a que um link levou: vem no topo, destacado,
+// mesmo que esteja além da primeira página, e não se repete abaixo.
 export function CommentList({
   scope,
   initial,
+  focus,
   labels,
 }: {
   scope: CommentListScope;
   initial?: CommentPage;
+  focus?: PublicComment;
   labels: CommentListLabels;
 }) {
   const [items, setItems] = useState(initial?.items ?? []);
@@ -106,14 +111,18 @@ export function CommentList({
     );
   }
 
+  const shown = focus
+    ? [focus, ...items.filter((c) => c.id !== focus.id)]
+    : items;
+
   return (
     <div className="flex flex-col gap-3">
-      {items.length === 0 && !failed ? (
+      {shown.length === 0 && !failed ? (
         <EmptyState title={labels.empty} />
       ) : (
         <ul className="flex flex-col divide-y divide-border">
-          {items.map((comment) => (
-            <li key={comment.id}>
+          {shown.map((comment) => {
+            const card = (
               <CommentCard
                 comment={{
                   id: comment.id,
@@ -127,8 +136,17 @@ export function CommentList({
                 }}
                 labels={labels.card}
               />
-            </li>
-          ))}
+            );
+            return (
+              <li key={comment.id}>
+                {comment.id === focus?.id ? (
+                  <CommentHighlight>{card}</CommentHighlight>
+                ) : (
+                  card
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {failed ? (

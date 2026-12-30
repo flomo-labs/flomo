@@ -110,4 +110,32 @@ describe("repositório de comentários: contagem por alvo", () => {
       );
       expect(counts).toEqual([{ seasonId: null, episodeId: null, count: 2 }]);
     }));
+
+  it("findVisible traz o publicado e nada do oculto, bloqueado ou silenciado", () =>
+    inRollback(async (tx) => {
+      const { author, titleId } = await scene(tx);
+      const viewer = await person(tx);
+      const blocked = await person(tx);
+      const muted = await person(tx);
+      const rows = await tx
+        .insert(comments)
+        .values([
+          { userId: viewer, titleId, body: "meu" },
+          { userId: author, titleId, body: "x", moderationStatus: "hidden" },
+          { userId: blocked, titleId, body: "bloqueado" },
+          { userId: muted, titleId, body: "silenciado" },
+        ])
+        .returning({ id: comments.id });
+      await tx.insert(blocks).values({ blockerId: viewer, blockedId: blocked });
+      await tx.insert(mutes).values({ muterId: viewer, mutedId: muted });
+      const found = await asUser(tx, viewer, async (t) => {
+        const repo = createCommentRepository(t);
+        const bodies = [];
+        for (const { id } of rows) {
+          bodies.push((await repo.findVisible(viewer, id))?.body ?? null);
+        }
+        return bodies;
+      });
+      expect(found).toEqual(["meu", null, null, null]);
+    }));
 });

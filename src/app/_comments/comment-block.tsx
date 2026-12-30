@@ -1,5 +1,10 @@
 import type { CommentPage } from "@/domain/comment/comments";
-import type { CommentLikes, CommentRecord } from "@/domain/comment/ports";
+import type {
+  CommentLikes,
+  CommentRecord,
+  PublicComment,
+} from "@/domain/comment/ports";
+import { CommentHighlight } from "@/components/comments/comment-highlight";
 import {
   CommentList,
   type CommentListScope,
@@ -16,20 +21,24 @@ export function CommentThread({
   own,
   me,
   initial,
+  focus,
   labels,
 }: {
   scope: CommentListScope;
   own: (CommentRecord & CommentLikes)[];
   me: CommentAuthorAvatar;
   initial?: CommentPage;
+  // Comentário a destacar: entre os próprios ou no topo dos outros.
+  focus?: PublicComment;
   labels: CommentLabels;
 }) {
+  const mine = own.some((comment) => comment.id === focus?.id);
   return (
     <div className="flex flex-col">
       {own.length > 0 ? (
         <ul className="flex flex-col divide-y divide-border border-b border-border">
-          {own.map((comment) => (
-            <li key={comment.id}>
+          {own.map((comment) => {
+            const item = (
               <CommentItem
                 comment={{
                   id: comment.id,
@@ -44,11 +53,25 @@ export function CommentThread({
                 me={me}
                 labels={labels.item}
               />
-            </li>
-          ))}
+            );
+            return (
+              <li key={comment.id}>
+                {comment.id === focus?.id ? (
+                  <CommentHighlight>{item}</CommentHighlight>
+                ) : (
+                  item
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
-      <CommentList scope={scope} initial={initial} labels={labels.list} />
+      <CommentList
+        scope={scope}
+        initial={initial}
+        focus={mine ? undefined : focus}
+        labels={labels.list}
+      />
     </div>
   );
 }

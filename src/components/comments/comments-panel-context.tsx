@@ -1,10 +1,15 @@
 "use client";
 
+import type { PublicComment } from "@/domain/comment/ports";
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 // Alvo aberto no painel de comentários: a série (ou o filme), com `seasonId`
 // nulo, ou uma temporada.
-export type CommentsPanelTarget = { seasonId: string | null };
+export type CommentsPanelTarget = {
+  seasonId: string | null;
+  // Comentário a destacar, quando o painel abre por um link.
+  focus?: PublicComment;
+};
 
 type Value = {
   target: CommentsPanelTarget | null;

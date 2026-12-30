@@ -40,6 +40,18 @@ export function createFakeComments(catalog: {
   const tick = () => new Date((clock += 1000));
 
   const repo: CommentRepository = {
+    async findVisible(viewerId, commentId) {
+      const row = rows.find((r) => r.id === commentId);
+      if (!row || !canRead(viewerId, row)) return undefined;
+      const { userId, moderationStatus, ...record } = row;
+      void moderationStatus;
+      return {
+        ...record,
+        ...summaryOf(viewerId, row),
+        author: catalog.authors?.[userId] ?? null,
+        cursorAt: row.createdAt.toISOString(),
+      };
+    },
     async like(userId, commentId) {
       const row = rows.find((r) => r.id === commentId);
       if (

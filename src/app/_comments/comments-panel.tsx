@@ -138,6 +138,11 @@ export function CommentsPanel({
       scope={target}
       own={own.filter((c) => c.seasonId === seasonId && c.episodeId === null)}
       me={me}
+      focus={
+        panel.target.focus?.seasonId === seasonId
+          ? panel.target.focus
+          : undefined
+      }
       labels={commentLabels}
     />
   );

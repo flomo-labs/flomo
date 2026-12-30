@@ -58,7 +58,11 @@ describe("toDrawerItem", () => {
       t,
     );
     expect(i.range).toBeNull();
-    expect(i.comment).toEqual({ text: "spoiler", spoiler: true });
+    expect(i.comment).toEqual({
+      text: "spoiler",
+      spoiler: true,
+      href: `/titulo/${base.title.id}?comentario=c`,
+    });
   });
 });
 

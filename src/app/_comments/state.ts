@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import {
   countTitleComments,
+  findComment,
   listMyComments,
   listTitleComments,
 } from "@/domain/comment/comments";
@@ -107,4 +108,26 @@ export function commentsFor<T extends CommentRecord>(
         ? c.seasonId === scope.seasonId
         : c.seasonId === null && c.episodeId === null,
   );
+}
+
+// O comentário apontado por `?comentario=` (link da atividade dos amigos).
+// `null` sem login, com id inválido ou quando ele já não é visível.
+export async function getFocusedComment(
+  commentId: string,
+): Promise<PublicComment | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const result = await withUser(user.claims, (tx) =>
+      findComment(
+        { comments: createCommentRepository(tx) },
+        { id: user.id },
+        { commentId },
+      ),
+    );
+    return result.ok ? result.value : null;
+  } catch (error) {
+    console.error("Falha ao ler o comentário:", error);
+    return null;
+  }
 }

@@ -7,7 +7,12 @@ import { getCurrentUser } from "@/app/_auth/session";
 import { listTitleEpisodes } from "@/app/_catalog/gateway";
 import { CommentBlock } from "@/app/_comments/comment-block";
 import { getCommentLabels } from "@/app/_comments/labels";
-import { commentsFor, getMyComments } from "@/app/_comments/state";
+import { FOCUS_PARAM } from "@/app/_comments/focus-param";
+import {
+  commentsFor,
+  getFocusedComment,
+  getMyComments,
+} from "@/app/_comments/state";
 import { EpisodeReactionsSlot } from "@/app/_episode/episode-reactions-slot";
 import { loadEpisode } from "@/app/_episode/queries";
 import { getOwnProfile } from "@/app/_profile/queries";
@@ -57,7 +62,10 @@ export async function generateMetadata({
   };
 }
 
-export default function EpisodePage({ params }: PageProps<"/episodio/[id]">) {
+export default function EpisodePage({
+  params,
+  searchParams,
+}: PageProps<"/episodio/[id]">) {
   return (
     <Suspense
       fallback={
@@ -66,14 +74,15 @@ export default function EpisodePage({ params }: PageProps<"/episodio/[id]">) {
         </LoadingRegion>
       }
     >
-      <EpisodeContent params={params} />
+      <EpisodeContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function EpisodeContent({
   params,
-}: Pick<PageProps<"/episodio/[id]">, "params">) {
+  searchParams,
+}: Pick<PageProps<"/episodio/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const result = await getEpisode(id);
   if (result.status === "not-found") notFound();
@@ -241,6 +250,7 @@ async function EpisodeContent({
             titleId={view.title.id}
             episodeId={view.id}
             loginHref={loginHref}
+            searchParams={searchParams}
           />
         </Suspense>
       </div>
@@ -408,12 +418,18 @@ async function EpisodeComments({
   titleId,
   episodeId,
   loginHref,
+  searchParams,
 }: {
   titleId: string;
   episodeId: string;
   loginHref: string;
+  searchParams: PageProps<"/episodio/[id]">["searchParams"];
 }) {
   const user = await getCurrentUser();
+  // Comentário pedido pelo link da atividade dos amigos (#747).
+  const requested = (await searchParams)[FOCUS_PARAM];
+  const focused =
+    typeof requested === "string" ? await getFocusedComment(requested) : null;
   const [t, labels, view, profile] = await Promise.all([
     getTranslations("Comments"),
     getCommentLabels(),
@@ -443,6 +459,7 @@ async function EpisodeComments({
               displayName: profile?.displayName ?? null,
               avatarUrl: profile?.avatarUrl ?? null,
             }}
+            focus={focused?.episodeId === episodeId ? focused : undefined}
             labels={labels}
           />
         </Card>
