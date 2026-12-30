@@ -191,6 +191,8 @@ Estado: **Padrão** (já praticado; vale para texto novo).
 - Filtro de tipo na ordem Tudo, Séries, Filmes ("Tudo", não "Todos" nem "Ambos").
 - O identificador público é "nome de usuário" ou "handle". O "@" antes do handle segue como já aparece nos componentes de pessoa e no endereço do perfil.
 - Erro diz o que houve e o que fazer, sem culpar e sem exclamação. Mensagens de conta não revelam se um e-mail já tem cadastro.
+- A interface explica a finalidade e o que a pessoa controla, não o mecanismo (#757). Telas de ação não mostram limiares de idade, contagem ou tempo que sirvam para contornar uma regra, limites de uso e como são medidos, formato de código de acesso, critérios de moderação e anti-abuso, nem diferença de resposta que revele se uma conta existe. Requisito de formulário (tamanho de senha ou de nome de usuário) pode aparecer. O que a lei exige informar fica nos Termos, na Política de privacidade ou num aviso único no ponto de decisão.
+- Todo limite de uso responde com o mesmo texto, `RATE_LIMITED_MESSAGE` em `src/contracts/rate-limit.ts`.
 - Sem emoji como ornamento (ver "Ícones").
 - Texto de interface vem do `next-intl`; texto fixo em página é dívida a tratar à parte.
 - Produto, UI, docs e commits dizem só "Flomo" (ADR-002).
