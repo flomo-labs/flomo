@@ -41,6 +41,8 @@ export async function getCommentLabels(): Promise<CommentLabels> {
       confirmRemove: t("confirmRemove"),
       failed: t("failed"),
       likes,
+      you: t("you"),
+      menu: t("ownMenu"),
     },
     list: {
       card: {
@@ -52,6 +54,7 @@ export async function getCommentLabels(): Promise<CommentLabels> {
         edited: t("edited"),
         likes,
         report: reportLabels(tr, "comment"),
+        menu: t.raw("menu") as string,
       },
       empty: t("othersEmpty"),
       loadMore: t("loadMore"),

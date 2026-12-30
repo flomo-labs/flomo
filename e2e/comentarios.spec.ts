@@ -23,6 +23,11 @@ async function openTitle(page: Page, name: RegExp, heading: string) {
   ).toBeVisible();
 }
 
+async function openPanel(page: Page) {
+  await page.getByRole("button", { name: "Ver todos os comentários" }).click();
+  return page.getByRole("complementary", { name: "Comentários" });
+}
+
 async function comment(scope: ReturnType<Page["locator"]>, text: string) {
   const box = scope.getByRole("textbox", { name: "Seu comentário" });
   await expect(box).toBeEnabled({ timeout: SLOW });
@@ -41,24 +46,28 @@ test("outra pessoa lê o comentário do título e o spoiler fica escondido", asy
   const heading = "Filme de Teste do Flomo";
 
   await openTitle(ana.page, title, heading);
-  const anaSection = ana.page.getByRole("region", { name: "Comentários" });
+  const anaSection = await openPanel(ana.page);
   const unique = ana.handle;
+  await anaSection.getByRole("textbox", { name: "Seu comentário" }).click();
   await anaSection.getByRole("checkbox").click();
   await comment(anaSection, `Spoiler da ${unique}`);
 
   await openTitle(bia.page, title, heading);
-  const section = bia.page.getByRole("region", { name: "Comentários" });
+  const section = await openPanel(bia.page);
   // O nome mostrado é o de exibição (se houver), então o autor se confere
   // pelo link do perfil.
   await expect(section.locator(`a[href="/@${ana.handle}"]`)).toBeVisible({
     timeout: SLOW,
   });
   await expect(section.getByText(`Spoiler da ${unique}`)).toHaveCount(0);
-  await section.getByRole("button", { name: "Mostrar spoiler" }).first().click();
+  await section
+    .getByRole("button", { name: "Mostrar spoiler" })
+    .first()
+    .click();
   await expect(section.getByText(`Spoiler da ${unique}`)).toBeVisible();
 });
 
-test("comentário de episódio abre sob demanda e a outra pessoa o lê", async ({
+test("comentário de episódio fica na página dele e a outra pessoa o lê", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -66,19 +75,16 @@ test("comentário de episódio abre sob demanda e a outra pessoa o lê", async (
   const bia = await person(browser);
   const title = /Série de Teste do Flomo/;
   const heading = "Série de Teste do Flomo";
-  const open = (p: Person) =>
-    p.page.getByRole("button", { name: "Comentários: Episódio 1" });
+  const openEpisode = async (p: Person) => {
+    await openTitle(p.page, title, heading);
+    await p.page.getByRole("link", { name: "Episódio 1", exact: true }).click();
+    await expect(p.page).toHaveURL(/\/episodio\//);
+    return p.page.getByRole("region", { name: "Comentários" });
+  };
 
-  await openTitle(ana.page, title, heading);
-  await open(ana).click();
-  const anaBlock = ana.page.getByRole("listitem").filter({
-    hasText: "1. Episódio 1",
+  await comment(await openEpisode(ana), `Episódio da ${ana.handle}`);
+  const section = await openEpisode(bia);
+  await expect(section.getByText(`Episódio da ${ana.handle}`)).toBeVisible({
+    timeout: SLOW,
   });
-  await comment(anaBlock, `Episódio da ${ana.handle}`);
-
-  await openTitle(bia.page, title, heading);
-  await open(bia).click();
-  await expect(
-    bia.page.getByText(`Episódio da ${ana.handle}`),
-  ).toBeVisible({ timeout: SLOW });
 });

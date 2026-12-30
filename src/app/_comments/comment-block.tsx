@@ -6,29 +6,28 @@ import {
 } from "@/components/comments/comment-list";
 import { formatCommentDate } from "@/lib/format-comment-date";
 import { CommentForm } from "./comment-form";
-import { CommentItem } from "./comment-item";
+import { CommentItem, type CommentAuthorAvatar } from "./comment-item";
 import type { CommentLabels } from "./labels";
 
-// Bloco de comentários de um alvo (título, temporada ou episódio): o
-// formulário, os comentários do próprio usuário e, abaixo, os de outras
-// pessoas. É o mesmo nos três alvos; só muda o `scope`. `initial` traz a
-// primeira página já lida (título); sem ela, a lista a pede ao montar.
-export function CommentBlock({
+// Comentários de um alvo (título, temporada ou episódio): os do próprio
+// usuário e, abaixo, os de outras pessoas.
+export function CommentThread({
   scope,
   own,
+  me,
   initial,
   labels,
 }: {
   scope: CommentListScope;
   own: (CommentRecord & CommentLikes)[];
+  me: CommentAuthorAvatar;
   initial?: CommentPage;
   labels: CommentLabels;
 }) {
   return (
-    <div className="flex flex-col gap-6">
-      <CommentForm target={scope} labels={labels.form} />
+    <div className="flex flex-col">
       {own.length > 0 ? (
-        <ul className="flex flex-col gap-6">
+        <ul className="flex flex-col divide-y divide-border border-b border-border">
           {own.map((comment) => (
             <li key={comment.id}>
               <CommentItem
@@ -42,6 +41,7 @@ export function CommentBlock({
                 }}
                 date={formatCommentDate(comment.createdAt)}
                 moderated={comment.moderationStatus !== "published"}
+                me={me}
                 labels={labels.item}
               />
             </li>
@@ -49,6 +49,19 @@ export function CommentBlock({
         </ul>
       ) : null}
       <CommentList scope={scope} initial={initial} labels={labels.list} />
+    </div>
+  );
+}
+
+// Formulário acima dos comentários (página do episódio). No painel, o
+// formulário fica fixo na base (`CommentsPanel`).
+export function CommentBlock(
+  props: React.ComponentProps<typeof CommentThread>,
+) {
+  return (
+    <div className="flex flex-col gap-3">
+      <CommentForm target={props.scope} labels={props.labels.form} />
+      <CommentThread {...props} />
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function ScrollToTopButton({ label }: { label: string }) {
         })
       }
       className={cn(
-        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6 md:[body[data-activity-dock=open]_&]:right-[calc(24rem+1.5rem)]",
+        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6 md:[body[data-side-panel=open]_&]:right-[calc(24rem+1.5rem)]",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >

@@ -481,7 +481,8 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - `ReactionsPanel` (`src/app/_reactions/`): estado e gravação (otimista, desfaz e mostra o erro `text-destructive` se falhar); `ReactionsSection` é o servidor que lê o estado e o elenco (#105) e embrulha tudo num `Card` `padding="md"`.
 
 ### `RatingAverage`, `TmdbRating` (#254)
-  - Espaçamento (#928, conforme os mockups): os dois cartões usam `Card` `raised` `padding="lg"` e `min-h-20`, para ter a mesma altura lado a lado.
+
+- Espaçamento (#928, conforme os mockups): os dois cartões usam `Card` `raised` `padding="lg"` e `min-h-20`, para ter a mesma altura lado a lado.
 
 - **Para quê:** médias na ficha do título
 - **Detalhes:**
@@ -492,17 +493,20 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - "Sua nota" (`RatingSlot showLabel`, rótulo e estrelas na mesma linha) logo abaixo, só no filme e só para quem já assistiu.
   - Média por temporada (`RatingAverage` sem `card`) e por episódio (`compact`) seguem em texto, pequena e cinza
 
-### `CommentBlock`, `CommentCard`, `CommentList`, `CommentsDisclosure`, `ScopedComments` (`components/comments/` e `_comments/`, #79)
+### Comentários: `CommentsPreview`, `SeasonCommentsButton`, `CommentsPanel`, `CommentThread`, `CommentCard` (`components/comments/` e `_comments/`, #79, #1166)
 
-- **Para quê:** comentários na página do título: seção do título, e botão "Comentários" de cada temporada e de cada episódio
-- **Detalhes:**
-  - `CommentBlock` (servidor) = o mesmo bloco nos três alvos, em `gap-6`: formulário (`CommentForm`), comentários próprios (`CommentItem`, com editar/apagar) e, abaixo, a `CommentList`.
-  - `CommentCard`: cartão `rounded-card bg-surface shadow-card p-3` com `Avatar` de iniciais, nome (`font-medium`, link para `/@handle`), data e "editado" em `text-xs muted` e texto `whitespace-pre-wrap break-words`; autor sem perfil legível (perfil privado seguido) vira "Pessoa do Flomo", sem link e com "?" no avatar.
-  - Com spoiler, `Badge` `secondary` "Spoiler" e o texto fica no lugar de um aviso `text-sm muted` + `Button` `outline` `sm` "Mostrar spoiler" (depois, "Esconder spoiler" `ghost`).
-  - `CommentList`: cartões em `gap-3`, 10 por vez, `Button` `outline` `sm` "Carregar mais" centrado (sem rolagem infinita, para o rodapé continuar alcançável), `Spinner` ao carregar, `EmptyState` sem comentários e, na falha, `role="alert"` `text-sm text-destructive` + "Tentar de novo"; no título a primeira página vem do servidor, em temporada e episódio ela é pedida ao abrir.
-  - `CommentsDisclosure`: `Button` `ghost` `sm` "Comentários" com chevron que gira 90° aberto (`aria-expanded`/`aria-controls`, nome acessível "Comentários: Episódio 3"); o bloco só é montado aberto.
-  - Visitante não vê o botão.
-  - Datas por `formatCommentDate` (pt-BR, fuso de Brasília)
+- **Para quê:** comentários do título e das temporadas num painel só, e os de episódio na página do episódio. Sem menus expansíveis de comentários na tela do título.
+- `CommentsPreview`: cartão que abre o painel na série. No celular é uma linha (`min-h-touch`: título, total e fotos). Na coluna da direita mostra os dois comentários mais recentes da série, nunca de temporada nem com spoiler. O total soma série e temporadas.
+- `SeasonCommentsButton`: `Button` `ghost` `sm` com o balão e a quantidade, no cabeçalho de cada temporada. Na lista de episódios, só a quantidade (quando houver) com link para a página do episódio.
+- `CommentsPanel`: no desktop, `SidePanel`. No celular, `DialogContent resizable`. Seletor `Select` (Série, Temporada N), nunca fileira de botões, para não abrir uma temporada sem querer. Temporada com episódio lançado por ver pede "Mostrar comentários" antes de buscar qualquer texto. Formulário fixo na base. Filme não tem seletor.
+- `CommentThread`: os comentários próprios (`CommentItem`) e a `CommentList` das outras pessoas, separados por linhas. `CommentBlock` = `CommentForm` + `CommentThread` (página do episódio, num `Card`).
+- `CommentForm` novo mostra só o campo até ganhar o foco. Aí aparecem spoiler, contador e "Comentar".
+- `CommentCard` e `CommentItem`: foto, nome e data, texto, curtir e o `CommentMenu` "···" (denunciar, ou editar e apagar).
+
+### `SidePanel` (`components/side-panel.tsx`, #722, #1166)
+
+- **Para quê:** painel fixo à direita (24rem) que empurra a página sem bloqueá-la: atividade dos amigos e comentários. **Um por vez:** os comentários tomam o lugar da atividade (`claimSidePanel`), que volta como estava ao fechar. A aba da atividade continua na borda e leva de volta a ela.
+- Com o painel aberto, a tela do título só usa duas colunas a partir de 88rem (variante `two-col`, em `globals.css`).
 
 ### `CommentLikeButton` (`components/comments/`, #397)
 

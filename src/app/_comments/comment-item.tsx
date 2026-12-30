@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CommentMenu } from "@/components/comments/comment-menu";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import {
   CommentLikeButton,
   type CommentLikeLabels,
@@ -20,6 +22,15 @@ export type CommentItemLabels = {
   confirmRemove: string;
   failed: string;
   likes: CommentLikeLabels;
+  you: string;
+  // Nome acessível do menu "···".
+  menu: string;
+};
+
+export type CommentAuthorAvatar = {
+  avatarUrl: string | null;
+  displayName: string | null;
+  handle: string | null;
 };
 
 // Um comentário do próprio usuário: texto, edição no lugar e exclusão com
@@ -28,8 +39,11 @@ export function CommentItem({
   comment,
   date,
   moderated,
+  me,
   labels,
 }: {
+  // Foto e iniciais de quem está lendo.
+  me: CommentAuthorAvatar;
   comment: {
     id: string;
     body: string;
@@ -75,45 +89,60 @@ export function CommentItem({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>{date}</span>
-        {comment.edited ? <span>{labels.edited}</span> : null}
-        {comment.containsSpoilers ? (
-          <Badge variant="secondary">{labels.spoilers}</Badge>
+    <article className="flex gap-3 py-3">
+      <span className="shrink-0">
+        <UserAvatar {...me} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span className="font-medium">{labels.you}</span>
+            <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>{date}</span>
+              {comment.edited ? <span>{labels.edited}</span> : null}
+              {comment.containsSpoilers ? (
+                <Badge variant="secondary">{labels.spoilers}</Badge>
+              ) : null}
+              {moderated ? (
+                <Badge variant="destructive">{labels.moderated}</Badge>
+              ) : null}
+            </span>
+          </div>
+          <CommentMenu
+            label={labels.menu}
+            items={[
+              {
+                label: labels.edit,
+                icon: "create",
+                onSelect: () => setEditing(true),
+              },
+              {
+                label: labels.remove,
+                icon: "trash",
+                destructive: true,
+                onSelect: () => setConfirming(true),
+              },
+            ]}
+          />
+        </div>
+        <p className="whitespace-pre-wrap break-words">{comment.body}</p>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
         ) : null}
-        {moderated ? (
-          <Badge variant="destructive">{labels.moderated}</Badge>
-        ) : null}
-      </div>
-      <p className="whitespace-pre-wrap break-words">{comment.body}</p>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {moderated ? null : (
-        <CommentLikeButton
-          commentId={comment.id}
-          initial={{
-            likeCount: comment.likeCount,
-            likedByMe: comment.likedByMe,
-          }}
-          labels={labels.likes}
-        />
-      )}
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={pending}
-          onClick={() => setEditing(true)}
-        >
-          {labels.edit}
-        </Button>
+        {moderated ? null : (
+          <CommentLikeButton
+            commentId={comment.id}
+            initial={{
+              likeCount: comment.likeCount,
+              likedByMe: comment.likedByMe,
+            }}
+            labels={labels.likes}
+          />
+        )}
         {confirming ? (
-          <>
+          <div className="flex gap-2">
             <Button
               type="button"
               variant="destructive"
@@ -132,19 +161,9 @@ export function CommentItem({
             >
               {labels.form.cancel}
             </Button>
-          </>
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={pending}
-            onClick={() => setConfirming(true)}
-          >
-            {labels.remove}
-          </Button>
-        )}
+          </div>
+        ) : null}
       </div>
-    </div>
+    </article>
   );
 }

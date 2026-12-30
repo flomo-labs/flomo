@@ -111,7 +111,7 @@ export function CommentList({
       {items.length === 0 && !failed ? (
         <EmptyState title={labels.empty} />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-border">
           {items.map((comment) => (
             <li key={comment.id}>
               <CommentCard
