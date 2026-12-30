@@ -41,6 +41,8 @@ import {
   userTitles,
   importBatches,
   importChanges,
+  importJobChunks,
+  importJobs,
   importMetrics,
   importUnmatched,
   watchEvents,
@@ -174,6 +176,12 @@ async function seedEverything(tx: Tx, userId: string) {
       .insert(importBatches)
       .values({ userId, source: "tvtime", fileFormat: "tvtime_gdpr" })
       .returning({ id: importBatches.id });
+    await utx
+      .insert(importJobs)
+      .values({ batchId: batch.id, userId, totalItems: 1 });
+    await utx
+      .insert(importJobChunks)
+      .values({ batchId: batch.id, userId, position: 0, entries: [] });
     await utx.insert(importUnmatched).values({
       userId,
       batchId: batch.id,

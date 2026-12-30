@@ -771,6 +771,13 @@
       "when": 1798574128091,
       "tag": "0109_cache_ids_externos",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798589541122,
+      "tag": "0110_fila_de_importacao",
+      "breakpoints": true
     }
   ]
 }
