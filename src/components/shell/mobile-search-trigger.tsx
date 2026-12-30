@@ -105,6 +105,7 @@ export function MobileSearchTrigger({
     <>
       <button
         type="button"
+        data-search-trigger
         aria-label={openLabel}
         onClick={show}
         className="relative grid size-control-lg cursor-pointer place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 after:rounded-full hover:text-foreground md:hidden"
