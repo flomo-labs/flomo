@@ -290,8 +290,9 @@ export default function PrivacidadePage() {
         <p>
           Guardamos no próprio aparelho, sem enviar a ninguém, o tema escolhido
           (claro, escuro ou automático), outras preferências de aparência, a
-          marca de que você já viu a página de novidades e, para quem não entrou
-          na conta, as buscas recentes da visita atual.
+          marca de que você já viu a página de novidades, a escolha de adiar ou
+          não ver mais o pedido de feedback e, para quem não entrou na conta, as
+          buscas recentes da visita atual.
         </p>
       </ProseSection>
 

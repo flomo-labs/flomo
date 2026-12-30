@@ -35,6 +35,7 @@ describe("seções de administração", () => {
       sectionsForStaff(["admin", "moderator"], []).map((s) => s.key),
     ).toEqual([
       "acesso-antecipado",
+      "feedback",
       "denuncias",
       "contas",
       "ideias",

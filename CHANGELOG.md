@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Quem está no acesso antecipado pode contar o que achou: botão "Enviar feedback", lista "Em teste para você" e um cartão depois da primeira importação (#646).
 - Tela de Ajuda, no rodapé e no menu da foto, com perguntas frequentes ilustradas, as novidades da versão e o contato (#479).
 - Tira-teima: na tela de um filme ou episódio assistido e na folha dos Seguintes, o Flomo compara com outros que já têm nota e sugere a nota em até 4 perguntas. Ela só é salva com confirmação (#286).
 - A importação de histórico continua com a tela fechada: depois de confirmar a prévia, o servidor grava sozinho e um aviso aparece nas notificações ao terminar (#580).

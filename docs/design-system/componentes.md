@@ -708,3 +708,9 @@ Vale para toda tela que filtra ou ordena uma lista (#893).
 
 - **`HelpItem`:** pergunta em sanfona na Ajuda (`/ajuda`), feita com `details` e `summary` do navegador, com `chevronForward` que gira ao abrir. Várias ficam abertas ao mesmo tempo. O grupo é um `Card` `padding="none"` com `divide-y`. A resposta usa `TextLink` para levar aonde a ação acontece. Perguntas em `src/content/help.ts`.
 - **`HelpScreenshot`:** imagem de um trecho da interface, uma por tema (`.dark` escolhe), com o controle citado contornado. As imagens (`public/ajuda/`) e os tamanhos (`src/content/help-images.json`) são geradas por `e2e/ajuda-capturas.spec.ts`, com títulos inventados e sem pôsteres. Ao mudar uma tela citada, gerar de novo.
+
+### Feedback do acesso antecipado: `FeedbackCard`, `FeedbackButton` (`feedback/`, #646)
+
+- **Para quê:** ouvir quem testa uma funcionalidade. Os dois servem a qualquer funcionalidade, com a chave dela.
+- **Detalhes:** `FeedbackCard` é um cartão inline (nunca modal) depois do momento de valor, com "Enviar", "Agora não" (`outline`) e "Não perguntar mais" (`ghost`). `FeedbackButton` é um `Button` `outline` `sm` que abre um `Dialog` com o mesmo formulário (`FeedbackFields`) e o contato para erros. Fica no `action` da `SettingsSection` da funcionalidade e na lista "Em teste para você" (Configurações > Acesso antecipado). A nota usa `StarRating whole` (só estrelas inteiras, `lg`). As perguntas de resposta fixa usam `ChoiceQuestion` (rádios em linha) e a pergunta própria de cada funcionalidade fica em `feature-questions.ts`.
+- **Administração:** `/admin/feedback` usa `FeatureSelect`, `FeedbackSummary` e `FeedbackAnswers` (`SettingsRows`, cada resposta com `PersonIdentity`).

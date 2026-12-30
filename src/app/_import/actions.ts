@@ -45,6 +45,7 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
 import { searchCatalog } from "../_catalog/gateway";
 import { featureEnabled } from "../_early-access/feature";
+import { recordFeatureUsage } from "../_early-access/feedback";
 import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
@@ -220,6 +221,9 @@ async function applyImportBatchRun(
       ),
     ),
   );
+  if (result.ok && !parsed.data.batchId) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "activated");
+  }
   return result;
 }
 
@@ -265,7 +269,10 @@ export async function finishImportBatch(
       finishImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
     ),
   );
-  if (result.ok) revalidateLibrary();
+  if (result.ok) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "completed");
+    revalidateLibrary();
+  }
   return result;
 }
 
@@ -293,7 +300,10 @@ export async function undoImportBatch(
       undoImport(importDeps(tx), { id: user.id }, parsed.data.batchId),
     ),
   );
-  if (result.ok) revalidateLibrary();
+  if (result.ok) {
+    await recordFeatureUsage(IMPORT_FEATURE_KEY, "undone");
+    revalidateLibrary();
+  }
   return result;
 }
 

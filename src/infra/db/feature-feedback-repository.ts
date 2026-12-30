@@ -19,6 +19,13 @@ export function createFeatureFeedbackRepository(
   tx: Tx,
 ): FeatureFeedbackRepository {
   return {
+    async featuresInTest() {
+      const rows = await tx.execute<{ key: string; name: string }>(
+        sql`select key, name from app.early_access_features_in_test()`,
+      );
+      return rows.map((r) => ({ key: r.key, name: r.name }));
+    },
+
     async add(userId, input) {
       const rows = await tx
         .insert(featureFeedback)
@@ -28,7 +35,7 @@ export function createFeatureFeedbackRepository(
       return rows.length ? "ok" : "already_answered";
     },
 
-    async hasCardAnswer(userId, featureKey) {
+    async hasAnswer(userId, featureKey) {
       const rows = await tx
         .select({ id: featureFeedback.id })
         .from(featureFeedback)
@@ -36,7 +43,6 @@ export function createFeatureFeedbackRepository(
           and(
             eq(featureFeedback.userId, userId),
             eq(featureFeedback.featureKey, featureKey),
-            eq(featureFeedback.kind, "card"),
           ),
         )
         .limit(1);

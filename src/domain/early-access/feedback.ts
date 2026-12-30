@@ -39,8 +39,8 @@ export async function submitFeedback(
   return ok({});
 }
 
-// Sinal de uso, gravado pelo servidor junto das ações da funcionalidade. Sem a
-// funcionalidade liberada, não grava nada.
+// Sinal de uso, gravado pelo servidor junto das ações da funcionalidade. Só
+// enquanto ela está em teste para a pessoa: liberada para todos, não grava.
 export async function recordUsage(
   deps: FeedbackDeps,
   user: AuthenticatedUser,
@@ -49,7 +49,8 @@ export async function recordUsage(
 ): Promise<void> {
   const parsed = usageEventSchema.safeParse(event);
   if (!parsed.success) return;
-  if (!(await isFeatureEnabled(deps, user, featureKey))) return;
+  const inTest = await deps.feedback.featuresInTest();
+  if (!inTest.some((f) => f.key === featureKey)) return;
   await deps.feedback.addEvent(user.id, featureKey, parsed.data);
 }
 

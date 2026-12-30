@@ -18,8 +18,11 @@ function setup({ enabled = true, admin = false } = {}) {
     state: enabled ? "all" : "off",
   });
   const feedback = {
+    featuresInTest: vi.fn(async () =>
+      enabled ? [{ key: "importacao", name: "Importação" }] : [],
+    ),
     add: vi.fn(async () => "ok" as const),
-    hasCardAnswer: vi.fn(async () => false),
+    hasAnswer: vi.fn(async () => false),
     addEvent: vi.fn(async () => {}),
     summary: vi.fn(),
     list: vi.fn(async () => []),
@@ -47,6 +50,13 @@ describe("feedback do acesso antecipado", () => {
     expect(result.ok ? null : result.error.code).toBe("NOT_ENABLED");
     await recordUsage(deps, user, "importacao", "activated");
     expect(feedback.add).not.toHaveBeenCalled();
+    expect(feedback.addEvent).not.toHaveBeenCalled();
+  });
+
+  it("liberada para todos, não grava sinal de uso", async () => {
+    const { deps, feedback } = setup();
+    feedback.featuresInTest.mockResolvedValue([]);
+    await recordUsage(deps, user, "importacao", "activated");
     expect(feedback.addEvent).not.toHaveBeenCalled();
   });
 

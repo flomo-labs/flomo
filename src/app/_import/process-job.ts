@@ -18,6 +18,7 @@ import { createImportJobRepository } from "@/infra/db/import-job-repository";
 import { createImportRepository } from "@/infra/db/import-repository";
 import { createLibraryRepository } from "@/infra/db/library-repository";
 import { measureImportAction } from "@/infra/observability/import-metrics";
+import { recordFeatureUsageAs } from "../_early-access/feedback";
 import { isRestrictionError } from "../_moderation/restriction-guard";
 
 // Grava no servidor o que está na fila de um lote (#580), em nome da pessoa e
@@ -74,7 +75,9 @@ async function runStep(
     const done = await withUser(claims, (tx) =>
       completeImportJob(queueDeps(tx), user, batchId),
     );
-    return done.ok ? "done" : { code: done.error.code };
+    if (!done.ok) return { code: done.error.code };
+    await recordFeatureUsageAs(claims, "importacao", "completed");
+    return "done";
   }
   // A fila é escrita pela própria pessoa: confere de novo antes de usar.
   const entries = importEntriesSchema.safeParse(chunk.entries);

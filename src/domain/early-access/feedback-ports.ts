@@ -29,13 +29,19 @@ export type FeedbackAnswer = {
   createdAt: Date;
 };
 
+export type FeatureInTest = { key: string; name: string };
+
 export interface FeatureFeedbackRepository {
+  // O que está em acesso antecipado para quem chama (nada para quem não é
+  // membro, e nada do que já foi liberado para todos).
+  featuresInTest(): Promise<FeatureInTest[]>;
   // `already_answered`: o cartão desta funcionalidade já foi respondido.
   add(
     userId: string,
     input: SubmitFeedbackInput,
   ): Promise<"ok" | "already_answered">;
-  hasCardAnswer(userId: string, featureKey: string): Promise<boolean>;
+  // Pelo cartão ou pelo botão: responder encerra o pedido.
+  hasAnswer(userId: string, featureKey: string): Promise<boolean>;
   addEvent(
     userId: string,
     featureKey: string,

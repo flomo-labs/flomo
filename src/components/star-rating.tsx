@@ -27,6 +27,7 @@ export function StarRating({
   className,
   size = "md",
   starClassName,
+  whole = false,
 }: {
   value: number | null;
   onChange?: (halfStars: number) => void;
@@ -44,6 +45,8 @@ export function StarRating({
   // Cor das estrelas preenchidas, no lugar da cor de destaque (`size` "sm"
   // continua cinza sem esta classe). Usado no cartão da média do título.
   starClassName?: string;
+  // Só estrelas inteiras: um botão por estrela e setas de uma em uma.
+  whole?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
@@ -83,7 +86,7 @@ export function StarRating({
           />
         </span>
         {onChange
-          ? [i * 2 + 1, i * 2 + 2].map((half) => (
+          ? (whole ? [i * 2 + 2] : [i * 2 + 1, i * 2 + 2]).map((half) => (
               <button
                 key={half}
                 ref={(node) => {
@@ -94,10 +97,11 @@ export function StarRating({
                 aria-checked={selected === half}
                 aria-label={labels.options[half - 1]}
                 disabled={disabled}
-                tabIndex={(selected ?? 1) === half ? 0 : -1}
+                tabIndex={(selected ?? (whole ? 2 : 1)) === half ? 0 : -1}
                 className={cn(
-                  "absolute inset-y-0 w-1/2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed",
-                  half % 2 === 1 ? "left-0" : "right-0",
+                  "absolute inset-y-0 rounded-sm focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed",
+                  whole ? "inset-x-0" : "w-1/2",
+                  !whole && (half % 2 === 1 ? "left-0" : "right-0"),
                 )}
                 onMouseEnter={() => interactive && setHover(half)}
                 onMouseLeave={() => setHover(null)}
@@ -134,7 +138,11 @@ export function StarRating({
   }
 
   function move(delta: number) {
-    const next = Math.min(Math.max((selected ?? 0) + delta, 1), STARS * 2);
+    const step = whole ? 2 : 1;
+    const next = Math.min(
+      Math.max((selected ?? 0) + delta * step, step),
+      STARS * 2,
+    );
     if (next === selected) return;
     onChange?.(next);
     radios.current[next - 1]?.focus();

@@ -20,6 +20,7 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import type { ImportJobView } from "@/lib/import/job-view";
 import { getCurrentUser, type CurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
+import { recordFeatureUsage } from "../_early-access/feedback";
 import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
@@ -91,9 +92,11 @@ export async function startImportQueue(input: unknown) {
   return guarded<{ batchId: string }>(async (user) => {
     const parsed = importQueueStartSchema.safeParse(input);
     if (!parsed.success) return fail("INVALID_INPUT", "Importação inválida.");
-    return withUser(user.claims, (tx) =>
+    const started = await withUser(user.claims, (tx) =>
       startImportJob(queueDeps(tx), { id: user.id }, parsed.data),
     );
+    if (started.ok) await recordFeatureUsage("importacao", "activated");
+    return started;
   });
 }
 
