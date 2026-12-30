@@ -60,6 +60,7 @@ export function FeedbackFields({
           size="lg"
           value={draft.rating === null ? null : draft.rating * 2}
           onChange={(half) => draft.setRating(half / 2)}
+          onReselect={() => draft.setRating(null)}
           disabled={draft.pending}
           labels={STAR_LABELS}
         />

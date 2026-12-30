@@ -40,7 +40,8 @@ export interface FeatureFeedbackRepository {
     userId: string,
     input: SubmitFeedbackInput,
   ): Promise<"ok" | "already_answered">;
-  hasCardAnswer(userId: string, featureKey: string): Promise<boolean>;
+  // Pelo cartão ou pelo botão: responder encerra o pedido.
+  hasAnswer(userId: string, featureKey: string): Promise<boolean>;
   addEvent(
     userId: string,
     featureKey: string,

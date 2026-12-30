@@ -55,14 +55,14 @@ export const loadFeaturesInTest = cache(async (user: CurrentUser) => {
   }
 });
 
-// Já respondeu o cartão desta funcionalidade? Na dúvida, não pergunta.
-export async function hasCardAnswer(
+// Já respondeu sobre esta funcionalidade? Na dúvida, não pergunta.
+export async function hasAnswer(
   user: CurrentUser,
   featureKey: string,
 ): Promise<boolean> {
   try {
     return await withUser(user.claims, (tx) =>
-      createFeatureFeedbackRepository(tx).hasCardAnswer(user.id, featureKey),
+      createFeatureFeedbackRepository(tx).hasAnswer(user.id, featureKey),
     );
   } catch (error) {
     Sentry.captureException(safeError("feature feedback card", error));
@@ -76,7 +76,10 @@ export async function loadFeedbackAdmin(user: CurrentUser, wanted?: string) {
   return withUser(user.claims, async (tx) => {
     const list = await listFeatures(deps(tx));
     if (!list.ok) return null;
-    const features = list.value.features.map(({ key, name }) => ({ key, name }));
+    const features = list.value.features.map(({ key, name }) => ({
+      key,
+      name,
+    }));
     const selected =
       features.find((f) => f.key === wanted)?.key ?? features[0]?.key;
     if (!selected) return { features, selected: null, report: null };

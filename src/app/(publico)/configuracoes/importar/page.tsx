@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { requireFeature } from "@/app/_early-access/feature";
-import {
-  hasCardAnswer,
-  loadFeaturesInTest,
-} from "@/app/_early-access/feedback";
+import { hasAnswer, loadFeaturesInTest } from "@/app/_early-access/feedback";
 import { listImportBatches } from "@/app/_import/actions";
 import { ImportBatchHistory } from "@/app/_import/import-batch-history";
 import { ImportPanel } from "@/app/_import/import-panel";
@@ -55,7 +52,7 @@ async function Importar() {
   const finished = batches.find(
     (b) => b.status === "applied" || b.status === "undone",
   );
-  const ask = inTest && finished && !(await hasCardAnswer(user, "importacao"));
+  const ask = inTest && finished && !(await hasAnswer(user, "importacao"));
   return (
     <>
       <SettingsSection
