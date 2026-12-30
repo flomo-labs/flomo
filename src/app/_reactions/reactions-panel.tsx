@@ -39,7 +39,9 @@ export function ReactionsPanel({
   initialReactionCounts,
   initialVoteCounts,
   labels,
+  compact,
 }: {
+  compact?: boolean;
   target: Target;
   candidates: readonly VoteCandidate[];
   initialReactions: readonly Reaction[];
@@ -144,6 +146,7 @@ export function ReactionsPanel({
           labels={labels.reactions}
           groupLabel={labels.reactionsTitle}
           onToggle={toggle}
+          compact={compact}
         />
       </section>
       {candidates.length > 0 ? (

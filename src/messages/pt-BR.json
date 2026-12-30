@@ -456,7 +456,11 @@
       "openEpisode": "Abrir o episódio",
       "openTitle": "Abrir o título",
       "close": "Fechar",
-      "loadFailed": "Não foi possível carregar os detalhes."
+      "loadFailed": "Não foi possível carregar os detalhes.",
+      "writeComment": "Escrever comentário",
+      "viewComment": "Ver seu comentário",
+      "publish": "Publicar",
+      "commentPublished": "Comentário publicado"
     },
     "emptyTitle": "Sua fila está vazia",
     "empty": "Adicione séries e filmes à biblioteca para ver o que vem a seguir.",

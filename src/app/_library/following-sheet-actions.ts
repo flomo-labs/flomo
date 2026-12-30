@@ -6,6 +6,7 @@ import { CATALOG_COUNTRY } from "@/domain/catalog/types";
 import { todayIn } from "@/domain/library/watch-date";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getTitle } from "../_catalog/gateway";
+import { commentsFor, getMyComments } from "../_comments/state";
 import { getUserRatings } from "../_ratings/state";
 import { loadEpisode } from "../_episode/queries";
 import { getLibraryState } from "./state";
@@ -28,6 +29,8 @@ export type FollowingSheetDetails = {
     records: { eventId: string; dateLabel: string }[];
   } | null;
   rating: number | null;
+  // O comentário mais recente da pessoa neste alvo, para "Ver seu comentário".
+  myCommentId: string | null;
   today: string;
   releaseDate: string | null;
 };
@@ -49,6 +52,13 @@ export async function loadFollowingSheetDetails(
     const library = await getLibraryState(titleId);
     const ratings = await getUserRatings(titleId);
     if (library.kind !== "ok" || !ratings) return null;
+    const comments = await getMyComments(titleId);
+    const mine =
+      comments.kind === "ok"
+        ? commentsFor(comments.comments, {
+            episodeId: episodeId ?? undefined,
+          })
+        : [];
     const item = library.state.watched.find((w) => w.episodeId === episodeId);
     return {
       watched: item
@@ -63,6 +73,8 @@ export async function loadFollowingSheetDetails(
         : null,
       rating:
         ratings?.find((r) => r.episodeId === episodeId)?.halfStars ?? null,
+      myCommentId:
+        [...mine].sort((a, b) => +b.createdAt - +a.createdAt)[0]?.id ?? null,
     };
   };
   if ("episodeId" in parsed.data) {
