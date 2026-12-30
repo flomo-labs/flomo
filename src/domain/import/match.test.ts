@@ -286,4 +286,66 @@ describe("matchImportItems", () => {
     ]);
     expect(r).toMatchObject({ status: "unmatched", preselected: null });
   });
+
+  it("série que o id não acha: uma busca pelo nome, sem escolher sozinha", async () => {
+    const show = (id: string, title: string, date: string, popularity = 1) => ({
+      ...sItem(id, title, date, popularity),
+      ref: tvRef(id),
+    });
+    const d = deps(undefined, [
+      show("1", "Outra Coisa", "2010-01-01", 9),
+      show("2", "Série X", "1990-01-01", 5),
+      show("3", "Série X", "2005-01-01"),
+    ]);
+    const ep = (n: number): ImportItem => ({
+      kind: "episode",
+      seriesTvdb: 10,
+      seriesTitle: "Série X (2005)",
+      episodeTvdb: null,
+      season: 1,
+      number: n,
+      watchedAt: null,
+      precision: "unknown",
+      halfStars: null,
+    });
+    const r = await matchImportItems(d, [ep(1), ep(2), ep(3)]);
+    expect(d.provider.search).toHaveBeenCalledTimes(1);
+    expect(d.provider.search).toHaveBeenCalledWith(
+      "Série X",
+      1,
+      expect.anything(),
+      "tv",
+    );
+    for (const result of r) {
+      expect(result).toMatchObject({
+        status: "unmatched",
+        reason: "ambiguous",
+        preselected: null,
+        candidates: [
+          { ref: tvRef("3") },
+          { ref: tvRef("2") },
+          { ref: tvRef("1") },
+        ],
+      });
+    }
+  });
+
+  it("não busca série sem nome, nem série sozinha sem estado", async () => {
+    const d = deps();
+    await matchImportItems(d, [
+      { kind: "series", tvdb: 10, title: "Série X", state: null },
+      {
+        kind: "episode",
+        seriesTvdb: 11,
+        seriesTitle: null,
+        episodeTvdb: null,
+        season: 1,
+        number: 1,
+        watchedAt: null,
+        precision: "unknown",
+        halfStars: null,
+      },
+    ]);
+    expect(d.provider.search).not.toHaveBeenCalled();
+  });
 });

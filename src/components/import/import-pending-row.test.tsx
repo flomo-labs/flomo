@@ -20,6 +20,7 @@ const pending = (over: Partial<PendingData> = {}): PendingData => ({
   batchId: "b1",
   kind: "movie",
   rawTitle: "Filme A",
+  seriesTvdb: null,
   year: 2010,
   seasonNumber: null,
   episodeNumber: null,

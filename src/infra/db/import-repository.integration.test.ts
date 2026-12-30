@@ -81,6 +81,7 @@ const episode = (titleId: string, number: number, halfStars: number | null) =>
   ({
     kind: "episode",
     show: SHOW,
+    seriesTvdb: 100,
     season: 1,
     number,
     watchedAt: "2020-03-01T12:00:00.000Z",
@@ -704,6 +705,37 @@ describe("importação: repetições assistidas (#1002)", () => {
         );
         expect(confirmed.ok).toBe(true);
         expect(await utx.select().from(watchEvents)).toHaveLength(2);
+      });
+    });
+  });
+});
+
+describe("importação: série de origem na pendência (#582)", () => {
+  it("grava e devolve o id da série do arquivo", async () => {
+    await inRollback(async (tx) => {
+      const a = await createUser(tx, { full_name: "Pessoa A" });
+      await asUser(tx, a, async (utx) => {
+        const split = splitEntries([
+          {
+            item: { kind: "series", tvdb: 100, title: "Série", state: "paused" },
+            match: {
+              status: "unmatched",
+              kind: "series",
+              reason: "no_match",
+              candidates: [],
+              preselected: null,
+            },
+          },
+        ]);
+        if (!split.ok) throw new Error("falhou");
+        const repo = createImportRepository(utx);
+        const batchId = await repo.createBatch(a, "tvtime", "tvtime_gdpr");
+        await repo.insertPending(a, batchId, split.value.pending);
+        const [row] = await repo.listPending(a, batchId, "pending");
+        expect(row.seriesTvdb).toBe(100);
+        expect(await repo.findPending(a, row.id)).toMatchObject({
+          seriesTvdb: 100,
+        });
       });
     });
   });

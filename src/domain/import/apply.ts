@@ -22,6 +22,7 @@ import type {
   NewImportChange,
   NewImportPending,
 } from "./ports";
+import { seriesKeyOf } from "./series-key";
 import type { ImportSource } from "./values";
 
 // Gravação da importação (#223). O arquivo já foi lido e casado com o
@@ -51,12 +52,14 @@ type Resolved =
   | {
       kind: "series";
       ref: CatalogRef;
+      seriesTvdb: number | null;
       state: SeriesState | null;
       rawTitle: string;
     }
   | {
       kind: "episode";
       show: CatalogRef;
+      seriesTvdb: number | null;
       season: number;
       number: number;
       watchedAt: string | null;
@@ -120,6 +123,7 @@ function pendingFrom(
     watched: null as boolean | null,
     watchlist: null as boolean | null,
     seriesState: null as ImportPendingRow["seriesState"],
+    seriesTvdb: r.kind === "movie" ? null : r.seriesTvdb,
     year: null as number | null,
     seasonNumber: null as number | null,
     episodeNumber: null as number | null,
@@ -179,12 +183,19 @@ const NO_REF: CatalogRef = { mediaType: "tv", externalId: "0" };
 
 function itemToResolved(item: ImportEntry["item"], ref: CatalogRef): Resolved {
   if (item.kind === "series") {
-    return { kind: "series", ref, state: item.state, rawTitle: item.title };
+    return {
+      kind: "series",
+      ref,
+      seriesTvdb: item.tvdb,
+      state: item.state,
+      rawTitle: item.title,
+    };
   }
   if (item.kind === "episode") {
     return {
       kind: "episode",
       show: ref,
+      seriesTvdb: item.seriesTvdb,
       season: item.season,
       number: item.number,
       watchedAt: item.watchedAt,
@@ -689,6 +700,7 @@ export function resolvedFromPending(
     return {
       kind: "series",
       ref,
+      seriesTvdb: row.seriesTvdb,
       state: row.seriesState,
       rawTitle: row.rawTitle,
     };
@@ -697,6 +709,7 @@ export function resolvedFromPending(
     return {
       kind: "episode",
       show: ref,
+      seriesTvdb: row.seriesTvdb,
       season: row.seasonNumber ?? 0,
       number: row.episodeNumber ?? 0,
       halfStars: row.ratingHalfStars,
@@ -741,8 +754,8 @@ export function pickCandidate(
   return offered ? ref : null;
 }
 
-// Confirma de uma vez todas as pendências de episódio de uma mesma série do
-// arquivo (as que não achamos no catálogo) com o título escolhido. Episódio que
+// Confirma de uma vez todas as pendências de uma mesma série do arquivo (os
+// episódios e o estado dela) com o título escolhido. Episódio que
 // o título escolhido não tem vira ignorado; os demais são gravados com a data
 // e a nota do arquivo, sem sobrescrever nada que a pessoa já tinha.
 export async function confirmPendingGroup(
@@ -759,7 +772,7 @@ export async function confirmPendingGroup(
     return fail("INVALID_INPUT", "Grupo inválido.");
   }
   const titleId = prepared[0].titleId;
-  if (!titleId || prepared.some((p) => p.kind !== "episode")) {
+  if (!titleId || prepared.some((p) => p.kind === "movie")) {
     return fail("NOT_FOUND", "O catálogo não conhece esse título.");
   }
   const wanted = prepared.flatMap((p) =>
@@ -767,7 +780,7 @@ export async function confirmPendingGroup(
   );
   const found = await deps.imports.findEpisodeIds(titleId, wanted);
   const has = (p: Prepared) =>
-    p.kind === "episode" && found.has(`${p.season}:${p.number}`);
+    p.kind !== "episode" || found.has(`${p.season}:${p.number}`);
   const present = prepared.filter(has);
   if (present.length > 0) {
     const committed = await commitImport(deps, user, {
@@ -800,16 +813,14 @@ export async function confirmPendingGroup(
   return ok({ confirmed: rows.length - ignored, ignored });
 }
 
-// As pendências de episódio abertas que vieram da mesma série do arquivo.
-export function episodeGroupOf(
+// As pendências abertas que vieram da mesma série do arquivo, decididas juntas.
+export function seriesGroupOf(
   row: ImportPendingRow,
   open: readonly ImportPendingRow[],
 ): ImportPendingRow[] {
-  if (row.kind !== "episode") return [row];
+  const key = seriesKeyOf(row);
+  if (key === null) return [row];
   return open.filter(
-    (p) =>
-      p.kind === "episode" &&
-      p.batchId === row.batchId &&
-      p.rawTitle === row.rawTitle,
+    (p) => p.batchId === row.batchId && seriesKeyOf(p) === key,
   );
 }

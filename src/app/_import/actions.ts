@@ -14,7 +14,7 @@ import {
 import {
   commitImport,
   confirmPendingGroup,
-  episodeGroupOf,
+  seriesGroupOf,
   finishImport,
   pickCandidate,
   prepareTargets,
@@ -484,8 +484,9 @@ export async function searchImportCatalog(
   );
 }
 
-// Confirmar ou ignorar de uma vez todos os episódios pendentes da mesma série
-// do arquivo (as séries que o catálogo não achou). O título vem da busca.
+// Confirmar ou ignorar de uma vez tudo o que está pendente da mesma série do
+// arquivo (as séries que o catálogo não achou). O título é um dos sugeridos ou
+// vem da busca.
 export async function resolveImportPendingGroup(
   input: unknown,
 ): Promise<
@@ -511,7 +512,7 @@ export async function resolveImportPendingGroup(
     const row = await imports.findPending(user.id, id);
     if (!row) return null;
     const open = await imports.listPending(user.id, row.batchId, "pending");
-    return { row, group: episodeGroupOf(row, open) };
+    return { row, group: seriesGroupOf(row, open) };
   });
   if (!found) return fail("PENDING_NOT_FOUND", "Pendência não encontrada.");
   const { row, group } = found;
