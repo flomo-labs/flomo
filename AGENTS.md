@@ -18,6 +18,8 @@ Before coding a new or changed screen, check which elements (list, card, standar
 
 `docs/design-system.md` is the reference for tokens, components and patterns, so read it before changing UI. A PR that adds or changes a token (`globals.css`), a shared component or variant, or a visual pattern updates that file in the same PR. The owner's specific UI adjustments are part of the standard, so never overwrite them when standardizing.
 
+Interface text explains the purpose and what the user controls, not the mechanism, so it does not teach how to get around a rule. The list of what stays off action screens is in "Voz do texto" in `docs/design-system.md`. Every usage limit answers with `RATE_LIMITED_MESSAGE` from `src/contracts/rate-limit.ts`.
+
 ## Git and PRs
 
 The job `Regras de PR` in CI checks branch name, Conventional Commits, author and trailers, because cloud sessions do not load this repo's deny rules or hooks. The PR text is different: a mention with "@" notifies a real person as soon as the description is saved, so check it before creating or editing the PR with `node scripts/ci/texto-de-pr.mjs "<title>" <body-file>` (no "@" mentions, impersonal wording that never addresses the owner, no semicolons).
