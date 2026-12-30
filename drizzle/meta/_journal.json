@@ -792,6 +792,13 @@
       "when": 1798605485334,
       "tag": "0112_feedback_acesso_antecipado",
       "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798609267063,
+      "tag": "0113_funcionalidades_em_teste",
+      "breakpoints": true
     }
   ]
 }
