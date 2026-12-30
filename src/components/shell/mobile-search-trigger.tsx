@@ -10,10 +10,12 @@ import {
   type SearchRecentLabels,
 } from "@/components/catalog/search-combobox";
 import { Icon } from "@/components/icon";
+import { searchMorph } from "@/components/shell/search-morph";
 import { searchHref } from "@/lib/search-url";
+import { cn } from "@/lib/utils";
 
 const FIELD_ID = "mobile-search-q";
-// Duração da abertura (450ms em globals.css): a página de baixo só some depois dela.
+// Duração da abertura (search-morph.ts): a página de baixo só some depois dela.
 const REVEAL_MS = 450;
 
 // Lupa do cabeçalho do celular + a busca em tela cheia (#601).
@@ -23,8 +25,9 @@ const REVEAL_MS = 450;
 //   fechar só a busca. O X desfaz essa entrada (history.back); escolher uma
 //   sugestão a substitui (router.replace), então o voltar seguinte leva à
 //   tela de onde a pessoa saiu.
-// - A tela cheia abre crescendo a partir da pílula do cabeçalho (CSS,
-//   `animate-search-reveal`); o fechar é instantâneo.
+// - A pílula do cabeçalho se transforma na barra de busca e, no X ou no voltar,
+//   a barra encolhe de volta (#604, `search-morph.ts`). Ir a um resultado troca
+//   de tela na hora.
 // - A tela cheia vai para o body (portal): a pílula do cabeçalho e a
 //   navegação flutuante têm camadas próprias e ficariam por cima.
 export function MobileSearchTrigger({
@@ -42,31 +45,41 @@ export function MobileSearchTrigger({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  // Retângulo da pílula do cabeçalho (distâncias às bordas da janela), de onde
-  // a tela cheia cresce.
-  const [origin, setOrigin] = useState<{
-    t: number;
-    r: number;
-    b: number;
-    l: number;
-  } | null>(null);
+  const [closing, setClosing] = useState(false);
   const pushed = useRef(false);
+  const screen = useRef<HTMLFormElement>(null);
+  // Pílula do cabeçalho, de onde a barra sai e para onde volta.
+  const pill = useRef<HTMLElement | null>(null);
+  const leaving = useRef<Promise<void> | null>(null);
 
   function show(event: React.MouseEvent<HTMLButtonElement>) {
-    const pill = event.currentTarget.parentElement ?? event.currentTarget;
-    const rect = pill.getBoundingClientRect();
-    setOrigin({
-      t: rect.top,
-      r: window.innerWidth - rect.right,
-      b: window.innerHeight - rect.bottom,
-      l: rect.left,
-    });
+    pill.current = event.currentTarget.parentElement ?? event.currentTarget;
+    leaving.current = null;
     // O estado novo do history é ignorado pelo Next (a URL não muda).
     window.history.pushState(null, "");
     pushed.current = true;
-    flushSync(() => setOpen(true));
+    flushSync(() => {
+      setClosing(false);
+      setOpen(true);
+    });
     document.getElementById(FIELD_ID)?.focus();
+    // Depois do foco: o teclado do iOS só abre com o foco dentro do toque.
+    if (screen.current) {
+      void searchMorph(screen.current, pill.current, "open");
+    }
   }
+
+  // Saída animada. X e voltar podem chegar juntos: os dois esperam a mesma.
+  const leave = useCallback(() => {
+    leaving.current ??= (async () => {
+      document.getElementById(FIELD_ID)?.blur();
+      flushSync(() => setClosing(true));
+      if (screen.current && pill.current) {
+        await searchMorph(screen.current, pill.current, "close");
+      }
+    })();
+    return leaving.current;
+  }, []);
 
   const onScreenClose = useCallback((reason: "dismiss" | "navigate") => {
     setOpen(false);
@@ -80,13 +93,13 @@ export function MobileSearchTrigger({
     if (!open) return;
     function onPopState() {
       pushed.current = false;
-      setOpen(false);
+      void leave().then(() => setOpen(false));
     }
     window.addEventListener("popstate", onPopState);
     return () => {
       window.removeEventListener("popstate", onPopState);
     };
-  }, [open]);
+  }, [open, leave]);
 
   return (
     <>
@@ -101,19 +114,13 @@ export function MobileSearchTrigger({
       {open
         ? createPortal(
             <form
+              ref={screen}
               role="search"
               action="/buscar"
-              className="animate-search-reveal fixed inset-0 z-overlay md:hidden"
-              style={
-                origin
-                  ? ({
-                      "--reveal-t": `${origin.t}px`,
-                      "--reveal-r": `${origin.r}px`,
-                      "--reveal-b": `${origin.b}px`,
-                      "--reveal-l": `${origin.l}px`,
-                    } as React.CSSProperties)
-                  : undefined
-              }
+              className={cn(
+                "fixed inset-0 z-overlay md:hidden",
+                closing && "pointer-events-none",
+              )}
               onSubmit={(event) => {
                 // Enter sem escolher sugestão: busca como a tela /buscar.
                 event.preventDefault();
@@ -126,6 +133,11 @@ export function MobileSearchTrigger({
                 router.replace(searchHref({ query: term }));
               }}
             >
+              <div
+                data-slot="search-backdrop"
+                aria-hidden
+                className="absolute inset-0 bg-background"
+              />
               <SearchCombobox
                 id={FIELD_ID}
                 withIcon
@@ -134,6 +146,8 @@ export function MobileSearchTrigger({
                 pageHideDelay={REVEAL_MS}
                 replaceNavigation
                 onScreenClose={onScreenClose}
+                beforeDismiss={leave}
+                closing={closing}
                 mobileScreen={{ close: closeLabel }}
                 labels={labels}
                 peopleLabels={peopleLabels}
