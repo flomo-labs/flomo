@@ -75,6 +75,7 @@ async function userTables(tx: Tx) {
 
 // Tabelas que a conta mantém ao apagar o histórico (decisão da #877).
 const KEPT = new Set([
+  "action_attempts",
   "account_privacy",
   "app_version_seen",
   "blocks",

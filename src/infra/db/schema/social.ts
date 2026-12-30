@@ -551,6 +551,50 @@ export const commentAttempts = pgTable(
   (t) => [index("comment_attempts_user_created_idx").on(t.userId, t.createdAt)],
 ).enableRLS();
 
+// Limite por ação (#751), para ações de servidor que não criam uma linha onde um
+// gatilho possa contar (envio e remoção da foto de perfil). Só a função
+// `app.consume_action_limit` (security definer, migration 0115) lê e grava.
+//
+// - `action_limits`: uma linha por ação e janela. Os valores NUNCA ficam no
+//   repositório: cada ambiente os grava por SQL. Sem linha para a ação, o banco
+//   não limita e resta o freio em memória de cada instância.
+// - `action_attempts`: um registro por uso, apagado pela própria função quando
+//   passa da maior janela da ação.
+export const actionLimits = pgTable(
+  "action_limits",
+  {
+    action: text("action").notNull(),
+    windowSeconds: integer("window_seconds").notNull(),
+    maxCount: integer("max_count").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.action, t.windowSeconds] }),
+    check("action_limits_window_positive", sql`${t.windowSeconds} > 0`),
+    check("action_limits_max_positive", sql`${t.maxCount} > 0`),
+  ],
+).enableRLS();
+
+export const actionAttempts = pgTable(
+  "action_attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("action_attempts_user_action_created_idx").on(
+      t.userId,
+      t.action,
+      t.createdAt,
+    ),
+  ],
+).enableRLS();
+
 // Preferências da tela Descobrir (Fase 2.10, #111): uma linha por usuário, só
 // com o que ele mudou. `order_ids` e `hidden_ids` são listas de ids estáveis
 // das listas do Descobrir (`src/contracts/discover-preferences.ts`); o banco só
