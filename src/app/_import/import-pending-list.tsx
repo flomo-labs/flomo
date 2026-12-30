@@ -12,9 +12,10 @@ import {
   searchImportCatalog,
   syncImportViews,
 } from "./actions";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 const ERRORS: Record<string, string> = {
-  RATE_LIMITED: "Muitas ações seguidas. Espere alguns segundos.",
+  RATE_LIMITED: RATE_LIMITED_MESSAGE,
   PENDING_RESOLVED: "Este item já foi resolvido.",
   NOT_FOUND: "O catálogo não conhece esse título. Escolha outro ou ignore.",
   UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",

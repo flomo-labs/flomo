@@ -18,10 +18,11 @@ import {
   requestPasswordReset,
   type PasswordResetRequestState,
 } from "./actions";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 const ERRORS = {
   INVALID_INPUT: "Digite um e-mail válido.",
-  RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  RATE_LIMITED: RATE_LIMITED_MESSAGE,
   CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 } as const;

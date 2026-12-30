@@ -1,5 +1,6 @@
 import type { ReportLabels } from "@/components/report/report-dialog";
 import { REPORT_REASONS } from "@/contracts/report";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 type Translator = {
   (key: string): string;
@@ -27,7 +28,7 @@ export function reportLabels(
     submit: t("submit"),
     cancel: t("cancel"),
     sent: t("sent"),
-    rateLimited: t("rateLimited"),
+    rateLimited: RATE_LIMITED_MESSAGE,
     failed: t("failed"),
     loginRequired: t("loginRequired"),
   };

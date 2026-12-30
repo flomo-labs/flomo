@@ -20,6 +20,7 @@ import type {
   EarlyAccessMember,
   InviteCodeSummary,
 } from "./ports";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Acesso antecipado (#449). Regras em docs/regras-de-negocio.md, seção Acesso
 // antecipado. A decisão de quem vê o quê é do banco (RLS e `app.feature_enabled`);
@@ -295,7 +296,7 @@ export async function redeemInviteCode(
   if (!parsed.success) return fail("INVALID_CODE", "Código inválido.");
   const result = await deps.earlyAccess.redeem(parsed.data.code);
   if (result === "rate_limited") {
-    return fail("RATE_LIMITED", "Muitas tentativas. Tente de novo mais tarde.");
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   if (result === "invalid") return fail("INVALID_CODE", "Código inválido.");
   return ok({});

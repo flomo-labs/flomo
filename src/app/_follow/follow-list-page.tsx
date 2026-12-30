@@ -7,6 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { InfinitePersonList } from "@/components/follow/infinite-person-list";
 import { followButtonLabels, removeFollowerLabels } from "./labels";
 import { loadFollowList, type FollowListKind } from "./queries";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Páginas /@handle/seguidores e /@handle/seguindo: a lista do vínculo mais
 // recente ao mais antigo, com rolagem infinita (30 por vez; o primeiro trecho
@@ -54,7 +55,7 @@ export async function FollowListPage({
               kind === "followers" ? "emptyFollowers" : "emptyFollowing",
             ),
             loadFailed: tf("loadMoreFailed"),
-            rateLimited: tf("loadMoreRateLimited"),
+            rateLimited: RATE_LIMITED_MESSAGE,
             retry: tf("retry"),
             follow: followButtonLabels(tf),
             remove: canRemove ? removeFollowerLabels(tf) : null,

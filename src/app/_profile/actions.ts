@@ -35,6 +35,7 @@ import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
 } from "../_moderation/restriction-guard";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 export type HandleFormState = {
   error?: UseCaseError<
@@ -288,7 +289,7 @@ async function avatarUser() {
     return {
       error: {
         code: "RATE_LIMITED" as const,
-        message: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        message: RATE_LIMITED_MESSAGE,
       },
     };
   }

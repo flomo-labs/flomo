@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/_auth/session";
 import { loadMyRestriction } from "@/app/_moderation/queries";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Comum às rotas que desenham imagem para compartilhar (#956, #1023): sessão,
 // conta banida, freio por usuário e resposta fora de cache compartilhado.
@@ -62,12 +63,9 @@ export async function imageRequester() {
   const rate = checkRate(user.id, Date.now());
   if (!rate.allowed) {
     return {
-      refused: imageError(
-        "RATE_LIMITED",
-        "Muitas requisições. Tente de novo em instantes.",
-        429,
-        { "retry-after": String(rate.retryAfterSeconds) },
-      ),
+      refused: imageError("RATE_LIMITED", RATE_LIMITED_MESSAGE, 429, {
+        "retry-after": String(rate.retryAfterSeconds),
+      }),
     };
   }
   return { user };

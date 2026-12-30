@@ -1,3 +1,4 @@
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getCurrentUser, loadFollowList } = vi.hoisted(() => ({
@@ -43,9 +44,7 @@ describe("loadMorePeople: limite de pedidos", () => {
     expect(last.ok).toBe(false);
     if (!last.ok) {
       expect(last.error.code).toBe("RATE_LIMITED");
-      expect(last.error.message).toBe(
-        "Muitas requisições. Tente de novo em instantes.",
-      );
+      expect(last.error.message).toBe(RATE_LIMITED_MESSAGE);
     }
     expect(loadFollowList).toHaveBeenCalledTimes(30);
   });

@@ -7,6 +7,7 @@ import {
 import { fail, ok } from "@/domain/result";
 import { getCurrentUser } from "../_auth/session";
 import { loadPeopleSearch, loadPeopleSuggestions } from "./queries";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Próximo trecho da busca de pessoas, chamado pela rolagem infinita. A regra de
 // quem aparece é do banco (função `app.search_people`).
@@ -25,9 +26,7 @@ export async function loadMorePeopleSearch(input: unknown) {
   if (!page.ok) {
     return fail(
       page.code,
-      page.code === "RATE_LIMITED"
-        ? "Muitas requisições. Tente de novo em instantes."
-        : "Pedido inválido.",
+      page.code === "RATE_LIMITED" ? RATE_LIMITED_MESSAGE : "Pedido inválido.",
     );
   }
   return ok({ items: page.items, nextCursor: page.nextCursor });
@@ -46,9 +45,7 @@ export async function suggestPeople(input: unknown) {
   if (!page.ok) {
     return fail(
       page.code,
-      page.code === "RATE_LIMITED"
-        ? "Muitas requisições. Tente de novo em instantes."
-        : "Pedido inválido.",
+      page.code === "RATE_LIMITED" ? RATE_LIMITED_MESSAGE : "Pedido inválido.",
     );
   }
   return ok({ items: page.items, tooShort: page.tooShort });

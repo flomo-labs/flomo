@@ -22,6 +22,7 @@ import {
   ACCOUNT_RESTRICTED,
   guardRestriction,
 } from "../_moderation/restriction-guard";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e atualiza a página do título. A regra fica em
@@ -49,8 +50,6 @@ const checkLoadCommentsRate = createRateLimiter({
   windowMs: 60_000,
   maxKeys: 5000,
 });
-
-const RATE_LIMITED_MESSAGE = "Muitas requisições. Tente de novo em instantes.";
 
 type UseCase = (
   deps: {

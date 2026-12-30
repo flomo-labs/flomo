@@ -9,6 +9,7 @@ import {
 import { withUser } from "@/infra/db/client";
 import { zipFiles } from "@/infra/export/zip";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Download dos dados da própria conta (#90, LGPD). Vale também para quem está
 // banido, por isso usa `getCurrentUser` e não `requireUser`.
@@ -36,12 +37,9 @@ export async function GET() {
   }
   const rate = checkRate(user.id, Date.now());
   if (!rate.allowed) {
-    return error(
-      "RATE_LIMITED",
-      "Muitas exportações seguidas. Aguarde alguns minutos.",
-      429,
-      { "retry-after": String(rate.retryAfterSeconds) },
-    );
+    return error("RATE_LIMITED", RATE_LIMITED_MESSAGE, 429, {
+      "retry-after": String(rate.retryAfterSeconds),
+    });
   }
 
   try {

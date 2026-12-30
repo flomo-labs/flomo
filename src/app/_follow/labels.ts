@@ -1,6 +1,7 @@
 import type { getTranslations } from "next-intl/server";
 import type { FollowButtonLabels } from "@/components/follow/follow-button";
 import type { RemoveFollowerLabels } from "@/components/follow/remove-follower-dialog";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 type FollowTranslator = Awaited<
   ReturnType<typeof getTranslations<"seguidores">>
@@ -22,7 +23,7 @@ export function followButtonLabels(tf: FollowTranslator): FollowButtonLabels {
     unfollowed: tf("unfollowed", { name: "{name}" }),
     cancelled: tf("cancelled", { name: "{name}" }),
     failed: tf("failed"),
-    rateLimited: tf("rateLimited"),
+    rateLimited: RATE_LIMITED_MESSAGE,
     blocked: tf("blockedFollow"),
     unfollowConfirmTitle: tf("unfollowConfirmTitle", { name: "{name}" }),
     unfollowConfirmDescription: tf("unfollowConfirmDescription", {

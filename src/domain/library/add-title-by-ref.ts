@@ -4,6 +4,7 @@ import type { CatalogDeps } from "../catalog/ports";
 import { fail, ok, type Result } from "../result";
 import type { AuthenticatedUser } from "../user";
 import type { LibraryDeps } from "./mark-watched";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Guardar em "Quero ver" um título que veio de um resultado de busca e talvez
 // ainda não esteja no catálogo local (atalho "+" da busca). Regras em
@@ -40,10 +41,7 @@ export async function addTitleToLibraryByRef(
   // Título que ninguém abriu ainda: o provedor é chamado, e isso tem limite.
   const known = (await deps.catalog.store.findTitleByRef(ref)) !== null;
   if (!known && !deps.allowProviderFetch(user.id)) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitos títulos novos em pouco tempo. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const ensured = await ensureTitleByRef(deps.catalog, ref);
   if (!ensured.ok) return ensured;

@@ -205,7 +205,8 @@ export default function PrivacidadePage() {
           exibições. Você pode bloquear alguém para deixar de ver e de ser visto
           por essa pessoa, ou silenciar alguém para deixar de ver os comentários
           e a atividade dessa pessoa, sem que ela seja avisada. O histórico
-          importado não gera atividade para os seus amigos.
+          importado e o registro retroativo não geram atividade para os seus
+          amigos.
         </p>
         <p>
           <strong>Atividade dos amigos:</strong> quem segue você, com o pedido

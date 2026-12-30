@@ -23,13 +23,14 @@ import {
   reauthenticateWithPassword,
   type PasswordReauthState,
 } from "../_auth/actions";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 const PASSWORD_ERRORS: Record<
   NonNullable<PasswordReauthState["error"]>,
   string
 > = {
   INVALID_PASSWORD: "Senha incorreta. Tente de novo.",
-  RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  RATE_LIMITED: RATE_LIMITED_MESSAGE,
   CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNAUTHENTICATED: "Sua sessão expirou. Entre de novo.",
   UNKNOWN: "Não foi possível confirmar. Tente de novo.",

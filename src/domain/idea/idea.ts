@@ -21,6 +21,7 @@ import type {
   SimilarIdea,
   VoteState,
 } from "./ports";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Ideias e votação em /em-breve (#265, épica #909). Regras em
 // docs/regras-de-negocio.md, seção Ideias e votação. O banco decide (RLS e
@@ -35,7 +36,6 @@ export type IdeaErrorCode =
   | "LIMITS_NOT_CONFIGURED"
   | "FORBIDDEN";
 
-const RATE_LIMITED = "Muitas ações em pouco tempo. Tente de novo mais tarde.";
 const NOT_CONFIGURED = "Sugestões e votos indisponíveis no momento.";
 
 // Leitura pública (visitante também): `cursor` é a posição opaca da próxima
@@ -109,7 +109,8 @@ export async function suggestIdea(
     );
   }
   const result = await deps.ideas.suggest(parsed.data);
-  if (result === "rate_limited") return fail("RATE_LIMITED", RATE_LIMITED);
+  if (result === "rate_limited")
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   if (result === "limit_not_configured") {
     return fail("LIMITS_NOT_CONFIGURED", NOT_CONFIGURED);
   }
@@ -132,7 +133,8 @@ async function toggleVote(
   }
   const result = await deps.ideas[action](id as string);
   if (result === "not_found") return fail("NOT_FOUND", "Ideia não encontrada.");
-  if (result === "rate_limited") return fail("RATE_LIMITED", RATE_LIMITED);
+  if (result === "rate_limited")
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   if (result === "limit_not_configured") {
     return fail("LIMITS_NOT_CONFIGURED", NOT_CONFIGURED);
   }

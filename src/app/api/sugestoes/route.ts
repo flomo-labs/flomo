@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { suggestTitles } from "@/app/_catalog/gateway";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Sugestões da busca enquanto o usuário digita. Pública (o catálogo não pede
 // login) e sem sessão: o proxy não passa por aqui.
@@ -31,14 +32,9 @@ function clientIp(headers: Headers): string {
 export async function GET(request: NextRequest) {
   const rate = checkRate(clientIp(request.headers), Date.now());
   if (!rate.allowed) {
-    return error(
-      "RATE_LIMITED",
-      "Muitas buscas seguidas. Aguarde um instante.",
-      429,
-      {
-        "retry-after": String(rate.retryAfterSeconds),
-      },
-    );
+    return error("RATE_LIMITED", RATE_LIMITED_MESSAGE, 429, {
+      "retry-after": String(rate.retryAfterSeconds),
+    });
   }
 
   const result = await suggestTitles(

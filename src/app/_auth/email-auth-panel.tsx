@@ -33,6 +33,7 @@ import {
   signUpWithEmail,
   type EmailFormState,
 } from "./actions";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 type Mode = AuthMode;
 
@@ -52,7 +53,7 @@ const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
     "Use um e-mail válido e uma senha com pelo menos 8 caracteres.",
   WEAK_PASSWORD:
     "Use um e-mail válido e uma senha com pelo menos 8 caracteres.",
-  RATE_LIMITED: "Muitas tentativas. Aguarde um pouco e tente de novo.",
+  RATE_LIMITED: RATE_LIMITED_MESSAGE,
   EMAIL_TAKEN: "Não foi possível concluir. Tente de novo.",
   CAPTCHA_FAILED: CAPTCHA_FAILED_MESSAGE,
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
