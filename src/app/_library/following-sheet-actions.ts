@@ -19,7 +19,8 @@ const inputSchema = z.union([
 export type FollowingSheetDetails = {
   name: string | null;
   overview: string | null;
-  // Frame do episódio (caminho do TMDB); nulo em filme ou sem imagem.
+  // Imagem do topo (caminho do TMDB): o frame do episódio ou o fundo do
+  // filme; nulo sem imagem.
   stillPath: string | null;
   // Estado do usuário no item, o mesmo da tela do episódio: o registro de
   // quando viu (nulo = não visto), a nota e o que o `WatchControl` precisa.
@@ -98,7 +99,7 @@ export async function loadFollowingSheetDetails(
   return {
     name: title.value.title,
     overview: title.value.overview,
-    stillPath: null,
+    stillPath: title.value.backdropPath,
     ...state,
     today,
     releaseDate: title.value.releaseDate,
