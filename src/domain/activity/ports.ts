@@ -13,7 +13,7 @@ export type FriendActivityPerson = {
 // Um evento da atividade de quem a pessoa segue (migration 0055).
 // - watched: `itemCount` itens da mesma série (ou um filme) na mesma janela de
 //   6 h; de `from` a `to` (temporada e episódio); `halfStars` só com um item.
-// - comment: o comentário (`commentBody`, com `containsSpoilers`).
+// - comment: o comentário (`body`, com `containsSpoilers`, e onde foi escrito).
 // - like: `itemCount` curtidas na janela; mostra o comentário da mais recente
 //   e o autor dele.
 export type FriendActivityEvent = {
@@ -39,6 +39,10 @@ export type FriendActivityEvent = {
     id: string;
     body: string;
     containsSpoilers: boolean;
+    // Onde o comentário foi escrito (#746, migration 0114): no título (os dois
+    // nulos), na temporada (só `seasonNumber`) ou no episódio.
+    seasonNumber: number | null;
+    episodeNumber: number | null;
     author: Omit<FriendActivityPerson, "avatarUrl">;
   } | null;
 };

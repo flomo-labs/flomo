@@ -353,14 +353,12 @@ describe("atividade dos amigos", () => {
       await tx
         .insert(comments)
         .values({ ...base, body: "No título", createdAt: atras(3) });
-      await tx
-        .insert(comments)
-        .values({
-          ...base,
-          seasonId,
-          body: "Na temporada",
-          createdAt: atras(2),
-        });
+      await tx.insert(comments).values({
+        ...base,
+        seasonId,
+        body: "Na temporada",
+        createdAt: atras(2),
+      });
       const [noEpisodio] = await tx
         .insert(comments)
         .values({
@@ -386,6 +384,20 @@ describe("atividade dos amigos", () => {
         ["comment", "No episódio", 1, 2],
         ["comment", "Na temporada", 1, null],
         ["comment", "No título", null, null],
+      ]);
+      // O repositório passa o alvo adiante.
+      const { createFriendActivityRepository } =
+        await import("./friend-activity-repository");
+      const events = await asUser(tx, eu, (u) =>
+        createFriendActivityRepository(u).list({ limit: 10, after: null }),
+      );
+      expect(
+        events.map((e) => [e.comment?.seasonNumber, e.comment?.episodeNumber]),
+      ).toEqual([
+        [1, 2],
+        [1, 2],
+        [1, null],
+        [null, null],
       ]);
     }));
 
