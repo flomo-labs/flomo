@@ -4,6 +4,7 @@ import { listFollowing } from "@/domain/library/following";
 import type { FollowingItem } from "@/domain/library/ports";
 import { withUser } from "@/infra/db/client";
 import { createLibraryRepository } from "@/infra/db/library-repository";
+import { getCommentLabels } from "@/app/_comments/labels";
 import { getReactionsPanelLabels } from "@/app/_reactions/reactions-section";
 import { getComparisonLabels } from "@/app/_ratings/comparison-labels";
 import { getRatingControlLabels } from "@/app/_ratings/rating-labels";
@@ -149,6 +150,13 @@ export async function followingLabels(): Promise<FollowingLabels> {
       close: t("sheet.close"),
       loadFailed: t("sheet.loadFailed"),
       reactions: await getReactionsPanelLabels(),
+      comment: {
+        ...(await getCommentLabels()).form,
+        submit: t("sheet.publish"),
+      },
+      writeComment: t("sheet.writeComment"),
+      viewComment: t("sheet.viewComment"),
+      commentPublished: t("sheet.commentPublished"),
     },
   };
 }

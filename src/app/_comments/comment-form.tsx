@@ -36,7 +36,13 @@ export function CommentForm({
   onDone,
   onCancel,
   labels,
+  initialSpoilers = false,
+  autoFocus = false,
 }: {
+  // Marcação de spoiler com que um comentário novo começa.
+  initialSpoilers?: boolean;
+  // Abre já focado e com as opções à mostra (folha dos Seguintes, #788).
+  autoFocus?: boolean;
   target:
     | { titleId: string; seasonId?: string; episodeId?: string }
     | { commentId: string };
@@ -48,13 +54,13 @@ export function CommentForm({
   const id = useId();
   const [body, setBody] = useState(initial?.body ?? "");
   const [containsSpoilers, setContainsSpoilers] = useState(
-    initial?.containsSpoilers ?? false,
+    initial?.containsSpoilers ?? initialSpoilers,
   );
   const [error, setError] = useState<string | null>(null);
   const [restricted, setRestricted] = useState(false);
   const [pending, startTransition] = useTransition();
   // Novo comentário: só o campo até ganhar o foco; o resto aparece depois.
-  const [focused, setFocused] = useState(false);
+  const [focused, setFocused] = useState(autoFocus);
   const expanded = Boolean(initial) || focused || body !== "";
   const length = [...body].length;
   const blank = !/[^\s\u0085]/.test(body);
@@ -101,6 +107,7 @@ export function CommentForm({
         // Uma linha, que cresce com o texto até a altura de umas seis.
         className="max-h-40 min-h-control-lg resize-none py-2"
         rows={1}
+        autoFocus={autoFocus}
       />
       {error ? (
         <p role="alert" className="text-sm text-destructive">
