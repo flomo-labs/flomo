@@ -13,7 +13,7 @@ describe("modelos de e-mail de autenticação", () => {
   it.each(arquivos())("%s mantém a variável do link", (caminho, html) => {
     expect(html).toContain(
       caminho.endsWith("recovery.html")
-        ? "{{ .SiteURL }}/auth/callback?next=/redefinir-senha&amp;token_hash={{ .TokenHash }}&amp;type=recovery"
+        ? "{{ .SiteURL }}/redefinir-senha?token_hash={{ .TokenHash }}"
         : "{{ .ConfirmationURL }}",
     );
   });

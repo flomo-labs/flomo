@@ -14,10 +14,17 @@ import {
 import { signedInAt } from "@/infra/auth/supabase";
 import { getCurrentUser } from "../_auth/session";
 import { ResetPasswordForm } from "../_auth/reset-password-form";
+import { ConfirmRecoveryForm } from "../_auth/confirm-recovery-form";
 
 export const metadata: Metadata = { title: "Redefinir senha · Flomo" };
 
-export default function RedefinirSenhaPage() {
+type SearchParams = Promise<{ token_hash?: string | string[] }>;
+
+export default function RedefinirSenhaPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <AuthShell
       backdrop={
@@ -33,17 +40,28 @@ export default function RedefinirSenhaPage() {
           </LoadingRegion>
         }
       >
-        <ResetPasswordContent />
+        <ResetPasswordContent searchParams={searchParams} />
       </Suspense>
     </AuthShell>
   );
 }
 
-// Sem sessão (ou com uma entrada de mais de 10 minutos, ver
+// Com o token do e-mail no endereço, pede a confirmação antes de entrar.
+// Sem ele e sem sessão (ou com uma entrada de mais de 10 minutos, ver
 // RESET_PASSWORD_MAX_AGE_MS), o link do e-mail venceu ou já foi usado: a tela explica e
 // deixa pedir outro.
-async function ResetPasswordContent() {
+async function ResetPasswordContent({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const { token_hash: tokenHash } = await searchParams;
   const user = await getCurrentUser();
+  const claimed = user?.claims.email;
+  const email = typeof claimed === "string" ? claimed : undefined;
+  if (typeof tokenHash === "string" && tokenHash) {
+    return <ConfirmRecoveryForm tokenHash={tokenHash} currentEmail={email} />;
+  }
   if (
     user &&
     isRecentSignIn(
@@ -52,12 +70,7 @@ async function ResetPasswordContent() {
       RESET_PASSWORD_MAX_AGE_MS,
     )
   ) {
-    const { email } = user.claims;
-    return (
-      <ResetPasswordForm
-        email={typeof email === "string" ? email : undefined}
-      />
-    );
+    return <ResetPasswordForm email={email} />;
   }
 
   return (
