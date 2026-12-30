@@ -6,6 +6,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.22.0] - 2026-12-30
+
 ### Adicionado
 
 - Quem está no acesso antecipado pode contar o que achou: botão "Enviar feedback", lista "Em teste para você" e um cartão depois da primeira importação (#646).
@@ -452,7 +454,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.21.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.22.0...HEAD
+[0.22.0]: https://github.com/flomo-labs/flomo/compare/0.21.0...0.22.0
 [0.21.0]: https://github.com/flomo-labs/flomo/compare/0.20.0...0.21.0
 [0.20.0]: https://github.com/flomo-labs/flomo/compare/0.19.0...0.20.0
 [0.19.0]: https://github.com/flomo-labs/flomo/compare/0.18.0...0.19.0
