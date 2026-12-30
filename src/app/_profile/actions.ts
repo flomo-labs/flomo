@@ -8,6 +8,7 @@ import {
   type ChangeHandleErrorCode,
 } from "@/domain/profile/change-handle";
 import { initializeAppVersionSeen } from "@/domain/app-version/app-version";
+import { consumeActionLimit } from "@/infra/db/action-limit-repository";
 import { withUser } from "@/infra/db/client";
 import { createAppVersionSeenRepository } from "@/infra/db/app-version-seen-repository";
 import { currentAppVersion } from "../_app-version/current-version";
@@ -261,9 +262,9 @@ export type AvatarFormState = {
 
 // Enviar, trocar e remover a foto do perfil (#744), aberto a todos.
 // Freio por usuário: cada envio decodifica e grava uma imagem. Envio e
-// remoção dividem o mesmo contador, para alternar não burlar o limite. Conta
-// na memória de cada instância (src/lib/rate-limit.ts), então é um freio
-// parcial, como os das curtidas e das buscas.
+// remoção dividem o mesmo contador, para alternar não burlar o limite. São
+// dois freios: o da memória de cada instância (src/lib/rate-limit.ts), que
+// barra rajadas sem ir ao banco, e o do banco, que vale entre todas (#751).
 const checkAvatarRate = createRateLimiter({
   limit: 10,
   windowMs: 60_000,
@@ -280,7 +281,10 @@ async function avatarUser() {
       },
     };
   }
-  if (!checkAvatarRate(user.id, Date.now()).allowed) {
+  if (
+    !checkAvatarRate(user.id, Date.now()).allowed ||
+    !(await consumeActionLimit(user.claims, "avatar"))
+  ) {
     return {
       error: {
         code: "RATE_LIMITED" as const,
