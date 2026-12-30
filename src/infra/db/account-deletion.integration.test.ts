@@ -14,6 +14,7 @@ import {
   appVersionSeen,
   blocks,
   mutes,
+  actionAttempts,
   commentAttempts,
   characterVotes,
   commentLikes,
@@ -212,6 +213,8 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(reportAttempts).values({ userId });
   // Tentativas de publicação de comentário (#820).
   await tx.insert(commentAttempts).values({ userId });
+  // Usos contados pelo limite por ação (#751).
+  await tx.insert(actionAttempts).values({ userId, action: "teste" });
   // Valor tirado pela moderação (#817): dado pessoal, sai com a conta.
   await tx.insert(profileContentRemovals).values({
     actionId: randomUUID(),
