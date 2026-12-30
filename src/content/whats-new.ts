@@ -165,7 +165,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Compartilhar no story",
         description:
-          "Num filme ou episódio assistido, o menu \"…\" gera uma imagem para o story do Instagram. Dá para baixar ou enviar pelo compartilhar do aparelho.",
+          'Num filme ou episódio assistido, o menu "…" gera uma imagem para o story do Instagram. Dá para baixar ou enviar pelo compartilhar do aparelho.',
       },
       {
         id: "reacoes-amei-gostei",
@@ -179,7 +179,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Vote nas ideias",
         description:
-          "Em \"O que vem por aí no Flomo\", vote nas ideias da comunidade e sugira as suas. Quem está logado acompanha as próprias sugestões.",
+          'Em "O que vem por aí no Flomo", vote nas ideias da comunidade e sugira as suas. Quem está logado acompanha as próprias sugestões.',
       },
       {
         id: "apagar-historico",
@@ -193,7 +193,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Tela de título redesenhada",
         description:
-          "Cabeçalho com a imagem do título, nota do Flomo e do TMDB lado a lado e sinopse com \"Ver mais\". No computador, as notas, os amigos e onde assistir ficam numa coluna ao lado.",
+          'Cabeçalho com a imagem do título, nota do Flomo e do TMDB lado a lado e sinopse com "Ver mais". No computador, as notas, os amigos e onde assistir ficam numa coluna ao lado.',
       },
       {
         id: "estatisticas-eixos",
@@ -207,7 +207,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "fix",
         title: "Nomes de episódios",
         description:
-          "Episódios sem tradução em português mostram o nome em inglês, em vez de \"Episódio 1\", \"Episódio 2\" etc.",
+          'Episódios sem tradução em português mostram o nome em inglês, em vez de "Episódio 1", "Episódio 2" etc.',
       },
     ],
   },
@@ -226,7 +226,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Filtros aplicados à vista",
         description:
-          "No Descobrir, cada filtro aparece como um chip com \"×\" para tirar só aquele, e o total de títulos fica ao lado do botão.",
+          'No Descobrir, cada filtro aparece como um chip com "×" para tirar só aquele, e o total de títulos fica ao lado do botão.',
       },
       {
         id: "descobrir-fixar",
@@ -240,7 +240,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Avisos das ideias",
         description:
-          "Quem sugeriu uma ideia recebe um aviso quando ela avança em \"O que vem por aí no Flomo\". Dá para desligar em Configurações > Notificações.",
+          'Quem sugeriu uma ideia recebe um aviso quando ela avança em "O que vem por aí no Flomo". Dá para desligar em Configurações > Notificações.',
       },
       {
         id: "contestacao-resultado",
@@ -347,6 +347,81 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         title: "Filtros de Seguintes",
         description:
           "Os filtros Séries e Filmes não perdem mais títulos quando há muitos do outro tipo na fila.",
+      },
+    ],
+  },
+  {
+    version: "0.22.0",
+    items: [
+      {
+        id: "comentarios-painel",
+        kind: "new",
+        title: "Comentários em painel",
+        description:
+          "Os comentários da série e das temporadas abrem num painel ao lado, ou numa folha no celular. Temporada não terminada avisa sobre spoiler.",
+      },
+      {
+        id: "tira-teima",
+        kind: "new",
+        title: "Tira-teima",
+        description:
+          "Na dúvida sobre a nota? O Flomo compara com o que você já avaliou e sugere uma em até 4 perguntas. Ela só é salva se você confirmar.",
+      },
+      {
+        id: "atividade-para-todos",
+        kind: "new",
+        title: "Atividade dos amigos para todos",
+        description:
+          "Veja o que quem você segue assistiu e comentou. Em Configurações > Privacidade você escolhe o que mostrar.",
+      },
+      {
+        id: "busca-biblioteca",
+        kind: "new",
+        title: "Busca na biblioteca",
+        description:
+          "Procure por título na sua biblioteca e na de outra pessoa. As duas também abrem mais rápido.",
+      },
+      {
+        id: "medalhas",
+        kind: "new",
+        title: "Medalhas no perfil",
+        description:
+          "Conta criada até 10 de janeiro de 2027 ganha a medalha Rewatch 2026. Quem abre o Rewatch também guarda a insígnia do seu time.",
+      },
+      {
+        id: "faixa-de-nota",
+        kind: "new",
+        title: "Faixa de nota no Descobrir",
+        description:
+          "Escolha a nota mínima e a máxima, de meia em meia estrela.",
+      },
+      {
+        id: "exportar-dados",
+        kind: "new",
+        title: "Baixar os seus dados",
+        description:
+          "Em Configurações > Conta, baixe um .zip com os seus dados em JSON e planilhas.",
+      },
+      {
+        id: "silenciar",
+        kind: "new",
+        title: "Silenciar pessoas",
+        description:
+          "No menu do perfil, silencie alguém para não ver os comentários e a atividade dessa pessoa. Ninguém é avisado.",
+      },
+      {
+        id: "ajuda",
+        kind: "new",
+        title: "Tela de Ajuda",
+        description:
+          "Perguntas frequentes com ilustrações, novidades da versão e contato, no rodapé e no menu da sua foto.",
+      },
+      {
+        id: "redefinir-senha",
+        kind: "fix",
+        title: "Redefinição de senha",
+        description:
+          "O link para redefinir a senha abre em qualquer aparelho ou navegador.",
       },
     ],
   },
