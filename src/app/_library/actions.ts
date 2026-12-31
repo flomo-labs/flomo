@@ -163,8 +163,9 @@ export async function removeWatchRecord(input: unknown) {
   return run(deleteWatchRecord, input);
 }
 
+// Devolve a situação anterior do título, que o "Desfazer" repõe.
 export async function startRound(input: unknown) {
-  return run(startSeriesRound, input);
+  return runWithValue(startSeriesRound, input);
 }
 
 export async function cancelRound(input: unknown) {
