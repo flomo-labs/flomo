@@ -249,6 +249,8 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
 - Padrões de tela, feedback de ação e carregamento: [`design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md).
 
+**Rodadas de reassistir (#91):** com mais de uma vez assistida, um `SegmentedControl` ("1ª vez", "2ª vez") fica entre o título "Temporadas" e a sanfona (`RoundPicker`, rola de lado quando não cabe). A vez atual é a padrão. Uma anterior é só consulta: sem botão de temporada, e o episódio mostra um círculo sem ação (`PastRoundMark`: check em `bg-muted` quando visto, borda tracejada quando não). "Assistir de novo" fica no menu "..." do título, com confirmação e aviso com "Desfazer".
+
 ## Campos e botões no estilo HIG (decisão de 2026-12-11, PR 789)
 
 - **Sem borda, só fundo.** Campo (`Input`, `Textarea`, `Select`, `DateField`), botão `outline`, botão de ícone `filled` e chip de filtro usam o mesmo fundo `field-fill` (véu branco 12% no escuro, preto 8% no claro), como o app da Apple. O botão do Google usa o tema neutro da marca (sem borda, `rounded-full`).
