@@ -37,6 +37,7 @@ import {
   extensionTokens,
   rewatchTeams,
   seasons,
+  seriesRounds,
   titles,
   userEpisodeProgress,
   userRoles,
@@ -147,6 +148,9 @@ async function seedEverything(tx: Tx, userId: string) {
       otherHalfStars: 7,
       answer: "same",
     });
+    await utx
+      .insert(seriesRounds)
+      .values({ userId, titleId: series.id, number: 2 });
     await utx
       .insert(accountPrivacy)
       .values({ userId, birthDate: "1990-01-01", shareLikes: false });
