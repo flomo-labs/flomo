@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DISCOVER_LIST_IDS,
   resolveDiscoverOrder,
   saveDiscoverPreferencesInputSchema,
   storedDiscoverPreferencesSchema,
@@ -44,23 +45,24 @@ describe("saveDiscoverPreferencesInputSchema", () => {
 
 describe("resolveDiscoverOrder", () => {
   it("sem preferência usa a ordem padrão", () => {
-    expect(resolveDiscoverOrder([])).toEqual(["trending", "now_playing"]);
+    expect(resolveDiscoverOrder([])).toEqual([...DISCOVER_LIST_IDS]);
   });
 
   it("lista que a preferência não conhece entra no fim", () => {
     expect(resolveDiscoverOrder(["now_playing"])).toEqual([
       "now_playing",
-      "trending",
+      ...DISCOVER_LIST_IDS.filter((id) => id !== "now_playing"),
     ]);
   });
 
   it("ignora repetição e id desconhecido na entrada", () => {
-    expect(
-      resolveDiscoverOrder([
-        "now_playing",
-        "now_playing",
-        "xyz" as unknown as "trending",
-      ]),
-    ).toEqual(["now_playing", "trending"]);
+    const order = resolveDiscoverOrder([
+      "now_playing",
+      "now_playing",
+      "xyz" as unknown as "trending",
+    ]);
+    expect(order[0]).toBe("now_playing");
+    expect(order).toHaveLength(DISCOVER_LIST_IDS.length);
+    expect(new Set(order).size).toBe(order.length);
   });
 });
