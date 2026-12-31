@@ -6,11 +6,17 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+## [0.24.0] - 2026-12-31
+
 ### Adicionado
 
 - Descobrir: "Personalizar" muda a ordem das listas e oculta as que a pessoa não quer ver. Na ordem padrão, "Em alta" vem primeiro (#113).
 - Descobrir: as listas "Porque você assistiu", com sugestões a partir do que a pessoa viu, "Quem viu também viu" e "Populares no Flomo" (#93).
 - Categorias: a página do título mostra quando é Novela, Anime, Programa de TV ou Documentário, e o filtro Tipo do Descobrir ganhou Programas de TV e Documentários (#92).
+
+### Alterado
+
+- A Política de privacidade explica que o que foi assistido é usado para sugerir títulos e conta, sem identificar ninguém, nas listas do Descobrir (#93).
 
 ## [0.23.0] - 2026-12-31
 
@@ -476,7 +482,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.23.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.24.0...HEAD
+[0.24.0]: https://github.com/flomo-labs/flomo/compare/0.23.0...0.24.0
 [0.23.0]: https://github.com/flomo-labs/flomo/compare/0.22.0...0.23.0
 [0.22.0]: https://github.com/flomo-labs/flomo/compare/0.21.0...0.22.0
 [0.21.0]: https://github.com/flomo-labs/flomo/compare/0.20.0...0.21.0
