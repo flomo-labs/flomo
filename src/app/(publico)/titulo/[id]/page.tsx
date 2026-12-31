@@ -122,6 +122,11 @@ async function TitleContent({
   ].filter(Boolean);
 
   const isMovie = title.mediaType === "movie";
+  // Filme e série já aparecem nos fatos; o selo é só para as outras.
+  const category =
+    title.category && title.category !== "movie" && title.category !== "series"
+      ? t(`Category.${title.category}`)
+      : undefined;
   const login = loginHref(`/titulo/${title.id}`);
 
   // Celular: uma coluna na ordem de `order-*`. Desktop (#928): duas colunas
@@ -144,7 +149,8 @@ async function TitleContent({
                 : undefined
             }
             facts={facts.join(" · ")}
-            genres={title.genres}
+            category={category}
+            genres={title.genres.filter((genre) => genre !== category)}
             posterPath={title.posterPath}
             posterAlt={t("Title.poster", { title: title.title })}
             backdropPath={title.backdropPath}

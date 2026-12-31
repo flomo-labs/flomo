@@ -2,8 +2,9 @@
 // para estes sinais, e a regra fica aqui. A correção de quem administra
 // (`title_category_corrections`) vale acima do resultado.
 
-export type TitleCategory =
-  "movie" | "series" | "soap_opera" | "anime" | "tv_show" | "documentary";
+import type { TitleCategory } from "@/contracts/catalog";
+
+export type { TitleCategory };
 
 export type CategorySignals = {
   mediaType: "movie" | "tv";

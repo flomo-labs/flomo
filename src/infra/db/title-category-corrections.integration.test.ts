@@ -1,5 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { providerTitle } from "@/domain/catalog/test-fakes";
+import { createCatalogStore } from "./catalog-repository";
+import { createCategoryCorrectionRepository } from "./category-correction-repository";
 import type { Tx } from "./client";
 import {
   asUser,
@@ -112,5 +115,29 @@ describe("correções de categoria", () => {
             .values({ titleId, category: "reality" }),
         ),
       ).rejects.toEqual(pgError(CHECK_VIOLATION));
+    }));
+
+  it("a página do título usa a correção, que sobrevive a uma nova leitura", () =>
+    inRollback(async (tx) => {
+      const { admin } = await fixture(tx);
+      const store = createCatalogStore(tx, "teste");
+      const fetchedAt = new Date("2030-01-01T00:00:00Z");
+      const titleId = await store.writeTitle(providerTitle(), fetchedAt);
+      const read = async () =>
+        (await store.readTitle(titleId, "pt-BR"))?.value.title.category;
+      const save = (category: "anime" | null) =>
+        asUser(tx, admin, (utx) =>
+          createCategoryCorrectionRepository(utx).saveCorrection(
+            titleId,
+            category,
+          ),
+        );
+
+      expect(await read()).toBe("series");
+      await save("anime");
+      await store.writeTitle(providerTitle(), fetchedAt);
+      expect(await read()).toBe("anime");
+      await save(null);
+      expect(await read()).toBe("series");
     }));
 });

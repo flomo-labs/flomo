@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Categorias: a página do título mostra quando é Novela, Anime, Programa de TV ou Documentário, e o filtro Tipo do Descobrir ganhou Programas de TV e Documentários (#92).
+
 ## [0.23.0] - 2026-12-31
 
 ### Adicionado

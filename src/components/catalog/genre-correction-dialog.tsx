@@ -6,17 +6,8 @@ import {
   loadTitleGenres,
   setTitleGenre,
 } from "@/app/_catalog/genre-correction-actions";
+import { CorrectionDialog } from "@/components/catalog/correction-dialog";
 import { FilterOptionRow } from "@/components/catalog/filter-option-row";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Spinner } from "@/components/ui/spinner";
 import type { TitleGenre } from "@/domain/catalog/genre-corrections";
 
 export type GenreCorrectionLabels = {
@@ -118,53 +109,35 @@ export function GenreCorrectionDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader closeLabel={labels.close}>
-          <DialogTitle>{labels.title}</DialogTitle>
-          <DialogDescription>{labels.hint}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          {loadFailed ? (
-            <div className="flex flex-col items-center gap-3 py-4 text-center">
-              <p>{labels.loadFailed}</p>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setLoadFailed(false);
-                  setAttempt((n) => n + 1);
-                }}
-              >
-                {labels.retry}
-              </Button>
-            </div>
-          ) : genres === null ? (
-            <div className="flex justify-center py-6">
-              <Spinner aria-label={labels.loading} />
-            </div>
-          ) : (
-            <div role="group" aria-label={labels.title} className="grid">
-              {genres.map((genre) => (
-                <FilterOptionRow
-                  key={genre.genreId}
-                  role="checkbox"
-                  selected={genre.present}
-                  disabled={saving}
-                  onClick={() => void save(genre, !genre.present)}
-                >
-                  {genre.name}
-                  {genre.present !== genre.fromProvider ? (
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      {genre.present ? labels.added : labels.removed}
-                    </span>
-                  ) : null}
-                </FilterOptionRow>
-              ))}
-            </div>
-          )}
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+    <CorrectionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      labels={labels}
+      loading={genres === null}
+      loadFailed={loadFailed}
+      onRetry={() => {
+        setLoadFailed(false);
+        setAttempt((n) => n + 1);
+      }}
+    >
+      <div role="group" aria-label={labels.title} className="grid">
+        {genres?.map((genre) => (
+          <FilterOptionRow
+            key={genre.genreId}
+            role="checkbox"
+            selected={genre.present}
+            disabled={saving}
+            onClick={() => void save(genre, !genre.present)}
+          >
+            {genre.name}
+            {genre.present !== genre.fromProvider ? (
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {genre.present ? labels.added : labels.removed}
+              </span>
+            ) : null}
+          </FilterOptionRow>
+        ))}
+      </div>
+    </CorrectionDialog>
   );
 }

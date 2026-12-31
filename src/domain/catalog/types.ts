@@ -111,6 +111,9 @@ export type CatalogTitle = {
   // Nota do público no TMDB (0 a 10), à parte da nota do Flomo.
   tmdbRating: { average: number; count: number } | null;
   genres: string[];
+  // Já com a correção de quem administra; nula se o título não foi
+  // classificado.
+  category: TitleCategory | null;
   seasons: SeasonSummary[];
 };
 

@@ -1,3 +1,4 @@
+import type { TitleCategory } from "@/contracts/catalog";
 import { and, asc, count, eq, like, lt, sql } from "drizzle-orm";
 import type { CatalogStore } from "@/domain/catalog/ports";
 import type {
@@ -19,6 +20,7 @@ import {
   providerPayloads,
   seasons,
   titleGenres,
+  titleCategoryCorrections,
   titles,
   titleTranslations,
 } from "./schema";
@@ -258,6 +260,9 @@ export function createCatalogStore(
           backdropPath: titles.backdropPath,
           tmdbVoteAverage: titles.tmdbVoteAverage,
           tmdbVoteCount: titles.tmdbVoteCount,
+          category: sql<
+            string | null
+          >`coalesce(${titleCategoryCorrections.category}, ${titles.category})`,
           title: titleTranslations.title,
           overview: titleTranslations.overview,
           posterPath: titleTranslations.posterPath,
@@ -265,6 +270,10 @@ export function createCatalogStore(
           expiresAt: providerPayloads.expiresAt,
         })
         .from(titles)
+        .leftJoin(
+          titleCategoryCorrections,
+          eq(titleCategoryCorrections.titleId, titles.id),
+        )
         .innerJoin(
           externalIds,
           and(
@@ -331,6 +340,7 @@ export function createCatalogStore(
             status: row.status as TitleStatus,
             posterPath: row.posterPath,
             backdropPath: row.backdropPath,
+            category: row.category as TitleCategory | null,
             tmdbRating:
               row.tmdbVoteAverage !== null && row.tmdbVoteCount !== null
                 ? {
