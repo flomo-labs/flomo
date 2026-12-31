@@ -106,18 +106,3 @@ $$;
 revoke all on function app.also_watched(uuid, integer) from public, anon, authenticated;
 --> statement-breakpoint
 grant execute on function app.also_watched(uuid, integer) to flomo_app;
---> statement-breakpoint
--- Chave do acesso antecipado (#449) das listas do Explorar no Descobrir: nasce
--- desligada e é liberada em /admin.
-insert into public.early_access_features (key, name, description, state)
-values (
-  'explorar',
-  'Explorar no Descobrir',
-  'Listas "Porque você assistiu", "Quem viu também viu" e "Populares no Flomo" no Descobrir.',
-  'off'
-)
-on conflict (key) do nothing;
---> statement-breakpoint
--- O servidor (flomo_app, sem usuário) pergunta se a chave está liberada para
--- todos, para mostrar os populares também a visitantes.
-grant execute on function app.feature_enabled(text) to flomo_app;

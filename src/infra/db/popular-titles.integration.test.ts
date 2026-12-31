@@ -138,19 +138,6 @@ describe("app.popular_titles", () => {
     });
   });
 
-  it("a chave explorar nasce desligada e o servidor pode consultá-la", async () => {
-    await inRollback(async (tx) => {
-      await tx.execute(
-        sql`grant flomo_app to current_user with inherit false, set true`,
-      );
-      await tx.execute(sql`set local role flomo_app`);
-      const [r] = await tx.execute<{ enabled: boolean }>(
-        sql`select app.feature_enabled('explorar') as enabled`,
-      );
-      expect(r.enabled).toBe(false);
-    });
-  });
-
   it("não é entregue a visitante nem a quem entrou", async () => {
     await inRollback(async (tx) => {
       const [r] = await tx.execute<{ anon: boolean; auth: boolean }>(
