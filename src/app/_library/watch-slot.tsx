@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { currentRound, watchedInRound } from "@/domain/library/rounds";
 import { todayIn } from "@/domain/library/watch-date";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
 import { cn } from "cn";
@@ -8,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getLibraryState, getUnwatchedEpisodes } from "./state";
 import { WatchControl } from "./watch-control";
+import { PastRoundMark } from "./past-round-mark";
 import { getWatchControlLabels } from "./watch-labels";
 
 // Botão de marcar de um episódio ou do filme, na página do título. Lê o
@@ -21,6 +23,7 @@ export async function WatchSlot({
   releaseDate,
   loginHref,
   layout = "row",
+  round,
 }: {
   kind: "episode" | "movie";
   titleId: string;
@@ -36,6 +39,8 @@ export async function WatchSlot({
   loginHref: string;
   // `page`: botão grande da tela do episódio (#561).
   layout?: "row" | "page";
+  // Rodada anterior da série (#91): mostra o que foi visto nela, sem ações.
+  round?: number;
 }) {
   const t = await getTranslations("Library");
   const view = await getLibraryState(titleId);
@@ -85,9 +90,19 @@ export async function WatchSlot({
     return <p className="text-sm text-muted-foreground">{t("unavailable")}</p>;
   }
 
-  const item = view.state.watched.find(
+  const shown = round ?? currentRound(view.state);
+  const item = watchedInRound(view.state, shown).find(
     (w) => w.episodeId === (kind === "movie" ? null : episodeId),
   );
+  if (shown < currentRound(view.state)) {
+    return (
+      <PastRoundMark
+        dateLabel={item ? watchDateLabel(item.watchedAt, item.precision) : null}
+        watchedLabel={t("watched")}
+        unwatchedLabel={t("notWatched")}
+      />
+    );
+  }
   // Só pergunta sobre os anteriores num episódio ainda não visto de série.
   let previousUnwatched = 0;
   if (kind === "episode" && position && !item) {

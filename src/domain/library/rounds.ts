@@ -7,10 +7,29 @@ import {
   type MarkWatchedErrorCode,
   syncSeriesStatus,
 } from "./mark-watched";
+import type { TitleLibraryState, WatchedItem } from "./ports";
 import { todayIn } from "./watch-date";
 
 // Rodadas de reassistir uma série (#91). Regras em docs/regras-de-negocio.md,
 // seção Biblioteca.
+
+// Rodada atual de um título; 1 sem rodada.
+export function currentRound({ rounds }: Pick<TitleLibraryState, "rounds">) {
+  return rounds.at(-1)?.number ?? 1;
+}
+
+// Itens vistos numa rodada (por padrão, a atual): o registro do item passa a
+// ser o mais recente dela. `records` segue com todos, o histórico inteiro.
+export function watchedInRound(
+  state: Pick<TitleLibraryState, "rounds" | "watched">,
+  round = currentRound(state),
+): WatchedItem[] {
+  if (state.rounds.length === 0) return state.watched;
+  return state.watched.flatMap((item) => {
+    const record = item.records.find((r) => r.round === round);
+    return record ? [{ ...item, ...record }] : [];
+  });
+}
 
 // "Assistir de novo": só com todos os episódios lançados vistos, na primeira
 // vez ou na rodada atual. A série volta a "Assistindo" e aos Seguintes.

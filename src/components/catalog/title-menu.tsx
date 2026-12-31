@@ -2,7 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { changeTitleHidden, removeFromLibrary } from "@/app/_library/actions";
+import {
+  cancelRound,
+  changeTitleHidden,
+  removeFromLibrary,
+  startRound,
+} from "@/app/_library/actions";
 import {
   GenreCorrectionDialog,
   type GenreCorrectionLabels,
@@ -45,9 +50,24 @@ export type TitleMenuLabels = {
   failed: string;
 };
 
+// Rodadas de reassistir (#91): no máximo um dos dois aparece.
+export type TitleMenuRewatch = {
+  start?: {
+    item: string;
+    title: string;
+    hint: string;
+    confirm: string;
+    started: string;
+    undo: string;
+  };
+  // Texto do item "Cancelar a 2ª vez".
+  cancel?: string;
+};
+
 // Menu "..." do cabeçalho da tela do título (#928): compartilhar (qualquer
 // pessoa), o story (só filme marcado como assistido, #957) e, para quem tem o título na biblioteca, ocultar da lista e remover
-// (com confirmação). Marcar, desmarcar e a situação ficam nos botões do
+// (com confirmação). Série com tudo visto oferece "Assistir
+// de novo" (#91). Marcar, desmarcar e a situação ficam nos botões do
 // cabeçalho. Quem administra também corrige os gêneros (#469).
 export function TitleMenu({
   titleId,
@@ -55,6 +75,7 @@ export function TitleMenu({
   inLibrary,
   hidden,
   story,
+  rewatch = {},
   genreLabels,
   labels,
 }: {
@@ -63,6 +84,7 @@ export function TitleMenu({
   inLibrary: boolean;
   hidden: boolean;
   story?: { hasRating: boolean; labels: StoryShareLabels };
+  rewatch?: TitleMenuRewatch;
   // Só para quem administra: sem isto o item de gêneros não aparece.
   genreLabels?: GenreCorrectionLabels;
   labels: TitleMenuLabels;
@@ -71,6 +93,7 @@ export function TitleMenu({
   const [confirming, setConfirming] = useState(false);
   const [sharingStory, setSharingStory] = useState(false);
   const [editingGenres, setEditingGenres] = useState(false);
+  const [startingRound, setStartingRound] = useState(false);
 
   function run(action: () => Promise<{ ok: boolean }>) {
     startTransition(async () => {
@@ -78,6 +101,35 @@ export function TitleMenu({
         const result = await action();
         if (!result.ok) toast.error(labels.failed);
         else setConfirming(false);
+      } catch {
+        toast.error(labels.failed);
+      }
+    });
+  }
+
+  function cancel() {
+    startTransition(async () => {
+      try {
+        const result = await cancelRound({ titleId });
+        if (!result.ok) toast.error(result.error.message || labels.failed);
+      } catch {
+        toast.error(labels.failed);
+      }
+    });
+  }
+
+  function start(copy: NonNullable<TitleMenuRewatch["start"]>) {
+    startTransition(async () => {
+      try {
+        const result = await startRound({ titleId });
+        if (!result.ok) {
+          toast.error(result.error.message || labels.failed);
+          return;
+        }
+        setStartingRound(false);
+        toast.success(copy.started, {
+          action: { label: copy.undo, onClick: cancel },
+        });
       } catch {
         toast.error(labels.failed);
       }
@@ -111,6 +163,16 @@ export function TitleMenu({
           {story ? (
             <DropdownMenuItem onClick={() => setSharingStory(true)}>
               {labels.shareStory}
+            </DropdownMenuItem>
+          ) : null}
+          {rewatch.start ? (
+            <DropdownMenuItem onClick={() => setStartingRound(true)}>
+              {rewatch.start.item}
+            </DropdownMenuItem>
+          ) : null}
+          {rewatch.cancel ? (
+            <DropdownMenuItem onClick={cancel}>
+              {rewatch.cancel}
             </DropdownMenuItem>
           ) : null}
           {genreLabels ? (
@@ -154,6 +216,39 @@ export function TitleMenu({
           onOpenChange={setEditingGenres}
           labels={genreLabels}
         />
+      ) : null}
+      {rewatch.start ? (
+        <Dialog open={startingRound} onOpenChange={setStartingRound}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{rewatch.start.title}</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>{rewatch.start.hint}</DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full"
+                  />
+                }
+              >
+                {labels.cancel}
+              </DialogClose>
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => start(rewatch.start!)}
+              >
+                {rewatch.start.confirm}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       ) : null}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>

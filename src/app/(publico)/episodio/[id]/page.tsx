@@ -1,3 +1,4 @@
+import { watchedInRound } from "@/domain/library/rounds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -280,7 +281,7 @@ async function loadSeason(titleId: string, seasonNumber: number) {
   const watchedIds =
     library.kind === "ok"
       ? new Set(
-          library.state.watched.flatMap((w) =>
+          watchedInRound(library.state).flatMap((w) =>
             w.episodeId ? [w.episodeId] : [],
           ),
         )
