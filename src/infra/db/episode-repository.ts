@@ -6,6 +6,7 @@ import type {
 } from "@/domain/episode/ports";
 import type { WatchedAtPrecision } from "@/domain/library/values";
 import type { Db, Tx } from "./client";
+import { listSeriesRounds, roundOf } from "./library-repository";
 import {
   episodes,
   ratings,
@@ -116,6 +117,9 @@ export function createEpisodeRepository(tx: Tx | Db): EpisodeRepository {
           eventId: watchEvents.id,
           watchedAt: watchEvents.watchedAt,
           precision: watchEvents.watchedAtPrecision,
+          source: watchEvents.source,
+          createdAt: watchEvents.createdAt,
+          titleId: watchEvents.titleId,
         })
         .from(watchEvents)
         .where(
@@ -125,6 +129,10 @@ export function createEpisodeRepository(tx: Tx | Db): EpisodeRepository {
           ),
         )
         .orderBy(desc(watchEvents.createdAt), desc(watchEvents.id));
+      const rounds =
+        events.length > 0
+          ? await listSeriesRounds(tx, userId, events[0].titleId)
+          : [];
       const [rating] = await tx
         .select({ halfStars: ratings.halfStars })
         .from(ratings)
@@ -137,7 +145,9 @@ export function createEpisodeRepository(tx: Tx | Db): EpisodeRepository {
           eventId: e.eventId,
           watchedAt: e.watchedAt,
           precision: e.precision as WatchedAtPrecision,
+          round: roundOf(rounds, e),
         })),
+        rounds,
         halfStars: rating?.halfStars ?? null,
       };
     },
