@@ -34,8 +34,35 @@ export function createFakeLibrary(catalog: {
   const progress = new Map<string, Date | null>();
   const events: StoredEvent[] = [];
   let nextId = 1;
+  // Rodadas: `since` é o número do primeiro registro que conta nela.
+  const rounds = new Map<
+    string,
+    { number: number; startedAt: Date; since: number }[]
+  >();
 
   const key = (userId: string, id: string) => `${userId}:${id}`;
+
+  const titleOf = (episodeId: string) =>
+    episodes.find((e) => e.id === episodeId)?.titleId ?? "";
+  const roundsOf = (userId: string, titleId: string) =>
+    rounds.get(key(userId, titleId)) ?? [];
+  const sequence = (e: StoredEvent) => Number(e.id.slice(-12));
+  const countsSince = (e: StoredEvent, since: number) =>
+    !e.source.startsWith("import") && sequence(e) >= since;
+  // Visto agora: com rodada, visto na rodada atual.
+  const seen = (userId: string, episodeId: string) => {
+    if (!progress.has(key(userId, episodeId))) return false;
+    const current = roundsOf(userId, titleOf(episodeId)).at(-1);
+    return (
+      !current ||
+      events.some(
+        (e) =>
+          e.userId === userId &&
+          e.episodeId === episodeId &&
+          countsSince(e, current.since),
+      )
+    );
+  };
 
   const repo: LibraryRepository = {
     async findEpisode(id) {
@@ -63,7 +90,7 @@ export function createFakeLibrary(catalog: {
         .map((e) => ({
           id: e.id,
           airDate: e.airDate,
-          watched: progress.has(key(userId, e.id)),
+          watched: seen(userId, e.id),
         }));
     },
     async listLibrary(
@@ -97,9 +124,7 @@ export function createFakeLibrary(catalog: {
             mediaType === "tv"
               ? {
                   released: released.length,
-                  watched: released.filter((e) =>
-                    progress.has(key(userId, e.id)),
-                  ).length,
+                  watched: released.filter((e) => seen(userId, e.id)).length,
                 }
               : null,
           seriesEnded: false,
@@ -136,12 +161,10 @@ export function createFakeLibrary(catalog: {
               a.seasonNumber - b.seasonNumber ||
               a.episodeNumber - b.episodeNumber,
           );
-        const last = regular
-          .filter((e) => progress.has(key(userId, e.id)))
-          .at(-1);
+        const last = regular.filter((e) => seen(userId, e.id)).at(-1);
         const next = regular.find(
           (e) =>
-            !progress.has(key(userId, e.id)) &&
+            !seen(userId, e.id) &&
             (e.airDate === null || e.airDate <= today) &&
             (!last ||
               e.seasonNumber > last.seasonNumber ||
@@ -254,7 +277,7 @@ export function createFakeLibrary(catalog: {
         if (status !== "watching" && status !== "watchlist") continue;
         for (const e of episodes) {
           if (e.titleId !== titleId || e.seasonNumber === 0) continue;
-          if (!inRange(e.airDate) || progress.has(key(userId, e.id))) continue;
+          if (!inRange(e.airDate) || seen(userId, e.id)) continue;
           out.push({
             ...base,
             mediaType,
@@ -285,6 +308,12 @@ export function createFakeLibrary(catalog: {
           eventId: e.id,
           watchedAt: e.watchedAt,
           precision: e.precision,
+          round:
+            (e.source.startsWith("import")
+              ? undefined
+              : roundsOf(userId, titleId).findLast(
+                  (r) => sequence(e) >= r.since,
+                )?.number) ?? 1,
         };
         const item = items.get(e.episodeId);
         if (item) item.records.push(record);
@@ -299,6 +328,10 @@ export function createFakeLibrary(catalog: {
         status: statuses.get(key(userId, titleId)) ?? null,
         hidden: hiddenTitles.has(key(userId, titleId)),
         watched: [...items.values()],
+        rounds: roundsOf(userId, titleId).map(({ number, startedAt }) => ({
+          number,
+          startedAt,
+        })),
       };
     },
     async upsertTitleStatus(userId, titleId, status, replaceable) {
@@ -359,7 +392,7 @@ export function createFakeLibrary(catalog: {
               (e.seasonNumber === episode.seasonNumber &&
                 e.episodeNumber < episode.episodeNumber)) &&
             (e.airDate === null || e.airDate <= today) &&
-            !progress.has(key(userId, e.id)),
+            !seen(userId, e.id),
         )
         .sort(
           (a, b) =>
@@ -375,7 +408,7 @@ export function createFakeLibrary(catalog: {
             e.titleId === titleId &&
             e.seasonNumber > 0 &&
             (e.airDate === null || e.airDate <= today) &&
-            !progress.has(key(userId, e.id)),
+            !seen(userId, e.id),
         )
         .map((e) => ({
           seasonNumber: e.seasonNumber,
@@ -385,7 +418,7 @@ export function createFakeLibrary(catalog: {
     async insertProgress(userId, _titleId, rows) {
       const inserted: string[] = [];
       for (const r of rows) {
-        if (progress.has(key(userId, r.episodeId))) continue;
+        if (seen(userId, r.episodeId)) continue;
         progress.set(key(userId, r.episodeId), r.watchedAt);
         inserted.push(r.episodeId);
       }
@@ -399,6 +432,38 @@ export function createFakeLibrary(catalog: {
           id: `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`,
         });
       }
+    },
+    async findCurrentRound(userId, titleId) {
+      const current = roundsOf(userId, titleId).at(-1);
+      return current
+        ? { number: current.number, startedAt: current.startedAt }
+        : null;
+    },
+    async insertRound(userId, titleId, number) {
+      const list = roundsOf(userId, titleId);
+      if (list.some((r) => r.number === number)) return;
+      rounds.set(key(userId, titleId), [
+        ...list,
+        { number, startedAt: NOW, since: nextId },
+      ]);
+    },
+    async deleteRound(userId, titleId, number) {
+      rounds.set(
+        key(userId, titleId),
+        roundsOf(userId, titleId).filter((r) => r.number !== number),
+      );
+    },
+    async hasRoundRecords(userId, titleId) {
+      const current = roundsOf(userId, titleId).at(-1);
+      return (
+        !!current &&
+        events.some(
+          (e) =>
+            e.userId === userId &&
+            e.titleId === titleId &&
+            countsSince(e, current.since),
+        )
+      );
     },
     async hasMovieEvent(userId, titleId) {
       return events.some(
@@ -416,7 +481,7 @@ export function createFakeLibrary(catalog: {
       return {
         catalogStatus: catalog.titleStatus?.[titleId] ?? "unknown",
         released: released.length,
-        watched: released.filter((e) => progress.has(key(userId, e.id))).length,
+        watched: released.filter((e) => seen(userId, e.id)).length,
       };
     },
     async hasEpisodeProgress(userId, episodeId) {
@@ -427,7 +492,8 @@ export function createFakeLibrary(catalog: {
         (e) =>
           e.userId === userId &&
           ("episodeId" in target
-            ? e.episodeId === target.episodeId
+            ? e.episodeId === target.episodeId &&
+              roundsOf(userId, e.titleId).every((r) => countsSince(e, r.since))
             : e.titleId === target.titleId && e.episodeId === null),
       );
       return match.at(-1)?.id;

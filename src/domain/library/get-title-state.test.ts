@@ -31,7 +31,7 @@ describe("getTitleLibraryState", () => {
       await getTitleLibraryState(lib.deps, USER, { titleId: SERIES }),
     ).toEqual({
       ok: true,
-      value: { status: null, hidden: false, watched: [] },
+      value: { status: null, hidden: false, watched: [], rounds: [] },
     });
   });
 

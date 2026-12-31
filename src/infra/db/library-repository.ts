@@ -5,11 +5,13 @@ import {
   desc,
   eq,
   gt,
+  gte,
   inArray,
   isNull,
   lt,
   lte,
   ne,
+  notLike,
   or,
   sql,
 } from "drizzle-orm";
@@ -18,6 +20,7 @@ import type {
   FollowingItem,
   LibraryItem,
   LibraryRepository,
+  SeriesRound,
   UpcomingItem,
   WatchedItem,
 } from "@/domain/library/ports";
@@ -26,16 +29,68 @@ import {
   PROGRESS_PRECISIONS,
   type WatchedAtPrecision,
 } from "@/domain/library/values";
-import type { Tx } from "./client";
+import type { Db, Tx } from "./client";
 import {
   episodes,
   seasons,
+  seriesRounds,
   titles,
   titleTranslations,
   userEpisodeProgress,
   userTitles,
   watchEvents,
 } from "./schema";
+
+// Rodadas de reassistir (#91): a linha de progresso de apelido `alias` conta
+// como vista se não há rodada ou se há um registro desde o início de cada uma
+// (ou seja, da atual). Importação não conta para rodada.
+function countsInRound(alias: string) {
+  const p = sql.identifier(alias);
+  return sql`not exists (
+    select 1 from series_rounds r
+    where r.user_id = ${p}.user_id and r.title_id = ${p}.title_id
+      and not exists (
+        select 1 from watch_events w
+        where w.user_id = r.user_id and w.episode_id = ${p}.episode_id
+          and w.source not like 'import%' and w.created_at >= r.started_at))`;
+}
+
+// Rodadas da série, da mais antiga à atual.
+export async function listSeriesRounds(
+  tx: Tx | Db,
+  userId: string,
+  titleId: string,
+): Promise<SeriesRound[]> {
+  return tx
+    .select({
+      number: seriesRounds.number,
+      startedAt: seriesRounds.startedAt,
+    })
+    .from(seriesRounds)
+    .where(
+      and(eq(seriesRounds.userId, userId), eq(seriesRounds.titleId, titleId)),
+    )
+    .orderBy(asc(seriesRounds.number));
+}
+
+// Rodada em que um registro do histórico conta (a mesma regra de
+// `countsInRound`, em memória).
+export function roundOf(
+  rounds: readonly SeriesRound[],
+  event: { source: string; createdAt: Date },
+): number {
+  if (event.source.startsWith("import")) return 1;
+  return rounds.findLast((r) => r.startedAt <= event.createdAt)?.number ?? 1;
+}
+
+// Progresso do usuário que vale agora, para juntar aos episódios.
+function seenNow(userId: string) {
+  return and(
+    eq(userEpisodeProgress.episodeId, episodes.id),
+    eq(userEpisodeProgress.userId, userId),
+    countsInRound("user_episode_progress"),
+  );
+}
 
 // Episódios regulares já lançados de cada série e quantos o usuário viu (a
 // mesma conta de `getSeriesProgress`, em lote para a lista).
@@ -62,13 +117,7 @@ export async function seriesProgressByTitle(
     .select({ titleId: seasons.titleId, n: count() })
     .from(episodes)
     .innerJoin(seasons, eq(seasons.id, episodes.seasonId))
-    .innerJoin(
-      userEpisodeProgress,
-      and(
-        eq(userEpisodeProgress.episodeId, episodes.id),
-        eq(userEpisodeProgress.userId, userId),
-      ),
-    )
+    .innerJoin(userEpisodeProgress, seenNow(userId))
     .where(released)
     .groupBy(seasons.titleId);
   for (const t of totals) {
@@ -179,13 +228,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         })
         .from(episodes)
         .innerJoin(seasons, eq(seasons.id, episodes.seasonId))
-        .leftJoin(
-          userEpisodeProgress,
-          and(
-            eq(userEpisodeProgress.episodeId, episodes.id),
-            eq(userEpisodeProgress.userId, userId),
-          ),
-        )
+        .leftJoin(userEpisodeProgress, seenNow(userId))
         .where(
           and(
             eq(seasons.titleId, titleId),
@@ -289,6 +332,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             greatest(
               ut.updated_at,
               coalesce(lm.last_marked, '-infinity'::timestamptz),
+              coalesce(rr.last_round, '-infinity'::timestamptz),
               nx.air_date::timestamptz) as "sortKey"
           from user_titles ut
           join titles t on t.id = ut.title_id
@@ -299,6 +343,14 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             from user_episode_progress p
             where p.user_id = ut.user_id and p.title_id = ut.title_id
           ) lm
+          cross join lateral (
+            select greatest(max(r.started_at), max(w.created_at)) as last_round
+            from series_rounds r
+            left join watch_events w
+              on w.user_id = r.user_id and w.title_id = r.title_id
+              and w.source not like 'import%' and w.created_at >= r.started_at
+            where r.user_id = ut.user_id and r.title_id = ut.title_id
+          ) rr
           left join lateral (
             select s2.season_number, e2.episode_number
             from user_episode_progress p2
@@ -307,6 +359,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             where p2.user_id = ut.user_id
               and p2.title_id = ut.title_id
               and s2.season_number > 0
+              and ${countsInRound("p2")}
             order by s2.season_number desc, e2.episode_number desc
             limit 1
           ) lw on true
@@ -322,7 +375,8 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
                 coalesce(lw.episode_number, 0))
               and not exists (
                 select 1 from user_episode_progress up
-                where up.episode_id = e.id and up.user_id = ut.user_id)
+                where up.episode_id = e.id and up.user_id = ut.user_id
+                  and ${countsInRound("up")})
             order by s.season_number, e.episode_number
             limit 1
           ) nx on true
@@ -484,6 +538,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             and not exists (
               select 1 from user_episode_progress p
               where p.user_id = ut.user_id and p.episode_id = e.id
+                and ${countsInRound("p")}
             )
           union all
           select
@@ -519,18 +574,22 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
           episodeId: watchEvents.episodeId,
           watchedAt: watchEvents.watchedAt,
           precision: watchEvents.watchedAtPrecision,
+          source: watchEvents.source,
+          createdAt: watchEvents.createdAt,
         })
         .from(watchEvents)
         .where(
           and(eq(watchEvents.userId, userId), eq(watchEvents.titleId, titleId)),
         )
         .orderBy(desc(watchEvents.createdAt), desc(watchEvents.id));
+      const rounds = await listSeriesRounds(tx, userId, titleId);
       const items = new Map<string | null, WatchedItem>();
       for (const e of events) {
         const record = {
           eventId: e.id,
           watchedAt: e.watchedAt,
           precision: e.precision as WatchedAtPrecision,
+          round: roundOf(rounds, e),
         };
         const item = items.get(e.episodeId);
         if (item) item.records.push(record);
@@ -545,6 +604,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         status: (row?.status as LibraryStatus | undefined) ?? null,
         hidden: row?.hidden ?? false,
         watched: [...items.values()],
+        rounds,
       };
     },
 
@@ -682,13 +742,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         })
         .from(episodes)
         .innerJoin(seasons, eq(seasons.id, episodes.seasonId))
-        .leftJoin(
-          userEpisodeProgress,
-          and(
-            eq(userEpisodeProgress.episodeId, episodes.id),
-            eq(userEpisodeProgress.userId, userId),
-          ),
-        )
+        .leftJoin(userEpisodeProgress, seenNow(userId))
         .where(
           and(
             eq(seasons.titleId, titleId),
@@ -704,13 +758,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         .select({ id: episodes.id, airDate: episodes.airDate })
         .from(episodes)
         .innerJoin(seasons, eq(seasons.id, episodes.seasonId))
-        .leftJoin(
-          userEpisodeProgress,
-          and(
-            eq(userEpisodeProgress.episodeId, episodes.id),
-            eq(userEpisodeProgress.userId, userId),
-          ),
-        )
+        .leftJoin(userEpisodeProgress, seenNow(userId))
         .where(
           and(
             eq(seasons.titleId, episode.titleId),
@@ -741,7 +789,112 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         .values(rows.map((r) => ({ userId, titleId, ...r })))
         .onConflictDoNothing()
         .returning({ episodeId: userEpisodeProgress.episodeId });
-      return inserted.map((r) => r.episodeId);
+      const ids = inserted.map((r) => r.episodeId);
+      const known = rows.filter((r) => !ids.includes(r.episodeId));
+      if (known.length === 0) return ids;
+      // Vistos só em rodadas anteriores: o progresso já existe, mas a rodada
+      // atual ganha o registro.
+      const again = await tx
+        .select({ episodeId: userEpisodeProgress.episodeId })
+        .from(userEpisodeProgress)
+        .where(
+          and(
+            eq(userEpisodeProgress.userId, userId),
+            inArray(
+              userEpisodeProgress.episodeId,
+              known.map((r) => r.episodeId),
+            ),
+            sql`not (${countsInRound("user_episode_progress")})`,
+          ),
+        );
+      for (const { episodeId } of again) {
+        const watchedAt = known.find(
+          (r) => r.episodeId === episodeId,
+        )?.watchedAt;
+        if (!watchedAt) continue;
+        await tx
+          .update(userEpisodeProgress)
+          .set({
+            watchedAt: sql`greatest(${userEpisodeProgress.watchedAt}, ${watchedAt.toISOString()}::timestamptz)`,
+          })
+          .where(
+            and(
+              eq(userEpisodeProgress.userId, userId),
+              eq(userEpisodeProgress.episodeId, episodeId),
+            ),
+          );
+      }
+      return [...ids, ...again.map((r) => r.episodeId)];
+    },
+
+    async findCurrentRound(userId, titleId) {
+      const [row] = await tx
+        .select({
+          number: seriesRounds.number,
+          startedAt: seriesRounds.startedAt,
+        })
+        .from(seriesRounds)
+        .where(
+          and(
+            eq(seriesRounds.userId, userId),
+            eq(seriesRounds.titleId, titleId),
+          ),
+        )
+        .orderBy(desc(seriesRounds.number))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async insertRound(userId, titleId, number) {
+      await tx
+        .insert(seriesRounds)
+        // Relógio real, como os registros: `now()` é o início da transação.
+        .values({
+          userId,
+          titleId,
+          number,
+          startedAt: sql`clock_timestamp()`,
+        })
+        .onConflictDoNothing();
+    },
+
+    async deleteRound(userId, titleId, number) {
+      await tx
+        .delete(seriesRounds)
+        .where(
+          and(
+            eq(seriesRounds.userId, userId),
+            eq(seriesRounds.titleId, titleId),
+            eq(seriesRounds.number, number),
+          ),
+        );
+    },
+
+    async hasRoundRecords(userId, titleId) {
+      const rows = await tx
+        .select({ id: watchEvents.id })
+        .from(watchEvents)
+        .innerJoin(
+          seriesRounds,
+          and(
+            eq(seriesRounds.userId, watchEvents.userId),
+            eq(seriesRounds.titleId, watchEvents.titleId),
+            gte(watchEvents.createdAt, seriesRounds.startedAt),
+          ),
+        )
+        .where(
+          and(
+            eq(watchEvents.userId, userId),
+            eq(watchEvents.titleId, titleId),
+            notLike(watchEvents.source, "import%"),
+            eq(
+              seriesRounds.number,
+              sql`(select max(number) from series_rounds r where r.user_id = ${userId} and r.title_id = ${titleId})`,
+            ),
+          ),
+        )
+        .limit(1);
+      return rows.length > 0;
     },
 
     async insertEvents(userId, events) {
@@ -795,13 +948,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         .select({ n: count() })
         .from(episodes)
         .innerJoin(seasons, eq(seasons.id, episodes.seasonId))
-        .innerJoin(
-          userEpisodeProgress,
-          and(
-            eq(userEpisodeProgress.episodeId, episodes.id),
-            eq(userEpisodeProgress.userId, userId),
-          ),
-        )
+        .innerJoin(userEpisodeProgress, seenNow(userId))
         .where(released);
       return {
         catalogStatus: (title?.status ?? "unknown") as TitleStatus,
@@ -837,6 +984,15 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
                   eq(watchEvents.titleId, target.titleId),
                   isNull(watchEvents.episodeId),
                 ),
+            // Numa rodada, desmarcar só tira registro dela.
+            "episodeId" in target
+              ? sql`not exists (
+                  select 1 from series_rounds r
+                  where r.user_id = ${watchEvents.userId}
+                    and r.title_id = ${watchEvents.titleId}
+                    and (${watchEvents.source} like 'import%'
+                      or ${watchEvents.createdAt} < r.started_at))`
+              : undefined,
           ),
         )
         .orderBy(desc(watchEvents.createdAt), desc(watchEvents.id))

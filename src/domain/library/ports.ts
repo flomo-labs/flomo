@@ -39,7 +39,12 @@ export type WatchRecord = {
   eventId: string;
   watchedAt: Date | null;
   precision: WatchedAtPrecision;
+  // Rodada em que o registro conta (#91): 1 é a primeira vez.
+  round: number;
 };
+
+// Rodada de reassistir uma série (#91), da 2ª em diante.
+export type SeriesRound = { number: number; startedAt: Date };
 
 // `eventId`, `watchedAt` e `precision` são os do registro mais recente;
 // `records` traz todos, do mais recente para o mais antigo.
@@ -54,6 +59,8 @@ export type TitleLibraryState = {
   // Escondido da lista da biblioteca (só existe com o título nela).
   hidden: boolean;
   watched: WatchedItem[];
+  // Rodadas da série, da mais antiga à atual; vazio sem rodada.
+  rounds: SeriesRound[];
 };
 
 // Item da fila "Seguintes": filme em Quero ver (inteiro) ou série com o
@@ -104,6 +111,12 @@ export type LibraryItem = {
   seriesEnded: boolean;
 };
 
+// Com uma rodada aberta (#91), "visto" nas leituras de andamento quer dizer
+// visto na rodada atual: o episódio tem um registro criado depois do início
+// dela, fora de importação. Vale para `listSeasonEpisodes`, `listLibrary`,
+// `listFollowing`, `listUpcomingRange`, `listPreviousUnwatched`,
+// `listUnwatchedReleased`, `getSeriesProgress`, `insertProgress` e
+// `findLatestEventId`.
 export interface LibraryRepository {
   findEpisode(episodeId: string): Promise<LibraryEpisode | null>;
   findTitleMediaType(titleId: string): Promise<MediaType | null>;
@@ -201,7 +214,9 @@ export interface LibraryRepository {
   ): Promise<{ seasonNumber: number; episodeNumber: number }[]>;
 
   // Grava o progresso dos episódios que ainda não estavam vistos e devolve
-  // os ids dos que foram gravados agora (a PK decide em caso de corrida).
+  // os ids dos que pedem registro novo no histórico: os gravados agora (a PK
+  // decide em caso de corrida) e, numa rodada, os vistos só em rodadas
+  // anteriores.
   insertProgress(
     userId: string,
     titleId: string,
@@ -209,6 +224,17 @@ export interface LibraryRepository {
   ): Promise<string[]>;
 
   insertEvents(userId: string, events: NewWatchEvent[]): Promise<void>;
+
+  // Rodadas de reassistir (#91). A atual é a de maior número, ou `null`.
+  findCurrentRound(
+    userId: string,
+    titleId: string,
+  ): Promise<SeriesRound | null>;
+  // Começa a rodada `number`; se ela já existe, não faz nada.
+  insertRound(userId: string, titleId: string, number: number): Promise<void>;
+  deleteRound(userId: string, titleId: string, number: number): Promise<void>;
+  // Algum registro do histórico já conta na rodada atual.
+  hasRoundRecords(userId: string, titleId: string): Promise<boolean>;
 
   hasMovieEvent(userId: string, titleId: string): Promise<boolean>;
 
