@@ -60,7 +60,7 @@ export type TitleMenuRewatch = {
     started: string;
     undo: string;
   };
-  // Texto do item "Cancelar a 2ª vez".
+  // Texto do item "Cancelar reassistida".
   cancel?: string;
 };
 

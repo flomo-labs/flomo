@@ -29,7 +29,6 @@ import { ExpandableText } from "@/components/expandable-text";
 import { TitleMenuSlot } from "@/app/_title/title-menu-slot";
 import { MovieReactionsSlot } from "@/app/_title/movie-reactions-slot";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
-import { RoundPicker } from "@/components/catalog/round-picker";
 import { SeasonAccordionItem } from "@/components/catalog/season-accordion-item";
 import { TitleFriends } from "@/components/catalog/title-friends";
 import { TitleCast } from "@/components/catalog/title-cast";
@@ -43,7 +42,7 @@ import {
 import { RatingAverage } from "@/components/rating-average";
 import { TmdbRating } from "@/components/tmdb-rating";
 import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
-import { currentRound, watchedInRound } from "@/domain/library/rounds";
+import { watchedInRound } from "@/domain/library/rounds";
 import { computeSeasonProgress } from "@/domain/library/season-progress";
 import { todayIn } from "@/domain/library/watch-date";
 import { sharePreview } from "@/lib/share-preview";
@@ -397,8 +396,7 @@ async function Seasons({
 }) {
   // `searchParams` só é lido aqui: o cabeçalho e a sinopse não dependem da
   // requisição e saem sem esperar por ele.
-  const query = await searchParams;
-  const selected = firstValue(query.temporada);
+  const selected = firstValue((await searchParams).temporada);
   const t = await getTranslations("Title");
   const tl = await getTranslations("Library");
   const label = (n: number) =>
@@ -421,13 +419,8 @@ async function Seasons({
       }),
     ),
   }));
-  // Rodadas (#91): a tela mostra a atual; `?rodada=` consulta uma anterior.
-  const current = view.kind === "ok" ? currentRound(view.state) : 1;
-  const asked = Number(firstValue(query.rodada));
-  const round =
-    Number.isInteger(asked) && asked >= 1 && asked < current ? asked : current;
-  const past = round < current;
-  const seen = view.kind === "ok" ? watchedInRound(view.state, round) : null;
+  // Numa rodada (#91) os checks e o andamento são os dela.
+  const seen = view.kind === "ok" ? watchedInRound(view.state) : null;
   const watchedIds = seen
     ? new Set(seen.flatMap((w) => (w.episodeId ? [w.episodeId] : [])))
     : null;
@@ -469,17 +462,6 @@ async function Seasons({
           </>
         }
       />
-      {current > 1 ? (
-        <RoundPicker
-          titleId={title.id}
-          selected={round}
-          ariaLabel={t("roundsNav")}
-          options={Array.from({ length: current }, (_, i) => ({
-            number: i + 1,
-            label: t("round", { number: i + 1 }),
-          }))}
-        />
-      ) : null}
       <div
         role="group"
         className="flex flex-col gap-2"
@@ -499,7 +481,7 @@ async function Seasons({
               id={`temporada-${n}`}
               title={label(n)}
               open={open}
-              toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}${past ? `&rodada=${round}` : ""}`}
+              toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
               progress={
                 p
                   ? {
@@ -530,7 +512,7 @@ async function Seasons({
                 </Suspense>
               }
               actions={
-                n > 0 && !past ? (
+                n > 0 ? (
                   <Suspense fallback={null}>
                     <SeasonWatchSlot
                       titleId={title.id}
@@ -557,11 +539,7 @@ async function Seasons({
                   </LoadingRegion>
                 }
               >
-                <Episodes
-                  titleId={title.id}
-                  seasonNumber={n}
-                  round={past ? round : undefined}
-                />
+                <Episodes titleId={title.id} seasonNumber={n} />
               </Suspense>
             </SeasonAccordionItem>
           );
@@ -575,12 +553,9 @@ async function Seasons({
 async function Episodes({
   titleId,
   seasonNumber,
-  round,
 }: {
   titleId: string;
   seasonNumber: number;
-  // Rodada anterior em consulta (#91).
-  round?: number;
 }) {
   const t = await getTranslations("Title");
   const result = await listTitleEpisodes(titleId);
@@ -635,7 +610,6 @@ async function Episodes({
                 seasonNumber,
                 episodeNumber: episode.episodeNumber,
               }}
-              round={round}
               hasAirDate={Boolean(episode.airDate)}
               loginHref={loginHref(
                 `/titulo/${titleId}?temporada=${seasonNumber}`,

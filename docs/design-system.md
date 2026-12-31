@@ -249,7 +249,7 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
 - Padrões de tela, feedback de ação e carregamento: [`design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md).
 
-**Rodadas de reassistir (#91):** com mais de uma vez assistida, um `SegmentedControl` ("1ª vez", "2ª vez") fica entre o título "Temporadas" e a sanfona (`RoundPicker`, rola de lado quando não cabe). A vez atual é a padrão. Uma anterior é só consulta: sem botão de temporada, e o episódio mostra um círculo sem ação (`PastRoundMark`: check em `bg-muted` quando visto, borda tracejada quando não). "Assistir de novo" fica no menu "..." do título, com confirmação e aviso com "Desfazer".
+**Série reassistida (#91):** "Assistir de novo" fica no menu "..." do título, com confirmação e aviso com "Desfazer". Os checks passam a valer para a reassistida, sem seletor, número nem marca. As datas anteriores ficam nos registros de cada episódio.
 
 ## Campos e botões no estilo HIG (decisão de 2026-12-11, PR 789)
 

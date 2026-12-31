@@ -34,13 +34,13 @@ export async function TitleMenuSlot({
     view.state.watched.some((w) => w.episodeId === null);
   // Rodadas (#91): começar com tudo o que saiu já visto; cancelar enquanto a
   // rodada atual não tem nada marcado.
-  let rewatch: { start?: number; cancel?: number } = {};
+  let rewatch: { start?: boolean; cancel?: boolean } = {};
   if (!isMovie && view.kind === "ok") {
-    const round = currentRound(view.state);
+    const inRound = currentRound(view.state) > 1;
     const seen = watchedInRound(view.state).some((w) => w.episodeId);
     const pending = await getUnwatchedEpisodes(titleId);
-    if (round > 1 && !seen) rewatch = { cancel: round };
-    else if (seen && pending?.length === 0) rewatch = { start: round + 1 };
+    if (inRound && !seen) rewatch = { cancel: true };
+    else if (seen && pending?.length === 0) rewatch = { start: true };
   }
   const story = watchedMovie
     ? {
@@ -58,21 +58,17 @@ export async function TitleMenuSlot({
       hidden={view.kind === "ok" && view.state.hidden}
       story={story}
       rewatch={{
-        start:
-          rewatch.start === undefined
-            ? undefined
-            : {
-                item: t("rewatchStart"),
-                title: t("rewatchTitle"),
-                hint: t("rewatchHint", { number: rewatch.start }),
-                confirm: t("rewatchConfirm"),
-                started: t("rewatchStarted", { number: rewatch.start }),
-                undo: tl("undo"),
-              },
-        cancel:
-          rewatch.cancel === undefined
-            ? undefined
-            : t("rewatchCancel", { number: rewatch.cancel }),
+        start: !rewatch.start
+          ? undefined
+          : {
+              item: t("rewatchStart"),
+              title: t("rewatchTitle"),
+              hint: t("rewatchHint"),
+              confirm: t("rewatchConfirm"),
+              started: t("rewatchStarted"),
+              undo: tl("undo"),
+            },
+        cancel: !rewatch.cancel ? undefined : t("rewatchCancel"),
       }}
       genreLabels={
         roles.includes("admin")
