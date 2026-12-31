@@ -498,6 +498,23 @@
       "expand": "mostrar a lista inteira",
       "collapse": "mostrar menos"
     },
+    "customize": {
+      "open": "Personalizar",
+      "title": "Personalizar",
+      "description": "Escolha a ordem e as listas que aparecem no Descobrir.",
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "done": "Concluir",
+      "restore": "Restaurar padrão",
+      "failed": "Não foi possível salvar. Tente de novo.",
+      "becauseYouWatched": "Porque você assistiu",
+      "alsoWatched": "Quem viu também viu",
+      "show": "Mostrar {list}",
+      "up": "Mover {list} para cima",
+      "down": "Mover {list} para baixo",
+      "position": "{list}: posição {position} de {total}",
+      "allHidden": "Todas as listas estão ocultas."
+    },
     "providerNav": "Serviço de streaming",
     "mediaNav": "Tudo, séries ou filmes",
     "allProviders": "Todos",

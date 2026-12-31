@@ -456,10 +456,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** atividade dos amigos, aberta por um botão no cabeçalho (ícone de relógio de 20px, sem contorno, igual ao da lupa: `size-control-lg`, `text-muted-foreground`). No celular fica dentro da pílula da foto; no desktop é uma **aba na borda direita da tela** (`fixed`, meio da altura, `h-14 w-8`, cantos esquerdos arredondados, `bg-nav-surface`, ícone de relógio) que, com o painel aberto, gruda na borda esquerda dele (`right-96`) e vira a seta de recolher (`placement` `inline` ou `edge`; o cabeçalho e o layout montam um cada e o CSS esconde o que não serve). **Celular:** folha de baixo (`Dialog` do Base UI) que abre com 60% da tela, com título `text-section-title` (sem subtítulo) e o botão de fechar no canto superior direito e a alça arrastável para aumentar até a tela toda e fechar se for abaixo de 30%. Linhas `ActivityItem`: `Avatar`, "**fulano** assistiu **Título** T1 E1 a T1 E3 · 4,5 ★" ou "**fulano** assistiu **Título** T1 E3 · #TeamTed" (voto em personagem) (só o que é clicável, nome e título, em `font-semibold` branco; o resto `muted`), comentário como link em caixa `bg-muted` com `chevronForward` (com spoiler, só o aviso em itálico, também link), que leva ao comentário e, no celular, fecha a folha (#747), e "há 2 horas" em `text-xs muted`. "Ver mais" por cursor; sem amigos, "Siga pessoas para ver o que elas assistem. Buscar pessoas". Só busca com o painel aberto; o texto sai traduzido do servidor (`toDrawerItem`). Só com a chave `atividade-amigos` liberada.
 
-### `FriendShelf` + `FriendShelvesSection` (#723)
+### `FriendShelf` + `FriendShelfSection` (#723)
 
-- **Para quê:** prateleiras de amigos no Descobrir (assistidos, em alta, bem avaliados), antes de "Em alta"
-- **Detalhes:** `ShelfSection` (mesmo cabeçalho recolhível no celular) com `PosterCard` na grade de pôsteres; sob o título, `text-xs muted` com "N amigos" ou, na de bem avaliados, "4,5 ★ · N amigos". Até 3 fotos de amigos sobrepostas (`FriendAvatars`, `Avatar` `sm` com anel branco `ring-2 ring-white` nos dois temas, `-space-x-2`) no canto inferior direito do pôster, como no Apple Music; o `PosterCard` ganhou a prop `overlay` para isso. Cada prateleira some sem dados; sem nenhuma, uma linha discreta "Siga pessoas para ver o que elas assistem. Buscar pessoas". Segue o tipo da barra (séries/filmes). Servidor, só com a chave `atividade-amigos` liberada.
+- **Para quê:** prateleiras de amigos no Descobrir (assistidos, em alta, bem avaliados), cada uma na posição que a pessoa escolher (#113)
+- **Detalhes:** `ShelfSection` (mesmo cabeçalho recolhível no celular) com `PosterCard` na grade de pôsteres; sob o título, `text-xs muted` com "N amigos" ou, na de bem avaliados, "4,5 ★ · N amigos". Até 3 fotos de amigos sobrepostas (`FriendAvatars`, `Avatar` `sm` com anel branco `ring-2 ring-white` nos dois temas, `-space-x-2`) no canto inferior direito do pôster, como no Apple Music; o `PosterCard` ganhou a prop `overlay` para isso. Cada prateleira some sem dados; sem nenhuma, uma linha discreta (`FriendFollowPrompt`) "Siga pessoas para ver o que elas assistem. Buscar pessoas". Segue o tipo da barra (séries/filmes). Servidor, só com a chave `atividade-amigos` liberada.
+
+### `DiscoverCustomize` + `DiscoverListEditor` (#113)
+
+- **Para quê:** ordenar e ocultar as listas do Descobrir (`components/catalog/`).
+- **Detalhes:** botão `outline` `lg` que abre um `Dialog` com um `ListGroup`: alça de arrastar (só ponteiro, fora da árvore de acessibilidade), nome, dois `IconButton` de subir e descer e um `Switch`. A posição nova é anunciada em `role="status"`.
 
 ### `TitleShelf` (#1201)
 
