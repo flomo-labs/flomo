@@ -37,7 +37,12 @@ export function SheetWatchControl({
   labels,
   onOpen,
   onChanged,
+  marking = false,
+  onMarking,
 }: {
+  // Marcação em andamento, já mostrada como feita (a folha cresce no toque).
+  marking?: boolean;
+  onMarking: (value: boolean) => void;
   kind: "episode" | "movie";
   targetId: string;
   watched: { dateLabel: string; records: unknown[] } | null;
@@ -48,14 +53,20 @@ export function SheetWatchControl({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function run(action: () => Promise<LibraryActionResult>) {
+  function run(
+    action: () => Promise<LibraryActionResult>,
+    onFailure?: () => void,
+  ) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await action();
-        if (!result.ok) setError(result.error.message || labels.failed);
-        else onChanged();
+        if (!result.ok) {
+          onFailure?.();
+          setError(result.error.message || labels.failed);
+        } else onChanged();
       } catch {
+        onFailure?.();
         setError(labels.failed);
       }
     });
@@ -63,12 +74,16 @@ export function SheetWatchControl({
 
   const isEpisode = kind === "episode";
   const seen = watched ? watchedLabel(labels, watched) : null;
-  const mark = () =>
-    run(() =>
-      isEpisode
-        ? markEpisode({ episodeId: targetId })
-        : markMovie({ titleId: targetId }),
+  const mark = () => {
+    onMarking(true);
+    run(
+      () =>
+        isEpisode
+          ? markEpisode({ episodeId: targetId })
+          : markMovie({ titleId: targetId }),
+      () => onMarking(false),
     );
+  };
   const watchAgain = () =>
     run(() =>
       isEpisode
@@ -77,7 +92,7 @@ export function SheetWatchControl({
     );
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" inert={marking}>
       {seen ? (
         <div className="flex items-center gap-2">
           <Button
@@ -86,7 +101,7 @@ export function SheetWatchControl({
             size="lg"
             aria-label={`${seen.spoken ?? seen.text}. ${labels.unmark}`}
             title={labels.unmark}
-            disabled={pending}
+            disabled={pending && !marking}
             onClick={() => onOpen("unmark")}
             className="min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
           >

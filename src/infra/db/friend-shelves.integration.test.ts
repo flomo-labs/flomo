@@ -29,6 +29,15 @@ async function ligar(tx: Tx) {
   );
 }
 
+// Quem olha precisa compartilhar o tipo para ver o dos amigos (#777).
+async function quemOlha(tx: Tx) {
+  const eu = await createUser(tx);
+  await tx
+    .insert(accountPrivacy)
+    .values({ userId: eu, birthDate: "1990-01-01" });
+  return eu;
+}
+
 async function amigoDe(tx: Tx, eu: string, privacidade = {}) {
   const amigo = await createUser(tx);
   await tx
@@ -77,7 +86,7 @@ const doTitulo = (tx: Tx, eu: string, titleId: string) =>
 describe("prateleiras de amigos", () => {
   it("só com a chave ligada e só ao vivo nos últimos 30 dias", () =>
     inRollback(async (tx) => {
-      const eu = await createUser(tx);
+      const eu = await quemOlha(tx);
       const a = await amigoDe(tx, eu);
       const f = await filme(tx, "Ao vivo");
       const velho = await filme(tx, "Velho");
@@ -104,7 +113,7 @@ describe("prateleiras de amigos", () => {
   it("em alta ordena por quantos amigos; interruptor e bloqueio valem", () =>
     inRollback(async (tx) => {
       await ligar(tx);
-      const eu = await createUser(tx);
+      const eu = await quemOlha(tx);
       const a = await amigoDe(tx, eu);
       const b = await amigoDe(tx, eu);
       const mudo = await amigoDe(tx, eu, { shareWatched: false });
@@ -130,7 +139,7 @@ describe("prateleiras de amigos", () => {
   it("bem avaliados: média >= 4 estrelas, só quem compartilha notas", () =>
     inRollback(async (tx) => {
       await ligar(tx);
-      const eu = await createUser(tx);
+      const eu = await quemOlha(tx);
       const a = await amigoDe(tx, eu);
       const b = await amigoDe(tx, eu, { shareRatings: false });
       const bom = await filme(tx, "Bom");
@@ -155,7 +164,7 @@ describe("amigos que assistiram o título", () => {
   it("lista com total, nota conforme o interruptor, sem bloqueados", () =>
     inRollback(async (tx) => {
       await ligar(tx);
-      const eu = await createUser(tx);
+      const eu = await quemOlha(tx);
       const a = await amigoDe(tx, eu);
       const b = await amigoDe(tx, eu, { shareRatings: false });
       const bloqueado = await amigoDe(tx, eu);
@@ -177,7 +186,7 @@ describe("amigos que assistiram o título", () => {
 
   it("sem a chave ligada não devolve nada", () =>
     inRollback(async (tx) => {
-      const eu = await createUser(tx);
+      const eu = await quemOlha(tx);
       const a = await amigoDe(tx, eu);
       const f = await filme(tx, "Filme");
       await viu(tx, a, f);

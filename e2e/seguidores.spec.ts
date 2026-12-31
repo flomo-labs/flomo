@@ -223,7 +223,9 @@ test("limite de pedidos de seguir mostra a mensagem e não cria o vínculo", asy
     }
     await follow(b.page, targets[2].handle);
     await expect(
-      b.page.getByText(/Você fez muitos pedidos para seguir em pouco tempo/),
+      b.page.getByText(
+        /Não foi possível concluir agora. Tente de novo mais tarde/,
+      ),
     ).toBeVisible({ timeout: SLOW });
     await expect(
       b.page.getByRole("button", { name: /^Seguir / }),

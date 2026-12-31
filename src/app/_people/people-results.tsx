@@ -9,6 +9,7 @@ import {
 } from "@/contracts/people-search";
 import { searchHref } from "@/lib/search-url";
 import { loadPeopleSearch } from "./queries";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Resultados da aba Pessoas da busca (#357): reaproveita a lista de pessoas das
 // telas de seguidores (linha, botão de seguir e rolagem infinita). O primeiro
@@ -29,7 +30,7 @@ export async function PeopleResults({ query }: { query: string }) {
   if (!page.ok) {
     return (
       <p role="alert" className="text-destructive">
-        {page.code === "RATE_LIMITED" ? tf("loadMoreRateLimited") : t("failed")}
+        {page.code === "RATE_LIMITED" ? RATE_LIMITED_MESSAGE : t("failed")}
       </p>
     );
   }
@@ -37,10 +38,7 @@ export async function PeopleResults({ query }: { query: string }) {
     return <EmptyState title={t("empty", { query: term })} />;
   }
   return (
-    <section
-      aria-label={t("title")}
-      className="flex flex-col gap-4"
-    >
+    <section aria-label={t("title")} className="flex flex-col gap-4">
       <InfinitePersonList
         key={term}
         source={{ type: "search", query }}
@@ -51,7 +49,7 @@ export async function PeopleResults({ query }: { query: string }) {
           menu: tf("personMenuAria", { name: "{name}" }),
           empty: t("empty", { query: term }),
           loadFailed: tf("loadMoreFailed"),
-          rateLimited: tf("loadMoreRateLimited"),
+          rateLimited: RATE_LIMITED_MESSAGE,
           retry: tf("retry"),
           follow: followButtonLabels(tf),
           remove: null,

@@ -15,6 +15,7 @@ export function ReactionChips({
   labels,
   groupLabel,
   onToggle,
+  compact = false,
 }: {
   selected: readonly Reaction[];
   counts: Partial<Record<Reaction, number>>;
@@ -22,6 +23,8 @@ export function ReactionChips({
   labels: Record<Reaction, string>;
   groupLabel: string;
   onToggle: (reaction: Reaction) => void;
+  // Coluna estreita (folha dos Seguintes): 4 colunas em qualquer largura.
+  compact?: boolean;
 }) {
   // Sem reação da pessoa neste item não há número em nenhum chip.
   const showCounts = selected.length > 0;
@@ -29,7 +32,10 @@ export function ReactionChips({
     <div
       role="group"
       aria-label={groupLabel}
-      className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+      className={cn(
+        "grid gap-1.5",
+        compact ? "grid-cols-4" : "grid-cols-3 sm:grid-cols-6",
+      )}
     >
       {REACTIONS.map((reaction) => {
         const on = selected.includes(reaction);
@@ -42,16 +48,18 @@ export function ReactionChips({
             disabled={disabled}
             onClick={() => onToggle(reaction)}
             className={cn(
-              "flex min-h-control min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-surface-raised px-1 py-2 text-caption text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-field bg-surface-raised px-0.5 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
               on && "bg-primary/10 text-foreground ring-1 ring-primary",
             )}
           >
-            <span aria-hidden className="text-2xl leading-none">
+            <span aria-hidden className="text-xl leading-none">
               {REACTION_EMOJI[reaction]}
             </span>
-            <span>{labels[reaction]}</span>
+            <span className="max-w-full truncate text-caption">
+              {labels[reaction]}
+            </span>
             {count > 0 ? (
-              <span className="text-caption tabular-nums opacity-80">
+              <span className="absolute top-1 right-1.5 text-caption leading-none tabular-nums opacity-80">
                 {count}
               </span>
             ) : null}

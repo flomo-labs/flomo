@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import {
+  parentSettingsGroup,
   SETTINGS_GROUPS,
   SETTINGS_INDEX_PATH,
   type SettingsGroup,
@@ -16,7 +17,8 @@ import { cn } from "@/lib/utils";
 // Moldura de Configurações (#320): Voltar, título e dois blocos lado a lado
 // no desktop (grupos | conteúdo). No celular, /configuracoes mostra só a lista
 // de grupos e cada grupo é uma tela, com Voltar para a lista. No desktop,
-// /configuracoes abre direto no primeiro grupo.
+// /configuracoes abre direto no primeiro grupo. Tela dentro de um grupo tem
+// um Voltar só, para o grupo, em qualquer largura.
 export function SettingsShell({
   backToProfile,
   groups,
@@ -31,6 +33,7 @@ export function SettingsShell({
   const pathname = usePathname();
   const router = useRouter();
   const isIndex = pathname === SETTINGS_INDEX_PATH;
+  const parent = parentSettingsGroup(pathname);
 
   useEffect(() => {
     if (isIndex && window.matchMedia("(min-width: 768px)").matches) {
@@ -42,16 +45,20 @@ export function SettingsShell({
     <div className="flex w-full flex-col gap-8">
       <PageHeader
         back={
-          <>
-            <div className={cn(!isIndex && "max-md:hidden")}>
-              {backToProfile}
-            </div>
-            {isIndex ? null : (
-              <div className="md:hidden">
-                <BackLink fallbackHref={SETTINGS_INDEX_PATH} />
+          parent ? (
+            <BackLink fallbackHref={parent.href} />
+          ) : (
+            <>
+              <div className={cn(!isIndex && "max-md:hidden")}>
+                {backToProfile}
               </div>
-            )}
-          </>
+              {isIndex ? null : (
+                <div className="md:hidden">
+                  <BackLink fallbackHref={SETTINGS_INDEX_PATH} />
+                </div>
+              )}
+            </>
+          )
         }
         title="Configurações"
       />

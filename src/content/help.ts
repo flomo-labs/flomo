@@ -43,6 +43,7 @@ export const helpGroups: readonly HelpGroup[] = [
         question: "Assisti de novo ou marquei sem querer. E agora?",
         answer: [
           "Toque de novo no círculo marcado do episódio. Dá para registrar que você viu de novo ou desmarcar. No filme, os dois botões ficam na página dele.",
+          "Para rever a série inteira, abra o menu da página dela e toque em Assistir de novo, que aparece quando todos os episódios lançados estão marcados.",
         ],
         imageAlt: "Opções para ver de novo ou desmarcar um episódio",
       },
@@ -146,13 +147,14 @@ export const helpGroups: readonly HelpGroup[] = [
           { label: "Descobrir", href: "/descobrir" },
           " também ganha listas com o que eles viram, e a página de um título mostra quem já assistiu.",
         ],
-        imageAlt: "Cabeçalho do app, com o botão Atividade dos amigos em destaque",
+        imageAlt:
+          "Cabeçalho do app, com o botão Atividade dos amigos em destaque",
       },
       {
         id: "compartilhar",
         question: "O que meus amigos veem sobre mim?",
         answer: [
-          "Quem segue você pode ver o que você assistiu, suas notas, curtidas e comentários. Só entra o que foi marcado na hora, nunca datas antigas nem itens importados. Escolha o que compartilhar em ",
+          "Quem segue você pode ver o que você assistiu, suas notas, curtidas e comentários. Só entra o que foi marcado na hora, nunca datas antigas nem itens importados. O que você vê dos outros acompanha o que você compartilha. Escolha o que compartilhar em ",
           {
             label: "Configurações > Privacidade",
             href: "/configuracoes/privacidade",

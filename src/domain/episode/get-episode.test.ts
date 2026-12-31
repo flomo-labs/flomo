@@ -32,7 +32,14 @@ function deps(opts: {
       },
       async getUserState() {
         d.stateCalls += 1;
-        return opts.state ?? { watched: false, records: [], halfStars: null };
+        return (
+          opts.state ?? {
+            watched: false,
+            records: [],
+            rounds: [],
+            halfStars: null,
+          }
+        );
       },
     },
     ratings: {
@@ -72,6 +79,7 @@ describe("getEpisodeView", () => {
     const state: EpisodeUserState = {
       watched: true,
       records: [],
+      rounds: [],
       halfStars: 9,
     };
     const r = await getEpisodeView(

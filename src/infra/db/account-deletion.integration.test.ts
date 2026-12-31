@@ -14,6 +14,7 @@ import {
   appVersionSeen,
   blocks,
   mutes,
+  actionAttempts,
   commentAttempts,
   characterVotes,
   commentLikes,
@@ -36,6 +37,7 @@ import {
   extensionTokens,
   rewatchTeams,
   seasons,
+  seriesRounds,
   titles,
   userEpisodeProgress,
   userRoles,
@@ -147,6 +149,9 @@ async function seedEverything(tx: Tx, userId: string) {
       answer: "same",
     });
     await utx
+      .insert(seriesRounds)
+      .values({ userId, titleId: series.id, number: 2 });
+    await utx
       .insert(accountPrivacy)
       .values({ userId, birthDate: "1990-01-01", shareLikes: false });
     await utx.insert(itemReactions).values({
@@ -212,6 +217,8 @@ async function seedEverything(tx: Tx, userId: string) {
   await tx.insert(reportAttempts).values({ userId });
   // Tentativas de publicação de comentário (#820).
   await tx.insert(commentAttempts).values({ userId });
+  // Usos contados pelo limite por ação (#751).
+  await tx.insert(actionAttempts).values({ userId, action: "teste" });
   // Valor tirado pela moderação (#817): dado pessoal, sai com a conta.
   await tx.insert(profileContentRemovals).values({
     actionId: randomUUID(),

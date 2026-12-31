@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,7 +46,7 @@ describe("RedeemCodeForm", () => {
     await user.type(screen.getByLabelText(labels.redeemLabel), "ABCDEFGH2345");
     await user.click(screen.getByRole("button", { name: labels.redeemButton }));
     expect((await screen.findByRole("alert")).textContent).toBe(
-      labels.rateLimited,
+      RATE_LIMITED_MESSAGE,
     );
   });
 });

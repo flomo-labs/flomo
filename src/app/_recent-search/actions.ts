@@ -13,6 +13,7 @@ import { withUser } from "@/infra/db/client";
 import { createRecentSearchRepository } from "@/infra/db/recent-search-repository";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getCurrentUser } from "../_auth/session";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Camada fina (ADR-004): resolve o usuário, chama o caso de uso dentro do
 // `withUser` (RLS) e devolve o resultado. A regra fica em
@@ -58,10 +59,7 @@ async function run<T>(
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
   if (!check(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   return withUser(user.claims, (tx) =>
     useCase(

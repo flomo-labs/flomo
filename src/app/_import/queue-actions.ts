@@ -27,6 +27,7 @@ import {
 } from "../_moderation/restriction-guard";
 import { loadImportJob } from "./job-query";
 import { driveImportJob, queueDeps } from "./process-job";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Camada fina (ADR-004) da importação em segundo plano (#580): o navegador só
 // envia os itens já casados e o servidor grava depois da resposta.
@@ -62,10 +63,7 @@ async function guarded<T>(
     return fail("FEATURE_DISABLED", "Funcionalidade indisponível.");
   }
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   try {
     return (await guardRestriction(user, () => run(user))) as Result<

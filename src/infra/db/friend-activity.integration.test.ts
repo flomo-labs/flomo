@@ -86,6 +86,7 @@ describe("atividade dos amigos", () => {
   it("só mostra com a funcionalidade ligada, e nada para quem não segue ninguém", () =>
     inRollback(async (tx) => {
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       const f = await filme(tx);
@@ -107,6 +108,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       await seguir(tx, eu, amigo);
@@ -153,6 +155,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       await seguir(tx, eu, amigo);
@@ -205,6 +208,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const menor = await createUser(tx);
       const semData = await createUser(tx);
       const desligou = await createUser(tx);
@@ -241,6 +245,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const privado = await createUser(tx);
       const bloqueado = await createUser(tx);
       await adulto(tx, privado);
@@ -277,6 +282,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       const autorPrivado = await createUser(tx);
       const autorPublico = await createUser(tx);
@@ -338,6 +344,7 @@ describe("atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       const curtidor = await createUser(tx);
       await adulto(tx, amigo);
@@ -421,6 +428,7 @@ describe("repositório da atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       await seguir(tx, eu, amigo);
@@ -458,6 +466,7 @@ describe("repositório da atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       await seguir(tx, eu, amigo);
@@ -519,6 +528,7 @@ describe("repositório da atividade dos amigos", () => {
     inRollback(async (tx) => {
       await ligarFuncionalidade(tx);
       const eu = await createUser(tx);
+      await adulto(tx, eu);
       const amigo = await createUser(tx);
       await adulto(tx, amigo);
       await seguir(tx, eu, amigo);
@@ -580,4 +590,108 @@ describe("repositório da atividade dos amigos", () => {
       rows = await feed(tx, eu);
       expect(rows[1]).toMatchObject({ kind: "vote", half_stars: null });
     }));
+});
+
+describe("reciprocidade da atividade (#777)", () => {
+  // Um amigo adulto com um evento de cada tipo, a nota junto do "assistiu".
+  async function montar(tx: Tx) {
+    await ligarFuncionalidade(tx);
+    const eu = await createUser(tx);
+    const amigo = await createUser(tx);
+    const autor = await createUser(tx);
+    await adulto(tx, amigo);
+    await seguir(tx, eu, amigo);
+    const f = await filme(tx);
+    await tx.insert(watchEvents).values({
+      userId: amigo,
+      titleId: f,
+      watchedAt: atras(1),
+      watchedAtPrecision: "exact",
+      source: "live",
+    });
+    await tx
+      .insert(ratings)
+      .values({ userId: amigo, titleId: f, halfStars: 9 });
+    await tx.insert(comments).values({
+      userId: amigo,
+      titleId: f,
+      body: "Do amigo",
+      createdAt: atras(2),
+    });
+    const [c] = await tx
+      .insert(comments)
+      .values({ userId: autor, titleId: f, body: "Curtido" })
+      .returning({ id: comments.id });
+    await tx
+      .insert(commentLikes)
+      .values({ commentId: c.id, userId: amigo, createdAt: atras(3) });
+    return { eu, titleId: f };
+  }
+
+  const resumo = async (tx: Tx, eu: string) =>
+    (await feed(tx, eu)).map((r) => [r.kind, r.half_stars]);
+
+  const todos = [
+    ["watched", 9],
+    ["comment", null],
+    ["like", null],
+  ];
+
+  it.each([
+    ["shareWatched", todos.slice(1)],
+    ["shareRatings", [["watched", null], ...todos.slice(1)]],
+    ["shareComments", [todos[0], todos[2]]],
+    ["shareLikes", todos.slice(0, 2)],
+  ])("quem olha desliga %s e deixa de ver esse tipo", (campo, esperado) =>
+    inRollback(async (tx) => {
+      const { eu } = await montar(tx);
+      await adulto(tx, eu);
+      expect(await resumo(tx, eu)).toEqual(todos);
+      await tx
+        .update(accountPrivacy)
+        .set({ [campo]: false })
+        .where(sql`user_id = ${eu}`);
+      expect(await resumo(tx, eu)).toEqual(esperado);
+    }),
+  );
+
+  it.each([
+    ["sem data de nascimento", null],
+    ["menor de idade", "2015-01-01"],
+  ])("quem olha %s só vê o tipo que ligar", (_caso, birthDate) =>
+    inRollback(async (tx) => {
+      const { eu, titleId } = await montar(tx);
+      if (birthDate) {
+        await tx.insert(accountPrivacy).values({ userId: eu, birthDate });
+      }
+      const noTitulo = () =>
+        asUser(tx, eu, async (u) => [
+          ...(await u.execute(
+            sql`select * from app.title_friends(${titleId}::uuid)`,
+          )),
+        ]);
+      const naPrateleira = () =>
+        asUser(tx, eu, async (u) => [
+          ...(await u.execute(sql`select * from app.friend_shelf('watched')`)),
+        ]);
+      expect(await feed(tx, eu)).toEqual([]);
+      expect(await noTitulo()).toEqual([]);
+      expect(await naPrateleira()).toEqual([]);
+
+      await tx
+        .insert(accountPrivacy)
+        .values({ userId: eu, shareWatched: true })
+        .onConflictDoUpdate({
+          target: accountPrivacy.userId,
+          set: { shareWatched: true },
+        });
+      expect(await resumo(tx, eu)).toEqual([["watched", null]]);
+      expect(await noTitulo()).toEqual([
+        expect.objectContaining({ total: 1, half_stars: null }),
+      ]);
+      expect(await naPrateleira()).toEqual([
+        expect.objectContaining({ friend_count: 1, avg_half_stars: null }),
+      ]);
+    }),
+  );
 });

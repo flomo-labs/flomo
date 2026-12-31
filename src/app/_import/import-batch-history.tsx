@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { calendarDay } from "@/components/import/calendar-day";
 import { LocalDate } from "@/components/local-date";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,12 +24,6 @@ const STATUS_LABEL: Record<ImportHistoryRow["status"], string> = {
   undone: "Desfeita",
   failed: "Interrompida",
 };
-
-function calendarDay(value: Date): string {
-  const d = new Date(value);
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 // Histórico de importações (#224): uma linha por lote, separadas por divisor
 // (sem cartão dentro do cartão da seção). Cada lote mostra as contagens, abre

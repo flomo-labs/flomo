@@ -42,6 +42,7 @@ import {
 import { RatingAverage } from "@/components/rating-average";
 import { TmdbRating } from "@/components/tmdb-rating";
 import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
+import { watchedInRound } from "@/domain/library/rounds";
 import { computeSeasonProgress } from "@/domain/library/season-progress";
 import { todayIn } from "@/domain/library/watch-date";
 import { sharePreview } from "@/lib/share-preview";
@@ -418,15 +419,14 @@ async function Seasons({
       }),
     ),
   }));
-  const watchedIds =
-    view.kind === "ok"
-      ? new Set(
-          view.state.watched.flatMap((w) => (w.episodeId ? [w.episodeId] : [])),
-        )
-      : null;
+  // Numa rodada (#91) os checks e o andamento são os dela.
+  const seen = view.kind === "ok" ? watchedInRound(view.state) : null;
+  const watchedIds = seen
+    ? new Set(seen.flatMap((w) => (w.episodeId ? [w.episodeId] : [])))
+    : null;
   const rewatchedIds = new Set(
-    view.kind === "ok"
-      ? view.state.watched.flatMap((w) =>
+    seen
+      ? seen.flatMap((w) =>
           w.episodeId && w.records.length > 1 ? [w.episodeId] : [],
         )
       : [],

@@ -37,7 +37,9 @@ export type MarkWatchedErrorCode =
   | "NOT_A_SERIES"
   | "SEASON_NOT_FOUND"
   | "EVENT_NOT_FOUND"
-  | "NOT_WATCHED";
+  | "NOT_WATCHED"
+  | "ROUND_NOT_AVAILABLE"
+  | "ROUND_HAS_RECORDS";
 
 const INVALID_DATE_MESSAGE =
   "Escolha uma data que já passou (a partir de 1900).";
@@ -96,7 +98,12 @@ export async function syncSeriesStatus(
     await deps.library.upsertTitleStatus(userId, titleId, "watched", [
       "watching",
     ]);
-  } else if (downgrade && progress.watched === 0) {
+  } else if (
+    downgrade &&
+    progress.watched === 0 &&
+    // Numa rodada sem nada visto a série segue em andamento.
+    !(await deps.library.findCurrentRound(userId, titleId))
+  ) {
     // Sem nenhum episódio visto, a série volta a "Quero ver". Pausado e
     // Abandonado são escolhas do usuário e ficam como estão.
     await deps.library.upsertTitleStatus(userId, titleId, "watchlist", [
@@ -390,6 +397,10 @@ async function removeRecord(
       await syncSeriesStatus(deps, user.id, deleted.titleId, true);
     } else {
       await deps.library.refreshProgressDate(user.id, deleted.episodeId);
+      // Numa rodada o registro apagado pode ser o único dela.
+      if (await deps.library.findCurrentRound(user.id, deleted.titleId)) {
+        await syncSeriesStatus(deps, user.id, deleted.titleId, true);
+      }
     }
   } else if (!(await deps.library.hasMovieEvent(user.id, deleted.titleId))) {
     // Filme sem nenhum registro deixa de ser Assistido e volta a Quero ver.
@@ -505,8 +516,8 @@ export async function setWatchDate(
 
 // Registrar de novo (rever): mais um registro no histórico de um episódio ou
 // filme já visto, por padrão agora. Não repete o progresso (a PK decide) nem
-// muda o status do título. Só o item já visto pode ser revisto; rever a série
-// inteira, em rodadas, é da Fase 2.
+// muda o status do título, salvo numa rodada (#91). Só o item já visto pode
+// ser revisto; a série inteira se revê em rodadas (`rounds.ts`).
 export async function rewatchEpisode(
   deps: LibraryDeps,
   user: AuthenticatedUser,
@@ -537,6 +548,11 @@ export async function rewatchEpisode(
     },
   ]);
   await deps.library.refreshProgressDate(user.id, episodeId);
+  // Numa rodada, rever pode completá-la.
+  if (await deps.library.findCurrentRound(user.id, episode.titleId)) {
+    await syncSeriesStatus(deps, user.id, episode.titleId, false);
+    await deps.library.setTitleHidden(user.id, episode.titleId, false);
+  }
   return ok({ recorded: true as const });
 }
 

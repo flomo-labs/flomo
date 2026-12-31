@@ -1,6 +1,6 @@
 import type { MediaType } from "../catalog/types";
 import type { RatingRepository } from "../rating/ports";
-import type { WatchRecord } from "../library/ports";
+import type { SeriesRound, WatchRecord } from "../library/ports";
 
 // Porta da leitura de um episódio (#560), implementada em infra/ (ADR-001).
 // Só leitura; sem login só o catálogo e a média são lidos.
@@ -42,6 +42,8 @@ export type EpisodeUserState = {
   watched: boolean;
   // Registros do histórico, do mais recente para o mais antigo.
   records: (WatchRecord & { eventId: string })[];
+  // Rodadas da série (#91), da mais antiga à atual; vazio sem rodada.
+  rounds: SeriesRound[];
   // Nota própria em meias estrelas (1 a 10), ou nulo.
   halfStars: number | null;
 };

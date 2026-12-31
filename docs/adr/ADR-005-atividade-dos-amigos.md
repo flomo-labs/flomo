@@ -27,6 +27,7 @@ Hoje a biblioteca e o histórico de uma pessoa não aparecem para ninguém. Esta
 
 - Ligado por padrão para contas de maiores de idade, com **aviso ativo** no lançamento (banner e e-mail) e um lugar claro em Configurações para desligar.
 - Interruptores separados: compartilhar o que assisti, notas, curtidas, comentários. Aplicados na leitura, então desligar vale também para o que já foi registrado.
+- Recíproco (#777, decisão de 2026-12-10): quem desliga um tipo deixa de ver esse tipo dos amigos.
 - Menores de 18: padrão desligado (ver Idade).
 - Comentários já são visíveis a quem pode ler o perfil; não há exposição nova. **Curtidas são exposição nova:** a regra atual (#396) mostra só a contagem, sem lista de quem curtiu. Mostrar "fulano curtiu" a quem o segue muda essa regra, que será atualizada em `docs/regras-de-negocio.md`, e a curtida tem interruptor próprio.
 - Isto é uma análise técnica, não parecer jurídico: validar com quem entenda de direito digital antes de abrir ao público.

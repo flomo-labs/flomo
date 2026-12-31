@@ -3,9 +3,11 @@
 import { z } from "zod";
 import { getCurrentUser } from "../_auth/session";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
+import { watchedInRound } from "@/domain/library/rounds";
 import { todayIn } from "@/domain/library/watch-date";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getTitle } from "../_catalog/gateway";
+import { commentsFor, getMyComments } from "../_comments/state";
 import { getUserRatings } from "../_ratings/state";
 import { loadEpisode } from "../_episode/queries";
 import { getLibraryState } from "./state";
@@ -18,7 +20,8 @@ const inputSchema = z.union([
 export type FollowingSheetDetails = {
   name: string | null;
   overview: string | null;
-  // Frame do episódio (caminho do TMDB); nulo em filme ou sem imagem.
+  // Imagem do topo (caminho do TMDB): o frame do episódio ou o fundo do
+  // filme; nulo sem imagem.
   stillPath: string | null;
   // Estado do usuário no item, o mesmo da tela do episódio: o registro de
   // quando viu (nulo = não visto), a nota e o que o `WatchControl` precisa.
@@ -28,6 +31,8 @@ export type FollowingSheetDetails = {
     records: { eventId: string; dateLabel: string }[];
   } | null;
   rating: number | null;
+  // O comentário mais recente da pessoa neste alvo, para "Ver seu comentário".
+  myCommentId: string | null;
   today: string;
   releaseDate: string | null;
 };
@@ -49,7 +54,16 @@ export async function loadFollowingSheetDetails(
     const library = await getLibraryState(titleId);
     const ratings = await getUserRatings(titleId);
     if (library.kind !== "ok" || !ratings) return null;
-    const item = library.state.watched.find((w) => w.episodeId === episodeId);
+    const comments = await getMyComments(titleId);
+    const mine =
+      comments.kind === "ok"
+        ? commentsFor(comments.comments, {
+            episodeId: episodeId ?? undefined,
+          })
+        : [];
+    const item = watchedInRound(library.state).find(
+      (w) => w.episodeId === episodeId,
+    );
     return {
       watched: item
         ? {
@@ -63,6 +77,8 @@ export async function loadFollowingSheetDetails(
         : null,
       rating:
         ratings?.find((r) => r.episodeId === episodeId)?.halfStars ?? null,
+      myCommentId:
+        [...mine].sort((a, b) => +b.createdAt - +a.createdAt)[0]?.id ?? null,
     };
   };
   if ("episodeId" in parsed.data) {
@@ -86,7 +102,7 @@ export async function loadFollowingSheetDetails(
   return {
     name: title.value.title,
     overview: title.value.overview,
-    stillPath: null,
+    stillPath: title.value.backdropPath,
     ...state,
     today,
     releaseDate: title.value.releaseDate,

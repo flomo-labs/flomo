@@ -806,6 +806,27 @@
       "when": 1798614567755,
       "tag": "0114_alvo_do_comentario",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798659305608,
+      "tag": "0115_limite_por_acao",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798662127547,
+      "tag": "0116_atividade_reciproca",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798683434183,
+      "tag": "0117_rodadas_de_series",
+      "breakpoints": true
     }
   ]
 }

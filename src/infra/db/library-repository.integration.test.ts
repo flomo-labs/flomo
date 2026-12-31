@@ -23,6 +23,7 @@ import {
   setWatchDate,
   unmarkEpisodeWatched,
 } from "@/domain/library/mark-watched";
+import { startSeriesRound } from "@/domain/library/rounds";
 import {
   removeTitleFromLibrary,
   setTitleHidden,
@@ -249,7 +250,7 @@ describe("marcar como assistido no banco", () => {
       );
       expect(empty).toEqual({
         ok: true,
-        value: { status: null, hidden: false, watched: [] },
+        value: { status: null, hidden: false, watched: [], rounds: [] },
       });
     }));
 
@@ -1192,5 +1193,67 @@ describe("findSeenTitleIds", () => {
         .insert(userTitles)
         .values({ userId: other, titleId: c.movieId, status: "watched" });
       expect(await seen(other)).toEqual([c.movieId]);
+    }));
+});
+
+describe("rodadas de reassistir no banco", () => {
+  it("volta aos Seguintes, conta só a rodada e preserva a primeira vez", () =>
+    inRollback(async (tx) => {
+      const user = await createUser(tx);
+      const c = await createCatalog(tx);
+      const next = async () => {
+        const queue = await run(tx, user, (deps, u) => listFollowing(deps, u));
+        return queue.ok ? queue.value[0]?.next?.episodeId : undefined;
+      };
+      const firstSeason = () =>
+        run(tx, user, (deps, u) =>
+          markSeasonWatched(deps, u, {
+            titleId: c.seriesId,
+            seasonNumber: 2,
+            throughSeason: true,
+            when: { kind: "unknown" },
+          }),
+        );
+      await firstSeason();
+      expect(await next()).toBeUndefined();
+
+      const started = await run(tx, user, (deps, u) =>
+        startSeriesRound(deps, u, { titleId: c.seriesId }),
+      );
+      expect(started).toMatchObject({ ok: true, value: { number: 2 } });
+      expect(await next()).toBe(c.ep.S1E1);
+
+      const unmark = () =>
+        run(tx, user, (deps, u) =>
+          unmarkEpisodeWatched(deps, u, { episodeId: c.ep.S1E1 }),
+        );
+      expect(await unmark()).toEqual({ ok: true, value: { removed: false } });
+
+      await run(tx, user, (deps, u) =>
+        markEpisodeWatched(deps, u, { episodeId: c.ep.S1E1 }),
+      );
+      expect(await next()).toBe(c.ep.S1E2);
+      const library = await run(tx, user, (deps, u) =>
+        listLibrary(deps, u, {}),
+      );
+      expect(library.ok && library.value[0].progress).toEqual({
+        watched: 1,
+        released: 4,
+      });
+      const state = await run(tx, user, (deps, u) =>
+        getTitleLibraryState(deps, u, { titleId: c.seriesId }),
+      );
+      expect(state.ok && state.value.rounds.map((r) => r.number)).toEqual([2]);
+      const first = state.ok
+        ? state.value.watched.find((w) => w.episodeId === c.ep.S1E1)
+        : undefined;
+      expect(first?.records.map((r) => r.round)).toEqual([2, 1]);
+
+      expect(await unmark()).toEqual({ ok: true, value: { removed: true } });
+      expect(await next()).toBe(c.ep.S1E1);
+
+      const marked = await firstSeason();
+      expect(marked.ok && marked.value.marked).toBe(4);
+      expect(await next()).toBeUndefined();
     }));
 });

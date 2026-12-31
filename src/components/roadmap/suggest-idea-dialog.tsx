@@ -28,6 +28,7 @@ import {
 import type { SimilarIdea } from "@/domain/idea/ports";
 import { fill, type IdeaLabels } from "./labels";
 import { VoteButton } from "./vote-button";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 export type SuggestDraft = { title: string; details: string };
 
@@ -93,7 +94,7 @@ export function SuggestIdeaDialog({
             code === "INVALID_INPUT"
               ? labels.form.invalid
               : code === "RATE_LIMITED"
-                ? labels.form.rateLimited
+                ? RATE_LIMITED_MESSAGE
                 : code === "TOO_MANY_PENDING"
                   ? labels.form.tooManyPending
                   : result.error.message || labels.form.failed,

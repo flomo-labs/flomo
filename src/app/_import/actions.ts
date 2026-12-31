@@ -51,6 +51,7 @@ import {
   guardRestriction,
 } from "../_moderation/restriction-guard";
 import { catalogForImport } from "./process-job";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // Camada fina (ADR-004). Recebe um lote de itens já normalizados no navegador
 // (o arquivo bruto nunca chega aqui), casa com o catálogo e devolve o
@@ -85,10 +86,7 @@ export async function matchImportBatch(
   const parsed = importItemsBatchSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Lote inválido.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   try {
     const { provider } = createCatalogDeps(() => {});
@@ -161,10 +159,7 @@ async function previewImportBatchRun(
   const parsed = importPreviewInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Lote inválido.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const split = splitEntries(parsed.data.entries);
   if (!split.ok) return split;
@@ -192,10 +187,7 @@ async function applyImportBatchRun(
   const parsed = importApplyInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Lote inválido.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const split = splitEntries(parsed.data.entries);
   if (!split.ok) return split;
@@ -331,6 +323,19 @@ export async function listImportBatches(): Promise<
   return ok(batches.map((b) => toHistoryRow(b, now)));
 }
 
+export async function listImportPendingBatchIds(): Promise<
+  Result<string[], ImportWriteError>
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  return ok(
+    await withUser(user.claims, (tx) =>
+      createImportRepository(tx).listPendingBatchIds(user.id),
+    ),
+  );
+}
+
 export async function listImportPending(
   batchId: unknown,
 ): Promise<Result<ImportPendingRow[], ImportWriteError>> {
@@ -360,10 +365,7 @@ export async function resolveImportPending(
   const parsed = importResolveInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Pendência inválida.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const { id, action, ref } = parsed.data;
 
@@ -471,10 +473,7 @@ export async function searchImportCatalog(
   const parsed = importSearchInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Busca inválida.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const row = await withUser(user.claims, (tx) =>
     createImportRepository(tx).findPending(user.id, parsed.data.id),
@@ -527,10 +526,7 @@ export async function resolveImportPendingGroup(
   const parsed = importResolveGroupInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Pendência inválida.");
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail(
-      "RATE_LIMITED",
-      "Muitas requisições. Tente de novo em instantes.",
-    );
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   const { id, action, ref } = parsed.data;
   const found = await withUser(user.claims, async (tx) => {

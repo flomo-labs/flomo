@@ -106,7 +106,7 @@ describe("mutes: atividade dos amigos", () => {
       const outra = await createUser(tx);
       const silenciada = await createUser(tx);
       const curte = await createUser(tx);
-      for (const userId of [silenciada, curte]) {
+      for (const userId of [eu, outra, silenciada, curte]) {
         await tx
           .insert(accountPrivacy)
           .values({ userId, birthDate: "1990-01-01" });

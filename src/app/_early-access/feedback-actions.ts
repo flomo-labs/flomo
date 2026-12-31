@@ -16,6 +16,7 @@ import {
   guardRestriction,
 } from "../_moderation/restriction-guard";
 import { safeError } from "./safe-error";
+import { RATE_LIMITED_MESSAGE } from "@/contracts/rate-limit";
 
 // O botão não tem limite de respostas no banco: freio por pessoa, na memória da
 // instância.
@@ -42,7 +43,7 @@ export async function submitFeedback(
     return fail("UNAUTHENTICATED", "Sua sessão expirou. Entre de novo.");
   }
   if (!checkRate(user.id, Date.now()).allowed) {
-    return fail("RATE_LIMITED", "Muitos envios. Tente de novo em instantes.");
+    return fail("RATE_LIMITED", RATE_LIMITED_MESSAGE);
   }
   try {
     return await guardRestriction(user, () =>

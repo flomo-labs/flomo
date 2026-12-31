@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { watchedInRound } from "@/domain/library/rounds";
 import { todayIn } from "@/domain/library/watch-date";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
 import { cn } from "cn";
@@ -85,7 +86,7 @@ export async function WatchSlot({
     return <p className="text-sm text-muted-foreground">{t("unavailable")}</p>;
   }
 
-  const item = view.state.watched.find(
+  const item = watchedInRound(view.state).find(
     (w) => w.episodeId === (kind === "movie" ? null : episodeId),
   );
   // Só pergunta sobre os anteriores num episódio ainda não visto de série.

@@ -53,6 +53,11 @@ Estado: **Padrão** (#462, entrega também a #202).
 
 - **Dois temas desde a base:** claro e escuro. A classe `dark` em `<html>` liga o escuro; o claro é o `:root`. Estilo shadcn `base-nova`.
 - **Escolha do usuário** em Configurações > Aparência: **Claro, Escuro ou Automático**; Automático (seguir o sistema) é o padrão. Fica no aparelho (`localStorage`). Ver `ThemeControl` em `design-system/componentes.md`.
+- **Alto contraste (#791):** interruptor em Aparência, separado do tema e salvo no aparelho (`flomo-contrast`). Sem escolha salva, segue `prefers-contrast: more`. Marca `<html data-contrast="high">` e vale nos dois temas. O padrão, sem o atributo, não muda.
+  - Tokens próprios por tema (`html[data-contrast="high"]` e `.dark`): `muted-foreground`, `border`, `field-border`, `ring` e `nav-surface` (opaca).
+  - O que não tem borda no padrão (campos, botões preenchidos, cartões, trilhas, folhas) ganha contorno por `outline`, escolhido pela classe do preenchimento. Componente novo com outro preenchimento entra na lista de `globals.css`.
+  - Selecionado (`aria-pressed`) e página atual da navegação ganham contorno de acento. O foco vira anel cheio. Estrela vazia vira contorno (`.star-empty`).
+  - O teste de contraste confere 3:1 nos contornos, ícones e foco, e 4,5:1 no texto de apoio.
 - **Regras:**
   - Todo token de cor tem um par claro e um escuro, no mesmo arquivo (`globals.css`); só os tokens mudam entre temas.
   - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`), avisos do `Toaster` (mesmas cores nos dois temas) e o brilho/mosaico da landing, que derivam de `primary`.
@@ -191,6 +196,8 @@ Estado: **Padrão** (já praticado; vale para texto novo).
 - Filtro de tipo na ordem Tudo, Séries, Filmes ("Tudo", não "Todos" nem "Ambos").
 - O identificador público é "nome de usuário" ou "handle". O "@" antes do handle segue como já aparece nos componentes de pessoa e no endereço do perfil.
 - Erro diz o que houve e o que fazer, sem culpar e sem exclamação. Mensagens de conta não revelam se um e-mail já tem cadastro.
+- A interface explica a finalidade e o que a pessoa controla, não o mecanismo (#757). Telas de ação não mostram limiares de idade, contagem ou tempo que sirvam para contornar uma regra, limites de uso e como são medidos, formato de código de acesso, critérios de moderação e anti-abuso, nem diferença de resposta que revele se uma conta existe. Requisito de formulário (tamanho de senha ou de nome de usuário) pode aparecer. O que a lei exige informar fica nos Termos, na Política de privacidade ou num aviso único no ponto de decisão.
+- Todo limite de uso responde com o mesmo texto, `RATE_LIMITED_MESSAGE` em `src/contracts/rate-limit.ts`.
 - Sem emoji como ornamento (ver "Ícones").
 - Texto de interface vem do `next-intl`; texto fixo em página é dívida a tratar à parte.
 - Produto, UI, docs e commits dizem só "Flomo" (ADR-002).
@@ -242,6 +249,8 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
 - Padrões de tela, feedback de ação e carregamento: [`design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md).
 
+**Série reassistida (#91):** "Assistir de novo" fica no menu "..." do título, com confirmação e aviso com "Desfazer". Os checks passam a valer para a reassistida, sem seletor, número nem marca. As datas anteriores ficam nos registros de cada episódio.
+
 ## Campos e botões no estilo HIG (decisão de 2026-12-11, PR 789)
 
 - **Sem borda, só fundo.** Campo (`Input`, `Textarea`, `Select`, `DateField`), botão `outline`, botão de ícone `filled` e chip de filtro usam o mesmo fundo `field-fill` (véu branco 12% no escuro, preto 8% no claro), como o app da Apple. O botão do Google usa o tema neutro da marca (sem borda, `rounded-full`).
@@ -249,5 +258,4 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - **Botão sem fundo não existe fora de ícone em barra.** Ação secundária tem fundo (`outline`) e ação destrutiva usa `destructive` (fundo `destructive/10`, texto vermelho, sem borda); "Remover foto" é `destructive`. `ghost` fica só para ícones em barras.
 - **Chip de filtro** (Tipo e Ordenar do Descobrir, gatilho "Filtros" e filtros ativos): `field-fill` sem borda; com valor escolhido, acento suave (`accent-text/12`). Quando usar cada controle: [Filtros](design-system/componentes.md#filtros-padrão-único).
 - **Acessibilidade.** O contorno dos campos fica abaixo de 3:1 por decisão de design (o HIG também usa contraste baixo); o placeholder passa de 4,5:1 em página e cartão, mas fica em 3,9:1 (escuro) e 4,4:1 (claro) sobre cartão elevado (pendente). A garantia de 3:1 virá com a opção de alto contraste em Configurações > Aparência (issue própria). `globals-contrast.test.ts` cobre o placeholder.
-- **Segmented que não cabe:** rola na horizontal com degradê (provisório); a solução definitiva é a lista de serviços de importação (issue própria).
 

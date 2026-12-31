@@ -28,6 +28,7 @@ import {
   ratings,
   recentSearches,
   seasons,
+  seriesRounds,
   titles,
   userEpisodeProgress,
   userTitles,
@@ -58,6 +59,7 @@ const CLEARED = new Set([
   "import_unmatched",
   "import_metrics",
   "rewatch_teams",
+  "series_rounds",
 ]);
 
 async function userTables(tx: Tx) {
@@ -75,6 +77,7 @@ async function userTables(tx: Tx) {
 
 // Tabelas que a conta mantém ao apagar o histórico (decisão da #877).
 const KEPT = new Set([
+  "action_attempts",
   "account_privacy",
   "app_version_seen",
   "blocks",
@@ -184,6 +187,9 @@ async function seedHistory(
       episodeId: episode.id,
       reaction: "tenso",
     });
+    await utx
+      .insert(seriesRounds)
+      .values({ userId, titleId: series.id, number: 2 });
     await utx.insert(characterVotes).values({
       userId,
       titleId: series.id,

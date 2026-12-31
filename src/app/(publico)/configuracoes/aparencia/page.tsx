@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SettingsSection } from "@/components/settings-section";
+import { ContrastControl } from "@/components/theme/contrast-control";
 import { NavGlassControl } from "@/components/theme/nav-glass-control";
 import { ThemeControl } from "@/components/theme/theme-control";
 
@@ -23,6 +24,7 @@ export default async function AparenciaPage() {
           labels={{ auto: t("auto"), light: t("light"), dark: t("dark") }}
         />
       </div>
+      <ContrastControl label={t("contrastTitle")} hint={t("contrastHint")} />
       <div className="mt-6 space-y-2">
         <h3 className="text-sm font-medium">{t("glassTitle")}</h3>
         <p className="text-sm text-muted-foreground">{t("glassDescription")}</p>

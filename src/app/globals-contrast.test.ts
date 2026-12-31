@@ -93,6 +93,51 @@ const themes = {
   escuro: { ...tokens(":root", ":root,\n.dark"), ...tokens(".dark") },
 };
 
+// Alto contraste (#791): os mesmos temas, com os tokens da opção por cima.
+const highContrast = {
+  claro: { ...themes.claro, ...tokens('html[data-contrast="high"]') },
+  escuro: {
+    ...themes.escuro,
+    ...tokens('html[data-contrast="high"]', 'html[data-contrast="high"].dark'),
+  },
+};
+
+describe.each(Object.entries(highContrast))(
+  "alto contraste, tema %s",
+  (_name, vars) => {
+    const c = (token: string) => parse(vars[token], vars);
+    const layers = ["background", "surface", "surface-raised"];
+
+    it.each(layers)("contornos, foco e ícones sobre %s (3:1)", (layer) => {
+      for (const token of [
+        "border",
+        "field-border",
+        "ring",
+        "muted-foreground",
+        "accent-text",
+      ]) {
+        expect(ratio(c(token), c(layer)), token).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it.each(layers)("contorno de controle preenchido em %s (3:1)", (layer) => {
+      const fill = over(c("field-fill"), c(layer));
+      expect(
+        ratio(over(c("field-border"), fill), c(layer)),
+      ).toBeGreaterThanOrEqual(3);
+    });
+
+    it.each(layers)(
+      "placeholder e texto de apoio sobre %s (4,5:1)",
+      (layer) => {
+        const fill = over(c("field-fill"), c(layer));
+        expect(ratio(c("muted-foreground"), fill)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(c("foreground"), fill)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+  },
+);
+
 describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
   const c = (token: string) => parse(vars[token], vars);
   const layers = ["background", "surface", "surface-raised"];
