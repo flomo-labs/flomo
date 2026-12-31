@@ -373,6 +373,7 @@ export function createCatalogStore(
           tmdbVoteAverage:
             title.voteAverage === null ? null : title.voteAverage.toFixed(1),
           tmdbVoteCount: title.voteCount,
+          category: title.category,
         };
         let titleId: string;
         if (existing) {

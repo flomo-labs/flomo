@@ -34,6 +34,7 @@ export function providerTitle(
       posterPath: "/poster.jpg",
     },
     genres: [{ externalId: "18", name: "Drama" }],
+    category: "series",
     seasons: [
       {
         seasonNumber: 1,
