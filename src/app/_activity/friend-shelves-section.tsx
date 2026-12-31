@@ -8,54 +8,61 @@ import type { MediaSegment } from "../_catalog/segments";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
 import { loadFollowCounts } from "../_follow/queries";
-import { getFriendShelves } from "./friend-shelves";
+import { getFriendShelves, type FriendShelves } from "./friend-shelves";
 
-const SHELVES: { kind: FriendShelfKind; id: string; titleKey: string }[] = [
-  { kind: "watched", id: "friends_watched", titleKey: "watched" },
-  { kind: "trending", id: "friends_trending", titleKey: "trending" },
-  { kind: "rated", id: "friends_rated", titleKey: "rated" },
-];
+const SHELF_IDS: Record<FriendShelfKind, string> = {
+  watched: "friends_watched",
+  trending: "friends_trending",
+  rated: "friends_rated",
+};
 
-// Prateleiras de amigos no Descobrir (#723, ADR-005): assistidos, em alta e
+// Itens da prateleira no tipo escolhido na barra (séries ou filmes).
+function ofMedia(items: FriendShelves[FriendShelfKind], media: MediaSegment) {
+  const wanted =
+    media === "series" ? "tv" : media === "filmes" ? "movie" : null;
+  return items.filter((i) => !wanted || i.mediaType === wanted);
+}
+
+// Uma prateleira de amigos no Descobrir (#723, ADR-005): assistidos, em alta ou
 // bem avaliados por quem a pessoa segue. Só com a funcionalidade
-// `atividade-amigos` liberada; cada prateleira some sem dados e, sem nenhuma,
-// quem não segue ninguém vê um convite compacto (#738). Respeita o tipo
-// escolhido na barra (séries ou filmes).
-export async function FriendShelvesSection({
+// `atividade-amigos` liberada, e some sem dados. Cada uma é uma seção à parte
+// para a pessoa poder ordenar e ocultar (#113).
+export async function FriendShelfSection({
+  kind,
   media,
   labels,
 }: {
+  kind: FriendShelfKind;
   media: MediaSegment;
   labels: { expandLabel: string; collapseLabel: string };
 }) {
   if (!(await featureEnabled("atividade-amigos"))) return null;
+  const items = ofMedia((await getFriendShelves())[kind], media);
+  if (items.length === 0) return null;
   const t = await getTranslations("FriendShelves");
-  const data = await getFriendShelves();
-  const wanted =
-    media === "series" ? "tv" : media === "filmes" ? "movie" : null;
-  const visible = SHELVES.map((s) => ({
-    ...s,
-    items: data[s.kind].filter((i) => !wanted || i.mediaType === wanted),
-  })).filter((s) => s.items.length > 0);
-
-  if (visible.length === 0) {
-    if (await followsSomeone()) return null;
-    return (
-      <EmptyState
-        compact
-        title={t("followPrompt")}
-        action={<FindPeopleButton label={t("followLink")} />}
-      />
-    );
-  }
   return (
-    <>
-      {visible.map((s) => (
-        <ShelfSection key={s.id} id={s.id} title={t(s.titleKey)} {...labels}>
-          <FriendShelf items={s.items} showAverage={s.kind === "rated"} />
-        </ShelfSection>
-      ))}
-    </>
+    <ShelfSection id={SHELF_IDS[kind]} title={t(kind)} {...labels}>
+      <FriendShelf items={items} showAverage={kind === "rated"} />
+    </ShelfSection>
+  );
+}
+
+// Sem nenhuma prateleira de amigos, quem não segue ninguém vê um convite
+// compacto (#738).
+export async function FriendFollowPrompt({ media }: { media: MediaSegment }) {
+  if (!(await featureEnabled("atividade-amigos"))) return null;
+  const data = await getFriendShelves();
+  if (Object.values(data).some((items) => ofMedia(items, media).length > 0)) {
+    return null;
+  }
+  if (await followsSomeone()) return null;
+  const t = await getTranslations("FriendShelves");
+  return (
+    <EmptyState
+      compact
+      title={t("followPrompt")}
+      action={<FindPeopleButton label={t("followLink")} />}
+    />
   );
 }
 

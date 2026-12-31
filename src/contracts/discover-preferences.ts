@@ -5,14 +5,14 @@ import { z } from "zod";
 // sem migration. A ordem desta constante é a ordem padrão da tela, e cada id é
 // o da prateleira em `DiscoverShelves`.
 export const DISCOVER_LIST_IDS = [
+  "trending",
   "friends_watched",
+  "now_playing",
   "friends_trending",
   "friends_rated",
   "because_you_watched",
   "also_watched",
   "popular",
-  "trending",
-  "now_playing",
 ] as const;
 
 export const discoverListIdSchema = z.enum(DISCOVER_LIST_IDS);
