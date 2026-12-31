@@ -10,6 +10,10 @@ import {
   startRound,
 } from "@/app/_library/actions";
 import {
+  CategoryCorrectionDialog,
+  type CategoryCorrectionLabels,
+} from "@/components/catalog/category-correction-dialog";
+import {
   GenreCorrectionDialog,
   type GenreCorrectionLabels,
 } from "@/components/catalog/genre-correction-dialog";
@@ -74,7 +78,8 @@ type RoundPrevious = Extract<
 // pessoa), o story (só filme marcado como assistido, #957) e, para quem tem o título na biblioteca, ocultar da lista e remover
 // (com confirmação). Série com tudo visto oferece "Assistir
 // de novo" (#91). Marcar, desmarcar e a situação ficam nos botões do
-// cabeçalho. Quem administra também corrige os gêneros (#469).
+// cabeçalho. Quem administra também corrige os gêneros (#469) e a categoria
+// (#92).
 export function TitleMenu({
   titleId,
   title,
@@ -83,6 +88,7 @@ export function TitleMenu({
   story,
   rewatch = {},
   genreLabels,
+  categoryLabels,
   labels,
 }: {
   titleId: string;
@@ -93,6 +99,7 @@ export function TitleMenu({
   rewatch?: TitleMenuRewatch;
   // Só para quem administra: sem isto o item de gêneros não aparece.
   genreLabels?: GenreCorrectionLabels;
+  categoryLabels?: CategoryCorrectionLabels;
   labels: TitleMenuLabels;
 }) {
   const [pending, startTransition] = useTransition();
@@ -100,6 +107,7 @@ export function TitleMenu({
   const [sharingStory, setSharingStory] = useState(false);
   const [editingGenres, setEditingGenres] = useState(false);
   const [startingRound, setStartingRound] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(false);
 
   function run(action: () => Promise<{ ok: boolean }>) {
     startTransition(async () => {
@@ -207,6 +215,11 @@ export function TitleMenu({
               {genreLabels.item}
             </DropdownMenuItem>
           ) : null}
+          {categoryLabels ? (
+            <DropdownMenuItem onClick={() => setEditingCategory(true)}>
+              {categoryLabels.item}
+            </DropdownMenuItem>
+          ) : null}
           {inLibrary ? (
             <>
               <DropdownMenuSeparator />
@@ -242,6 +255,14 @@ export function TitleMenu({
           open={editingGenres}
           onOpenChange={setEditingGenres}
           labels={genreLabels}
+        />
+      ) : null}
+      {categoryLabels ? (
+        <CategoryCorrectionDialog
+          titleId={titleId}
+          open={editingCategory}
+          onOpenChange={setEditingCategory}
+          labels={categoryLabels}
         />
       ) : null}
       {rewatch.start ? (

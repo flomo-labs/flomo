@@ -68,6 +68,8 @@ export type DiscoverFilterLabels = DiscoverFilterPanelLabels & {
   mediaMovies: string;
   mediaNovelas: string;
   mediaAnimes: string;
+  mediaProgramas: string;
+  mediaDocumentarios: string;
   sort: string;
   sortAria: string;
   sorts: Record<DiscoverSort, string>;
@@ -308,6 +310,8 @@ export function DiscoverFilterBar({
             { value: "filmes", label: labels.mediaMovies },
             { value: "novelas", label: labels.mediaNovelas },
             { value: "animes", label: labels.mediaAnimes },
+            { value: "programas", label: labels.mediaProgramas },
+            { value: "documentarios", label: labels.mediaDocumentarios },
           ]}
           value={state.media === "tudo" ? null : state.media}
           onChange={(media) =>

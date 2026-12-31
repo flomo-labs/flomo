@@ -73,6 +73,25 @@ export const setTitleGenreInputSchema = z.object({
 });
 export type SetTitleGenreInput = z.infer<typeof setTitleGenreInputSchema>;
 
+// Categorias de um título (#92). Filme só pode ser filme, anime ou
+// documentário; série tem as demais.
+export const TITLE_CATEGORIES = [
+  "movie",
+  "series",
+  "soap_opera",
+  "anime",
+  "tv_show",
+  "documentary",
+] as const;
+export type TitleCategory = (typeof TITLE_CATEGORIES)[number];
+
+// Correção de categoria por quem administra (#92).
+export const setTitleCategoryInputSchema = z.object({
+  titleId: z.uuid(),
+  category: z.enum(TITLE_CATEGORIES),
+});
+export type SetTitleCategoryInput = z.infer<typeof setTitleCategoryInputSchema>;
+
 // Elenco de um título; com `seasonNumber` e `episodeNumber` juntos, o do
 // episódio (elenco fixo da série mais os convidados daquele episódio).
 export const titleCastInputSchema = z
@@ -240,13 +259,15 @@ export const DISCOVER_FILTER_KEYS = [
   "sort",
 ] as const;
 
-// Tipo do Descobrir com filtros: filmes e séries, mais "novelas" e "animes"
-// (mesma classificação das prateleiras, ver provider do TMDB). Sem tipo,
-// mistura filmes e séries.
+// Tipo do Descobrir com filtros: filmes e séries, mais "novelas", "animes",
+// "programas" e "documentarios" (ver provider do TMDB). Sem tipo, mistura
+// filmes e séries.
 export const DISCOVER_MEDIA_TYPES = [
   ...MEDIA_TYPES,
   "novelas",
   "animes",
+  "programas",
+  "documentarios",
 ] as const;
 export type DiscoverMediaType = (typeof DISCOVER_MEDIA_TYPES)[number];
 

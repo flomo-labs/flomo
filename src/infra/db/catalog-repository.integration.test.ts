@@ -59,6 +59,7 @@ describe("catalog store", () => {
             posterPath: "/poster.jpg",
             backdropPath: null,
             tmdbRating: { average: 8.4, count: 25000 },
+            category: "series",
             genres: ["Drama"],
             seasons: [
               {

@@ -217,6 +217,7 @@ export function memoryStore() {
             ? { average: t.voteAverage, count: t.voteCount }
             : null,
         genres: t.genres.map((g) => g.name),
+        category: t.category,
         seasons: t.seasons.map((s) => ({
           id: `${id}-s${s.seasonNumber}`,
           seasonNumber: s.seasonNumber,

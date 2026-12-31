@@ -16,11 +16,10 @@ export async function DiscoverShelves({ state }: { state: DiscoverState }) {
   // prateleiras no build, sem banco, e as gravaria no HTML estático.
   await connection();
   const t = await getTranslations("Discover");
-  // Novelas e Animes não chegam aqui (abrem a grade); o `tudo` é só garantia.
+  // Tipos sem prateleira não chegam aqui (abrem a grade); o `tudo` é só
+  // garantia.
   const media: MediaSegment =
-    state.media === "novelas" || state.media === "animes"
-      ? "tudo"
-      : state.media;
+    state.media === "series" || state.media === "filmes" ? state.media : "tudo";
   const mediaType = MEDIA_SEGMENTS[media];
   const labels = {
     expandLabel: t("shelf.expand"),

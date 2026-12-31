@@ -314,6 +314,8 @@ const TMDB_GENRE_ANIMATION = 16;
 // Categoria do título (#92): os dados do TMDB viram os sinais da regra.
 const TMDB_GENRE_DOCUMENTARY = 99;
 const TMDB_PROGRAM_TYPES = ["Reality", "Talk Show", "News"];
+// Os mesmos formatos, como o filtro `with_type` do `discover` pede.
+const TMDB_PROGRAM_TYPE_IDS = "1|3|5";
 
 function categoryOf(
   mediaType: "movie" | "tv",
@@ -740,6 +742,11 @@ function discoverParams(
     params.with_origin_country = ANIME_COUNTRY;
   } else if (query.mediaType === "novelas") {
     params.with_origin_country = SOAP_OPERA_COUNTRIES.join("|");
+  } else if (query.mediaType === "programas") {
+    params.with_type = TMDB_PROGRAM_TYPE_IDS;
+  } else if (query.mediaType === "documentarios") {
+    // O `discover` não junta formato e gênero com OU: vale o gênero.
+    ids.push(TMDB_GENRE_DOCUMENTARY);
   }
   if (ids.length > 0) params.with_genres = [...new Set(ids)].join(",");
   // O TMDB não combina "(a OU b) E (c OU d)": com um grupo, as alternativas
@@ -936,11 +943,14 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
     },
 
     async discover(query, country, locale) {
-      // Novelas só existem como série; animes, como série e filme.
+      // Novelas e programas só existem como série; os demais tipos sem filtro
+      // de filme ou série, como os dois.
       const types: readonly ("movie" | "tv")[] =
         query.mediaType === "movie"
           ? ["movie"]
-          : query.mediaType === "tv" || query.mediaType === "novelas"
+          : query.mediaType === "tv" ||
+              query.mediaType === "novelas" ||
+              query.mediaType === "programas"
             ? ["tv"]
             : ["movie", "tv"];
       const fetchRanked = async (
