@@ -500,6 +500,73 @@
   );
 }
 
+/* Alto contraste (#791): opção do aparelho, por cima de qualquer tema. Só o
+   que não é texto principal muda, com 3:1 ou mais (conferido no teste de
+   contraste). O padrão, sem o atributo, não muda. */
+html[data-contrast="high"] {
+  --muted-foreground: oklch(0.36 0 0);
+  --border: oklch(0 0 0 / 50%);
+  --field-border: oklch(0 0 0 / 55%);
+  --nav-surface: oklch(1 0 0);
+  --ring: oklch(0.35 0 0);
+}
+
+html[data-contrast="high"].dark {
+  --muted-foreground: oklch(0.82 0 0);
+  --border: oklch(1 0 0 / 42%);
+  --field-border: oklch(1 0 0 / 50%);
+  --nav-surface: oklch(0.22 0.004 20);
+  --ring: oklch(0.8 0 0);
+}
+
+/* Controles e superfícies sem borda no padrão ganham contorno por `outline`,
+   que não mexe no tamanho. Pela classe do preenchimento, porque o `data-slot`
+   muda quando o botão é gatilho de menu ou diálogo. Fora de camada, para valer
+   sobre os utilitários; o `:where` deixa o foco abaixo ganhar. */
+html[data-contrast="high"]
+  :where(
+    .rounded-card,
+    .bg-field-fill,
+    .bg-secondary,
+    button.bg-muted,
+    button.bg-surface-raised,
+    a.bg-muted,
+    button.bg-primary,
+    a.bg-primary,
+    [data-slot="dialog-content"],
+    [data-slot="tabs-list"],
+    [data-slot="progress-track"],
+    [data-slot="switch"]
+  ):where(:not([aria-invalid="true"])) {
+  outline: 1px solid var(--field-border);
+  outline-offset: -1px;
+}
+
+/* Selecionado, marcado e página atual não dependem só do fundo. */
+html[data-contrast="high"]
+  :is(button[aria-pressed="true"], nav a[aria-current="page"]) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+/* Ícones apagados: o "marcar como visto" usa a cor cheia e a estrela vazia
+   vira contorno, para não se confundir com a preenchida. */
+html[data-contrast="high"] .text-muted-foreground\/30 {
+  color: var(--muted-foreground);
+}
+html[data-contrast="high"] .star-empty {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 32;
+}
+
+/* Foco: anel cheio no lugar do anel a 50%. */
+html[data-contrast="high"] :focus-visible,
+html[data-contrast="high"] [data-slot="tabs-list"]:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 /* "Reduzir transparência": a navegação flutuante fica opaca. */
 @media (prefers-reduced-transparency: reduce) {
   :root {

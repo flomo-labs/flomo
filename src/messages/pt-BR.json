@@ -1393,6 +1393,8 @@
     "auto": "Automático",
     "light": "Claro",
     "dark": "Escuro",
+    "contrastTitle": "Alto contraste",
+    "contrastHint": "Reforça contornos, ícones e textos de apoio nos dois temas. Fica só neste aparelho.",
     "glassTitle": "Vidro na navegação (teste)",
     "glassDescription": "Desfoca o que passa por trás da barra do celular. Fica só neste aparelho e pode pesar em celulares mais fracos; desligado por padrão. Não muda nada no computador.",
     "glassOff": "Desligado",

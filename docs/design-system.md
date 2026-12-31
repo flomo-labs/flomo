@@ -53,6 +53,11 @@ Estado: **Padrão** (#462, entrega também a #202).
 
 - **Dois temas desde a base:** claro e escuro. A classe `dark` em `<html>` liga o escuro; o claro é o `:root`. Estilo shadcn `base-nova`.
 - **Escolha do usuário** em Configurações > Aparência: **Claro, Escuro ou Automático**; Automático (seguir o sistema) é o padrão. Fica no aparelho (`localStorage`). Ver `ThemeControl` em `design-system/componentes.md`.
+- **Alto contraste (#791):** interruptor em Aparência, separado do tema e salvo no aparelho (`flomo-contrast`). Sem escolha salva, segue `prefers-contrast: more`. Marca `<html data-contrast="high">` e vale nos dois temas. O padrão, sem o atributo, não muda.
+  - Tokens próprios por tema (`html[data-contrast="high"]` e `.dark`): `muted-foreground`, `border`, `field-border`, `ring` e `nav-surface` (opaca).
+  - O que não tem borda no padrão (campos, botões preenchidos, cartões, trilhas, folhas) ganha contorno por `outline`, escolhido pela classe do preenchimento. Componente novo com outro preenchimento entra na lista de `globals.css`.
+  - Selecionado (`aria-pressed`) e página atual da navegação ganham contorno de acento. O foco vira anel cheio. Estrela vazia vira contorno (`.star-empty`).
+  - O teste de contraste confere 3:1 nos contornos, ícones e foco, e 4,5:1 no texto de apoio.
 - **Regras:**
   - Todo token de cor tem um par claro e um escuro, no mesmo arquivo (`globals.css`); só os tokens mudam entre temas.
   - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`), avisos do `Toaster` (mesmas cores nos dois temas) e o brilho/mosaico da landing, que derivam de `primary`.
