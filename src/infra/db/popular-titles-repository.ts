@@ -32,12 +32,3 @@ export function listAlsoWatched(db: Db | Tx, titleId: string, limit: number) {
     sql`select * from app.also_watched(${titleId}::uuid, ${limit}::integer)`,
   );
 }
-
-// A chave do acesso antecipado está liberada para todos? Sem usuário, o banco
-// só diz que sim no estado `all`: serve para visitantes.
-export async function featureOpenToAll(db: Db | Tx, key: string) {
-  const [row] = await db.execute<{ enabled: boolean }>(
-    sql`select app.feature_enabled(${key}) as enabled`,
-  );
-  return row?.enabled ?? false;
-}

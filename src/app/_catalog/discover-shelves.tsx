@@ -6,7 +6,9 @@ import { ShelfSection } from "@/components/catalog/shelf-section";
 import type { DiscoverState } from "@/lib/discover-url";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
 import { FriendShelvesSection } from "../_activity/friend-shelves-section";
-import { ExploreSections } from "./explore-sections";
+import { AlsoWatchedSection } from "./also-watched-section";
+import { PopularSection } from "./popular-section";
+import { RecommendationSection } from "./recommendation-section";
 import { ShelfItems } from "./shelf-items";
 
 // Prateleiras da tela Descobrir sem filtro: amigos, as do Explorar, em alta e nos cinemas, do tipo escolhido na barra de
@@ -32,7 +34,13 @@ export async function DiscoverShelves({ state }: { state: DiscoverState }) {
         <FriendShelvesSection media={media} labels={labels} />
       </Suspense>
       <Suspense fallback={null}>
-        <ExploreSections media={media} labels={labels} />
+        <RecommendationSection media={media} labels={labels} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AlsoWatchedSection media={media} labels={labels} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PopularSection media={media} labels={labels} />
       </Suspense>
       <ShelfSection id="trending" title={t("shelf.trending")} {...labels}>
         <Suspense fallback={<ShelfSkeleton />}>
