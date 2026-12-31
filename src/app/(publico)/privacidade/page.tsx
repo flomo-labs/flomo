@@ -199,14 +199,15 @@ export default function PrivacidadePage() {
           aceitou como seguidor. A tela de Estatísticas, com os gráficos e o
           detalhe por período, é só sua e não aparece para mais ninguém. As suas
           notas entram em médias que somam todos os usuários, sem identificar
-          ninguém. Se você compartilha os assistidos, o que marca como assistido
-          na hora também conta, sem identificar você, para a lista Populares no
-          Flomo. Com o seu nome, elas aparecem na sua biblioteca, para quem pode
-          ver o seu perfil, e na atividade dos amigos, para quem segue você. Em
-          Configurações &gt; Privacidade você escolhe cada uma dessas exibições.
-          Você pode bloquear alguém para deixar de ver e de ser visto por essa
-          pessoa, ou silenciar alguém para deixar de ver os comentários e a
-          atividade dessa pessoa, sem que ela seja avisada. O histórico
+          ninguém. Com o seu nome, elas aparecem na sua biblioteca, para quem
+          pode ver o seu perfil, e na atividade dos amigos, para quem segue
+          você. Em Configurações &gt; Privacidade você escolhe cada uma dessas
+          exibições. Se você compartilha os assistidos, o que você viu também
+          conta, sem identificar você, para as listas Populares no Flomo (só o
+          que marcou na hora) e Quem viu também viu (todo o histórico, importado
+          também). Você pode bloquear alguém para deixar de ver e de ser visto
+          por essa pessoa, ou silenciar alguém para deixar de ver os comentários
+          e a atividade dessa pessoa, sem que ela seja avisada. O histórico
           importado e o registro retroativo não geram atividade para os seus
           amigos.
         </p>

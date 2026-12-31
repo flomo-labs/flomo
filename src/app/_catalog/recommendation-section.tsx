@@ -5,7 +5,7 @@ import { getRecommendation } from "./recommendation";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
 
 // "Porque você assistiu X" (#1201): só para quem entrou e tem histórico. Com o
-// tipo filtrado na barra, some quando o título de partida é do outro tipo.
+// tipo filtrado na barra, parte de um título daquele tipo.
 export async function RecommendationSection({
   media,
   labels,
@@ -13,10 +13,11 @@ export async function RecommendationSection({
   media: MediaSegment;
   labels: { expandLabel: string; collapseLabel: string };
 }) {
-  const recommendation = await getRecommendation();
-  if (!recommendation) return null;
   const wanted = MEDIA_SEGMENTS[media];
-  if (wanted !== "all" && recommendation.mediaType !== wanted) return null;
+  const recommendation = await getRecommendation(
+    wanted === "all" ? undefined : wanted,
+  );
+  if (!recommendation) return null;
   const t = await getTranslations("Discover");
   return (
     <ShelfSection

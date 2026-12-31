@@ -3,6 +3,7 @@ import type { CatalogDeps } from "../catalog/ports";
 import {
   CATALOG_LOCALE,
   type CatalogRef,
+  type CatalogShelfTitle,
   type MediaType,
   SHELF_SIZE,
   type SearchItem,
@@ -21,7 +22,6 @@ export const RECOMMEND_MIN_ITEMS = 3;
 
 export type Recommendation = {
   seedTitle: string;
-  mediaType: MediaType;
   items: SearchItem[];
 };
 
@@ -35,14 +35,13 @@ export type RecommendDeps = {
 const refKey = (ref: CatalogRef) => `${ref.mediaType}:${ref.externalId}`;
 
 // `null` quando não há histórico ou nenhum ponto de partida rende uma lista
-// (inclusive com o provedor fora do ar).
+// (inclusive com o provedor fora do ar). `mediaType` é o filtro da tela.
 export async function recommendFromHistory(
   deps: RecommendDeps,
   user: AuthenticatedUser,
+  mediaType?: MediaType,
 ): Promise<Recommendation | null> {
-  const seeds = await deps.inLibrary((d) =>
-    d.library.findRecommendationSeeds(user.id, RECOMMEND_SEEDS),
-  );
+  const seeds = await findSeeds(deps, user, mediaType);
   for (const titleId of seeds) {
     const seed = await deps.catalog.store.readTitle(titleId, CATALOG_LOCALE);
     if (!seed) continue;
@@ -55,14 +54,61 @@ export async function recommendFromHistory(
     if (!list.ok) continue;
     const items = await withoutKnown(deps, user, list.value);
     if (items.length >= RECOMMEND_MIN_ITEMS) {
-      return {
-        seedTitle: title.title,
-        mediaType: ref.mediaType,
-        items: items.slice(0, SHELF_SIZE),
-      };
+      return { seedTitle: title.title, items: items.slice(0, SHELF_SIZE) };
     }
   }
   return null;
+}
+
+export type AlsoWatched = {
+  seedTitle: string;
+  items: CatalogShelfTitle[];
+};
+
+// "Quem viu X também viu Y" (#1203): parte dos mesmos títulos, com a contagem
+// agregada do próprio Flomo no lugar da lista do provedor.
+export async function alsoWatchedFromHistory(
+  deps: RecommendDeps & {
+    alsoWatched(titleId: string): Promise<CatalogShelfTitle[]>;
+  },
+  user: AuthenticatedUser,
+  mediaType?: MediaType,
+): Promise<AlsoWatched | null> {
+  const seeds = await findSeeds(deps, user, mediaType);
+  for (const titleId of seeds) {
+    const list = (await deps.alsoWatched(titleId)).filter(
+      (item) => !mediaType || item.mediaType === mediaType,
+    );
+    if (list.length < RECOMMEND_MIN_ITEMS) continue;
+    const mine = new Set(
+      await deps.inLibrary((d) =>
+        d.library.findSeenTitleIds(
+          user.id,
+          list.map((item) => item.titleId),
+          { includeLibrary: true },
+        ),
+      ),
+    );
+    const items = list.filter((item) => !mine.has(item.titleId));
+    if (items.length < RECOMMEND_MIN_ITEMS) continue;
+    const seed = await deps.catalog.store.readTitle(titleId, CATALOG_LOCALE);
+    if (!seed) continue;
+    return {
+      seedTitle: seed.value.title.title,
+      items: items.slice(0, SHELF_SIZE),
+    };
+  }
+  return null;
+}
+
+function findSeeds(
+  deps: RecommendDeps,
+  user: AuthenticatedUser,
+  mediaType: MediaType | undefined,
+) {
+  return deps.inLibrary((d) =>
+    d.library.findRecommendationSeeds(user.id, RECOMMEND_SEEDS, mediaType),
+  );
 }
 
 // Título que ninguém abriu não está no catálogo local, então não está na

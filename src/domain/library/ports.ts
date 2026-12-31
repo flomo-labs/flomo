@@ -307,7 +307,11 @@ export interface LibraryRepository {
   // Títulos vistos há menos tempo que servem de ponto de partida para
   // recomendações: fora os ocultos, os abandonados e os que a pessoa avaliou
   // com menos de 3 estrelas.
-  findRecommendationSeeds(userId: string, limit: number): Promise<string[]>;
+  findRecommendationSeeds(
+    userId: string,
+    limit: number,
+    mediaType?: MediaType,
+  ): Promise<string[]>;
   // Tira o título da biblioteca. O progresso e o histórico ficam guardados
   // (marcar de novo traz o título de volta com eles).
   removeTitle(userId: string, titleId: string): Promise<void>;

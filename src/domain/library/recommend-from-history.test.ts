@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { CatalogUnavailableError } from "../catalog/ports";
 import { fakeDeps } from "../catalog/test-fakes";
 import type { SearchItem } from "../catalog/types";
-import { recommendFromHistory } from "./recommend-from-history";
+import {
+  alsoWatchedFromHistory,
+  recommendFromHistory,
+} from "./recommend-from-history";
 import { USER } from "./test-fakes";
 
 const item = (id: number): SearchItem => ({
@@ -86,5 +89,29 @@ describe("recommendFromHistory", () => {
     const { deps, fetchShelf } = setup({ seeds: [], lists: {} });
     expect(await recommendFromHistory(deps, USER)).toBeNull();
     expect(fetchShelf).not.toHaveBeenCalled();
+  });
+});
+
+describe("alsoWatchedFromHistory", () => {
+  const titles = (ids: string[]) =>
+    ids.map((titleId) => ({
+      titleId,
+      name: titleId,
+      posterPath: "/p.jpg",
+      mediaType: "movie" as const,
+    }));
+
+  it("tira o que a pessoa já tem e passa ao próximo se sobrar pouco", async () => {
+    const { deps } = setup({ seeds: ["1", "2"], lists: {}, mine: [11] });
+    const result = await alsoWatchedFromHistory(
+      {
+        ...deps,
+        alsoWatched: async (id) =>
+          titles(id === "1" ? ["10", "11", "12"] : ["11", "20", "21", "22"]),
+      },
+      USER,
+    );
+    expect(result?.seedTitle).toBe("Título 2");
+    expect(result?.items.map((i) => i.titleId)).toEqual(["20", "21", "22"]);
   });
 });

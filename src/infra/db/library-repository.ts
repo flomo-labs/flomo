@@ -729,23 +729,29 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
       return rows.map((r) => r.titleId);
     },
 
-    async findRecommendationSeeds(userId, limit) {
-      // Avaliação do título inteiro abaixo de 3 estrelas (6 meias) tira o
-      // ponto de partida.
+    async findRecommendationSeeds(userId, limit, mediaType) {
+      // Vale a nota do título e, sem ela (séries), a média dos episódios:
+      // abaixo de 3 estrelas (6 meias), não serve de ponto de partida.
       const rows = await tx
         .select({ titleId: watchEvents.titleId })
         .from(watchEvents)
+        .innerJoin(titles, eq(titles.id, watchEvents.titleId))
         .where(
           and(
             eq(watchEvents.userId, userId),
+            mediaType ? eq(titles.mediaType, mediaType) : undefined,
             sql`not exists (
               select 1 from ${userTitles} ut
               where ut.user_id = ${userId} and ut.title_id = ${watchEvents.titleId}
                 and (ut.hidden or ut.status = 'dropped'))`,
-            sql`not exists (
-              select 1 from ${ratings} r
-              where r.user_id = ${userId} and r.title_id = ${watchEvents.titleId}
-                and r.episode_id is null and r.half_stars < 6)`,
+            sql`coalesce(
+              (select r.half_stars from ${ratings} r
+                where r.user_id = ${userId} and r.title_id = ${watchEvents.titleId}
+                  and r.episode_id is null),
+              (select avg(r.half_stars) from ${ratings} r
+                where r.user_id = ${userId} and r.title_id = ${watchEvents.titleId}
+                  and r.episode_id is not null),
+              6) >= 6`,
           ),
         )
         .groupBy(watchEvents.titleId)

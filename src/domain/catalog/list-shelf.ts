@@ -59,7 +59,9 @@ export async function listShelf(
       );
       // Lista vazia (tudo filtrado, ou o TMDB sem resultado) não vai para o
       // cache: seria servida vazia pelas próximas 6 horas.
-      if (items.length > 0) {
+      // Nos recomendados, vazio também é resposta: sem guardar, um título sem
+      // lista seria pedido de novo a cada visita.
+      if (items.length > 0 || query.kind === "recommended") {
         await deps.store.writeShelf(
           key,
           items,

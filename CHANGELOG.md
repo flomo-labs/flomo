@@ -8,7 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
-- Descobrir: as listas "Porque você assistiu", com sugestões a partir do que a pessoa viu, e "Populares no Flomo" (#93).
+- Descobrir: as listas "Porque você assistiu", com sugestões a partir do que a pessoa viu, "Quem viu também viu" e "Populares no Flomo", primeiro em acesso antecipado (#93).
 - Categorias: a página do título mostra quando é Novela, Anime, Programa de TV ou Documentário, e o filtro Tipo do Descobrir ganhou Programas de TV e Documentários (#92).
 
 ## [0.23.0] - 2026-12-31
