@@ -165,3 +165,5 @@ export const GUEST_CAST_LIMIT = 10;
 // pôsteres com 3, 4 e 6 colunas (ver `POSTER_GRID_CLASS`): se mudar as colunas,
 // confira se o número continua múltiplo de todas.
 export const SHELF_SIZE = 12;
+// Quantos recomendados são guardados por título (uma página do provedor).
+export const RECOMMENDED_SIZE = 20;

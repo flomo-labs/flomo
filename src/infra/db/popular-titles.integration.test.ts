@@ -6,11 +6,15 @@ import {
   createUser,
   inRollback,
 } from "./integration-test-utils";
+import { createLibraryRepository } from "./library-repository";
+import { listPopularTitles } from "./popular-titles-repository";
 import {
   accountPrivacy,
+  ratings,
   titles,
   titleTranslations,
   userRoles,
+  userTitles,
   watchEvents,
 } from "./schema";
 
@@ -142,6 +146,57 @@ describe("app.popular_titles", () => {
           has_function_privilege('authenticated', 'app.popular_titles(integer)', 'execute') as auth`,
       );
       expect(r).toEqual({ anon: false, auth: false });
+    });
+  });
+});
+
+describe("listPopularTitles", () => {
+  it("traduz as linhas da função", async () => {
+    await inRollback(async (tx) => {
+      const gente = await tres(tx);
+      const t = await filme(tx, "Popular");
+      for (const u of gente) await viu(tx, u, t);
+      const rows = await listPopularTitles(tx, 30);
+      expect(rows.find((r) => r.titleId === t)).toEqual({
+        titleId: t,
+        name: "Popular",
+        posterPath: "/p.jpg",
+        mediaType: "movie",
+      });
+    });
+  });
+});
+
+// Ponto de partida e corte de "Porque você assistiu" (#1200).
+describe("consultas das recomendações", () => {
+  it("parte do mais recente, sem abandonado nem mal avaliado", async () => {
+    await inRollback(async (tx) => {
+      const eu = await pessoa(tx);
+      const [bom, ruim, largado, naFila] = [
+        await filme(tx, "Bom"),
+        await filme(tx, "Ruim"),
+        await filme(tx, "Largado"),
+        await filme(tx, "Na fila"),
+      ];
+      await viu(tx, eu, bom, { dias: 5 });
+      await viu(tx, eu, ruim, { dias: 1 });
+      await viu(tx, eu, largado, { dias: 2 });
+      await asUser(tx, eu, async (u) => {
+        await u
+          .insert(ratings)
+          .values({ userId: eu, titleId: ruim, halfStars: 4 });
+        await u.insert(userTitles).values([
+          { userId: eu, titleId: largado, status: "dropped" },
+          { userId: eu, titleId: naFila, status: "watchlist" },
+        ]);
+        const repo = createLibraryRepository(u);
+        expect(await repo.findRecommendationSeeds(eu, 3)).toEqual([bom]);
+        const todos = [bom, naFila];
+        expect(await repo.findSeenTitleIds(eu, todos)).toEqual([bom]);
+        expect(
+          await repo.findSeenTitleIds(eu, todos, { includeLibrary: true }),
+        ).toEqual(expect.arrayContaining(todos));
+      });
     });
   });
 });

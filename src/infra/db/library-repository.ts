@@ -39,6 +39,7 @@ import {
   userEpisodeProgress,
   userTitles,
   watchEvents,
+  ratings,
 } from "./schema";
 
 // Rodadas de reassistir (#91): a linha de progresso de apelido `alias` conta
@@ -688,7 +689,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
       }));
     },
 
-    async findSeenTitleIds(userId, titleIds) {
+    async findSeenTitleIds(userId, titleIds, options) {
       if (titleIds.length === 0) return [];
       const ids = [...titleIds];
       const rows = await tx
@@ -697,7 +698,9 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         .where(
           and(
             eq(userTitles.userId, userId),
-            eq(userTitles.status, "watched"),
+            options?.includeLibrary
+              ? undefined
+              : eq(userTitles.status, "watched"),
             inArray(userTitles.titleId, ids),
           ),
         )
@@ -723,6 +726,31 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
               ),
             ),
         );
+      return rows.map((r) => r.titleId);
+    },
+
+    async findRecommendationSeeds(userId, limit) {
+      // Avaliação do título inteiro abaixo de 3 estrelas (6 meias) tira o
+      // ponto de partida.
+      const rows = await tx
+        .select({ titleId: watchEvents.titleId })
+        .from(watchEvents)
+        .where(
+          and(
+            eq(watchEvents.userId, userId),
+            sql`not exists (
+              select 1 from ${userTitles} ut
+              where ut.user_id = ${userId} and ut.title_id = ${watchEvents.titleId}
+                and (ut.hidden or ut.status = 'dropped'))`,
+            sql`not exists (
+              select 1 from ${ratings} r
+              where r.user_id = ${userId} and r.title_id = ${watchEvents.titleId}
+                and r.episode_id is null and r.half_stars < 6)`,
+          ),
+        )
+        .groupBy(watchEvents.titleId)
+        .orderBy(sql`max(${watchEvents.watchedAt}) desc nulls last`)
+        .limit(limit);
       return rows.map((r) => r.titleId);
     },
 
