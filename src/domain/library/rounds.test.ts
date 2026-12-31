@@ -46,7 +46,10 @@ describe("rodadas de reassistir", () => {
     const l = await finished();
     expect(l.status(SERIES)).toBe("watched");
 
-    expect(await start(l)).toEqual({ ok: true, value: { number: 2 } });
+    expect(await start(l)).toEqual({
+      ok: true,
+      value: { number: 2, previous: { status: "watched", hidden: false } },
+    });
     expect(l.status(SERIES)).toBe("watching");
     expect(l.events).toHaveLength(2);
   });
@@ -69,7 +72,7 @@ describe("rodadas de reassistir", () => {
     }
     expect(l.events).toHaveLength(4);
     expect(l.status(SERIES)).toBe("watched");
-    expect(await start(l)).toEqual({ ok: true, value: { number: 3 } });
+    expect(await start(l)).toMatchObject({ ok: true, value: { number: 3 } });
   });
 
   it("desmarcar na rodada não apaga a primeira vez", async () => {

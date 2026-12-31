@@ -37,7 +37,13 @@ export async function startSeriesRound(
   deps: LibraryDeps,
   user: AuthenticatedUser,
   input: unknown,
-): Promise<Result<{ number: number }, MarkWatchedErrorCode>> {
+): Promise<
+  Result<
+    // Como o título estava antes, para o "Desfazer" devolver.
+    { number: number; previous: Pick<TitleLibraryState, "status" | "hidden"> },
+    MarkWatchedErrorCode
+  >
+> {
   const parsed = titleLibraryStateInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Título inválido.");
   const { titleId } = parsed.data;
@@ -58,13 +64,16 @@ export async function startSeriesRound(
       "Assista a todos os episódios lançados antes de começar de novo.",
     );
   }
-  const current = await deps.library.findCurrentRound(user.id, titleId);
-  const number = (current?.number ?? 1) + 1;
+  const { status, hidden, rounds } = await deps.library.getTitleState(
+    user.id,
+    titleId,
+  );
+  const number = currentRound({ rounds }) + 1;
   // Primeiro o status, porque trava a linha do título.
   await deps.library.setTitleStatus(user.id, titleId, "watching");
   await deps.library.insertRound(user.id, titleId, number);
   await deps.library.setTitleHidden(user.id, titleId, false);
-  return ok({ number });
+  return ok({ number, previous: { status, hidden } });
 }
 
 // Desfaz a rodada atual enquanto nada foi marcado nela.

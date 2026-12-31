@@ -1220,7 +1220,7 @@ describe("rodadas de reassistir no banco", () => {
       const started = await run(tx, user, (deps, u) =>
         startSeriesRound(deps, u, { titleId: c.seriesId }),
       );
-      expect(started).toEqual({ ok: true, value: { number: 2 } });
+      expect(started).toMatchObject({ ok: true, value: { number: 2 } });
       expect(await next()).toBe(c.ep.S1E1);
 
       const unmark = () =>

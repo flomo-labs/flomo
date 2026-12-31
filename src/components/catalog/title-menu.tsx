@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   cancelRound,
   changeTitleHidden,
+  changeTitleStatus,
   removeFromLibrary,
   startRound,
 } from "@/app/_library/actions";
@@ -64,6 +65,11 @@ export type TitleMenuRewatch = {
   cancel?: string;
 };
 
+type RoundPrevious = Extract<
+  Awaited<ReturnType<typeof startRound>>,
+  { ok: true }
+>["value"]["previous"];
+
 // Menu "..." do cabeçalho da tela do título (#928): compartilhar (qualquer
 // pessoa), o story (só filme marcado como assistido, #957) e, para quem tem o título na biblioteca, ocultar da lista e remover
 // (com confirmação). Série com tudo visto oferece "Assistir
@@ -107,15 +113,33 @@ export function TitleMenu({
     });
   }
 
-  function cancel() {
+  // `previous` vem do "Desfazer": devolve também a situação e a visibilidade,
+  // que começar de novo muda.
+  function cancel(previous?: RoundPrevious) {
     startTransition(async () => {
       try {
         const result = await cancelRound({ titleId });
-        if (!result.ok) toast.error(result.error.message || labels.failed);
+        if (!result.ok) {
+          toast.error(result.error.message || labels.failed);
+          return;
+        }
+        if (previous && !(await restore(previous))) toast.error(labels.failed);
       } catch {
         toast.error(labels.failed);
       }
     });
+  }
+
+  async function restore({ status, hidden }: RoundPrevious) {
+    if (status === null) return (await removeFromLibrary({ titleId })).ok;
+    // "Assistido" é automático e já volta ao cancelar a rodada.
+    if (
+      status !== "watched" &&
+      !(await changeTitleStatus({ titleId, status })).ok
+    ) {
+      return false;
+    }
+    return !hidden || (await changeTitleHidden({ titleId, hidden })).ok;
   }
 
   function start(copy: NonNullable<TitleMenuRewatch["start"]>) {
@@ -128,7 +152,10 @@ export function TitleMenu({
         }
         setStartingRound(false);
         toast.success(copy.started, {
-          action: { label: copy.undo, onClick: cancel },
+          action: {
+            label: copy.undo,
+            onClick: () => cancel(result.value.previous),
+          },
         });
       } catch {
         toast.error(labels.failed);
@@ -171,7 +198,7 @@ export function TitleMenu({
             </DropdownMenuItem>
           ) : null}
           {rewatch.cancel ? (
-            <DropdownMenuItem onClick={cancel}>
+            <DropdownMenuItem onClick={() => cancel()}>
               {rewatch.cancel}
             </DropdownMenuItem>
           ) : null}
