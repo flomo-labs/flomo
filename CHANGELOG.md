@@ -6,13 +6,26 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
-## [0.22.0] - 2026-12-30
+## [0.23.0] - 2026-12-31
 
 ### Adicionado
 
 - Rever a série inteira: com tudo marcado, "Assistir de novo" no menu da série põe a série de volta nos Seguintes. As datas anteriores continuam nos registros de cada episódio (#91).
 - Opção de alto contraste em Configurações > Aparência: contornos, ícones e textos de apoio mais fortes nos dois temas. Sem escolha, segue o ajuste de contraste do aparelho (#791).
 - Na folha dos Seguintes, depois de marcar como visto, dá para escrever um comentário sobre o episódio ou o filme sem sair dela (#788).
+
+### Alterado
+
+- Importar histórico agora começa numa lista de serviços, com a situação de cada um, e cada serviço tem a sua tela (#792).
+- A folha dos Seguintes abre mais estreita e cresce ao marcar como visto, em duas colunas, e os botões de reação ficaram menores e com a mesma altura (#788).
+- Na atividade dos amigos, cada pessoa vê dos outros só os tipos que também compartilha (assistidos, notas, curtidas e comentários) (#777).
+- Os ajustes de privacidade da biblioteca e da atividade passam a falar em compartilhar, e a Ajuda e o aviso da atividade dos amigos explicam que o que você vê dos outros acompanha o que você compartilha (#778).
+- Os avisos de limite de uso usam um texto único, e algumas telas deixaram de detalhar regras internas, como o formato do código de convite (#757).
+
+## [0.22.0] - 2026-12-30
+
+### Adicionado
+
 - Quem está no acesso antecipado pode contar o que achou: botão "Enviar feedback", lista "Em teste para você" e um cartão depois da primeira importação (#646).
 - Tela de Ajuda, no rodapé e no menu da foto, com perguntas frequentes ilustradas, as novidades da versão e o contato (#479).
 - Tira-teima: na tela de um filme ou episódio assistido e na folha dos Seguintes, o Flomo compara com outros que já têm nota e sugere a nota em até 4 perguntas. Ela só é salva com confirmação (#286).
@@ -27,11 +40,6 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
-- Importar histórico agora começa numa lista de serviços, com a situação de cada um, e cada serviço tem a sua tela (#792).
-- A folha dos Seguintes abre mais estreita e cresce ao marcar como visto, em duas colunas, e os botões de reação ficaram menores e com a mesma altura (#788).
-- Na atividade dos amigos, cada pessoa vê dos outros só os tipos que também compartilha (assistidos, notas, curtidas e comentários) (#777).
-- Os ajustes de privacidade da biblioteca e da atividade passam a falar em compartilhar, e a Ajuda e o aviso da atividade dos amigos explicam que o que você vê dos outros acompanha o que você compartilha (#778).
-- Os avisos de limite de uso usam um texto único, e algumas telas deixaram de detalhar regras internas, como o formato do código de convite (#757).
 - Os comentários da série e das temporadas abrem num painel ao lado (no celular, numa folha), com aviso de spoiler em temporada não terminada. Os de episódio ficam na página do episódio, e "Onde assistir" ficou mais compacto (#1166).
 - Na atividade dos amigos, tocar no comentário leva até ele, destacado, com o spoiler ainda escondido (#747).
 - No computador, a capa da tela do título aparece mais nítida (#665).
@@ -462,7 +470,8 @@ Primeira versão do teste beta (MVP).
 - Filtro do Descobrir rola para o lado no celular quando passa da tela (#196, #197).
 - Contorno no botão de fechar dos diálogos (#194).
 
-[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.22.0...HEAD
+[Não lançado]: https://github.com/flomo-labs/flomo/compare/0.23.0...HEAD
+[0.23.0]: https://github.com/flomo-labs/flomo/compare/0.22.0...0.23.0
 [0.22.0]: https://github.com/flomo-labs/flomo/compare/0.21.0...0.22.0
 [0.21.0]: https://github.com/flomo-labs/flomo/compare/0.20.0...0.21.0
 [0.20.0]: https://github.com/flomo-labs/flomo/compare/0.19.0...0.20.0

@@ -5,6 +5,7 @@ import {
   mapFind,
   createTmdbProvider,
   mapMovie,
+  mapTv,
   mapSearch,
   mapShelf,
   mapCast,
@@ -156,6 +157,28 @@ describe("mapSearch", () => {
   });
 });
 
+describe("categoria", () => {
+  it("reconhece novela pela palavra-chave telenovela", () => {
+    const details = {
+      ...tvDetails([]),
+      origin_country: ["BR"],
+      keywords: { results: [{ id: 199262 }] },
+    };
+    expect(mapTv(details, {}, "pt-BR").category).toBe("soap_opera");
+  });
+
+  it("separa programa de TV e documentário pelo formato e pelo gênero", () => {
+    const talk = { ...tvDetails([]), type: "Talk Show" };
+    expect(mapTv(talk, {}, "pt-BR").category).toBe("tv_show");
+    const nature = {
+      ...tvDetails([]),
+      type: "Miniseries",
+      genres: [{ id: 99, name: "Documentário" }],
+    };
+    expect(mapTv(nature, {}, "pt-BR").category).toBe("documentary");
+  });
+});
+
 describe("mapMovie", () => {
   it("traduz o filme e o status", () => {
     expect(mapMovie(MOVIE, "pt-BR")).toEqual({
@@ -175,6 +198,7 @@ describe("mapMovie", () => {
         posterPath: "/matrix.jpg",
       },
       genres: [{ externalId: "28", name: "Ação" }],
+      category: "movie",
       seasons: [],
     });
   });
@@ -601,7 +625,7 @@ describe("createTmdbProvider", () => {
     expect(get).toHaveBeenCalledTimes(3);
     const appends = get.mock.calls
       .map(([, params]) => params?.append_to_response)
-      .filter(Boolean)
+      .filter((value) => String(value).startsWith("season/"))
       .map((value) => String(value).split(",").length);
     expect(appends).toEqual([20, 3]);
     expect(title?.status).toBe("ended");

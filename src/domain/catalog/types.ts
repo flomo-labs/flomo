@@ -1,4 +1,5 @@
 import type { DiscoverQuery, MediaType, ShelfQuery } from "@/contracts/catalog";
+import type { TitleCategory } from "./categories";
 
 export type { DiscoverQuery, MediaType, ShelfQuery };
 
@@ -81,6 +82,7 @@ export type ProviderTitle = {
     posterPath: string | null;
   };
   genres: { externalId: string; name: string }[];
+  category: TitleCategory;
   seasons: ProviderSeason[];
 };
 
