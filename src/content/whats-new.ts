@@ -465,6 +465,32 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.24.0",
+    items: [
+      {
+        id: "listas-para-voce",
+        kind: "new",
+        title: "Mais listas no Descobrir",
+        description:
+          '"Porque você assistiu", "Quem viu também viu" e "Populares no Flomo" ajudam a escolher o que ver a seguir.',
+      },
+      {
+        id: "personalizar-descobrir",
+        kind: "new",
+        title: "Descobrir do seu jeito",
+        description:
+          'Em "Personalizar", mude a ordem das listas e oculte as que não quiser ver.',
+      },
+      {
+        id: "categorias",
+        kind: "new",
+        title: "Categorias dos títulos",
+        description:
+          "A página do título mostra quando é Novela, Anime, Programa de TV ou Documentário, e o filtro Tipo do Descobrir inclui Programas de TV e Documentários.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
