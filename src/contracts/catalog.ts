@@ -176,6 +176,12 @@ export const shelfInputSchema = z.discriminatedUnion("kind", [
     mediaType: z.enum(SHELF_MEDIA_TYPES),
     providerId: z.enum(SHELF_PROVIDER_IDS),
   }),
+  // Recomendados do TMDB para um título ("Porque você assistiu X", #1200).
+  z.object({
+    kind: z.literal("recommended"),
+    mediaType: z.enum(MEDIA_TYPES),
+    externalId: z.string().regex(/^[1-9][0-9]{0,9}$/),
+  }),
 ]);
 export type ShelfInput = z.input<typeof shelfInputSchema>;
 export type ShelfQuery = z.output<typeof shelfInputSchema>;

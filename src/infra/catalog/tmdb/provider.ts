@@ -1050,6 +1050,13 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
           ? fetchList("trending/all/week", {}, null)
           : fetchList(`trending/${query.mediaType}/week`, {}, query.mediaType);
       }
+      if (query.kind === "recommended") {
+        return fetchList(
+          `${query.mediaType}/${query.externalId}/recommendations`,
+          {},
+          query.mediaType,
+        );
+      }
       if (query.kind === "now_playing") {
         return fetchList("movie/now_playing", { region: country }, "movie");
       }
