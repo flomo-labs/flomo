@@ -492,6 +492,9 @@
     "shelf": {
       "trending": "Em alta",
       "now_playing": "Nos cinemas",
+      "popular": "Populares no Flomo",
+      "becauseYouWatched": "Porque você assistiu {title}",
+      "alsoWatched": "Quem viu {title} também viu",
       "expand": "mostrar a lista inteira",
       "collapse": "mostrar menos"
     },
@@ -503,7 +506,9 @@
       "series": "Séries",
       "filmes": "Filmes",
       "novelas": "Novelas",
-      "animes": "Animes"
+      "animes": "Animes",
+      "programas": "Programas de TV",
+      "documentarios": "Documentários"
     },
     "providerNote": "Popularidade geral do TMDB entre os títulos de assinatura do serviço, não é o ranking dele. Dados de onde assistir por",
     "shelfUnavailable": "Não foi possível carregar esta lista agora.",
@@ -2022,6 +2027,27 @@
     "removed": "Retirado",
     "addedToast": "{genre} acrescentado",
     "removedToast": "{genre} retirado",
+    "undo": "Desfazer",
+    "failed": "Não foi possível salvar. Tente de novo."
+  },
+  "Category": {
+    "movie": "Filme",
+    "series": "Série",
+    "soap_opera": "Novela",
+    "anime": "Anime",
+    "tv_show": "Programa de TV",
+    "documentary": "Documentário"
+  },
+  "CategoryCorrection": {
+    "item": "Corrigir categoria",
+    "title": "Corrigir categoria",
+    "hint": "A categoria marcada vale para este título. Cada mudança é salva na hora.",
+    "close": "Fechar",
+    "loading": "Carregando categorias",
+    "loadFailed": "Não foi possível carregar as categorias.",
+    "retry": "Tentar de novo",
+    "automatic": "Automática",
+    "savedToast": "Categoria alterada para {category}",
     "undo": "Desfazer",
     "failed": "Não foi possível salvar. Tente de novo."
   }

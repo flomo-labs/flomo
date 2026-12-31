@@ -368,9 +368,17 @@ export function createFakeLibrary(catalog: {
           : [];
       });
     },
-    async findSeenTitleIds(userId, titleIds) {
+    async findRecommendationSeeds(userId, limit) {
+      return [
+        ...new Set(
+          events.filter((e) => e.userId === userId).map((e) => e.titleId),
+        ),
+      ].slice(0, limit);
+    },
+    async findSeenTitleIds(userId, titleIds, options) {
       return titleIds.filter(
         (titleId) =>
+          (options?.includeLibrary && statuses.has(key(userId, titleId))) ||
           statuses.get(key(userId, titleId)) === "watched" ||
           events.some((e) => e.userId === userId && e.titleId === titleId) ||
           episodes.some(

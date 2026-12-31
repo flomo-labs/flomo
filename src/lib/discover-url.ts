@@ -17,13 +17,15 @@ import {
 
 // Tipo do Descobrir na URL (`tipo`): Tudo não leva parâmetro; os outros levam
 // o nome em português. É a lista da busca (`SearchMedia`) mais Novelas e
-// Animes, que a busca por texto não tem.
+// Animes, Programas e Documentários, que a busca por texto não tem.
 export const DISCOVER_MEDIA_PARAMS = [
   "tudo",
   "series",
   "filmes",
   "novelas",
   "animes",
+  "programas",
+  "documentarios",
 ] as const;
 export type DiscoverMedia = (typeof DISCOVER_MEDIA_PARAMS)[number];
 
@@ -35,6 +37,8 @@ const DISCOVER_MEDIA_TYPE_OF: Record<
   filmes: "movie",
   novelas: "novelas",
   animes: "animes",
+  programas: "programas",
+  documentarios: "documentarios",
 };
 
 // Qualquer valor fora da lista (inclusive ausente) vale Tudo.
@@ -136,12 +140,14 @@ export function parseDiscoverParams(
 }
 
 // Troca as prateleiras pela grade de resultados: qualquer filtro além do tipo,
-// ordem fora do padrão, ou o tipo Novelas ou Animes (que não têm prateleira
-// própria, decisão da #434). Tudo, Séries e Filmes mostram as prateleiras.
+// ordem fora do padrão, ou um tipo sem prateleira própria (Novelas, Animes,
+// Programas e Documentários, decisão da #434). Tudo, Séries e Filmes mostram as prateleiras.
 export function hasGridFilters(state: DiscoverState): boolean {
   return (
     state.media === "novelas" ||
     state.media === "animes" ||
+    state.media === "programas" ||
+    state.media === "documentarios" ||
     state.genres.length > 0 ||
     state.providerId !== undefined ||
     state.yearBand !== undefined ||

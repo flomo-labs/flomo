@@ -79,6 +79,8 @@ async function DiscoverBody({
     mediaMovies: t("media.filmes"),
     mediaNovelas: t("media.novelas"),
     mediaAnimes: t("media.animes"),
+    mediaProgramas: t("media.programas"),
+    mediaDocumentarios: t("media.documentarios"),
     genre: t("filters.genreAria"),
     provider: t("filters.provider"),
     providerAll: t("allProviders"),

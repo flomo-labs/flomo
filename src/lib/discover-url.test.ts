@@ -50,7 +50,7 @@ describe("parseDiscoverParams", () => {
   it("ignora valores fora das listas e limita gêneros a 2", () => {
     const s = parseDiscoverParams(
       {
-        tipo: "documentarios",
+        tipo: "podcasts",
         genero: "drama,xxx,drama,crime,terror",
         servico: "999",
         nota: "6",

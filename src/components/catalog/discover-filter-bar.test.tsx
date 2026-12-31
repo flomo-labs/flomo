@@ -27,6 +27,8 @@ const labels: DiscoverFilterLabels = {
   mediaMovies: "Filmes",
   mediaNovelas: "Novelas",
   mediaAnimes: "Animes",
+  mediaProgramas: "Programas de TV",
+  mediaDocumentarios: "Documentários",
   genre: "Gênero (até 2)",
   provider: "Serviço",
   providerAll: "Todos",

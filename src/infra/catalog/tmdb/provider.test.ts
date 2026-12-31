@@ -5,6 +5,7 @@ import {
   mapFind,
   createTmdbProvider,
   mapMovie,
+  mapTv,
   mapSearch,
   mapShelf,
   mapCast,
@@ -156,6 +157,28 @@ describe("mapSearch", () => {
   });
 });
 
+describe("categoria", () => {
+  it("reconhece novela pela palavra-chave telenovela", () => {
+    const details = {
+      ...tvDetails([]),
+      origin_country: ["BR"],
+      keywords: { results: [{ id: 199262 }] },
+    };
+    expect(mapTv(details, {}, "pt-BR").category).toBe("soap_opera");
+  });
+
+  it("separa programa de TV e documentário pelo formato e pelo gênero", () => {
+    const talk = { ...tvDetails([]), type: "Talk Show" };
+    expect(mapTv(talk, {}, "pt-BR").category).toBe("tv_show");
+    const nature = {
+      ...tvDetails([]),
+      type: "Miniseries",
+      genres: [{ id: 99, name: "Documentário" }],
+    };
+    expect(mapTv(nature, {}, "pt-BR").category).toBe("documentary");
+  });
+});
+
 describe("mapMovie", () => {
   it("traduz o filme e o status", () => {
     expect(mapMovie(MOVIE, "pt-BR")).toEqual({
@@ -175,6 +198,7 @@ describe("mapMovie", () => {
         posterPath: "/matrix.jpg",
       },
       genres: [{ externalId: "28", name: "Ação" }],
+      category: "movie",
       seasons: [],
     });
   });
@@ -601,7 +625,7 @@ describe("createTmdbProvider", () => {
     expect(get).toHaveBeenCalledTimes(3);
     const appends = get.mock.calls
       .map(([, params]) => params?.append_to_response)
-      .filter(Boolean)
+      .filter((value) => String(value).startsWith("season/"))
       .map((value) => String(value).split(",").length);
     expect(appends).toEqual([20, 3]);
     expect(title?.status).toBe("ended");
@@ -1024,6 +1048,31 @@ describe("fetchShelf", () => {
       language: "pt-BR",
       include_adult: false,
     });
+  });
+
+  it("recomendados: endpoint do título e o tipo da consulta", async () => {
+    const get = vi.fn(async () => ({
+      page: 1,
+      total_pages: 1,
+      total_results: 1,
+      results: [
+        { id: 7, name: "Série", original_name: "Show", poster_path: "/p.jpg" },
+      ],
+    }));
+    const provider = createTmdbProvider({ get });
+    const items = await provider.fetchShelf(
+      { kind: "recommended", mediaType: "tv", externalId: "42" },
+      "BR",
+      "pt-BR",
+      20,
+    );
+    expect(get).toHaveBeenCalledWith("tv/42/recommendations", {
+      language: "pt-BR",
+      include_adult: false,
+    });
+    expect(items.map((i) => i.ref)).toEqual([
+      { mediaType: "tv", externalId: "7" },
+    ]);
   });
 
   it("monta a consulta de cada prateleira", async () => {

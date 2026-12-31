@@ -34,6 +34,7 @@ export function providerTitle(
       posterPath: "/poster.jpg",
     },
     genres: [{ externalId: "18", name: "Drama" }],
+    category: "series",
     seasons: [
       {
         seasonNumber: 1,
@@ -216,6 +217,7 @@ export function memoryStore() {
             ? { average: t.voteAverage, count: t.voteCount }
             : null,
         genres: t.genres.map((g) => g.name),
+        category: t.category,
         seasons: t.seasons.map((s) => ({
           id: `${id}-s${s.seasonNumber}`,
           seasonNumber: s.seasonNumber,

@@ -1,4 +1,5 @@
 import type { DiscoverQuery, MediaType, ShelfQuery } from "@/contracts/catalog";
+import type { TitleCategory } from "./categories";
 
 export type { DiscoverQuery, MediaType, ShelfQuery };
 
@@ -81,6 +82,7 @@ export type ProviderTitle = {
     posterPath: string | null;
   };
   genres: { externalId: string; name: string }[];
+  category: TitleCategory;
   seasons: ProviderSeason[];
 };
 
@@ -109,6 +111,9 @@ export type CatalogTitle = {
   // Nota do público no TMDB (0 a 10), à parte da nota do Flomo.
   tmdbRating: { average: number; count: number } | null;
   genres: string[];
+  // Já com a correção de quem administra; nula se o título não foi
+  // classificado.
+  category: TitleCategory | null;
   seasons: SeasonSummary[];
 };
 
@@ -160,3 +165,14 @@ export const GUEST_CAST_LIMIT = 10;
 // pôsteres com 3, 4 e 6 colunas (ver `POSTER_GRID_CLASS`): se mudar as colunas,
 // confira se o número continua múltiplo de todas.
 export const SHELF_SIZE = 12;
+// Título que já está no catálogo local, como as prateleiras agregadas do banco
+// o devolvem.
+export type CatalogShelfTitle = {
+  titleId: string;
+  name: string;
+  posterPath: string;
+  mediaType: MediaType;
+};
+
+// Quantos recomendados são guardados por título (uma página do provedor).
+export const RECOMMENDED_SIZE = 20;
