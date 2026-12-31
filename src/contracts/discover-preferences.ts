@@ -2,8 +2,18 @@ import { z } from "zod";
 
 // Listas do Descobrir que o usuário pode reordenar e ocultar (Fase 2.10, #111).
 // Os ids são estáveis: nunca mudam de significado, e uma lista nova entra aqui
-// sem migration. A ordem desta constante é a ordem padrão da tela.
-export const DISCOVER_LIST_IDS = ["trending", "now_playing"] as const;
+// sem migration. A ordem desta constante é a ordem padrão da tela, e cada id é
+// o da prateleira em `DiscoverShelves`.
+export const DISCOVER_LIST_IDS = [
+  "friends_watched",
+  "friends_trending",
+  "friends_rated",
+  "because_you_watched",
+  "also_watched",
+  "popular",
+  "trending",
+  "now_playing",
+] as const;
 
 export const discoverListIdSchema = z.enum(DISCOVER_LIST_IDS);
 export type DiscoverListId = z.infer<typeof discoverListIdSchema>;

@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { createDiscoverPreferencesRepository } from "./discover-preferences-repository";
 import {
   asUser,
   closeTestDb,
@@ -162,5 +163,31 @@ describe("discover_preferences", () => {
           .from(discoverPreferences)
           .where(eq(discoverPreferences.userId, me)),
       ).toHaveLength(0);
+    }));
+
+  it("o repositório grava, regrava, lê só a própria linha e apaga (#112)", () =>
+    inRollback(async (tx) => {
+      const me = await createUser(tx);
+      const other = await createUser(tx);
+      await asUser(tx, me, async (utx) => {
+        const repo = createDiscoverPreferencesRepository(utx);
+        await repo.save(me, { order: ["popular"], hidden: [] });
+        await repo.save(me, { order: ["trending"], hidden: ["popular"] });
+        expect(await repo.find(me)).toEqual({
+          order: ["trending"],
+          hidden: ["popular"],
+        });
+      });
+      await asUser(tx, other, async (utx) => {
+        const repo = createDiscoverPreferencesRepository(utx);
+        expect(await repo.find(me)).toBeNull();
+        await repo.remove(me);
+      });
+      await asUser(tx, me, async (utx) => {
+        const repo = createDiscoverPreferencesRepository(utx);
+        expect(await repo.find(me)).not.toBeNull();
+        await repo.remove(me);
+        expect(await repo.find(me)).toBeNull();
+      });
     }));
 });
