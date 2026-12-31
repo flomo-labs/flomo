@@ -134,6 +134,19 @@ describe("app.popular_titles", () => {
     });
   });
 
+  it("a chave explorar nasce desligada e o servidor pode consultá-la", async () => {
+    await inRollback(async (tx) => {
+      await tx.execute(
+        sql`grant flomo_app to current_user with inherit false, set true`,
+      );
+      await tx.execute(sql`set local role flomo_app`);
+      const [r] = await tx.execute<{ enabled: boolean }>(
+        sql`select app.feature_enabled('explorar') as enabled`,
+      );
+      expect(r.enabled).toBe(false);
+    });
+  });
+
   it("não é entregue a visitante nem a quem entrou", async () => {
     await inRollback(async (tx) => {
       const [r] = await tx.execute<{ anon: boolean; auth: boolean }>(
@@ -142,6 +155,30 @@ describe("app.popular_titles", () => {
           has_function_privilege('authenticated', 'app.popular_titles(integer)', 'execute') as auth`,
       );
       expect(r).toEqual({ anon: false, auth: false });
+    });
+  });
+});
+
+describe("app.also_watched", () => {
+  it("devolve o que pelo menos três pessoas viram junto, inclusive importado", async () => {
+    await inRollback(async (tx) => {
+      const [a, b, c] = await tres(tx);
+      const fechado = await pessoa(tx, { shareWatched: false });
+      const x = await filme(tx, "X");
+      const junto = await filme(tx, "Junto");
+      const pouco = await filme(tx, "Pouco");
+      for (const u of [a, b, c]) {
+        await viu(tx, u, x);
+        await viu(tx, u, junto, { dias: 400, source: "import_tvtime" });
+      }
+      await viu(tx, fechado, x);
+      for (const u of [a, b, fechado]) await viu(tx, u, pouco);
+      await tx.execute(
+        sql`grant flomo_app to current_user with inherit false, set true`,
+      );
+      await tx.execute(sql`set local role flomo_app`);
+      const rows = await listAlsoWatched(tx, x, 30);
+      expect(rows.map((r) => r.titleId)).toEqual([junto]);
     });
   });
 });
