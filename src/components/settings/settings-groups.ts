@@ -44,11 +44,18 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     href: "/configuracoes/importar",
     label: "Importar",
-    description:
-      "Trazer seu histórico do TV Time, do Letterboxd ou do Suite TV",
+    description: "Trazer seu histórico de outros serviços",
     feature: "importacao",
   },
 ];
+
+// Tela dentro de um grupo (ex.: um serviço em Importar): devolve o grupo, que
+// é para onde o Voltar leva.
+export function parentSettingsGroup(
+  pathname: string,
+): SettingsGroup | undefined {
+  return SETTINGS_GROUPS.find((g) => pathname.startsWith(`${g.href}/`));
+}
 
 // Grupos que a pessoa vê: os sem chave e os das funcionalidades liberadas.
 export function visibleSettingsGroups(

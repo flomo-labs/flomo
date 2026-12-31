@@ -256,5 +256,4 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - **Botão sem fundo não existe fora de ícone em barra.** Ação secundária tem fundo (`outline`) e ação destrutiva usa `destructive` (fundo `destructive/10`, texto vermelho, sem borda); "Remover foto" é `destructive`. `ghost` fica só para ícones em barras.
 - **Chip de filtro** (Tipo e Ordenar do Descobrir, gatilho "Filtros" e filtros ativos): `field-fill` sem borda; com valor escolhido, acento suave (`accent-text/12`). Quando usar cada controle: [Filtros](design-system/componentes.md#filtros-padrão-único).
 - **Acessibilidade.** O contorno dos campos fica abaixo de 3:1 por decisão de design (o HIG também usa contraste baixo); o placeholder passa de 4,5:1 em página e cartão, mas fica em 3,9:1 (escuro) e 4,4:1 (claro) sobre cartão elevado (pendente). A garantia de 3:1 virá com a opção de alto contraste em Configurações > Aparência (issue própria). `globals-contrast.test.ts` cobre o placeholder.
-- **Segmented que não cabe:** rola na horizontal com degradê (provisório); a solução definitiva é a lista de serviços de importação (issue própria).
 

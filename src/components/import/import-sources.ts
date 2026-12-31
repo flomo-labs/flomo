@@ -8,6 +8,14 @@ export const SOURCE_LABELS: Record<ImportSourceId, string> = {
   bingers: "Bingers",
 };
 
+// Serviços na ordem da lista. Um serviço novo entra em `SOURCE_LABELS` e em
+// `SOURCE_GUIDES` (o TypeScript cobra os dois) e ganha linha e tela próprias.
+export const SERVICE_IDS = Object.keys(SOURCE_LABELS) as ImportSourceId[];
+
+export function parseService(value: string): ImportSourceId | null {
+  return SERVICE_IDS.find((id) => id === value) ?? null;
+}
+
 export const FORMAT_LABELS: Record<ImportFormat, string> = {
   tvtime_gdpr: "TV Time (exportação oficial)",
   tvtime_json3: "TV Time (JSON com notas)",

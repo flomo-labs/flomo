@@ -64,15 +64,16 @@ function SettingsNavList({
         className="md:flex md:flex-col md:gap-1 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
       >
         {groups.map((group) => {
-          const active = pathname === group.href;
+          const current = pathname === group.href;
+          const active = current || pathname.startsWith(`${group.href}/`);
           return (
             <li key={group.href}>
               <ListRow
                 render={<Link href={group.href} />}
-                aria-current={active ? "page" : undefined}
+                aria-current={current ? "page" : active ? "true" : undefined}
                 onClick={(event) => {
                   if (
-                    !active &&
+                    !current &&
                     window.matchMedia("(min-width: 768px)").matches &&
                     !event.metaKey &&
                     !event.ctrlKey &&

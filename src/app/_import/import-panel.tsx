@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImportDropzone } from "@/components/import/import-dropzone";
 import { ImportPreview } from "@/components/import/import-preview";
 import { ImportProgress } from "@/components/import/import-progress";
-import { ImportSourcePicker } from "@/components/import/import-source-picker";
+import { ImportSourceGuide } from "@/components/import/import-source-guide";
 import {
   FORMAT_LABELS,
   SOURCE_LABELS,
@@ -148,19 +148,21 @@ function errorText(error: unknown): string {
   return "Não foi possível importar. Nada foi perdido: tente de novo.";
 }
 
-// Fluxo de importar (#224): origem, arquivo (lido no navegador), prévia só com
+// Fluxo de importar um serviço (#224, #792): arquivo (lido no navegador), prévia só com
 // contagens, gravação em lotes e resultado com a fila de pendências.
 // Confirmado, o servidor grava em segundo plano (#580) e a tela só acompanha.
 export function ImportPanel({
+  service,
   initialJob,
 }: {
+  // Serviço da tela. O arquivo é reconhecido pelo conteúdo, então o resultado
+  // usa a origem detectada.
+  service: ImportSourceId;
   // Envio que ainda estava na fila quando a tela abriu.
   initialJob: ImportJobView | null;
 }) {
   const router = useRouter();
-  const [source, setSource] = useState<ImportSourceId>(
-    (initialJob?.source as ImportSourceId | undefined) ?? "tvtime",
-  );
+  const [source, setSource] = useState<ImportSourceId>(service);
   const [stage, setStage] = useState<Stage>(
     initialJob ? { name: "queued", job: initialJob } : { name: "choose" },
   );
@@ -300,7 +302,7 @@ export function ImportPanel({
 
       {stage.name === "choose" ? (
         <>
-          <ImportSourcePicker value={source} onChange={setSource} />
+          <ImportSourceGuide source={service} />
           <p className="text-xs text-muted-foreground">
             Privacidade: o arquivo é lido aqui no seu navegador e descartado. Só
             séries, filmes, datas e notas seguem para o Flomo. Senhas, endereço
