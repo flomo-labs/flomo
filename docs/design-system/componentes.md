@@ -113,7 +113,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Quando as opções não cabem na largura (ex.: serviços de importação no celular), a trilha rola na horizontal, sem barra, com degradê na borda direita enquanto houver mais à direita, e a opção escolhida é trazida para a vista. Solução provisória até a lista de serviços de importação (issue própria).
   - `Tabs` do shadcn continua só como base; telas usam o `SegmentedControl` (#122)
 
-### `ThemeControl`, `ThemeScript` (`theme/`, #462)
+### `ThemeControl`, `ContrastControl`, `ThemeScript` (`theme/`, #462, #791)
 
 - **Para quê:** escolha de tema em Configurações > Aparência (`/configuracoes/aparencia`) e aplicação do tema salvo antes da primeira pintura.
 - **Visual:** um `SegmentedControl` com Automático, Claro e Escuro; sem estilo próprio.
@@ -121,6 +121,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - A escolha fica em `localStorage` (chave `flomo-theme`, lógica pura em `src/lib/theme.ts`), por aparelho; guardar na conta pede migration e é outra issue. Sem escolha vale o Automático, que segue `prefers-color-scheme` e acompanha a troca do sistema com a página aberta.
   - `ThemeScript` (no layout raiz, via `useServerInsertedHTML`) troca a classe `dark` de `<html>` antes de a página aparecer, sem piscar; o `<html>` leva `suppressHydrationWarning` por isso. O servidor sempre emite o claro; quem não tem `localStorage` cai no Automático.
   - Visitantes não têm tela de Configurações: seguem o sistema.
+- **Alto contraste:** `ContrastControl` é um `Switch` numa linha de `SettingsRows`, abaixo do tema. `ThemeScript` também marca `data-contrast` antes da primeira pintura. Regras em "Temas" no design system.
 
 ### `PageHeader` (#543)
 

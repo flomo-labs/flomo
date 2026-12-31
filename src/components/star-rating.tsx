@@ -68,7 +68,7 @@ export function StarRating({
         <Icon
           name="star"
           filled
-          className={cn("text-muted-foreground/30", box)}
+          className={cn("star-empty text-muted-foreground/30", box)}
         />
         <span
           className="absolute inset-y-0 left-0 overflow-hidden"
