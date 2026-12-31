@@ -4,7 +4,12 @@ import {
   markSeasonWatched,
   unmarkEpisodeWatched,
 } from "./mark-watched";
-import { cancelSeriesRound, startSeriesRound } from "./rounds";
+import {
+  cancelSeriesRound,
+  currentRound,
+  startSeriesRound,
+  watchedInRound,
+} from "./rounds";
 import { createFakeLibrary, type FakeEpisode, USER } from "./test-fakes";
 
 const SERIES = "22222222-2222-4222-8222-222222222222";
@@ -41,7 +46,10 @@ describe("rodadas de reassistir", () => {
     const l = await finished();
     expect(l.status(SERIES)).toBe("watched");
 
-    expect(await start(l)).toEqual({ ok: true, value: { number: 2 } });
+    expect(await start(l)).toEqual({
+      ok: true,
+      value: { number: 2, previous: { status: "watched", hidden: false } },
+    });
     expect(l.status(SERIES)).toBe("watching");
     expect(l.events).toHaveLength(2);
   });
@@ -64,7 +72,7 @@ describe("rodadas de reassistir", () => {
     }
     expect(l.events).toHaveLength(4);
     expect(l.status(SERIES)).toBe("watched");
-    expect(await start(l)).toEqual({ ok: true, value: { number: 3 } });
+    expect(await start(l)).toMatchObject({ ok: true, value: { number: 3 } });
   });
 
   it("desmarcar na rodada não apaga a primeira vez", async () => {
@@ -93,5 +101,20 @@ describe("rodadas de reassistir", () => {
       ok: false,
       error: { code: "ROUND_HAS_RECORDS" },
     });
+  });
+
+  it("separa os vistos de cada rodada", async () => {
+    const l = await finished();
+    await start(l);
+    await markEpisodeWatched(l.deps, USER, { episodeId: EP2 });
+    const state = await l.deps.library.getTitleState(USER.id, SERIES);
+    const ids = (round?: number) =>
+      watchedInRound(state, round)
+        .map((w) => w.episodeId)
+        .sort();
+
+    expect(currentRound(state)).toBe(2);
+    expect(ids()).toEqual([EP2]);
+    expect(ids(1)).toEqual([EP1, EP2]);
   });
 });

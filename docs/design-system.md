@@ -249,6 +249,8 @@ Modelos em `docs/emails/`, gerados por `scripts/emails/gerar.mjs` (estrutura ún
 - Componentes: [`design-system/componentes.md`](design-system/componentes.md).
 - Padrões de tela, feedback de ação e carregamento: [`design-system/padroes-de-tela.md`](design-system/padroes-de-tela.md).
 
+**Série reassistida (#91):** "Assistir de novo" fica no menu "..." do título, com confirmação e aviso com "Desfazer". Os checks passam a valer para a reassistida, sem seletor, número nem marca. As datas anteriores ficam nos registros de cada episódio.
+
 ## Campos e botões no estilo HIG (decisão de 2026-12-11, PR 789)
 
 - **Sem borda, só fundo.** Campo (`Input`, `Textarea`, `Select`, `DateField`), botão `outline`, botão de ícone `filled` e chip de filtro usam o mesmo fundo `field-fill` (véu branco 12% no escuro, preto 8% no claro), como o app da Apple. O botão do Google usa o tema neutro da marca (sem borda, `rounded-full`).

@@ -8,6 +8,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Adicionado
 
+- Rever a série inteira: com tudo marcado, "Assistir de novo" no menu da série põe a série de volta nos Seguintes. As datas anteriores continuam nos registros de cada episódio (#91).
 - Opção de alto contraste em Configurações > Aparência: contornos, ícones e textos de apoio mais fortes nos dois temas. Sem escolha, segue o ajuste de contraste do aparelho (#791).
 - Na folha dos Seguintes, depois de marcar como visto, dá para escrever um comentário sobre o episódio ou o filme sem sair dela (#788).
 - Quem está no acesso antecipado pode contar o que achou: botão "Enviar feedback", lista "Em teste para você" e um cartão depois da primeira importação (#646).

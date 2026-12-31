@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { getCurrentUser } from "../_auth/session";
 import { CATALOG_COUNTRY } from "@/domain/catalog/types";
+import { watchedInRound } from "@/domain/library/rounds";
 import { todayIn } from "@/domain/library/watch-date";
 import { watchDateLabel } from "@/lib/watch-date-label";
 import { getTitle } from "../_catalog/gateway";
@@ -60,7 +61,9 @@ export async function loadFollowingSheetDetails(
             episodeId: episodeId ?? undefined,
           })
         : [];
-    const item = library.state.watched.find((w) => w.episodeId === episodeId);
+    const item = watchedInRound(library.state).find(
+      (w) => w.episodeId === episodeId,
+    );
     return {
       watched: item
         ? {

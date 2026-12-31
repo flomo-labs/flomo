@@ -16,6 +16,7 @@ import {
   unmarkMovieWatched,
   type MarkWatchedErrorCode,
 } from "@/domain/library/mark-watched";
+import { cancelSeriesRound, startSeriesRound } from "@/domain/library/rounds";
 import {
   listRefsInLibrary,
   type RefLibraryStatus,
@@ -160,6 +161,14 @@ export async function recordMovieAgain(input: unknown) {
 
 export async function removeWatchRecord(input: unknown) {
   return run(deleteWatchRecord, input);
+}
+
+export async function startRound(input: unknown) {
+  return run(startSeriesRound, input);
+}
+
+export async function cancelRound(input: unknown) {
+  return run(cancelSeriesRound, input);
 }
 
 export async function changeTitleStatus(input: unknown) {
