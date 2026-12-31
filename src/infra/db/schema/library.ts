@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  pgPolicy,
   pgTable,
   primaryKey,
   smallint,
@@ -11,6 +12,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { authenticatedRole } from "drizzle-orm/supabase";
 import { IMPORT_EXTERNAL_REF_MAX } from "@/domain/import/values";
 import {
   LIBRARY_STATUSES,
@@ -21,7 +23,7 @@ import { episodes, titles } from "./catalog";
 import { inList } from "./in-list";
 import { importBatches } from "./import";
 import { profiles } from "./profiles";
-import { ownRowsOnly } from "./rls";
+import { currentUserId, ownRowsOnly } from "./rls";
 
 // Biblioteca (Fase 1.3, Plano v2 seção 7.1): estado atual separado do
 // histórico. `user_titles` e `user_episode_progress` dizem como as coisas
@@ -200,5 +202,45 @@ export const watchEvents = pgTable(
     index("watch_events_user_episode_idx").on(t.userId, t.episodeId),
     index("watch_events_user_title_idx").on(t.userId, t.titleId),
     ownRowsOnly("watch_events", t.userId),
+  ],
+);
+
+// Rodadas de reassistir uma série (#91). A primeira vez não tem linha; cada
+// linha é uma nova rodada, da 2ª em diante. O progresso da rodada sai dos
+// registros de `watch_events` criados depois do início dela e antes do início
+// da seguinte, então a rodada não muda o que já foi marcado. Sem update: a
+// rodada é criada uma vez e só pode ser apagada.
+export const seriesRounds = pgTable(
+  "series_rounds",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    titleId: uuid("title_id")
+      .notNull()
+      .references(() => titles.id, { onDelete: "restrict" }),
+    number: smallint("number").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.titleId, t.number] }),
+    check("series_rounds_number", sql`${t.number} >= 2`),
+    pgPolicy("series_rounds_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("series_rounds_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy("series_rounds_delete_own", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId}`,
+    }),
   ],
 );

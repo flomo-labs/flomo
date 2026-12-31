@@ -28,6 +28,7 @@ import {
   ratings,
   recentSearches,
   seasons,
+  seriesRounds,
   titles,
   userEpisodeProgress,
   userTitles,
@@ -58,6 +59,7 @@ const CLEARED = new Set([
   "import_unmatched",
   "import_metrics",
   "rewatch_teams",
+  "series_rounds",
 ]);
 
 async function userTables(tx: Tx) {
@@ -185,6 +187,9 @@ async function seedHistory(
       episodeId: episode.id,
       reaction: "tenso",
     });
+    await utx
+      .insert(seriesRounds)
+      .values({ userId, titleId: series.id, number: 2 });
     await utx.insert(characterVotes).values({
       userId,
       titleId: series.id,
