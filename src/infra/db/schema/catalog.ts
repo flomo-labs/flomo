@@ -71,6 +71,9 @@ export const titles = pgTable(
     // parte da nota do Flomo e é atualizada junto do resto do título.
     tmdbVoteAverage: numeric("tmdb_vote_average", { precision: 3, scale: 1 }),
     tmdbVoteCount: integer("tmdb_vote_count"),
+    // Categoria calculada a partir do provedor (#92). Nula enquanto o título
+    // não for classificado.
+    category: text("category"),
     ...timestamps,
   },
   (t) => [
@@ -78,6 +81,10 @@ export const titles = pgTable(
     check(
       "titles_status",
       sql`${t.status} in ('planned', 'in_production', 'released', 'returning', 'ended', 'canceled', 'unknown')`,
+    ),
+    check(
+      "titles_category",
+      sql`${t.category} is null or ${t.category} in ('movie', 'series', 'soap_opera', 'anime', 'tv_show', 'documentary')`,
     ),
     check("titles_runtime", sql`${t.runtime} is null or ${t.runtime} >= 0`),
     check(
@@ -238,6 +245,49 @@ export const titleGenreCorrections = pgTable(
       withCheck: sql`(select app.is_admin())`,
     }),
     pgPolicy("title_genre_corrections_admin_delete", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`(select app.is_admin())`,
+    }),
+  ],
+);
+
+// Correção de categoria feita por quem administra (#92), à parte de
+// `titles.category` para sobreviver a uma nova leitura do provedor. Quando há
+// correção, ela vale no lugar da categoria calculada. Qualquer pessoa logada
+// lê, só admin escreve.
+export const titleCategoryCorrections = pgTable(
+  "title_category_corrections",
+  {
+    titleId: uuid("title_id")
+      .primaryKey()
+      .references(() => titles.id, { onDelete: "cascade" }),
+    category: text("category").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "title_category_corrections_category",
+      sql`${t.category} in ('movie', 'series', 'soap_opera', 'anime', 'tv_show', 'documentary')`,
+    ),
+    readableByAuthenticated("title_category_corrections"),
+    pgPolicy("title_category_corrections_select_flomo_app", {
+      for: "select",
+      to: flomoAppRole,
+      using: sql`true`,
+    }),
+    pgPolicy("title_category_corrections_admin_insert", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`(select app.is_admin())`,
+    }),
+    pgPolicy("title_category_corrections_admin_update", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`(select app.is_admin())`,
+      withCheck: sql`(select app.is_admin())`,
+    }),
+    pgPolicy("title_category_corrections_admin_delete", {
       for: "delete",
       to: authenticatedRole,
       using: sql`(select app.is_admin())`,

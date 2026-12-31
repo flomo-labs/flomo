@@ -827,6 +827,13 @@
       "when": 1798683434183,
       "tag": "0117_rodadas_de_series",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798693821717,
+      "tag": "0118_categorias",
+      "breakpoints": true
     }
   ]
 }
