@@ -177,8 +177,10 @@ describe("app.also_watched", () => {
         sql`grant flomo_app to current_user with inherit false, set true`,
       );
       await tx.execute(sql`set local role flomo_app`);
-      const rows = await listAlsoWatched(tx, x, 30);
-      expect(rows.map((r) => r.titleId)).toEqual([junto]);
+      const rows = await tx.execute<{ title_id: string }>(
+        sql`select * from app.also_watched(${x}::uuid, 30)`,
+      );
+      expect([...rows].map((r) => r.title_id)).toEqual([junto]);
     });
   });
 });
