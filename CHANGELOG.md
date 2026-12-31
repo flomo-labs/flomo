@@ -24,6 +24,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- Importar histórico agora começa numa lista de serviços, com a situação de cada um, e cada serviço tem a sua tela (#792).
 - A folha dos Seguintes abre mais estreita e cresce ao marcar como visto, em duas colunas, e os botões de reação ficaram menores e com a mesma altura (#788).
 - Na atividade dos amigos, cada pessoa vê dos outros só os tipos que também compartilha (assistidos, notas, curtidas e comentários) (#777).
 - Os ajustes de privacidade da biblioteca e da atividade passam a falar em compartilhar, e a Ajuda e o aviso da atividade dos amigos explicam que o que você vê dos outros acompanha o que você compartilha (#778).

@@ -81,6 +81,7 @@ function fakeImports(over: Partial<ImportRepository> = {}) {
     lockBatch: vi.fn(async () => batchRow()),
     addBatchCounts: vi.fn(async (_u, _b, c) => void calls.counts.push(c)),
     finishBatch: vi.fn(async () => {}),
+    listPendingBatchIds: vi.fn(async () => []),
     listBatches: vi.fn(async () => []),
     purgeUndoData: vi.fn(async () => {}),
     countBatchesSince: vi.fn(async () => 0),

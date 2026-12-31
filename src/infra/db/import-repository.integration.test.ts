@@ -776,10 +776,16 @@ describe("importação: série de origem na pendência (#582)", () => {
         const batchId = await repo.createBatch(a, "tvtime", "tvtime_gdpr");
         await repo.insertPending(a, batchId, split.value.pending);
         const [row] = await repo.listPending(a, batchId, "pending");
+        expect(await repo.listPendingBatchIds(a)).toEqual([batchId]);
         expect(row.seriesTvdb).toBe(100);
         expect(await repo.findPending(a, row.id)).toMatchObject({
           seriesTvdb: 100,
         });
+      });
+      const b = await createUser(tx, { full_name: "Pessoa B" });
+      await asUser(tx, b, async (utx) => {
+        const repo = createImportRepository(utx);
+        expect(await repo.listPendingBatchIds(a)).toEqual([]);
       });
     });
   });

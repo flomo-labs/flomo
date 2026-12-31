@@ -323,6 +323,19 @@ export async function listImportBatches(): Promise<
   return ok(batches.map((b) => toHistoryRow(b, now)));
 }
 
+export async function listImportPendingBatchIds(): Promise<
+  Result<string[], ImportWriteError>
+> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const user = g.value;
+  return ok(
+    await withUser(user.claims, (tx) =>
+      createImportRepository(tx).listPendingBatchIds(user.id),
+    ),
+  );
+}
+
 export async function listImportPending(
   batchId: unknown,
 ): Promise<Result<ImportPendingRow[], ImportWriteError>> {

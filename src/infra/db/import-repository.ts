@@ -198,6 +198,19 @@ export function createImportRepository(tx: Tx): ImportRepository {
         );
     },
 
+    async listPendingBatchIds(userId) {
+      const rows = await tx
+        .selectDistinct({ batchId: importUnmatched.batchId })
+        .from(importUnmatched)
+        .where(
+          and(
+            eq(importUnmatched.userId, userId),
+            eq(importUnmatched.resolution, "pending"),
+          ),
+        );
+      return rows.map((r) => r.batchId);
+    },
+
     async listBatches(userId, limit) {
       const rows = await tx
         .select()
