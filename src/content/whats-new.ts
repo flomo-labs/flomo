@@ -425,6 +425,46 @@ export const whatsNew: readonly WhatsNewEntry[] = [
       },
     ],
   },
+  {
+    version: "0.23.0",
+    items: [
+      {
+        id: "assistir-de-novo",
+        kind: "new",
+        title: "Assistir a série de novo",
+        description:
+          'Com tudo marcado, "Assistir de novo" no menu da série põe a série de volta nos Seguintes. As datas anteriores continuam nos episódios.',
+      },
+      {
+        id: "comentario-na-folha",
+        kind: "new",
+        title: "Comentário direto dos Seguintes",
+        description:
+          "Depois de marcar como visto, escreva um comentário sobre o episódio ou o filme sem sair da folha.",
+      },
+      {
+        id: "alto-contraste",
+        kind: "new",
+        title: "Alto contraste",
+        description:
+          "Em Configurações > Aparência, deixe contornos, ícones e textos de apoio mais fortes nos dois temas.",
+      },
+      {
+        id: "importar-servicos",
+        kind: "new",
+        title: "Importação por serviço",
+        description:
+          "Importar histórico começa numa lista de serviços, cada um com a sua tela.",
+      },
+      {
+        id: "atividade-reciproca",
+        kind: "new",
+        title: "Atividade dos amigos",
+        description:
+          "Você vê dos outros só os tipos que também compartilha: assistidos, notas, curtidas e comentários.",
+      },
+    ],
+  },
 ];
 
 // Entrada da versão exata, ou undefined se a versão não tem novidades.
