@@ -492,6 +492,8 @@
     "shelf": {
       "trending": "Em alta",
       "now_playing": "Nos cinemas",
+      "popular": "Populares no Flomo",
+      "becauseYouWatched": "Porque você assistiu {title}",
       "expand": "mostrar a lista inteira",
       "collapse": "mostrar menos"
     },

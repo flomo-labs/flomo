@@ -120,9 +120,9 @@ export default function PrivacidadePage() {
         <ul>
           <li>
             <strong>Criar e manter a sua conta</strong>, mostrar o seu perfil e
-            a sua biblioteca, calcular suas estatísticas e permitir seguir,
-            comentar e avaliar: execução do serviço que você pediu ao criar a
-            conta.
+            a sua biblioteca, calcular suas estatísticas, sugerir títulos a
+            partir do que você viu e permitir seguir, comentar e avaliar:
+            execução do serviço que você pediu ao criar a conta.
           </li>
           <li>
             <strong>Mostrar a sua atividade a quem segue você</strong>, e a
@@ -199,12 +199,14 @@ export default function PrivacidadePage() {
           aceitou como seguidor. A tela de Estatísticas, com os gráficos e o
           detalhe por período, é só sua e não aparece para mais ninguém. As suas
           notas entram em médias que somam todos os usuários, sem identificar
-          ninguém. Com o seu nome, elas aparecem na sua biblioteca, para quem
-          pode ver o seu perfil, e na atividade dos amigos, para quem segue
-          você. Em Configurações &gt; Privacidade você escolhe cada uma dessas
-          exibições. Você pode bloquear alguém para deixar de ver e de ser visto
-          por essa pessoa, ou silenciar alguém para deixar de ver os comentários
-          e a atividade dessa pessoa, sem que ela seja avisada. O histórico
+          ninguém. Se você compartilha os assistidos, o que marca como assistido
+          na hora também conta, sem identificar você, para a lista Populares no
+          Flomo. Com o seu nome, elas aparecem na sua biblioteca, para quem pode
+          ver o seu perfil, e na atividade dos amigos, para quem segue você. Em
+          Configurações &gt; Privacidade você escolhe cada uma dessas exibições.
+          Você pode bloquear alguém para deixar de ver e de ser visto por essa
+          pessoa, ou silenciar alguém para deixar de ver os comentários e a
+          atividade dessa pessoa, sem que ela seja avisada. O histórico
           importado e o registro retroativo não geram atividade para os seus
           amigos.
         </p>

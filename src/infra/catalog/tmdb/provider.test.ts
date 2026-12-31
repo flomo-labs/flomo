@@ -1050,6 +1050,31 @@ describe("fetchShelf", () => {
     });
   });
 
+  it("recomendados: endpoint do título e o tipo da consulta", async () => {
+    const get = vi.fn(async () => ({
+      page: 1,
+      total_pages: 1,
+      total_results: 1,
+      results: [
+        { id: 7, name: "Série", original_name: "Show", poster_path: "/p.jpg" },
+      ],
+    }));
+    const provider = createTmdbProvider({ get });
+    const items = await provider.fetchShelf(
+      { kind: "recommended", mediaType: "tv", externalId: "42" },
+      "BR",
+      "pt-BR",
+      20,
+    );
+    expect(get).toHaveBeenCalledWith("tv/42/recommendations", {
+      language: "pt-BR",
+      include_adult: false,
+    });
+    expect(items.map((i) => i.ref)).toEqual([
+      { mediaType: "tv", externalId: "7" },
+    ]);
+  });
+
   it("monta a consulta de cada prateleira", async () => {
     const get = vi.fn(async () => results);
     const provider = createTmdbProvider({ get });
