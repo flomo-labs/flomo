@@ -6,6 +6,11 @@ import {
   type DiscoverYearBand,
 } from "@/contracts/catalog";
 import {
+  ANIME_COUNTRY,
+  classifyTitle,
+  SOAP_OPERA_COUNTRIES,
+} from "@/domain/catalog/categories";
+import {
   CatalogUnavailableError,
   type CatalogProvider,
 } from "@/domain/catalog/ports";
@@ -120,6 +125,7 @@ const movieSchema = z.object({
   vote_average: voteAverage,
   vote_count: voteCount,
   genres: z.array(genreSchema).default([]),
+  origin_country: z.array(z.string()).default([]),
 });
 
 const tvSchema = z.object({
@@ -136,6 +142,14 @@ const tvSchema = z.object({
   vote_average: voteAverage,
   vote_count: voteCount,
   genres: z.array(genreSchema).default([]),
+  origin_country: z.array(z.string()).default([]),
+  type: optionalText,
+  // Só vem na chamada que pede `append_to_response=keywords`.
+  keywords: z
+    .object({
+      results: z.array(z.object({ id: z.number().int() })).default([]),
+    })
+    .nullish(),
   seasons: z
     .array(z.object({ season_number: z.number().int().nonnegative() }))
     .default([]),
@@ -291,23 +305,40 @@ export function mapFind(data: unknown) {
 // seriados americanos e a palavra-chave mistura animes e desenhos.
 const TMDB_GENRE_SOAP = 10766;
 const TMDB_KEYWORD_TELENOVELA = 199262;
-const NOVELA_COUNTRIES = [
-  "BR",
-  "MX",
-  "AR",
-  "CO",
-  "CL",
-  "PE",
-  "VE",
-  "PT",
-  "ES",
-] as const;
 
 // Animes: séries e filmes com o gênero Animação (o mesmo id nos dois tipos)
 // e origem no Japão. Animação de outros países (desenhos ocidentais, donghua,
 // animação coreana) fica de fora até a classificação ser medida.
 const TMDB_GENRE_ANIMATION = 16;
-const ANIME_COUNTRY = "JP";
+
+// Categoria do título (#92): os dados do TMDB viram os sinais da regra.
+const TMDB_GENRE_DOCUMENTARY = 99;
+const TMDB_PROGRAM_TYPES = ["Reality", "Talk Show", "News"];
+// Os mesmos formatos, como o filtro `with_type` do `discover` pede.
+const TMDB_PROGRAM_TYPE_IDS = "1|3|5";
+
+function categoryOf(
+  mediaType: "movie" | "tv",
+  data: {
+    genres: { id: number }[];
+    origin_country: string[];
+    type?: string | null;
+    keywords?: { results: { id: number }[] } | null;
+  },
+) {
+  const has = (id: number) => data.genres.some((g) => g.id === id);
+  return classifyTitle({
+    mediaType,
+    originCountries: data.origin_country,
+    soapOpera:
+      has(TMDB_GENRE_SOAP) ||
+      (data.keywords?.results.some((k) => k.id === TMDB_KEYWORD_TELENOVELA) ??
+        false),
+    animation: has(TMDB_GENRE_ANIMATION),
+    tvShow: TMDB_PROGRAM_TYPES.includes(data.type ?? ""),
+    documentary: data.type === "Documentary" || has(TMDB_GENRE_DOCUMENTARY),
+  });
+}
 
 // Prateleira: `trending/all` traz `media_type` em cada item; `now_playing` e
 // `discover` não, e o tipo vem da própria consulta. Fica de fora o conteúdo
@@ -367,6 +398,7 @@ export function mapMovie(data: unknown, locale: string): ProviderTitle {
       externalId: String(g.id),
       name: g.name,
     })),
+    category: categoryOf("movie", movie),
     seasons: [],
   };
 }
@@ -433,6 +465,7 @@ export function mapTv(
       posterPath: tv.poster_path,
     },
     genres: tv.genres.map((g) => ({ externalId: String(g.id), name: g.name })),
+    category: categoryOf("tv", tv),
     seasons,
   };
 }
@@ -708,7 +741,12 @@ function discoverParams(
     ids.push(TMDB_GENRE_ANIMATION);
     params.with_origin_country = ANIME_COUNTRY;
   } else if (query.mediaType === "novelas") {
-    params.with_origin_country = NOVELA_COUNTRIES.join("|");
+    params.with_origin_country = SOAP_OPERA_COUNTRIES.join("|");
+  } else if (query.mediaType === "programas") {
+    params.with_type = TMDB_PROGRAM_TYPE_IDS;
+  } else if (query.mediaType === "documentarios") {
+    // O `discover` não junta formato e gênero com OU: vale o gênero.
+    ids.push(TMDB_GENRE_DOCUMENTARY);
   }
   if (ids.length > 0) params.with_genres = [...new Set(ids)].join(",");
   // O TMDB não combina "(a OU b) E (c OU d)": com um grupo, as alternativas
@@ -857,6 +895,8 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
   async function fetchTv(ref: CatalogRef, locale: string) {
     const details = await client.get(`tv/${ref.externalId}`, {
       language: locale,
+      // A palavra-chave "telenovela" entra na categoria.
+      append_to_response: "keywords",
     });
     if (details === null) return null;
 
@@ -903,11 +943,14 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
     },
 
     async discover(query, country, locale) {
-      // Novelas só existem como série; animes, como série e filme.
+      // Novelas e programas só existem como série; os demais tipos sem filtro
+      // de filme ou série, como os dois.
       const types: readonly ("movie" | "tv")[] =
         query.mediaType === "movie"
           ? ["movie"]
-          : query.mediaType === "tv" || query.mediaType === "novelas"
+          : query.mediaType === "tv" ||
+              query.mediaType === "novelas" ||
+              query.mediaType === "programas"
             ? ["tv"]
             : ["movie", "tv"];
       const fetchRanked = async (
@@ -1007,6 +1050,13 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
           ? fetchList("trending/all/week", {}, null)
           : fetchList(`trending/${query.mediaType}/week`, {}, query.mediaType);
       }
+      if (query.kind === "recommended") {
+        return fetchList(
+          `${query.mediaType}/${query.externalId}/recommendations`,
+          {},
+          query.mediaType,
+        );
+      }
       if (query.kind === "now_playing") {
         return fetchList("movie/now_playing", { region: country }, "movie");
       }
@@ -1034,7 +1084,7 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
             const data = await client.get("discover/tv", {
               ...params,
               ...extra,
-              with_origin_country: NOVELA_COUNTRIES.join("|"),
+              with_origin_country: SOAP_OPERA_COUNTRIES.join("|"),
               ...filter,
             });
             if (data === null) {

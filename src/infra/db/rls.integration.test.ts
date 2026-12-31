@@ -244,6 +244,7 @@ const CATALOG_TABLES = [
   "genres",
   "provider_payloads",
   "seasons",
+  "title_category_corrections",
   "title_genre_corrections",
   "title_genres",
   "title_translations",

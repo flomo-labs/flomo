@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DISCOVER_PIN_COOKIE } from "@/app/_catalog/discover-pin";
 import { setDiscoverFiltersPinned } from "@/app/_catalog/discover-pin-actions";
+import { DiscoverCustomizeAction } from "@/app/_catalog/discover-customize-action";
 import { DiscoverGrid } from "@/app/_catalog/discover-grid";
 import { DiscoverShelves } from "@/app/_catalog/discover-shelves";
 import { ShelfSkeleton } from "@/components/catalog/shelf";
@@ -38,7 +39,14 @@ export default async function DescobrirPage({
   const t = await getTranslations("Discover");
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader
+        title={t("title")}
+        action={
+          <Suspense fallback={null}>
+            <CustomizeAction searchParams={searchParams} />
+          </Suspense>
+        }
+      />
       <Suspense
         fallback={
           <LoadingRegion>
@@ -51,6 +59,19 @@ export default async function DescobrirPage({
       <RoadmapTeaser />
     </>
   );
+}
+
+// "Personalizar" vale para as listas, então some quando a grade de filtros está
+// no lugar delas.
+async function CustomizeAction({
+  searchParams,
+}: {
+  searchParams: PageProps<"/descobrir">["searchParams"];
+}) {
+  const params = await searchParams;
+  await connection();
+  if (hasGridFilters(parseDiscoverParams(params, new Date()))) return null;
+  return <DiscoverCustomizeAction />;
 }
 
 // O estado dos filtros vem da URL: sem filtro (além do tipo), as prateleiras;
@@ -79,6 +100,8 @@ async function DiscoverBody({
     mediaMovies: t("media.filmes"),
     mediaNovelas: t("media.novelas"),
     mediaAnimes: t("media.animes"),
+    mediaProgramas: t("media.programas"),
+    mediaDocumentarios: t("media.documentarios"),
     genre: t("filters.genreAria"),
     provider: t("filters.provider"),
     providerAll: t("allProviders"),

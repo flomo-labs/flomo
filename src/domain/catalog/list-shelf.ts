@@ -7,6 +7,7 @@ import { singleFlight } from "./single-flight";
 import {
   CATALOG_COUNTRY,
   CATALOG_LOCALE,
+  RECOMMENDED_SIZE,
   SHELF_SIZE,
   type SearchItem,
   type ShelfQuery,
@@ -20,6 +21,9 @@ function cacheKey(query: ShelfQuery) {
   const base = `shelf:${CATALOG_LOCALE}:${CATALOG_COUNTRY}:${query.kind}`;
   if (query.kind === "provider") {
     return `${base}:${query.mediaType}:${query.providerId}`;
+  }
+  if (query.kind === "recommended") {
+    return `${base}:${query.mediaType}:${query.externalId}`;
   }
   // "all" mantém a chave anterior, para não perder o cache já gravado.
   if (query.kind === "trending") {
@@ -50,11 +54,14 @@ export async function listShelf(
         query,
         CATALOG_COUNTRY,
         CATALOG_LOCALE,
-        SHELF_SIZE,
+        // Os recomendados perdem os que a pessoa já tem: vão a página inteira.
+        query.kind === "recommended" ? RECOMMENDED_SIZE : SHELF_SIZE,
       );
       // Lista vazia (tudo filtrado, ou o TMDB sem resultado) não vai para o
       // cache: seria servida vazia pelas próximas 6 horas.
-      if (items.length > 0) {
+      // Nos recomendados, vazio também é resposta: sem guardar, um título sem
+      // lista seria pedido de novo a cada visita.
+      if (items.length > 0 || query.kind === "recommended") {
         await deps.store.writeShelf(
           key,
           items,

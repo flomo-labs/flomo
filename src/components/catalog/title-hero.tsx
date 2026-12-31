@@ -13,6 +13,7 @@ export function TitleHero({
   title,
   originalTitleLabel,
   facts,
+  category,
   genres,
   posterPath,
   posterAlt,
@@ -25,6 +26,8 @@ export function TitleHero({
   // Já traduzido ("Título original: X"); ausente quando igual ao título.
   originalTitleLabel?: string;
   facts: string;
+  // Selo de categoria (Novela, Anime...); ausente em filme e série comuns.
+  category?: string;
   genres: string[];
   posterPath: string | null;
   posterAlt: string;
@@ -64,8 +67,13 @@ export function TitleHero({
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">{facts}</p>
-            {genres.length > 0 ? (
+            {category || genres.length > 0 ? (
               <ul className="flex flex-wrap justify-center gap-2 lg:justify-start">
+                {category ? (
+                  <li>
+                    <Badge>{category}</Badge>
+                  </li>
+                ) : null}
                 {genres.map((genre) => (
                   <li key={genre}>
                     <Badge variant="secondary" className="max-w-full truncate">

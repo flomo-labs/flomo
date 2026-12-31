@@ -9,7 +9,7 @@ import { getUserRatings } from "../_ratings/state";
 // Menu "..." do cabeçalho do título (#928). Visitante só compartilha; quem
 // entrou e tem o título na biblioteca também oculta e remove, e quem marcou o
 // filme como assistido compartilha o story. Quem administra corrige os gêneros
-// (só esconde o item: a ação e o banco conferem o cargo de novo).
+// e a categoria (só esconde o item: a ação e o banco conferem o cargo de novo).
 export async function TitleMenuSlot({
   titleId,
   title,
@@ -19,10 +19,12 @@ export async function TitleMenuSlot({
   title: string;
   isMovie: boolean;
 }) {
-  const [t, tl, tg, view, roles] = await Promise.all([
+  const [t, tl, tg, tc, tn, view, roles] = await Promise.all([
     getTranslations("Title"),
     getTranslations("Library"),
     getTranslations("GenreCorrection"),
+    getTranslations("CategoryCorrection"),
+    getTranslations("Category"),
     getLibraryState(titleId),
     loadRoles(),
   ]);
@@ -87,6 +89,32 @@ export async function TitleMenuSlot({
               removedToast: tg.raw("removedToast"),
               undo: tg("undo"),
               failed: tg("failed"),
+            }
+          : undefined
+      }
+      categoryLabels={
+        roles.includes("admin")
+          ? {
+              item: tc("item"),
+              title: tc("title"),
+              hint: tc("hint"),
+              close: tc("close"),
+              loading: tc("loading"),
+              loadFailed: tc("loadFailed"),
+              retry: tc("retry"),
+              automatic: tc("automatic"),
+              // `raw`: o "{category}" é preenchido no navegador.
+              savedToast: tc.raw("savedToast"),
+              undo: tc("undo"),
+              failed: tc("failed"),
+              names: {
+                movie: tn("movie"),
+                series: tn("series"),
+                soap_opera: tn("soap_opera"),
+                anime: tn("anime"),
+                tv_show: tn("tv_show"),
+                documentary: tn("documentary"),
+              },
             }
           : undefined
       }

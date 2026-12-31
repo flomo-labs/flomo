@@ -6,6 +6,12 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Descobrir: "Personalizar" muda a ordem das listas e oculta as que a pessoa não quer ver. Na ordem padrão, "Em alta" vem primeiro (#113).
+- Descobrir: as listas "Porque você assistiu", com sugestões a partir do que a pessoa viu, "Quem viu também viu" e "Populares no Flomo" (#93).
+- Categorias: a página do título mostra quando é Novela, Anime, Programa de TV ou Documentário, e o filtro Tipo do Descobrir ganhou Programas de TV e Documentários (#92).
+
 ## [0.23.0] - 2026-12-31
 
 ### Adicionado
