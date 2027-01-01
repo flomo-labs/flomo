@@ -333,7 +333,7 @@ export function DiscoverFilterBar({
             <PopoverContent
               align="start"
               aria-label={sheet.title}
-              className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
+              className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden bg-sheet p-1.5"
             >
               <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
                 <div className="mb-2 flex items-center justify-end gap-2">
@@ -413,7 +413,7 @@ export function DiscoverFilterBar({
             ref={asideRef}
             aria-label={labels.pin.aside}
             tabIndex={-1}
-            className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 overflow-y-auto rounded-card bg-surface p-2 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 xl:block"
+            className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 overflow-y-auto rounded-card border border-border bg-sheet p-2 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 xl:block"
           >
             <div className="mb-2 flex items-center justify-between gap-2 px-1">
               <h2 className="text-base font-semibold">{sheet.title}</h2>

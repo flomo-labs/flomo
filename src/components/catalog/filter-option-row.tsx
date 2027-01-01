@@ -25,15 +25,17 @@ export function FilterOptionRow({
       role={role}
       aria-checked={selected}
       className={cn(
-        "flex min-h-control w-full items-center justify-between gap-3 rounded-field px-3 text-left text-sm outline-none transition-colors hover:bg-foreground/6 focus-visible:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:min-h-touch",
-        selected && "font-medium text-accent-text",
+        "flex min-h-control w-full items-center justify-between gap-3 px-4 text-left text-sm outline-none transition-colors hover:bg-foreground/6 focus-visible:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 pointer-coarse:min-h-touch",
+        selected && "font-medium",
         className,
       )}
       {...props}
     >
       <span className="truncate">{children}</span>
       {trailing ??
-        (selected ? <Icon name="check" className="size-4 shrink-0" /> : null)}
+        (selected ? (
+          <Icon name="check" className="size-4 shrink-0 text-accent-text" />
+        ) : null)}
     </button>
   );
 }
