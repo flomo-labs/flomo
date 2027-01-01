@@ -59,8 +59,10 @@ export function StoryStage({
 
   const current = stories[index];
   // No celular o toque já passa os stories, e as setas só aparecem no teclado.
+  // Centradas por `my-auto`, sem `translate`, que o toque do `Button` também usa:
+  // a seta saltaria de lugar e o clique se perderia.
   const arrow =
-    "absolute top-1/2 -translate-y-1/2 rounded-pill max-md:not-focus-visible:sr-only";
+    "absolute inset-y-0 my-auto rounded-pill active:not-aria-[haspopup]:translate-y-0 max-md:not-focus-visible:sr-only";
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden">
       <div data-dim="" className="absolute inset-0 bg-black opacity-0" />
