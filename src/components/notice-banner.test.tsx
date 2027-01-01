@@ -8,7 +8,6 @@ import { NoticeBanner } from "./notice-banner";
 const notice: Notice = {
   id: "teste-1",
   title: "Novidade",
-  description: "Texto do aviso.",
   href: "/configuracoes/privacidade",
   actionLabel: "Ver privacidade",
 };
@@ -19,7 +18,11 @@ describe("NoticeBanner", () => {
 
   it("mostra o aviso e some ao dispensar, lembrando no navegador", async () => {
     const { unmount } = render(
-      <NoticeBanner notices={[notice]} dismissLabel="Dispensar aviso" />,
+      <NoticeBanner
+        notices={[notice]}
+        dismissLabel="Dispensar aviso"
+        slot="layout-notice"
+      />,
     );
     expect(await screen.findByText("Novidade")).toBeTruthy();
     await userEvent.click(
@@ -27,7 +30,13 @@ describe("NoticeBanner", () => {
     );
     expect(screen.queryByText("Novidade")).toBeNull();
     unmount();
-    render(<NoticeBanner notices={[notice]} dismissLabel="Dispensar aviso" />);
+    render(
+      <NoticeBanner
+        notices={[notice]}
+        dismissLabel="Dispensar aviso"
+        slot="layout-notice"
+      />,
+    );
     expect(screen.queryByText("Novidade")).toBeNull();
   });
 
@@ -36,6 +45,7 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[{ ...notice, id: "teste-acao" }]}
         dismissLabel="Dispensar aviso"
+        slot="layout-notice"
       />,
     );
     await userEvent.click(
@@ -52,6 +62,7 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[{ ...notice, id: "teste-3" }, second]}
         dismissLabel="Dispensar aviso"
+        slot="layout-notice"
       />,
     );
     await userEvent.click(

@@ -21,14 +21,16 @@ import { FollowCounts } from "@/components/follow/follow-counts";
 import { FollowButton } from "@/components/follow/follow-button";
 import { FollowRequests } from "@/components/follow/follow-requests";
 import { RewatchProfileRow } from "@/components/rewatch/entry/rewatch-profile-row";
-import { insigniaUrl } from "@/components/rewatch/viewer-profile/insignia";
 import { RoadmapTeaser } from "@/components/roadmap-teaser";
 import { ScrollHintRow } from "@/components/scroll-hint-row";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
 import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
 import { reportLabels } from "@/app/_report/labels";
-import { MedalShelf } from "@/components/profile/medal-shelf";
+import { MedalRow } from "@/components/profile/medal-row";
+import { FollowsYouBadge } from "@/components/follow/follows-you-badge";
+import { NoticeHost } from "@/app/_notices/notice-host";
+import { shownMedals } from "@/app/_profile/medals";
 import { ProfileActionsMenu } from "@/components/profile/profile-actions-menu";
 import { SocialLinks } from "@/components/profile/social-links";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -143,18 +145,23 @@ async function ProfileContent({
       <Card
         render={<header />}
         padding="lg"
-        className="grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-4 md:grid md:grid-cols-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-0 md:p-6"
+        // No próprio perfil, o computador põe bio e redes ao lado da
+        // identidade. Os botões de editar e de mais opções ficam no canto.
+        className={cn(
+          "relative flex flex-col gap-3 md:p-6",
+          isOwn && "md:grid md:grid-cols-2 md:items-center md:gap-8 md:pr-18",
+        )}
       >
-        <UserAvatar
-          size="lg"
-          avatarUrl={profile.avatarUrl}
-          displayName={profile.displayName}
-          handle={profile.handle}
-          className="md:row-span-2 data-[size=lg]:size-28! md:data-[size=lg]:size-24! lg:data-[size=lg]:size-32!"
-          fallbackClassName="text-xl md:text-2xl lg:text-4xl"
-        />
-        <div className="contents md:col-start-2 md:row-span-2 md:row-start-1 md:grid md:min-w-0 md:grid-cols-[auto_1fr] md:gap-x-8 md:gap-y-3">
-          <div className="max-md:@container col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-1">
+        <div className="flex min-w-0 items-start gap-4 md:gap-6">
+          <UserAvatar
+            size="lg"
+            avatarUrl={profile.avatarUrl}
+            displayName={profile.displayName}
+            handle={profile.handle}
+            className="data-[size=lg]:size-28! md:data-[size=lg]:size-24! lg:data-[size=lg]:size-32!"
+            fallbackClassName="text-xl md:text-2xl lg:text-4xl"
+          />
+          <div className="max-md:@container flex min-w-0 flex-1 flex-col gap-1">
             <h1
               // Celular, nome comprido: a fonte encolhe até caber a maior
               // palavra na largura do bloco (0,9em por letra, a fonte é
@@ -174,11 +181,7 @@ async function ProfileContent({
               <p className="min-w-0 text-muted-foreground break-words">
                 @{profile.handle}
               </p>
-              {followsMe ? (
-                <Badge variant="outline" className="w-fit">
-                  {tf("followsYou")}
-                </Badge>
-              ) : null}
+              {followsMe ? <FollowsYouBadge label={tf("followsYou")} /> : null}
             </div>
             {profile.isPrivate ? (
               <Badge
@@ -223,49 +226,49 @@ async function ProfileContent({
               />
             )}
           </div>
-          <SocialLinks
-            links={socialItems}
-            listLabel={t("socialLinks")}
-            className="col-span-3 md:col-span-1 md:col-start-1 md:row-start-2"
-          />
+        </div>
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-3 empty:hidden",
+            isOwn && "md:flex-col-reverse md:justify-end",
+          )}
+        >
+          <SocialLinks links={socialItems} listLabel={t("socialLinks")} />
           {profile.canSeeDetails && profile.bio ? (
-            <p className="col-span-3 min-w-0 whitespace-pre-line break-words md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1">
+            <p className="min-w-0 whitespace-pre-line break-words">
               {profile.bio}
             </p>
           ) : null}
         </div>
-        {isOwn ? (
-          <IconButton
-            className="z-10 col-start-3 row-start-1 shrink-0 justify-self-end"
-            aria-label={t("edit")}
-            render={<Link href="/configuracoes/perfil" />}
-            nativeButton={false}
-          >
-            <Icon name="create" />
-          </IconButton>
-        ) : (
-          <>
-            <div className="z-10 col-start-3 row-start-1 justify-self-end md:justify-self-end">
-              <ProfileActionsMenu
-                profileId={profile.id}
-                name={name}
-                blocked={isBlocked}
-                muted={isMuted}
-                labels={menuLabels}
-              />
-            </div>
-            {isBlocked ? null : (
-              <FollowButton
-                profileId={profile.id}
-                name={name}
-                status={followStatus}
-                followsYou={followsMe}
-                labels={followButtonLabels(tf)}
-                pill
-                className="col-span-3 w-full md:col-span-1 md:col-start-3 md:row-start-2 md:w-auto md:self-end md:justify-self-end"
-              />
-            )}
-          </>
+        <div className="absolute top-4 right-4 z-10">
+          {isOwn ? (
+            <IconButton
+              aria-label={t("edit")}
+              render={<Link href="/configuracoes/perfil" />}
+              nativeButton={false}
+            >
+              <Icon name="create" />
+            </IconButton>
+          ) : (
+            <ProfileActionsMenu
+              profileId={profile.id}
+              name={name}
+              blocked={isBlocked}
+              muted={isMuted}
+              labels={menuLabels}
+            />
+          )}
+        </div>
+        {isOwn || isBlocked ? null : (
+          <FollowButton
+            profileId={profile.id}
+            name={name}
+            status={followStatus}
+            followsYou={followsMe}
+            labels={followButtonLabels(tf)}
+            pill
+            className="w-full md:w-auto md:self-start"
+          />
         )}
       </Card>
       {isOwn && requests.length > 0 ? (
@@ -298,42 +301,24 @@ async function ProfileContent({
               : t("privateNotice", { name })}
         </p>
       )}
-      {season ? (
-        <RewatchProfileRow
-          title={tw("entry.row", { year: season.year })}
-          action={tw("entry.see")}
-        />
-      ) : null}
-      {medals.length > 0 ? (
-        <MedalShelf
-          title={t("medals")}
-          closeLabel={t("medalClose")}
-          medals={medals.map((medal) => {
-            const year = String(medal.year);
-            if (medal.kind === "edition") {
-              return {
-                id: `edition-${year}`,
-                thumb: `/medalhas/rewatch-${year}-192.webp`,
-                image: `/medalhas/rewatch-${year}-768.webp`,
-                name: t("medalName", { year }),
-                caption: t("medalCaption", { year }),
-                kind: t("medalKind"),
-                about: t("medalAbout"),
-              };
-            }
-            return {
-              id: `team-${year}`,
-              thumb: insigniaUrl(medal.team, "sm"),
-              image: insigniaUrl(medal.team, "xl"),
-              name: tw("profile.name", {
-                name: tw(`profile.list.${medal.team}.name`),
-              }),
-              caption: year,
-              kind: t("medalTeam", { year }),
-              about: tw(`profile.list.${medal.team}.phrase`),
-            };
-          })}
-        />
+      {isOwn ? <NoticeHost slot="inline-notice" /> : null}
+      {season || medals.length > 0 ? (
+        // No computador, Rewatch e Medalhas dividem a linha.
+        <div className="grid gap-3 md:auto-cols-fr md:grid-flow-col">
+          {season ? (
+            <RewatchProfileRow
+              title={tw("entry.row", { year: season.year })}
+              action={tw("entry.see")}
+            />
+          ) : null}
+          {medals.length > 0 ? (
+            <MedalRow
+              title={t("medals")}
+              href={`${profilePath(profile.handle)}/medalhas`}
+              thumbs={await shownMedals(medals)}
+            />
+          ) : null}
+        </div>
       ) : null}
       {isOwn ? (
         <Suspense

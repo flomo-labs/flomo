@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icon";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,10 +22,10 @@ import {
 } from "./use-follow-toggle";
 import { UnfollowDialog } from "./unfollow-dialog";
 
-// Menu "⋮" de cada pessoa nas listas de seguidores e de seguindo: Seguir /
-// Seguir de volta / Deixar de seguir / Cancelar solicitação e, na lista de
-// seguidores do próprio dono, "Remover seguidor" (com confirmação).
-export function PersonActionsMenu({
+// O que fica à direita de cada pessoa nas listas: o botão Seguir / Seguir de
+// volta / Seguindo / Solicitado e, na lista de seguidores do próprio dono, o
+// menu "⋯" com "Remover seguidor" (com confirmação).
+export function PersonActions({
   profileId,
   name,
   status,
@@ -47,6 +49,8 @@ export function PersonActionsMenu({
 }) {
   const [removeOpen, setRemoveOpen] = useState(false);
   const {
+    current,
+    text,
     pending,
     toggle,
     confirmUnfollow,
@@ -63,29 +67,40 @@ export function PersonActionsMenu({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={fillName(menuLabel, name)}
-          disabled={pending}
-          className="grid size-control-sm shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-touch"
-        >
-          <Icon name="ellipsisVertical" className="size-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="w-auto min-w-56 max-w-[calc(100vw-1rem)]"
-        >
-          <DropdownMenuItem onClick={toggle}>{aria}</DropdownMenuItem>
-          {removeLabels ? (
+      <Button
+        variant={current === null ? "default" : "secondary"}
+        size="sm"
+        className="rounded-full"
+        onClick={toggle}
+        disabled={pending}
+        aria-label={aria}
+        title={aria}
+      >
+        {pending ? <Spinner /> : null}
+        {text}
+      </Button>
+      {removeLabels ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={fillName(menuLabel, name)}
+            disabled={pending}
+            className="grid size-control-sm shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-touch"
+          >
+            <Icon name="ellipsisVertical" className="size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-auto min-w-56 max-w-[calc(100vw-1rem)]"
+          >
             <DropdownMenuItem
               variant="destructive"
               onClick={() => setRemoveOpen(true)}
             >
               {removeLabels.menuItem}
             </DropdownMenuItem>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
       <UnfollowDialog
         name={name}
         open={confirmOpen}

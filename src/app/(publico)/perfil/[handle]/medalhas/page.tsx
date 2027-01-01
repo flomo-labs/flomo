@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { requireUser } from "@/app/_auth/session";
+import { shownMedals } from "@/app/_profile/medals";
+import { loadProfilePage, profilePath } from "@/app/_profile/queries";
+import { BackLink } from "@/components/back-link";
+import { LoadingRegion } from "@/components/loading/loading-region";
+import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { PageHeader } from "@/components/page-header";
+import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Medalhas · Flomo",
+  robots: { index: false },
+};
+
+export default function Page({
+  params,
+}: PageProps<"/perfil/[handle]/medalhas">) {
+  return (
+    <Suspense
+      fallback={
+        <LoadingRegion>
+          <ProfileSkeleton />
+        </LoadingRegion>
+      }
+    >
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+// Medalhas em tamanho grande, em /@handle/medalhas. Quem não pode ver as
+// medalhas no perfil também não as vê aqui.
+async function Content({
+  params,
+}: Pick<PageProps<"/perfil/[handle]/medalhas">, "params">) {
+  const { handle } = await params;
+  const user = await requireUser(`${profilePath(handle)}/medalhas`);
+  const result = await loadProfilePage(user, handle);
+  if (!result.ok) notFound();
+  const { profile, medals } = result.value;
+  if (medals.length === 0) notFound();
+  const t = await getTranslations("Profile");
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        back={<BackLink fallbackHref={profilePath(profile.handle)} />}
+        title={t("medals")}
+      />
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {(await shownMedals(medals)).map((medal) => (
+          <Card
+            key={medal.id}
+            render={<li />}
+            padding="lg"
+            className="flex flex-col items-center gap-2 text-center"
+          >
+            <Image
+              src={medal.image}
+              alt=""
+              width={768}
+              height={768}
+              unoptimized
+              className="size-40"
+            />
+            <h2 className="font-semibold">{medal.name}</h2>
+            <p className="text-sm font-medium">{medal.kind}</p>
+            <p className="text-sm text-muted-foreground">{medal.about}</p>
+          </Card>
+        ))}
+      </ul>
+    </div>
+  );
+}

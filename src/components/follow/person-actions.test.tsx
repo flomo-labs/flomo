@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PersonActionsMenu } from "./person-actions-menu";
+import { PersonActions } from "./person-actions";
 import type { RemoveFollowerLabels } from "./remove-follower-dialog";
 import type { FollowToggleLabels } from "./use-follow-toggle";
 
@@ -66,9 +66,9 @@ const removeLabels: RemoveFollowerLabels = {
 
 const onRemoved = vi.fn();
 
-async function openMenu(withRemove: boolean) {
+function renderActions(withRemove: boolean) {
   render(
-    <PersonActionsMenu
+    <PersonActions
       profileId="p1"
       name="Ana"
       status="accepted"
@@ -78,20 +78,24 @@ async function openMenu(withRemove: boolean) {
       onRemoved={onRemoved}
     />,
   );
+}
+
+async function openMenu() {
+  renderActions(true);
   await userEvent.click(
     screen.getByRole("button", { name: "Mais opções para Ana" }),
   );
 }
 
-describe("PersonActionsMenu", () => {
+describe("PersonActions", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it("deixa de seguir pelo item do menu", async () => {
+  it("deixa de seguir pelo botão da linha, com confirmação", async () => {
     unfollow.mockResolvedValue({ ok: true, value: {} });
-    await openMenu(false);
+    renderActions(false);
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Deixar de seguir Ana" }),
+      screen.getByRole("button", { name: "Deixar de seguir Ana" }),
     );
     expect(unfollow).not.toHaveBeenCalled();
     await userEvent.click(
@@ -103,16 +107,15 @@ describe("PersonActionsMenu", () => {
     expect(unfollow).toHaveBeenCalledWith({ profileId: "p1" });
   });
 
-  it("não oferece Remover seguidor sem as etiquetas", async () => {
-    await openMenu(false);
-    await screen.findByRole("menuitem", { name: "Deixar de seguir Ana" });
+  it("não tem menu fora da lista de seguidores do dono", () => {
+    renderActions(false);
     expect(
-      screen.queryByRole("menuitem", { name: "Remover seguidor" }),
+      screen.queryByRole("button", { name: "Mais opções para Ana" }),
     ).toBeNull();
   });
 
   it("pede confirmação e não remove ao cancelar", async () => {
-    await openMenu(true);
+    await openMenu();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remover seguidor" }),
     );
@@ -128,7 +131,7 @@ describe("PersonActionsMenu", () => {
       ok: true,
       value: { removed: true },
     });
-    await openMenu(true);
+    await openMenu();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remover seguidor" }),
     );
@@ -147,7 +150,7 @@ describe("PersonActionsMenu", () => {
       ok: false,
       error: { code: "INVALID_INPUT", message: "Pessoa inválida." },
     });
-    await openMenu(true);
+    await openMenu();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remover seguidor" }),
     );

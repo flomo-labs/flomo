@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/@:handle", destination: "/perfil/:handle" },
       {
-        source: "/@:handle/:list(seguidores|seguindo|biblioteca)",
+        source: "/@:handle/:list(seguidores|seguindo|biblioteca|medalhas)",
         destination: "/perfil/:handle/:list",
       },
     ];

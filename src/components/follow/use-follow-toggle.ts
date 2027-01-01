@@ -39,7 +39,7 @@ export const fillName = (text: string, name: string) =>
   text.replaceAll("{name}", () => name);
 
 // Estado e ação de Seguir / Deixar de seguir / Cancelar solicitação, usados
-// pelo `FollowButton` (perfil) e pelo `PersonActionsMenu` (listas). Seguir e
+// pelo `FollowButton` (perfil) e pelo `PersonActions` (listas). Seguir e
 // "Solicitado" (perfil privado) mudam para o estado que o banco devolveu.
 // Enquanto a ação roda, `pending` é verdadeiro e cliques repetidos não fazem
 // nada.
