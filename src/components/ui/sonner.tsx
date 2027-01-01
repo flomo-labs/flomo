@@ -4,12 +4,12 @@ import { type CSSProperties, useSyncExternalStore } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { Icon } from "@/components/icon";
 
-// Avisos rápidos (toast) do Sonner, no visual do app: pílula com texto
-// branco, verde (`success`) no sucesso e magenta nos demais. No desktop fica
+// Avisos rápidos (toast) do Sonner, no visual do app: pílula verde
+// (`success`) no sucesso e magenta nos demais. No desktop fica
 // no canto inferior direito; no celular, no alto, logo abaixo do cabeçalho
 // (h-16), porque embaixo ficaria sobre a barra de navegação. O Sonner anuncia
 // o texto ao leitor de tela e respeita `prefers-reduced-motion`. As cores do aviso
-// vêm dos tokens (iguais nos dois temas); a classe `dark` é do <html>.
+// vêm dos tokens (o verde muda com o tema); a classe `dark` é do <html>.
 const BELOW_HEADER = "4.5rem";
 // Mesmo corte celular/desktop do app (`md`, 48rem).
 const DESKTOP = "(min-width: 48rem)";
@@ -59,10 +59,11 @@ function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast: "font-sans text-sm shadow-elevation-2",
-          // "Desfazer" e afins: pílula translúcida branca sobre o verde (ou
-          // o magenta) do aviso, em vez do botão escuro padrão do Sonner.
+          // "Desfazer" e afins: pílula translúcida na cor do texto do aviso
+          // (escura sobre o verde claro, branca sobre o magenta), em vez do
+          // botão escuro padrão do Sonner.
           actionButton:
-            "rounded-full! bg-white/10! px-3! font-medium! text-white! hover:bg-white/20!",
+            "rounded-full! bg-current/10! px-3! font-medium! text-inherit! hover:bg-current/20!",
         },
       }}
       {...props}

@@ -115,6 +115,7 @@ describe.each(Object.entries(highContrast))(
         "ring",
         "muted-foreground",
         "accent-text",
+        "rating",
       ]) {
         expect(ratio(c(token), c(layer)), token).toBeGreaterThanOrEqual(3);
       }
@@ -161,6 +162,13 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     },
   );
 
+  // Estrelas são gráfico (3:1) sobre qualquer camada. A média em número usa a
+  // mesma cor só grande e em negrito (3:1). Texto pequeno não usa `rating`:
+  // no claro fica em 4,3:1 sobre o fundo da página.
+  it.each(layers)("estrelas e médias visíveis sobre %s (3:1)", (layer) => {
+    expect(ratio(c("rating"), c(layer))).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(["background", "surface"])(
     "texto de erro legível sobre %s (4,5:1)",
     (layer) => {
@@ -180,7 +188,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     );
   });
 
-  // Sobre `surface-raised` o placeholder fica em 3,9:1 (escuro) e 4,4:1
+  // Sobre `surface-raised` o placeholder fica em 3,6:1 (escuro) e 4,4:1
   // (claro): pendente de decisão do Renato, por isso não entra aqui.
   it.each(["background", "surface"])(
     "placeholder legível sobre o fundo de campo em %s (4,5:1)",
