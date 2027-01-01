@@ -575,14 +575,15 @@ async function Episodes({
         >
           <div className="col-span-2 col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5">
             <p className="break-words">
+              {episode.episodeNumber}.{" "}
               {/* A linha toda abre o episódio: o link se estica por cima dela
-                  e os controles ficam acima (`z-10`). */}
+                  e os controles ficam acima (`z-10`). O nome do link é só o
+                  nome do episódio. */}
               <Link
                 href={`/episodio/${episode.id}`}
                 prefetch={false}
                 className="before:absolute before:inset-0 hover:text-accent-text"
               >
-                {episode.episodeNumber}.{" "}
                 {episode.name ??
                   t("unnamedEpisode", { number: episode.episodeNumber })}
               </Link>
