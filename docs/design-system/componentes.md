@@ -53,7 +53,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** cartão de grade
 - **Visual:** pôster + título em até 2 linhas com altura fixa (`titleLines`, #1215) + ano (`year`, `text-xs muted`, colado ao título, opcional) + complemento, sem fundo nem borda. Usado nas prateleiras e na grade do Descobrir (#550). No Top 10, o número do ranking fica no canto inferior esquerdo do pôster (degradê `rank-from`/`rank-to`, 36px no celular e 60px no computador, sobre degradê preto) e o título fica abaixo, como nos outros. Na Biblioteca (própria e de outra pessoa) o título tem uma linha, com reticências (`titleLines={1}`), e não há ano. O Rewatch usa `titleLines="auto"`.
-- **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`. `action` põe um botão no canto superior direito do pôster, fora do link (`QuickAddButton` `poster`).
+- **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`. `action` põe um botão no canto superior direito do pôster, fora do link (`QuickAddButton` `poster`), com o disco a 8px das bordas.
 
 ### `Card` (`ui/card.tsx`, #539)
 

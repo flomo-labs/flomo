@@ -44,13 +44,15 @@ export async function Shelf({
 }
 
 // Número do ranking, grande e em degradê, no canto inferior esquerdo do
-// pôster (avança um pouco para fora), sobre um degradê escuro.
+// pôster (avança um pouco para fora), sobre um degradê escuro. O `pr-1` cobre o
+// que o `tracking-tighter` tira da caixa: o degradê só pinta dentro dela, e sem
+// a folga o lado direito dos números sai cortado.
 function RankNumber({ position }: { position: number }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end rounded-b-poster bg-linear-to-t from-black/85 via-black/50 to-transparent pt-10 pb-2.5">
       <span
         aria-hidden
-        className="-ml-3 bg-linear-to-b from-rank-from to-rank-to bg-clip-text text-4xl leading-[0.8] font-extrabold tracking-tighter text-transparent sm:text-6xl"
+        className="-ml-3 pr-1 bg-linear-to-b from-rank-from to-rank-to bg-clip-text text-4xl leading-[0.8] font-extrabold tracking-tighter text-transparent sm:text-6xl"
       >
         {position}
       </span>

@@ -79,7 +79,10 @@ export function PosterCard({
   return (
     <div className="relative isolate">
       {card}
-      <div className="absolute top-0 right-0 z-1">{action}</div>
+      {/* O disco fica a 8px da borda: o alvo de toque é maior que ele. */}
+      <div className="absolute top-1.5 right-1.5 z-1 pointer-coarse:top-0.5 pointer-coarse:right-0.5">
+        {action}
+      </div>
     </div>
   );
 }
