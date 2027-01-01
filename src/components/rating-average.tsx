@@ -14,10 +14,10 @@ export async function RatingAverage({
 }: {
   // Na versão `card`, sem notas ainda (`null`) mostra "Sem notas ainda".
   average: Average | null;
-  // Versão pequena e cinza, para ficar ao lado de outros metadados.
+  // Versão pequena, de texto cinza, para ficar ao lado de outros metadados.
   compact?: boolean;
-  // Cartão em destaque da ficha do título: número grande, estrelas na cor de
-  // destaque e a contagem de notas.
+  // Cartão em destaque da ficha do título: número grande e estrelas na cor de
+  // nota, com a contagem de notas.
   card?: boolean;
 }) {
   const t = await getTranslations("Rating");
@@ -76,13 +76,15 @@ async function AverageCard({
       padding="lg"
       className="flex min-h-20 min-w-0 items-center gap-2.5"
     >
-      <span aria-hidden="true" className="text-3xl leading-none font-bold">
+      <span
+        aria-hidden="true"
+        className="text-3xl leading-none font-bold text-rating"
+      >
         {stars}
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         <StarRating
           size="sm"
-          starClassName="text-accent-text"
           value={average.average}
           labels={await getStarLabels(
             t("averageAria", { average: stars, count: average.count }),

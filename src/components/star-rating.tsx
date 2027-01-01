@@ -37,13 +37,13 @@ export function StarRating({
   disabled?: boolean;
   labels: StarRatingLabels;
   className?: string;
-  // "sm": estrelas pequenas e cinza, para um valor de apoio (a média ao lado
-  // de outros metadados) sem competir com a nota do usuário. "lg": alvos de
-  // toque maiores, para a nota num bottom sheet; "xl": ainda maiores, para a nota da tela do episódio. "xs": estrelas coloridas
-  // um pouco menores, para caber dentro de um botão em pílula.
+  // "sm": estrelas pequenas, para um valor de apoio (a média ao lado de
+  // outros metadados) sem competir com a nota do usuário. "lg": alvos de
+  // toque maiores, para a nota num bottom sheet; "xl": ainda maiores, para a nota da tela do episódio. "xs": estrelas um pouco
+  // menores, para caber dentro de um botão em pílula.
   size?: "sm" | "xs" | "md" | "lg" | "xl";
-  // Cor das estrelas preenchidas, no lugar da cor de destaque (`size` "sm"
-  // continua cinza sem esta classe). Usado no cartão da média do título.
+  // Cor das estrelas preenchidas, no lugar de `--rating`. Só o Rewatch usa,
+  // porque tem visual próprio.
   starClassName?: string;
   // Só estrelas inteiras: um botão por estrela e setas de uma em uma.
   whole?: boolean;
@@ -79,9 +79,7 @@ export function StarRating({
             filled
             className={cn(
               box,
-              size === "sm" && !starClassName
-                ? "text-muted-foreground"
-                : (starClassName ?? "text-accent-text"),
+              starClassName ?? "text-rating",
             )}
           />
         </span>
