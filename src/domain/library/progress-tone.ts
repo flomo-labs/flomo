@@ -1,28 +1,29 @@
 import type { LibraryStatus } from "./values";
 
 // Cor da barra de andamento de uma série, por situação (#761):
-// assistindo (e quero ver) = marca; assistida e em dia = verde; assistida e a
-// série terminou ou foi cancelada = azul (concluída); pausada = laranja;
+// assistindo (e quero ver) = marca; em dia (todos os episódios lançados
+// vistos, ou marcada como assistida) = verde, ou azul (concluída) se a série
+// terminou ou foi cancelada; pausada = laranja;
 // abandonada = vermelho.
 export type ProgressTone =
-  | "watching"
-  | "upToDate"
-  | "completed"
-  | "paused"
-  | "dropped";
+  "watching" | "upToDate" | "completed" | "paused" | "dropped";
 
 export function progressTone(
   status: LibraryStatus,
   seriesEnded: boolean,
+  // Todos os episódios já lançados foram vistos. Uma série em exibição continua
+  // em "Assistindo" (a situação não muda sozinha), mas a barra mostra em dia.
+  caughtUp: boolean,
 ): ProgressTone {
+  const finished: ProgressTone = seriesEnded ? "completed" : "upToDate";
   switch (status) {
     case "watched":
-      return seriesEnded ? "completed" : "upToDate";
+      return finished;
     case "paused":
       return "paused";
     case "dropped":
       return "dropped";
     default:
-      return "watching";
+      return caughtUp ? finished : "watching";
   }
 }

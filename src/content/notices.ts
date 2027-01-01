@@ -9,8 +9,8 @@
 
 export type Notice = {
   id: string;
+  // Frase curta: é o único texto do aviso, que cabe numa linha.
   title: string;
-  description: string;
   // Ação principal (leva a uma tela do app) e o seu rótulo.
   href: string;
   actionLabel: string;
@@ -21,27 +21,21 @@ export type Notice = {
 export const notices: readonly Notice[] = [
   {
     id: "biblioteca-no-perfil",
-    title: "Sua biblioteca agora aparece no perfil",
-    description:
-      "Quem pode ver o seu perfil passa a ver a sua biblioteca. Você escolhe se mostra a biblioteca e as suas notas, e a regra vale também para a biblioteca das outras pessoas. Vale conferir os seus ajustes.",
+    title: "Sua biblioteca aparece no perfil",
     href: "/configuracoes/privacidade",
-    actionLabel: "Ver privacidade",
+    actionLabel: "Ajustar",
   },
   {
     id: "emails-de-notificacao",
     title: "Política de Privacidade atualizada",
-    description:
-      "Alguns avisos passam a chegar também por e-mail. A política descreve quais são, e em Configurações > Notificações dá para ver e ajustar.",
     href: "/privacidade",
-    actionLabel: "Ver a política",
+    actionLabel: "Ver",
   },
   {
     id: "atividade-amigos",
-    title: "Atividade dos amigos",
-    description:
-      "Quem segue você pode ver o que você assiste, comenta e curte, e as suas notas. O que você vê dos outros acompanha o que você compartilha. Vale conferir o que você compartilha.",
+    title: "Quem segue você vê sua atividade",
     href: "/configuracoes/privacidade",
-    actionLabel: "Ver privacidade",
+    actionLabel: "Ajustar",
     feature: "atividade-amigos",
   },
 ];

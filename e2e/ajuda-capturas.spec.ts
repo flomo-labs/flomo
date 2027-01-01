@@ -227,7 +227,7 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   const usersTab = page.getByRole("tab", { name: "Usuários" });
   const person = main.getByRole("listitem").filter({ hasText: "Marina" });
   await expect(person).toBeVisible({ timeout: SLOW });
-  const options = page.getByRole("button", { name: /^Mais opções para/ });
+  const options = page.getByRole("button", { name: /^Seguir / });
   await capture(page, "seguir", [usersTab, person], [usersTab, options]);
 
   await open(page, "/@marina.alves");

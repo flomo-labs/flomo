@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
@@ -60,7 +61,11 @@ export function FollowButton({
         aria-label={aria}
         title={aria}
       >
-        {pending ? <Spinner /> : null}
+        {pending ? (
+          <Spinner />
+        ) : pill && current === "accepted" ? (
+          <Icon name="check" className="size-4" />
+        ) : null}
         {text}
       </Button>
       <UnfollowDialog

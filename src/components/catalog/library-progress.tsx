@@ -36,8 +36,8 @@ export function LibraryProgress({
       value={value}
       max={max}
       aria-label={label}
-      indicatorClassName={TONE_CLASS[tone]}
-      trackClassName={overlay ? "h-1 bg-black/50" : undefined}
+      indicatorClassName={cn(TONE_CLASS[tone], overlay && "bg-linear-to-b from-white/30 to-black/30")}
+      trackClassName={overlay ? "h-1.5 bg-black/50" : undefined}
       className={cn(className)}
     />
   );

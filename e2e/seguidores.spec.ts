@@ -87,7 +87,7 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
   await owner.page.goto(`/@${owner.handle}`);
   await expect(counts(owner.page)).toContainText("30 seguidores");
 
-  // Lista de quem o dono segue, e deixar de seguir pelo menu da linha.
+  // Lista de quem o dono segue, e deixar de seguir pelo botão da linha.
   await counts(owner.page)
     .getByRole("link", { name: /seguindo/ })
     .click();
@@ -95,10 +95,7 @@ test("listas e contagens de seguidores e seguindo, com paginação", async ({
   await expect(
     owner.page.getByText(seeded[0].name, { exact: true }),
   ).toBeVisible();
-  await owner.page.getByRole("button", { name: /^Mais opções para / }).click();
-  await owner.page
-    .getByRole("menuitem", { name: /^Deixar de seguir / })
-    .click();
+  await owner.page.getByRole("button", { name: /^Deixar de seguir / }).click();
   await owner.page
     .getByRole("dialog")
     .getByRole("button", { name: "Deixar de seguir", exact: true })

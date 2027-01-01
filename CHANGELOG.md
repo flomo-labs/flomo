@@ -15,6 +15,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Visual: Seguintes e Em breve foram redesenhados. O próximo item aparece em destaque, com imagem e um botão grande para marcar, o resto fica em "Na fila" e os lançamentos mostram a data à direita (#1216).
 - Visual: as telas de série, filme e episódio foram redesenhadas. A imagem ocupa a largura do celular com o pôster e as notas ao lado do nome. A série ganhou as abas Episódios, Sobre e Comentários e o botão que marca o próximo episódio, e "Onde assistir" virou uma lista por serviço. O símbolo de check ficou mais grosso e alinhado (#1217).
 - Visual: Descobrir e Buscar foram redesenhados. As listas do Descobrir ficam em uma linha, que desliza no celular e tem setas no computador (#1225), "Em alta", "Nos cinemas" e as listas de amigos mostram até 24 títulos, cada pôster ganhou o botão de adicionar à biblioteca (#1234), e a busca mostra os resultados em um grupo só, com as buscas recentes abaixo do campo (#1218).
+- Visual: Biblioteca, Perfil e Seguidores foram redesenhados. A barra de andamento no pôster ganhou volume e fica verde quando a série está em dia, o aviso do topo ocupa uma linha, as medalhas viram uma linha de miniaturas que abre uma tela própria e cada pessoa das listas tem o botão de seguir à vista (#1219).
 
 ### Corrigido
 

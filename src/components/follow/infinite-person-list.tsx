@@ -5,11 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadMorePeople } from "@/app/_follow/actions";
 import { loadMorePeopleSearch } from "@/app/_people/actions";
 import { EmptyState } from "@/components/empty-state";
-import { PersonActionsMenu } from "@/components/follow/person-actions-menu";
+import { FollowsYouBadge } from "@/components/follow/follows-you-badge";
+import { PersonActions } from "@/components/follow/person-actions";
 import { PersonList, PersonRow } from "@/components/follow/person-row";
 import type { RemoveFollowerLabels } from "@/components/follow/remove-follower-dialog";
 import type { FollowToggleLabels } from "@/components/follow/use-follow-toggle";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { FollowListCursor, FollowStatus } from "@/contracts/follow";
@@ -162,12 +162,12 @@ export function InfinitePersonList({
               person={person}
               badge={
                 person.followsYou && !person.isSelf ? (
-                  <Badge variant="outline">{labels.followsYou}</Badge>
+                  <FollowsYouBadge label={labels.followsYou} />
                 ) : null
               }
             >
               {person.isSelf ? null : (
-                <PersonActionsMenu
+                <PersonActions
                   profileId={person.profileId}
                   name={name}
                   status={person.following}
