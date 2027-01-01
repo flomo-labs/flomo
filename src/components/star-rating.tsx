@@ -39,9 +39,9 @@ export function StarRating({
   className?: string;
   // "sm": estrelas pequenas, para um valor de apoio (a média ao lado de
   // outros metadados) sem competir com a nota do usuário. "lg": alvos de
-  // toque maiores, para a nota num bottom sheet; "xl": ainda maiores, para a nota da tela do episódio. "xs": estrelas um pouco
+  // toque maiores, para a nota num bottom sheet; "card", para o cartão "Sua nota"; "xl": ainda maiores, para a nota da tela do episódio. "xs": estrelas um pouco
   // menores, para caber dentro de um botão em pílula.
-  size?: "sm" | "xs" | "md" | "lg" | "xl";
+  size?: "sm" | "xs" | "md" | "card" | "lg" | "xl";
   // Cor das estrelas preenchidas, no lugar de `--rating`. Só o Rewatch usa,
   // porque tem visual próprio.
   starClassName?: string;
@@ -58,6 +58,7 @@ export function StarRating({
     sm: "size-3.5",
     xs: "size-5",
     md: "size-6",
+    card: "size-7",
     lg: "size-10",
     xl: "size-10",
   }[size];
@@ -77,10 +78,7 @@ export function StarRating({
           <Icon
             name="star"
             filled
-            className={cn(
-              box,
-              starClassName ?? "text-rating",
-            )}
+            className={cn(box, starClassName ?? "text-rating")}
           />
         </span>
         {onChange

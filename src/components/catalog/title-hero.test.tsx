@@ -8,7 +8,6 @@ function renderHero(backdropPath: string | null) {
     <TitleHero
       title="Série de teste"
       facts="Série · 2026"
-      genres={["Drama"]}
       posterPath={null}
       posterAlt="Pôster"
       backdropPath={backdropPath}

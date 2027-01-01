@@ -20,7 +20,6 @@ export async function TmdbRating({
   const votes = format.number(rating.count, { notation: "compact" });
   return (
     <Card
-      variant="raised"
       padding="lg"
       className="flex min-h-20 min-w-0 flex-col justify-center gap-1"
     >

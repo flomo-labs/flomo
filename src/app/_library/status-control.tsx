@@ -63,9 +63,9 @@ export function StatusControl({
   // da tela (série); `secondary` acompanha outra principal (filme).
   prominence?: "primary" | "secondary";
 }) {
-  // Com outra ação principal ao lado (filme), no celular só o ícone, para o
-  // texto do botão principal caber (#928). O rótulo segue para leitor de tela.
-  const iconOnlyOnPhone = prominence === "secondary";
+  // Com outra ação principal ao lado, só o ícone (#1217). O rótulo segue para
+  // leitor de tela.
+  const iconOnly = prominence === "secondary";
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,8 +98,8 @@ export function StatusControl({
           className={cn(
             "rounded-full",
             prominence ? "px-5" : STATUS_BUTTON_WIDTH,
-            prominence && "h-14! text-base font-bold",
-            iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0! max-sm:pl-0!",
+            prominence && "h-12! text-base font-bold",
+            iconOnly && "w-12 shrink-0 px-0! pl-0!",
             prominence === "primary" && "w-full",
           )}
           disabled={pending}
@@ -111,12 +111,10 @@ export function StatusControl({
             <Icon
               name={prominence === "primary" ? "add" : "bookmark"}
               data-icon="inline-start"
-              className="size-5 max-sm:size-6"
+              className="size-5"
             />
           ) : null}
-          <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
-            {labels.add}
-          </span>
+          <span className={cn(iconOnly && "sr-only")}>{labels.add}</span>
         </Button>
         {error ? (
           <p role="alert" className="text-sm text-destructive">
@@ -147,8 +145,8 @@ export function StatusControl({
             className={cn(
               "rounded-full",
               prominence ? "px-5" : STATUS_BUTTON_WIDTH,
-              prominence && "h-14! text-base font-bold",
-              iconOnlyOnPhone && "max-sm:w-14 max-sm:px-0! max-sm:pl-0!",
+              prominence && "h-12! text-base font-bold",
+              iconOnly && "w-12 shrink-0 px-0! pl-0!",
               prominence === "primary" && "w-full",
             )}
           />
@@ -159,11 +157,9 @@ export function StatusControl({
           name={prominence ? "bookmark" : "check"}
           filled={Boolean(prominence)}
           data-icon="inline-start"
-          className={cn(prominence && "size-5 max-sm:size-6")}
+          className={cn(prominence && "size-5")}
         />
-        <span className={cn(iconOnlyOnPhone && "max-sm:sr-only")}>
-          {labels.inLibrary}
-        </span>
+        <span className={cn(iconOnly && "sr-only")}>{labels.inLibrary}</span>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

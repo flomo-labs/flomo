@@ -40,6 +40,17 @@ import {
   TitleSkeleton,
 } from "@/components/loading/title-skeleton";
 import { RatingAverage } from "@/components/rating-average";
+import { Badge } from "@/components/ui/badge";
+import { CompactTitleBar } from "@/components/catalog/compact-title-bar";
+import {
+  TitleTabElsewhere,
+  TitleTabPanel,
+  TitleTabsControl,
+  TitleTabsProvider,
+} from "@/components/catalog/title-tabs";
+import { HeroRatings } from "@/app/_title/hero-ratings";
+import { NextEpisodeSlot } from "@/app/_title/next-episode-slot";
+import { SeriesCommentsTab } from "@/app/_title/series-comments-tab";
 import { TmdbRating } from "@/components/tmdb-rating";
 import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
 import { watchedInRound } from "@/domain/library/rounds";
@@ -127,83 +138,85 @@ async function TitleContent({
       : undefined;
   const login = loginHref(`/titulo/${title.id}`);
 
-  // Celular: uma coluna na ordem de `order-*`. Desktop (#928): duas colunas
-  // como na tela do episódio, principal e lateral de 22rem. Os dois
-  // contêineres são `contents` no celular, então os blocos entram na mesma
-  // coluna e a ordem vem das classes `order-*`.
-  return (
-    <CommentsPanelProvider>
-      <article className="flex flex-col gap-5 two-col:grid two-col:grid-cols-[minmax(0,1fr)_22rem] two-col:items-start two-col:gap-8">
-        {/* Cabeçalho na largura toda, com as ações dentro dele no desktop e logo
-          abaixo no celular. Uma ação principal (HIG): série, adicionar à
-          biblioteca. Filme, marcar como visto (mesmo fluxo do episódio) e
-          "Quero ver" ao lado. */}
-        <div className="order-1 two-col:order-none two-col:col-span-2">
-          <TitleHero
+  const menu = (className?: string) => (
+    <Suspense fallback={<span className="size-12 shrink-0" />}>
+      <TitleMenuSlot
+        titleId={title.id}
+        title={title.title}
+        isMovie={isMovie}
+        triggerClassName={className}
+      />
+    </Suspense>
+  );
+  const bookmark = (
+    <Suspense fallback={null}>
+      <StatusSlot titleId={title.id} prominence="secondary" />
+    </Suspense>
+  );
+  const libraryButton = (
+    <div className="min-w-0 flex-1">
+      <Suspense fallback={null}>
+        <StatusSlot titleId={title.id} prominence="primary" />
+      </Suspense>
+    </div>
+  );
+  const originalTitle =
+    title.originalTitle !== title.title
+      ? t("Title.originalTitle", { title: title.originalTitle })
+      : null;
+  const genres = title.genres.filter((genre) => genre !== category);
+
+  // Celular: uma coluna na ordem de `order-*`. Desktop (#928): duas colunas,
+  // principal e lateral de 22rem. Os dois contêineres são `contents` no
+  // celular, então os blocos entram na mesma coluna. Na série, as abas
+  // (#1217) decidem o que aparece.
+  const article = (
+    <article className="flex flex-col gap-5 two-col:grid two-col:grid-cols-[minmax(0,1fr)_22rem] two-col:items-start two-col:gap-8">
+      <div className="order-1 two-col:order-none two-col:col-span-2">
+        <TitleHero
+          title={title.title}
+          facts={facts.join(" · ")}
+          posterPath={title.posterPath}
+          posterAlt={t("Title.poster", { title: title.title })}
+          backdropPath={title.backdropPath}
+          topLeft={<BackLink fallbackHref="/descobrir" />}
+          ratings={
+            <Suspense fallback={null}>
+              <HeroRatings titleId={title.id} tmdb={title.tmdbRating ?? null} />
+            </Suspense>
+          }
+        >
+          <CompactTitleBar
             title={title.title}
-            originalTitleLabel={
-              title.originalTitle !== title.title
-                ? t("Title.originalTitle", { title: title.originalTitle })
-                : undefined
-            }
-            facts={facts.join(" · ")}
-            category={category}
-            genres={title.genres.filter((genre) => genre !== category)}
-            posterPath={title.posterPath}
-            posterAlt={t("Title.poster", { title: title.title })}
-            backdropPath={title.backdropPath}
-            topLeft={<BackLink fallbackHref="/descobrir" />}
-            topRight={
-              <Suspense fallback={null}>
-                <TitleMenuSlot
-                  titleId={title.id}
-                  title={title.title}
-                  isMovie={isMovie}
-                />
-              </Suspense>
-            }
-            actions={
-              isMovie ? (
-                <>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <Suspense fallback={null}>
-                      <WatchSlot
-                        layout="page"
-                        kind="movie"
-                        titleId={title.id}
-                        hasAirDate={Boolean(title.releaseDate)}
-                        loginHref={login}
-                        releaseDate={title.releaseDate}
-                      />
-                    </Suspense>
-                  </div>
-                  <Suspense fallback={null}>
-                    <StatusSlot titleId={title.id} prominence="secondary" />
-                  </Suspense>
-                </>
-              ) : (
-                <Suspense fallback={null}>
-                  <StatusSlot titleId={title.id} prominence="primary" />
-                </Suspense>
-              )
-            }
+            back={<BackLink fallbackHref="/descobrir" />}
+            menu={menu()}
           />
-        </div>
+        </TitleHero>
+      </div>
 
-        <div className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-8">
-          {isMovie ? (
-            <div className="order-5 flex min-w-0 flex-col gap-6 empty:hidden two-col:order-none">
-              {/* Só depois de marcar como visto (#559). */}
-              <Suspense fallback={null}>
-                <MovieReactionsSlot titleId={title.id} />
-              </Suspense>
-            </div>
-          ) : null}
+      <div className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-6">
+        {isMovie ? (
+          <div className="order-4 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none">
+            {/* Só depois de marcar como visto (#559). */}
+            <Suspense fallback={null}>
+              <MovieReactionsSlot titleId={title.id} />
+            </Suspense>
+          </div>
+        ) : (
+          <div className="order-3 two-col:order-none two-col:max-w-96">
+            <TitleTabsControl
+              ariaLabel={t("Title.tabs")}
+              labels={{
+                episodios: t("Title.tabEpisodes"),
+                sobre: t("Title.tabAbout"),
+                comentarios: t("Title.tabComments"),
+              }}
+            />
+          </div>
+        )}
 
-          <section
-            className="order-6 flex flex-col gap-2 two-col:order-none"
-            aria-labelledby="sinopse"
-          >
+        <TitleTabPanel tab="sobre" className="order-6 two-col:order-none">
+          <section className="flex flex-col gap-2" aria-labelledby="sinopse">
             <SectionHeader id="sinopse" title={t("Title.overview")} />
             {title.overview ? (
               <ExpandableText
@@ -214,61 +227,164 @@ async function TitleContent({
             ) : (
               <p className="text-muted-foreground">{t("Title.noOverview")}</p>
             )}
+            {originalTitle ? (
+              <p className="text-sm break-words text-muted-foreground">
+                {originalTitle}
+              </p>
+            ) : null}
+            {category || genres.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {category ? (
+                  <li>
+                    <Badge>{category}</Badge>
+                  </li>
+                ) : null}
+                {genres.map((genre) => (
+                  <li key={genre} className="max-w-full">
+                    <Badge variant="secondary" className="max-w-full truncate">
+                      {genre}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
+        </TitleTabPanel>
 
-          {!isMovie && title.seasons.length > 0 ? (
-            <div className="order-8 two-col:order-none">
-              <Suspense
-                fallback={
-                  <LoadingRegion>
-                    <EpisodesSkeleton />
-                  </LoadingRegion>
-                }
-              >
-                <Seasons title={title} searchParams={searchParams} />
-              </Suspense>
-            </div>
-          ) : null}
-
-          <div className="order-9 empty:hidden two-col:order-none">
-            <Suspense fallback={null}>
-              <TitleCast titleId={title.id} />
+        {!isMovie && title.seasons.length > 0 ? (
+          <TitleTabPanel tab="episodios" className="order-6 two-col:order-none">
+            <Suspense
+              fallback={
+                <LoadingRegion>
+                  <EpisodesSkeleton />
+                </LoadingRegion>
+              }
+            >
+              <Seasons title={title} searchParams={searchParams} />
             </Suspense>
-          </div>
-        </div>
+          </TitleTabPanel>
+        ) : null}
 
-        <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-8">
-          {/* Médias lado a lado: escalas e públicos diferentes não se misturam. */}
-          <div className="order-3 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden two-col:order-none">
+        {!isMovie ? (
+          <TitleTabPanel
+            tab="comentarios"
+            className="order-6 two-col:order-none"
+          >
             <Suspense fallback={null}>
-              <TitleAverage titleId={title.id} />
+              <SeriesCommentsTab titleId={title.id} loginHref={login} />
             </Suspense>
-            {title.tmdbRating ? <TmdbRating rating={title.tmdbRating} /> : null}
-          </div>
-          {isMovie ? (
-            <div className="order-4 empty:hidden two-col:order-none">
-              <Suspense fallback={null}>
-                <RatingSlot titleId={title.id} showLabel layout="page" />
-              </Suspense>
-            </div>
-          ) : null}
-          <div className="order-5 empty:hidden two-col:order-none">
+          </TitleTabPanel>
+        ) : (
+          <div className="order-7 empty:hidden two-col:order-none">
             <Suspense fallback={null}>
               <CommentsPreviewSlot titleId={title.id} loginHref={login} />
             </Suspense>
           </div>
-          <div className="order-7 empty:hidden two-col:order-none">
+        )}
+
+        <TitleTabPanel
+          tab="sobre"
+          className="order-9 empty:hidden two-col:order-none"
+        >
+          <Suspense fallback={null}>
+            <TitleCast titleId={title.id} />
+          </Suspense>
+        </TitleTabPanel>
+      </div>
+
+      <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-5">
+        <div className="order-2 flex items-start gap-2 two-col:order-none">
+          {isMovie ? (
+            <>
+              <div className="min-w-0 flex-1">
+                <Suspense fallback={null}>
+                  <WatchSlot
+                    layout="page"
+                    kind="movie"
+                    titleId={title.id}
+                    hasAirDate={Boolean(title.releaseDate)}
+                    loginHref={login}
+                    releaseDate={title.releaseDate}
+                  />
+                </Suspense>
+              </div>
+              {bookmark}
+            </>
+          ) : (
+            <Suspense fallback={libraryButton}>
+              <NextEpisodeSlot
+                titleId={title.id}
+                fallback={libraryButton}
+                bookmark={bookmark}
+              />
+            </Suspense>
+          )}
+          {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
+        </div>
+        {isMovie ? (
+          <div className="order-3 empty:hidden two-col:order-none">
             <Suspense fallback={null}>
-              <TitleFriends titleId={title.id} />
+              <RatingSlot titleId={title.id} showLabel layout="page" />
             </Suspense>
           </div>
-          <div className="order-10 empty:hidden two-col:order-none">
+        ) : null}
+        {/* No celular as notas vão no cabeçalho; na série, também na aba
+            Sobre. */}
+        <TitleTabPanel
+          tab="sobre"
+          desktopAlways={isMovie}
+          className="order-5 two-col:order-none"
+        >
+          <div
+            className={
+              isMovie
+                ? "hidden gap-3 two-col:grid"
+                : "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden"
+            }
+          >
             <Suspense fallback={null}>
-              <WatchProviders titleId={title.id} />
+              <TitleAverage titleId={title.id} />
             </Suspense>
+            {!isMovie && title.tmdbRating ? (
+              <TmdbRating rating={title.tmdbRating} />
+            ) : null}
           </div>
-        </aside>
-      </article>
+        </TitleTabPanel>
+        <TitleTabPanel
+          tab="sobre"
+          desktopAlways
+          className="order-8 empty:hidden two-col:order-none"
+        >
+          <Suspense fallback={null}>
+            <WatchProviders titleId={title.id} />
+          </Suspense>
+        </TitleTabPanel>
+        {!isMovie ? (
+          <TitleTabElsewhere tab="sobre">
+            <section className="flex flex-col gap-2" aria-labelledby="resumo">
+              <SectionHeader id="resumo" title={t("Title.overview")} />
+              <p className="text-sm break-words text-muted-foreground">
+                {title.overview ?? t("Title.noOverview")}
+              </p>
+            </section>
+          </TitleTabElsewhere>
+        ) : null}
+        <TitleTabPanel
+          tab="sobre"
+          desktopAlways
+          className="order-10 empty:hidden two-col:order-none"
+        >
+          <Suspense fallback={null}>
+            <TitleFriends titleId={title.id} />
+          </Suspense>
+        </TitleTabPanel>
+      </aside>
+    </article>
+  );
+
+  return (
+    <CommentsPanelProvider>
+      {isMovie ? article : <TitleTabsProvider>{article}</TitleTabsProvider>}
       <Suspense fallback={null}>
         <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
       </Suspense>
@@ -452,17 +568,10 @@ async function Seasons({
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="temporadas">
-      <SectionHeader
-        id="temporadas"
-        title={
-          <>
-            {t("seasons")}{" "}
-            <span className="font-normal text-muted-foreground">
-              ({regular.length})
-            </span>
-          </>
-        }
-      />
+      {/* A aba já nomeia a seção na tela. */}
+      <h2 id="temporadas" className="sr-only">
+        {t("seasons")} ({regular.length})
+      </h2>
       <div
         role="group"
         className="flex flex-col gap-2"

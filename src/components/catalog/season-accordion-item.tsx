@@ -83,7 +83,7 @@ export function SeasonAccordionItem({
                   value={progress.watched}
                   max={progress.total}
                   aria-valuetext={progress.label}
-                  className="flex-nowrap items-center gap-2 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
+                  className="items-center gap-x-2 gap-y-1 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
                   indicatorClassName={
                     progress.total > 0 && progress.watched >= progress.total
                       ? "bg-success"

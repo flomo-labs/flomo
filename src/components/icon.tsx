@@ -100,9 +100,12 @@ const GLYPHS = {
     outline: stroke("M368 368 144 144M368 144 144 368"),
     filled: stroke("M368 368 144 144M368 144 144 368"),
   },
+  // Desvio do Ionicons `checkmark` (#1217): pernas a 45° e traço mais grosso,
+  // porque o original ficava fino e com cara de torto em telas de baixa
+  // densidade.
   check: {
-    outline: stroke("M416 128 192 384l-96-96"),
-    filled: stroke("M416 128 192 384l-96-96"),
+    outline: stroke("m96 260 104 104 216-216", 48),
+    filled: stroke("m96 260 104 104 216-216", 48),
   },
   checkmarkDone: {
     outline: stroke("M464 128 240 384l-96-96M144 384l-96-96M368 128 232 284"),

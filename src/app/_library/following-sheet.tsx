@@ -417,13 +417,15 @@ function SheetBody({
             <div
               className={cn(
                 "shrink-0 overflow-hidden transition-[width,opacity,visibility] duration-slow motion-reduce:transition-none",
+                // O corte (para a largura animar) ganha 4px de cada lado, para
+                // não comer o contorno dos itens escolhidos ou em foco.
                 wide
-                  ? "w-(--col)"
+                  ? "-mx-1 w-[calc(var(--col)+0.5rem)]"
                   : "invisible absolute top-4 bottom-4 left-[calc(var(--col)+2rem)] w-0 opacity-0",
               )}
               inert={!wide || marking}
             >
-              <div className="w-(--col)">
+              <div className="w-[calc(var(--col)+0.5rem)] px-1">
                 <ReactionsPanel
                   key={panelVersion}
                   compact

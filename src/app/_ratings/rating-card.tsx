@@ -13,7 +13,6 @@ export function RatingCard({
 }) {
   return (
     <Card
-      variant="raised"
       padding="lg"
       className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3"
     >

@@ -31,7 +31,7 @@ describe("SeasonStrip (#561)", () => {
       .getAllByRole("link")
       .map((l) => l.firstElementChild?.className ?? "");
     expect(bars[0]).toContain("bg-primary");
-    expect(bars[1]).toContain("h-2.5");
+    expect(bars[1]).toContain("h-2");
     expect(bars[2]).toContain("bg-surface-raised");
   });
 

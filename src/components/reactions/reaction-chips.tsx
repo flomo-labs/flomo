@@ -48,14 +48,14 @@ export function ReactionChips({
             disabled={disabled}
             onClick={() => onToggle(reaction)}
             className={cn(
-              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-field bg-surface-raised px-0.5 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
-              on && "bg-primary/10 text-foreground ring-1 ring-primary",
+              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-field bg-surface-raised px-0.5 text-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+              on && "bg-background/50 ring-1 ring-accent-text ring-inset",
             )}
           >
             <span aria-hidden className="text-xl leading-none">
               {REACTION_EMOJI[reaction]}
             </span>
-            <span className="max-w-full truncate text-caption">
+            <span className="max-w-full truncate text-caption font-semibold">
               {labels[reaction]}
             </span>
             {count > 0 ? (

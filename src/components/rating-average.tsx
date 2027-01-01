@@ -62,7 +62,7 @@ async function AverageCard({
   if (!average) {
     return (
       <Card
-        variant="raised"
+        variant="default"
         padding="lg"
         className="flex min-h-20 min-w-0 flex-col justify-center gap-1"
       >
@@ -74,7 +74,7 @@ async function AverageCard({
   const stars = formatAverageStars(average.average);
   return (
     <Card
-      variant="raised"
+      variant="default"
       padding="lg"
       className="flex min-h-20 min-w-0 items-center gap-2.5"
     >

@@ -40,8 +40,11 @@ export function ReactionsPanel({
   initialVoteCounts,
   labels,
   compact,
+  framed = false,
 }: {
   compact?: boolean;
+  // Tela do filme e do episódio (#1217): cada pergunta no seu cartão.
+  framed?: boolean;
   target: Target;
   candidates: readonly VoteCandidate[];
   initialReactions: readonly Reaction[];
@@ -132,39 +135,47 @@ export function ReactionsPanel({
     );
   }
 
+  // Sem cartão, `display: contents` deixa o bloco como está.
+  const frame = framed ? "min-w-0 rounded-card bg-surface p-4" : "contents";
+  const heading = framed ? "text-sm font-bold" : "text-sm font-medium";
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <section
-        className="flex min-w-0 flex-col gap-2"
-        aria-label={labels.reactionsTitle}
-      >
-        <h2 className="text-sm font-medium">{labels.reactionsTitle}</h2>
-        <ReactionChips
-          selected={reactions}
-          counts={reactionCounts}
-          disabled={pending}
-          labels={labels.reactions}
-          groupLabel={labels.reactionsTitle}
-          onToggle={toggle}
-          compact={compact}
-        />
-      </section>
-      {candidates.length > 0 ? (
+      <div className={frame}>
         <section
           className="flex min-w-0 flex-col gap-2"
-          aria-label={labels.characterTitle}
+          aria-label={labels.reactionsTitle}
         >
-          <h2 className="text-sm font-medium">{labels.characterTitle}</h2>
-          <CharacterVoteList
-            candidates={candidates}
-            selectedId={voteId}
-            counts={voteCounts}
+          <h2 className={heading}>{labels.reactionsTitle}</h2>
+          <ReactionChips
+            selected={reactions}
+            counts={reactionCounts}
             disabled={pending}
-            groupLabel={labels.characterTitle}
-            orderAnnouncement={labels.characterOrderChanged}
-            onSelect={select}
+            labels={labels.reactions}
+            groupLabel={labels.reactionsTitle}
+            onToggle={toggle}
+            compact={compact}
           />
         </section>
+      </div>
+      {candidates.length > 0 ? (
+        <div className={frame}>
+          <section
+            className="flex min-w-0 flex-col gap-2"
+            aria-label={labels.characterTitle}
+          >
+            <h2 className={heading}>{labels.characterTitle}</h2>
+            <CharacterVoteList
+              candidates={candidates}
+              selectedId={voteId}
+              counts={voteCounts}
+              disabled={pending}
+              groupLabel={labels.characterTitle}
+              orderAnnouncement={labels.characterOrderChanged}
+              onSelect={select}
+            />
+          </section>
+        </div>
       ) : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">

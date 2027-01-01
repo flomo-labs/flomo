@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { SectionHeader } from "@/components/section-header";
 import { getWatchProviders } from "@/app/_catalog/gateway";
 import { Poster } from "@/components/catalog/poster";
 import type { WatchProviders as WatchProvidersData } from "@/domain/catalog/types";
 import { Icon } from "@/components/icon";
 import { Card } from "@/components/ui/card";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 
 const GROUPS = ["flatrate", "free", "rent", "buy"] as const;
 
@@ -15,20 +16,21 @@ export async function WatchProviders({ titleId }: { titleId: string }) {
   const result = await getWatchProviders(titleId);
 
   return (
-    <Card
-      render={<section aria-labelledby="onde-assistir" />}
-      padding="lg"
-      className="flex flex-col gap-3"
-    >
-      <SectionHeader id="onde-assistir" title={t("title")} />
+    <section aria-labelledby="onde-assistir" className="flex flex-col gap-2">
+      <h2
+        id="onde-assistir"
+        className="px-4 text-sm font-semibold text-muted-foreground"
+      >
+        {t("title")}
+      </h2>
       {!result.ok ? (
-        <p className="text-muted-foreground">{t("unavailable")}</p>
+        <Card className="text-muted-foreground">{t("unavailable")}</Card>
       ) : (
         <Offers providers={result.value} />
       )}
       {/* Link do TMDB e crédito do JustWatch numa linha só, no tom do texto
           de apoio: a seta diz que são links sem disputar com as ofertas. */}
-      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-x-2 px-4 text-xs text-muted-foreground">
         {result.ok && result.value.link ? (
           <>
             <ExternalLink href={result.value.link}>{t("seeAll")}</ExternalLink>
@@ -39,7 +41,7 @@ export async function WatchProviders({ titleId }: { titleId: string }) {
           {t("credit")} JustWatch
         </ExternalLink>
       </p>
-    </Card>
+    </section>
   );
 }
 
@@ -63,44 +65,43 @@ function ExternalLink({
   );
 }
 
-// Compacto (#1166): cada serviço aparece uma vez no desenho dos logos, e uma
-// linha por tipo de oferta diz quais são.
+// Uma linha por serviço (#1217), com o logo, o nome e os tipos de oferta dele.
+// Cada serviço aparece uma vez (#1166).
 async function Offers({ providers }: { providers: WatchProvidersData }) {
   const t = await getTranslations("Watch");
   const groups = GROUPS.filter((group) => providers[group].length > 0);
-  const logos = new Map(
+  const services = new Map(
     groups.flatMap((group) => providers[group].map((p) => [p.id, p] as const)),
   );
 
   if (groups.length === 0) {
-    return <p className="text-muted-foreground">{t("none")}</p>;
+    return <Card className="text-muted-foreground">{t("none")}</Card>;
   }
   return (
-    // Logos numa linha e nomes embaixo: com muitos serviços, uma coluna de
-    // nomes ao lado não cabe.
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-wrap gap-2" aria-hidden>
-        {[...logos.values()].map((provider) => (
-          <li key={provider.id} title={provider.name}>
+    <ListGroup render={<ul />}>
+      {[...services.values()].map((provider) => (
+        <ListRow
+          key={provider.id}
+          render={<li />}
+          interactive={false}
+          titleClassName="whitespace-normal break-words"
+          title={provider.name}
+          description={groups
+            .filter((group) =>
+              providers[group].some((p) => p.id === provider.id),
+            )
+            .map((group) => t(group))
+            .join(" · ")}
+          trailing={
             <Poster
               path={provider.logoPath}
               size="w92"
               alt=""
-              className="aspect-square w-10 rounded-field"
+              className="aspect-square w-9 rounded-field"
             />
-          </li>
-        ))}
-      </ul>
-      <dl className="flex flex-col gap-1 text-sm">
-        {groups.map((group) => (
-          <div key={group} className="flex flex-wrap gap-x-2">
-            <dt className="text-muted-foreground">{t(group)}</dt>
-            <dd className="min-w-0 break-words">
-              {providers[group].map((p) => p.name).join(", ")}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+          }
+        />
+      ))}
+    </ListGroup>
   );
 }

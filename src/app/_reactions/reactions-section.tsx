@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { Card } from "@/components/ui/card";
 import { REACTIONS, type Reaction } from "@/contracts/reaction";
 import { loadReactionPanelData, type ReactionPanelSource } from "./panel-data";
 import { ReactionsPanel, type ReactionsPanelLabels } from "./reactions-panel";
@@ -42,20 +41,19 @@ export async function ReactionsSection({
   if (!data) return null;
 
   return (
-    <Card padding="md" className="flex flex-col gap-4">
-      <ReactionsPanel
-        target={
-          target.kind === "episode"
-            ? { episodeId: target.episodeId }
-            : { titleId: target.titleId }
-        }
-        candidates={data.candidates}
-        initialReactions={data.reactions}
-        initialVoteId={data.voteId}
-        initialReactionCounts={data.reactionCounts}
-        initialVoteCounts={data.voteCounts}
-        labels={labels}
-      />
-    </Card>
+    <ReactionsPanel
+      framed
+      target={
+        target.kind === "episode"
+          ? { episodeId: target.episodeId }
+          : { titleId: target.titleId }
+      }
+      candidates={data.candidates}
+      initialReactions={data.reactions}
+      initialVoteId={data.voteId}
+      initialReactionCounts={data.reactionCounts}
+      initialVoteCounts={data.voteCounts}
+      labels={labels}
+    />
   );
 }

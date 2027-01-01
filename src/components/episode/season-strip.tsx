@@ -9,8 +9,8 @@ export type SeasonStripItem = {
 };
 
 // Faixa de progresso da temporada na tela de episódio (#561): um segmento por
-// episódio (visto em `bg-primary`, por ver em cinza), o atual maior e em
-// destaque, `aria-current="page"`. Cada segmento é um link para o episódio;
+// episódio (visto em `bg-primary`, por ver em cinza), o atual mais grosso e
+// em âmbar, `aria-current="page"`. Cada segmento é um link para o episódio;
 // o link tem 44px de altura (`pointer-coarse`) em volta do traço fino.
 export function SeasonStrip({
   items,
@@ -39,10 +39,10 @@ export function SeasonStrip({
                   className={cn(
                     "block w-full rounded-full transition-colors",
                     current
-                      ? "h-2.5 bg-accent-text ring-4 ring-accent-text/30"
+                      ? "h-2 bg-rating"
                       : item.watched
-                        ? "h-1.5 bg-primary group-hover:bg-primary/80"
-                        : "h-1.5 bg-surface-raised group-hover:bg-muted",
+                        ? "h-1 bg-primary group-hover:bg-primary/80"
+                        : "h-1 bg-surface-raised group-hover:bg-muted",
                   )}
                 />
               </Link>
