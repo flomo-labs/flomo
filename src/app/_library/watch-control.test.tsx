@@ -41,7 +41,7 @@ describe("WatchControl no layout de página (#561)", () => {
     const button = screen.getByRole("button", {
       name: "Marcar como assistido",
     });
-    expect(button.className).toContain("h-14");
+    expect(button.className).toContain("h-12");
     expect(button.className).toContain("w-full");
     expect(button.textContent).toContain("Marcar como assistido");
   });

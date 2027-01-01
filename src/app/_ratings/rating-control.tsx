@@ -82,7 +82,7 @@ export function RatingControl({
     return (
       <div className="flex flex-col items-center gap-1 lg:items-start">
         <StarRating
-          size="xl"
+          size="card"
           value={value}
           disabled={pending}
           onChange={rate}

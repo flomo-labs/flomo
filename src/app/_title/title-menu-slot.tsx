@@ -14,7 +14,9 @@ export async function TitleMenuSlot({
   titleId,
   title,
   isMovie,
+  triggerClassName,
 }: {
+  triggerClassName?: string;
   titleId: string;
   title: string;
   isMovie: boolean;
@@ -54,6 +56,7 @@ export async function TitleMenuSlot({
     : undefined;
   return (
     <TitleMenu
+      triggerClassName={triggerClassName}
       titleId={titleId}
       title={title}
       inLibrary={inLibrary}

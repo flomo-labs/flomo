@@ -32,7 +32,7 @@ export function SeasonEpisodeList({
 }) {
   return (
     <nav aria-label={ariaLabel} className="flex flex-col gap-2">
-      <h2 className="px-3 text-card-title font-bold">{heading}</h2>
+      <h2 className="px-1 text-section-title">{heading}</h2>
       <ListGroup render={<ol />}>
         {items.map((item) => {
           const current = item.id === currentId;
@@ -50,9 +50,7 @@ export function SeasonEpisodeList({
                 <span className="w-6 shrink-0 text-muted-foreground tabular-nums">
                   {item.episodeNumber}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {item.name}
-                </span>
+                <span className="min-w-0 flex-1 truncate">{item.name}</span>
                 {item.runtime ? (
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {item.runtime}

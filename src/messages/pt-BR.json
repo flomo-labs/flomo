@@ -99,6 +99,11 @@
     "shareFailed": "Não foi possível compartilhar. Baixe a imagem."
   },
   "Title": {
+    "markNext": "Marcar T{season}:E{episode}",
+    "tabs": "Seções da série",
+    "tabEpisodes": "Episódios",
+    "tabAbout": "Sobre",
+    "tabComments": "Comentários",
     "metaDescription": "Detalhes, temporadas e onde assistir no Brasil.",
     "poster": "Pôster de {title}",
     "originalTitle": "Título original: {title}",
@@ -174,7 +179,7 @@
   },
   "Reactions": {
     "title": "Como foi?",
-    "favoriteCharacter": "Quem foi seu personagem favorito?",
+    "favoriteCharacter": "Personagem favorito",
     "characterOrderChanged": "Lista reordenada pelos mais votados.",
     "failed": "Não foi possível salvar. Tente de novo.",
     "reaction": {

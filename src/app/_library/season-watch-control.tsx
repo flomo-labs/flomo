@@ -180,7 +180,7 @@ export function SeasonWatchControl({
             disabled={pending}
             className="grid size-control-sm shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 pointer-coarse:size-touch"
           >
-            <Icon name="ellipsisVertical" className="size-4" />
+            <Icon name="ellipsisHorizontal" className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"

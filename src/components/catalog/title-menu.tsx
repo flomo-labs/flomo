@@ -90,7 +90,9 @@ export function TitleMenu({
   genreLabels,
   categoryLabels,
   labels,
+  triggerClassName,
 }: {
+  triggerClassName?: string;
   titleId: string;
   title: string;
   inLibrary: boolean;
@@ -189,7 +191,13 @@ export function TitleMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<IconButton aria-label={labels.menu} disabled={pending} />}
+          render={
+            <IconButton
+              aria-label={labels.menu}
+              disabled={pending}
+              className={triggerClassName}
+            />
+          }
         >
           <Icon name="ellipsisHorizontal" />
         </DropdownMenuTrigger>

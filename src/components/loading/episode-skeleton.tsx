@@ -16,8 +16,8 @@ export function EpisodeSkeleton() {
           <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/3" />
         </div>
-        <Skeleton className="h-2.5 w-full rounded-full lg:hidden" />
-        <Skeleton className="h-14 w-full rounded-full lg:hidden" />
+        <Skeleton className="h-2 w-full rounded-full lg:hidden" />
+        <Skeleton className="h-12 w-full rounded-full lg:hidden" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-24" />
           <Skeleton className="h-4 w-full" />
@@ -26,7 +26,7 @@ export function EpisodeSkeleton() {
         </div>
       </div>
       <div className="hidden flex-col gap-2 lg:flex">
-        <Skeleton className="h-14 w-full rounded-full" />
+        <Skeleton className="h-12 w-full rounded-full" />
         <Skeleton className="h-5 w-3/4" />
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-touch w-full" />

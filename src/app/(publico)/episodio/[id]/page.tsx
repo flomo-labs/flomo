@@ -22,6 +22,7 @@ import { WatchSlot } from "@/app/_library/watch-slot";
 import { getRatingSummary } from "@/app/_ratings/state";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { BackLink } from "@/components/back-link";
+import { CompactTitleBar } from "@/components/catalog/compact-title-bar";
 import { HeroFrame } from "@/components/catalog/hero-frame";
 import { EpisodeMenu } from "@/components/episode/episode-menu";
 import { SeasonNavLinks } from "@/components/episode/season-nav-links";
@@ -109,6 +110,23 @@ async function EpisodeContent({
       : t("season", { number: view.seasonNumber });
   const hasMeta = Boolean(view.airDate || view.runtime);
 
+  const name = view.name ?? t("unnamed", { episode: view.episodeNumber });
+  const menu = (
+    <EpisodeMenu
+      episodeId={view.id}
+      titleHref={`/titulo/${view.title.id}`}
+      hasRating={view.user?.halfStars != null}
+      story={storyLabels}
+      labels={{
+        menu: t("menu"),
+        removeRating: t("removeRating"),
+        shareStory: t("shareStory"),
+        openTitle: t("openTitle"),
+        failed: t("menuFailed"),
+      }}
+    />
+  );
+
   return (
     // Celular: uma coluna na ordem de `order-*`. Desktop: principal e lateral de
     // 22rem, como na tela do título. Os dois contêineres são `contents` no
@@ -120,22 +138,13 @@ async function EpisodeContent({
             backdropPath={view.stillPath}
             className="lg:min-h-80"
             topLeft={<BackLink fallbackHref={titleHref} />}
-            topRight={
-              <EpisodeMenu
-                episodeId={view.id}
-                titleHref={`/titulo/${view.title.id}`}
-                hasRating={view.user?.halfStars != null}
-                story={storyLabels}
-                labels={{
-                  menu: t("menu"),
-                  removeRating: t("removeRating"),
-                  shareStory: t("shareStory"),
-                  openTitle: t("openTitle"),
-                  failed: t("menuFailed"),
-                }}
-              />
-            }
+            topRight={menu}
           >
+            <CompactTitleBar
+              title={name}
+              back={<BackLink fallbackHref={titleHref} />}
+              menu={menu}
+            />
             <header className="relative flex min-w-0 flex-col gap-1">
               <p className="text-sm font-semibold text-muted-foreground">
                 <Link href={titleHref} className="hover:underline">
@@ -147,9 +156,7 @@ async function EpisodeContent({
                   ? ` · ${t("unnamed", { episode: view.episodeNumber })}`
                   : null}
               </p>
-              <h1 className="text-page-title break-words">
-                {view.name ?? t("unnamed", { episode: view.episodeNumber })}
-              </h1>
+              <h1 className="text-page-title break-words">{name}</h1>
               {hasMeta ? (
                 <p className="text-sm break-words text-muted-foreground">
                   {view.airDate ? (
