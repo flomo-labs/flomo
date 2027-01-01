@@ -1,14 +1,14 @@
 import { Card } from "@/components/ui/card";
 import { cn } from "cn";
 
-// Tipografia dos textos longos (páginas legais e Sobre), na largura da página,
-// com seções em cartões (`ProseSection`) e, quando há, o
-// resumo no topo (`ProseSummary`).
+// Tipografia dos textos longos (páginas legais e Sobre): texto corrido, na
+// largura de leitura, com seções (`ProseSection`) e, quando há, o resumo no
+// topo (`ProseSummary`).
 export function Prose({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 leading-relaxed",
+        "mx-auto flex w-full max-w-reading flex-col gap-4 leading-relaxed",
         "[&_a]:underline [&_a]:underline-offset-4",
         "[&_h2]:text-section-title",
         "[&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5",
@@ -19,7 +19,7 @@ export function Prose({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-// Seção de texto: um cartão com o título (`h2`) e o conteúdo.
+// Seção de texto: o título (`h2`) e o conteúdo, em tom de apoio, sem cartão.
 export function ProseSection({
   title,
   children,
@@ -28,10 +28,10 @@ export function ProseSection({
   children: React.ReactNode;
 }) {
   return (
-    <Card render={<section />} padding="lg" className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2 pt-2 text-muted-foreground [&_h2]:text-foreground [&_strong]:text-foreground">
       <h2>{title}</h2>
       {children}
-    </Card>
+    </section>
   );
 }
 

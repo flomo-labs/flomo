@@ -1,8 +1,9 @@
+import { SegmentedSkeleton } from "@/components/loading/segmented-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 
-// Esqueleto da tela do título: cabeçalho em cartão (pôster 2:3 + texto), ação principal, sinopse e faixa
-// de temporadas com a lista de episódios.
+// Esqueleto da tela do título: cabeçalho em cartão (pôster 2:3 + texto), ação principal, abas e a lista
+// de temporadas com os episódios.
 export function TitleSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-8">
@@ -19,7 +20,7 @@ export function TitleSkeleton() {
         <Skeleton className="size-12 shrink-0 rounded-full" />
         <Skeleton className="size-12 shrink-0 rounded-full" />
       </div>
-      <Skeleton className="h-12 w-full rounded-full two-col:max-w-96" />
+      <SegmentedSkeleton className="two-col:max-w-96" />
       <EpisodesSkeleton />
     </div>
   );

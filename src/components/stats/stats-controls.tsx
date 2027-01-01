@@ -39,6 +39,7 @@ export function StatsRangeSelect({
   const [, startTransition] = useTransition();
   return (
     <SegmentedControl
+      fill
       value={value}
       ariaLabel={labels.period}
       options={STATS_RANGES.map((r) => ({ value: r, label: labels.ranges[r] }))}

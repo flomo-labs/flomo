@@ -8,19 +8,17 @@ import type { Idea } from "@/domain/idea/ports";
 import { fill, type IdeaLabels } from "./labels";
 import { VoteButton } from "./vote-button";
 
-// Planejado: contorno rosa. Em estudo: contorno cinza. Nova: secundária. Em
-// desenvolvimento: cheia. O texto da etiqueta sempre diz o status.
+// Planejado e em desenvolvimento: tom da marca. Em estudo: contorno cinza.
+// Nova e lançada: secundária. O texto da etiqueta sempre diz o status.
+const ACCENT = "bg-accent-text/12 font-semibold text-accent-text";
 const BADGE: Partial<
   Record<
     IdeaStatus,
     { variant: "default" | "outline" | "secondary"; className?: string }
   >
 > = {
-  in_development: { variant: "default" },
-  planned: {
-    variant: "outline",
-    className: "border-accent-text! text-accent-text!",
-  },
+  in_development: { variant: "secondary", className: ACCENT },
+  planned: { variant: "secondary", className: ACCENT },
   exploring: { variant: "outline" },
   open: { variant: "secondary" },
   shipped: { variant: "secondary" },
@@ -38,21 +36,20 @@ function ago(date: Date) {
 // Cartão de ideia (#266): título, descrição em duas linhas, etiqueta de status
 // e, no rodapé, "por handle · há X" à esquerda e o botão de voto no canto
 // inferior direito.
-// `featured` é a variante da seção Em desenvolvimento, com destaque e barra de
-// progresso.
+// `showProgress` mostra a barra de progresso, na aba Em desenvolvimento.
 export function IdeaCard({
   idea,
   voted,
   voteCount,
   onToggleVote,
-  featured = false,
+  showProgress = false,
   labels,
 }: {
   idea: Idea;
   voted: boolean;
   voteCount: number;
   onToggleVote: () => void;
-  featured?: boolean;
+  showProgress?: boolean;
   labels: IdeaLabels;
 }) {
   const badge = BADGE[idea.status];
@@ -63,12 +60,7 @@ export function IdeaCard({
     idea.authorHandle ??
     (idea.origin === "team" ? labels.byTeam : labels.byFormerUser);
   return (
-    <Card
-      variant={featured ? "highlight" : "default"}
-      padding="lg"
-      render={<li />}
-      className="flex"
-    >
+    <Card padding="lg" render={<li />} className="flex">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h3 className="font-semibold break-words">{idea.title}</h3>
@@ -83,7 +75,7 @@ export function IdeaCard({
             {idea.description}
           </p>
         ) : null}
-        {featured && idea.progress !== null ? (
+        {showProgress && idea.progress !== null ? (
           <Progress
             value={idea.progress}
             aria-label={fill(labels.progressAria, { title: idea.title })}

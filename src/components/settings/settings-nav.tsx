@@ -11,9 +11,9 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { cn } from "@/lib/utils";
 
-// Grupos de Configurações (#320). Desktop: coluna à esquerda, item da tela
-// atual em destaque. Celular: lista de linhas com seta, que leva à tela do
-// grupo (a lista só aparece em /configuracoes). Trocar de grupo no desktop
+// Grupos de Configurações (#320), numa lista agrupada. Desktop: coluna à
+// esquerda, com a linha da tela atual preenchida. Celular: a lista só aparece
+// em /configuracoes e leva à tela do grupo. Trocar de grupo no desktop
 // substitui a entrada do histórico, para o Voltar não passar por cada grupo.
 // `groups` resolve depois (as funcionalidades da pessoa vêm do servidor): até
 // lá a lista mostra só os grupos fixos, sem refazer o resto da tela.
@@ -59,10 +59,7 @@ function SettingsNavList({
   const router = useRouter();
   return (
     <nav aria-label="Grupos de configurações" className={className}>
-      <ListGroup
-        render={<ul />}
-        className="md:flex md:flex-col md:gap-1 md:[&>*+*]:before:hidden md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
-      >
+      <ListGroup render={<ul />}>
         {groups.map((group) => {
           const current = pathname === group.href;
           const active = current || pathname.startsWith(`${group.href}/`);
@@ -86,13 +83,7 @@ function SettingsNavList({
                 title={group.label}
                 description={group.description}
                 chevron
-                titleClassName={active ? "md:font-medium" : "md:font-normal"}
-                descriptionClassName="md:hidden"
-                chevronClassName="md:hidden"
-                className={cn(
-                  "md:min-h-0 md:rounded-field md:px-3 md:py-2 md:text-sm md:text-muted-foreground md:hover:text-foreground",
-                  active && "md:bg-muted md:text-foreground",
-                )}
+                className={cn(active && "md:bg-surface-raised")}
               />
             </li>
           );

@@ -244,7 +244,7 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   );
 
   await open(page, "/configuracoes/perfil");
-  const privateBox = page.getByRole("checkbox", { name: "Perfil privado" });
+  const privateBox = page.getByRole("switch", { name: "Perfil privado" });
   await capture(
     page,
     "privado",

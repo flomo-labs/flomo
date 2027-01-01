@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DISCOVER_PIN_COOKIE } from "@/app/_catalog/discover-pin";
@@ -49,8 +50,19 @@ export default async function DescobrirPage({
       />
       <Suspense
         fallback={
-          <LoadingRegion>
-            <ShelfSkeleton />
+          <LoadingRegion className="flex flex-col gap-6">
+            <div className="flex gap-2">
+              {[0, 1, 2].map((n) => (
+                <Skeleton
+                  key={n}
+                  className="h-control pointer-coarse:h-touch w-20 rounded-full"
+                />
+              ))}
+            </div>
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-7 w-32" />
+              <ShelfSkeleton />
+            </div>
           </LoadingRegion>
         }
       >

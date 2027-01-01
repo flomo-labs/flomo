@@ -60,6 +60,7 @@ async function Identity() {
     >
       <SettingsSection
         title="Perfil"
+        titleOnlyOnDesktop
         description="Como outras pessoas veem e encontram você."
       >
         <IdentityPreviewCard label={profileLabels.previewTitle} />

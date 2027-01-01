@@ -16,10 +16,12 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Visual: as telas de série, filme e episódio foram redesenhadas. A imagem ocupa a largura do celular com o pôster e as notas ao lado do nome. A série ganhou as abas Episódios, Sobre e Comentários e o botão que marca o próximo episódio, e "Onde assistir" virou uma lista por serviço. O símbolo de check ficou mais grosso e alinhado (#1217).
 - Visual: Descobrir e Buscar foram redesenhados. As listas do Descobrir ficam em uma linha, que desliza no celular e tem setas no computador (#1225), "Em alta", "Nos cinemas" e as listas de amigos mostram até 24 títulos, cada pôster ganhou o botão de adicionar à biblioteca (#1234), e a busca mostra os resultados em um grupo só, com as buscas recentes abaixo do campo (#1218).
 - Visual: Biblioteca, Perfil e Seguidores foram redesenhados. A barra de andamento no pôster ganhou volume e fica verde quando a série está em dia, o aviso do topo ocupa uma linha, as medalhas viram uma linha de miniaturas que abre uma tela própria e cada pessoa das listas tem o botão de seguir à vista (#1219).
+- Visual: as demais telas foram redesenhadas. Notificações separa "No app" e "Por e-mail", a Ajuda ganhou busca, Configurações ganhou o botão "Sair", "O que vem por aí" tem uma aba para cada situação, "Perfil privado" virou um interruptor e Estatísticas, Sobre, Termos e Privacidade ficaram mais limpas (#1220).
 
 ### Corrigido
 
 - Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
+- Folhas e janelas também deixam de piscar ao fechar no meio da abertura (#1220).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
 - Na folha dos Seguintes, o contorno das reações e do personagem escolhidos na segunda coluna não aparece mais cortado na borda.
 

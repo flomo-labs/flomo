@@ -67,7 +67,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
       <Suspense
         fallback={
           <LoadingRegion>
-            <PosterRowSkeleton className="flex flex-col gap-3" />
+            <PosterRowSkeleton />
           </LoadingRegion>
         }
       >

@@ -31,7 +31,7 @@ export async function chooseHandle(page: Page) {
 // Liga ou desliga "Perfil privado" nas configurações e salva.
 export async function setPrivate(page: Page, isPrivate: boolean) {
   await page.goto("/configuracoes");
-  const box = page.getByRole("checkbox", { name: "Perfil privado" });
+  const box = page.getByRole("switch", { name: "Perfil privado" });
   if ((await box.isChecked()) !== isPrivate) await box.click();
   await page
     .getByRole("button", { name: /^Salvar/ })

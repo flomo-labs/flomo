@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { helpGroups } from "./help";
+import { helpGroups, filterHelp } from "./help";
 import imageSizes from "./help-images.json";
 
 const questions = helpGroups.flatMap((group) => group.questions);
@@ -29,5 +29,22 @@ describe("ajuda", () => {
       const page = join(process.cwd(), "src/app/(publico)", path, "page.tsx");
       expect(existsSync(page), part.href).toBe(true);
     }
+  });
+});
+
+describe("filterHelp", () => {
+  const titles = (query: string) =>
+    filterHelp(helpGroups, query).flatMap((g) => g.questions.map((q) => q.id));
+
+  it("devolve tudo sem busca", () => {
+    expect(filterHelp(helpGroups, "   ")).toBe(helpGroups);
+  });
+
+  it("ignora acento e maiúscula", () => {
+    expect(titles("EPISODIO")).toContain("marcar");
+  });
+
+  it("não devolve grupo vazio quando nada combina", () => {
+    expect(filterHelp(helpGroups, "xyzzy")).toEqual([]);
   });
 });

@@ -45,7 +45,9 @@ export async function StatsToolbar({
     })}`;
   return (
     <div className="flex flex-col items-center gap-2 md:flex-row md:justify-between md:gap-x-4">
-      <StatsRangeSelect value={range} labels={labels} />
+      <div className="w-full md:max-w-sm">
+        <StatsRangeSelect value={range} labels={labels} />
+      </div>
       {range !== "all" && window.from && window.to ? (
         <StatsPeriodNav
           label={windowLabel(range, window.from, window.to)}
