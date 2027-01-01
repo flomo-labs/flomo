@@ -1,22 +1,25 @@
 import Image from "next/image";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
 
-// Fundo do cabeçalho da tela de episódio (#667): o frame do episódio (CDN do
-// TMDB, w780; o otimizador do Next não entra) com um véu na cor da superfície
-// por cima. Como o véu acompanha o tema, o texto do cabeçalho mantém o
-// contraste no claro e no escuro. Decorativo (`alt=""`). Sem imagem não
-// renderiza nada e o `Card` `highlight` segue com o degradê. Vai como primeiro
-// filho de um contêiner `relative overflow-hidden`; o conteúdo vem depois, com
-// `relative`. `wide` é para cabeçalho na largura toda da tela (título, #665):
-// de `lg` em diante a imagem vem em w1280 e carrega com prioridade, por ser o
-// maior elemento. Só vale para quadro de filme ou série, porque o frame de
-// episódio não tem esse tamanho no TMDB.
+// Imagem de fundo de cabeçalho (#667): o frame do episódio ou o quadro do
+// título (CDN do TMDB; o otimizador do Next não entra) com um véu por cima. O
+// véu acompanha o tema, então o texto mantém o contraste no claro e no escuro.
+// `veil="page"` (telas do título e do episódio, #1217) dissolve a imagem no
+// fundo da página em cima e embaixo; `surface` (folha dos Seguintes) dissolve
+// na cor da superfície. Decorativa (`alt=""`). Sem imagem não renderiza nada.
+// Vai como primeiro filho de um contêiner `relative overflow-hidden`; o
+// conteúdo vem depois, com `relative`. `wide` é para cabeçalho na largura toda
+// da tela (título, #665): de `lg` em diante a imagem vem em w1280 e carrega com
+// prioridade, por ser o maior elemento. Só vale para quadro de filme ou série,
+// porque o frame de episódio não tem esse tamanho no TMDB.
 export function EpisodeStillBackdrop({
   path,
   wide = false,
+  veil = "surface",
 }: {
   path: string | null;
   wide?: boolean;
+  veil?: "surface" | "page";
 }) {
   const src = tmdbImageUrl(path, "w780");
   if (!src) return null;
@@ -42,7 +45,14 @@ export function EpisodeStillBackdrop({
           className="object-cover"
         />
       </picture>
-      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 via-50% to-transparent" />
+      {veil === "page" ? (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 via-45% to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background to-transparent lg:hidden" />
+        </>
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 via-50% to-transparent" />
+      )}
     </div>
   );
 }

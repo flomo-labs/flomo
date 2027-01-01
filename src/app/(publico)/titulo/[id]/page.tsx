@@ -134,10 +134,10 @@ async function TitleContent({
   return (
     <CommentsPanelProvider>
       <article className="flex flex-col gap-5 two-col:grid two-col:grid-cols-[minmax(0,1fr)_22rem] two-col:items-start two-col:gap-8">
-        {/* Cabeçalho na largura toda, com as ações dentro dele no desktop e logo
-          abaixo no celular. Uma ação principal (HIG): série, adicionar à
-          biblioteca. Filme, marcar como visto (mesmo fluxo do episódio) e
-          "Quero ver" ao lado. */}
+        {/* Cabeçalho na largura toda. As ações vêm logo abaixo no celular e no
+          topo da coluna lateral no desktop. Uma ação principal (HIG): série,
+          adicionar à biblioteca. Filme, marcar como visto (mesmo fluxo do
+          episódio) e "Quero ver" ao lado. */}
         <div className="order-1 two-col:order-none two-col:col-span-2">
           <TitleHero
             title={title.title}
@@ -161,31 +161,6 @@ async function TitleContent({
                   isMovie={isMovie}
                 />
               </Suspense>
-            }
-            actions={
-              isMovie ? (
-                <>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <Suspense fallback={null}>
-                      <WatchSlot
-                        layout="page"
-                        kind="movie"
-                        titleId={title.id}
-                        hasAirDate={Boolean(title.releaseDate)}
-                        loginHref={login}
-                        releaseDate={title.releaseDate}
-                      />
-                    </Suspense>
-                  </div>
-                  <Suspense fallback={null}>
-                    <StatusSlot titleId={title.id} prominence="secondary" />
-                  </Suspense>
-                </>
-              ) : (
-                <Suspense fallback={null}>
-                  <StatusSlot titleId={title.id} prominence="primary" />
-                </Suspense>
-              )
             }
           />
         </div>
@@ -238,6 +213,31 @@ async function TitleContent({
         </div>
 
         <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-8">
+          <div className="order-2 flex items-stretch gap-3 empty:hidden two-col:order-none two-col:flex-col [&_button]:two-col:w-full">
+            {isMovie ? (
+              <>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <Suspense fallback={null}>
+                    <WatchSlot
+                      layout="page"
+                      kind="movie"
+                      titleId={title.id}
+                      hasAirDate={Boolean(title.releaseDate)}
+                      loginHref={login}
+                      releaseDate={title.releaseDate}
+                    />
+                  </Suspense>
+                </div>
+                <Suspense fallback={null}>
+                  <StatusSlot titleId={title.id} prominence="secondary" />
+                </Suspense>
+              </>
+            ) : (
+              <Suspense fallback={null}>
+                <StatusSlot titleId={title.id} prominence="primary" />
+              </Suspense>
+            )}
+          </div>
           {/* Médias lado a lado: escalas e públicos diferentes não se misturam. */}
           <div className="order-3 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden two-col:order-none">
             <Suspense fallback={null}>

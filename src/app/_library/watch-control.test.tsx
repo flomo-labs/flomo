@@ -53,7 +53,7 @@ describe("WatchControl no layout de página (#561)", () => {
         watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
       />,
     );
-    const badge = screen.getByText("Assistido · 08/12/2026").closest("button");
+    const badge = screen.getByText("Assistido em 08/12/2026").closest("button");
     expect(badge?.className).toContain("text-success-text");
     expect(badge?.className).toContain("bg-success/12");
     expect(screen.queryAllByRole("button", { name: "Desmarcar" })).toHaveLength(
@@ -68,7 +68,7 @@ describe("WatchControl no layout de página (#561)", () => {
         watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
       />,
     );
-    await userEvent.click(screen.getByText("Assistido · 08/12/2026"));
+    await userEvent.click(screen.getByText("Assistido em 08/12/2026"));
     expect(
       await screen.findByRole("button", { name: "changeDate" }),
     ).toBeTruthy();
@@ -92,7 +92,7 @@ describe("WatchControl no layout de página (#561)", () => {
         watched={{ eventId: "e1", dateLabel: "08/12/2026", records: [] }}
       />,
     );
-    await userEvent.click(screen.getByText("Assistido · 08/12/2026"));
+    await userEvent.click(screen.getByText("Assistido em 08/12/2026"));
     await userEvent.click(
       await screen.findByRole("button", { name: "Desmarcar" }),
     );

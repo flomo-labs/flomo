@@ -34,7 +34,7 @@ test("resumo das estatísticas, vazio e com histórico", async ({
     page.getByRole("heading", { level: 1, name: "Episódio 1" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Marcar como assistido" }).click();
-  await expect(page.getByText(/^Assistido · /)).toBeVisible();
+  await expect(page.getByText(/^Assistido em /)).toBeVisible();
 
   await page.goto("/estatisticas");
   await expect(
@@ -45,9 +45,7 @@ test("resumo das estatísticas, vazio e com histórico", async ({
   ).toBeVisible();
   // Detalhe (#860): bloco com histórico mostra o gráfico e os gêneros, e o sem
   // histórico mostra o estado vazio.
-  await page
-    .getByRole("link", { name: "Ver detalhes de Episódios" })
-    .click();
+  await page.getByRole("link", { name: "Ver detalhes de Episódios" }).click();
   await expect(page).toHaveURL(/\/estatisticas\/episodios/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Episódios" }),
@@ -62,7 +60,7 @@ test("resumo das estatísticas, vazio e com histórico", async ({
   await page.goto("/estatisticas");
   await page.getByRole("tab", { name: "Tudo" }).click();
   await expect(page).toHaveURL(/periodo=all/);
-  await expect(
-    page.getByText("Suas estatísticas aparecem aqui"),
-  ).toHaveCount(0);
+  await expect(page.getByText("Suas estatísticas aparecem aqui")).toHaveCount(
+    0,
+  );
 });

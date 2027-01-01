@@ -6,14 +6,14 @@ import { Card } from "@/components/ui/card";
 export function TitleSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-8">
-      <Card padding="lg" className="flex items-end gap-4 pt-12 sm:gap-6">
-        <Skeleton className="aspect-[2/3] w-[130px] shrink-0 rounded-poster lg:w-[170px]" />
+      <div className="flex min-h-64 items-end gap-3.5 pb-2 lg:min-h-[22rem] lg:gap-6 lg:p-6">
+        <Skeleton className="aspect-[2/3] w-[90px] shrink-0 rounded-poster lg:w-[170px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-control-sm w-32 rounded-full" />
         </div>
-      </Card>
+      </div>
       <Skeleton className="h-14 w-full rounded-full sm:w-72" />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-5 w-24" />

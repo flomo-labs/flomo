@@ -217,7 +217,7 @@ export function WatchControl({
 
   const pageLayout = layout === "page";
   const seen = watched ? watchedLabel(labels, watched) : null;
-  // Na linha do episódio: "Assistido em {data}"; sem data ou com repetição,
+  // Na linha do episódio e no botão grande: "Assistido em {data}"; sem data ou com repetição,
   // o mesmo texto das outras telas. O nome acessível não muda.
   const rowText =
     watched && watched.records.length < 2 && /\d/.test(watched.dateLabel)
@@ -232,15 +232,15 @@ export function WatchControl({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="lg"
                 aria-label={seen.spoken}
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="h-14! min-w-0 flex-1 justify-start gap-2 border-success-text bg-success/12! px-5 text-base font-semibold text-success-text hover:bg-success/20!"
+                className="h-14! min-w-0 flex-1 gap-2 bg-success/12! px-3 text-base leading-tight whitespace-normal font-semibold text-success-text hover:bg-success/20!"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
-                <span className="truncate">{seen.text}</span>
+                <span className="min-w-0 text-balance">{rowText}</span>
               </Button>
             </div>
           ) : (
