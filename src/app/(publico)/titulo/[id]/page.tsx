@@ -46,8 +46,6 @@ import { watchedInRound } from "@/domain/library/rounds";
 import { computeSeasonProgress } from "@/domain/library/season-progress";
 import { todayIn } from "@/domain/library/watch-date";
 import { sharePreview } from "@/lib/share-preview";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 // Metadados e página leem o mesmo título: uma consulta por requisição (e, com
 // o cache do Next, nem isso: o título fica em memória por algumas horas).
@@ -241,7 +239,7 @@ async function TitleContent({
 
         <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-8">
           {/* Médias lado a lado: escalas e públicos diferentes não se misturam. */}
-          <div className="order-3 grid grid-cols-2 gap-3 empty:hidden two-col:order-none">
+          <div className="order-3 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden two-col:order-none">
             <Suspense fallback={null}>
               <TitleAverage titleId={title.id} />
             </Suspense>
@@ -341,12 +339,9 @@ async function EpisodeCommentCount({
       href={`/episodio/${episodeId}#comentarios`}
       prefetch={false}
       aria-label={t("episodeLink", { count, number: episodeNumber })}
-      className={cn(
-        buttonVariants({ variant: "outline" }),
-        "gap-1.5 px-3 tabular-nums",
-      )}
+      className="relative z-10 inline-flex items-center gap-1 rounded-field text-xs text-muted-foreground tabular-nums outline-none before:absolute before:-inset-x-2 before:-inset-y-3.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <Icon name="chatbubble" />
+      <Icon name="chatbubble" className="size-3.5" />
       {count}
     </Link>
   );
@@ -508,6 +503,11 @@ async function Seasons({
                   : null
               }
               summary={p ? undefined : t("episodeCount", { count: total })}
+              average={
+                <Suspense fallback={null}>
+                  <SeasonAverage titleId={title.id} seasonNumber={n} />
+                </Suspense>
+              }
               extra={
                 <Suspense fallback={null}>
                   <SeasonCommentsSlot
@@ -535,9 +535,6 @@ async function Seasons({
                 ) : null
               }
             >
-              <Suspense fallback={null}>
-                <SeasonAverage titleId={title.id} seasonNumber={n} />
-              </Suspense>
               <Suspense
                 fallback={
                   <LoadingRegion>
@@ -574,27 +571,23 @@ async function Episodes({
       {list.map((episode) => (
         <li
           key={episode.id}
-          className="flex flex-wrap items-center gap-x-2 gap-y-3 py-4 first:pt-1 last:pb-1"
+          className="relative isolate grid grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 py-3 first:pt-1 last:pb-1"
         >
-          <div className="flex w-[calc(100%-3.25rem)] min-w-0 flex-col gap-2">
-            <p className="font-medium break-words">
-              <span className="text-muted-foreground">
-                {episode.episodeNumber}.
-              </span>{" "}
+          <div className="col-span-2 col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5">
+            <p className="break-words">
+              {episode.episodeNumber}.{" "}
+              {/* A linha toda abre o episódio: o link se estica por cima dela
+                  e os controles ficam acima (`z-10`). O nome do link é só o
+                  nome do episódio. */}
               <Link
                 href={`/episodio/${episode.id}`}
                 prefetch={false}
-                className="hover:text-accent-text hover:underline"
+                className="before:absolute before:inset-0 hover:text-accent-text"
               >
                 {episode.name ??
                   t("unnamedEpisode", { number: episode.episodeNumber })}
               </Link>
             </p>
-            {episode.overview ? (
-              <p className="line-clamp-3 text-sm text-muted-foreground break-words">
-                {episode.overview}
-              </p>
-            ) : null}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p className="text-xs text-muted-foreground">
                 {episode.airDate ? <LocalDate value={episode.airDate} /> : null}
@@ -604,33 +597,36 @@ async function Episodes({
               <Suspense fallback={null}>
                 <EpisodeAverage titleId={titleId} episodeId={episode.id} />
               </Suspense>
+              <Suspense fallback={null}>
+                <EpisodeCommentCount
+                  titleId={titleId}
+                  episodeId={episode.id}
+                  episodeNumber={episode.episodeNumber}
+                  airDate={episode.airDate}
+                />
+              </Suspense>
             </div>
           </div>
-          <Suspense fallback={null}>
-            <WatchSlot
-              kind="episode"
-              titleId={titleId}
-              episodeId={episode.id}
-              releaseDate={episode.airDate}
-              position={{
-                seasonNumber,
-                episodeNumber: episode.episodeNumber,
-              }}
-              hasAirDate={Boolean(episode.airDate)}
-              loginHref={loginHref(
-                `/titulo/${titleId}?temporada=${seasonNumber}`,
-              )}
-            />
-            <RatingSlot titleId={titleId} episodeId={episode.id} />
-          </Suspense>
-          <Suspense fallback={null}>
-            <EpisodeCommentCount
-              titleId={titleId}
-              episodeId={episode.id}
-              episodeNumber={episode.episodeNumber}
-              airDate={episode.airDate}
-            />
-          </Suspense>
+          {/* `contents`: check, nota e data são células da grade da linha. */}
+          <div className="contents *:z-10">
+            <Suspense fallback={null}>
+              <WatchSlot
+                kind="episode"
+                titleId={titleId}
+                episodeId={episode.id}
+                releaseDate={episode.airDate}
+                position={{
+                  seasonNumber,
+                  episodeNumber: episode.episodeNumber,
+                }}
+                hasAirDate={Boolean(episode.airDate)}
+                loginHref={loginHref(
+                  `/titulo/${titleId}?temporada=${seasonNumber}`,
+                )}
+              />
+              <RatingSlot titleId={titleId} episodeId={episode.id} />
+            </Suspense>
+          </div>
         </li>
       ))}
     </ol>

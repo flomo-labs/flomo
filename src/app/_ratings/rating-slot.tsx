@@ -44,6 +44,7 @@ export async function RatingSlot({
       canRate={watched}
       layout={layout}
       labels={labels}
+      className="col-start-1 row-start-2 justify-self-start"
     />
   );
   if (!showLabel) return control;

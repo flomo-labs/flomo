@@ -21,6 +21,7 @@ const labels = new Proxy({} as WatchControlLabels, {
   get: (_t, key: string) =>
     ({
       markWatched: "Marcar como assistido",
+      watchedOn: "Assistido em {date}",
       watched: "Assistido",
       unmark: "Desmarcar",
     })[key] ?? key,
@@ -130,14 +131,12 @@ describe("contagem de vezes assistido (#1003)", () => {
       const button = screen.getByRole("button", {
         name: "Assistido 3 vezes · 08/12/2026",
       });
-      // Na linha do episódio o check já diz que foi visto: fica só a data.
-      expect(button.textContent).toBe(
-        layout === "row" ? "3× · 08/12/2026" : "Assistido 3× · 08/12/2026",
-      );
+      // Com repetição, a linha e a tela do episódio dizem o mesmo.
+      expect(button.textContent).toBe("Assistido 3× · 08/12/2026");
     },
   );
 
-  it("vista uma vez na linha, mostra só a data e lê com Assistido", () => {
+  it("vista uma vez na linha, mostra Assistido em e a data", () => {
     render(
       <WatchControl
         {...base}
@@ -149,6 +148,6 @@ describe("contagem de vezes assistido (#1003)", () => {
     const button = screen.getByRole("button", {
       name: "Assistido · 08/12/2026",
     });
-    expect(button.textContent).toBe("08/12/2026");
+    expect(button.textContent).toBe("Assistido em 08/12/2026");
   });
 });

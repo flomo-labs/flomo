@@ -85,7 +85,7 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | `muted-foreground` | `oklch(0.708 0 0)` | `oklch(0.48 0 0)` | texto de apoio |
 | `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, interruptor ligado (texto `primary-foreground`, branco) |
 | `accent-text` | `oklch(0.72 0.19 4)` | `oklch(0.48 0.2 5)` | marca **como texto ou ícone**: item ativo, "ver mais", link |
-| `success` / `success-foreground` | `oklch(0.78 0.2 150)` / `oklch(0.125 0.003 20)` | `oklch(0.52 0.14 150)` / `0.985` | preenchimento: barra de série em dia e gráficos |
+| `success` / `success-foreground` | `oklch(0.78 0.2 150)` / `oklch(0.125 0.003 20)` | `oklch(0.52 0.14 150)` / `0.985` | preenchimento: barra de série em dia, botão de visto e gráficos |
 | `success-text` | `oklch(0.78 0.2 150)` | `oklch(0.45 0.14 150)` | "Visto", concluído, variação positiva |
 | `rating` | `oklch(0.82 0.15 80)` | `oklch(0.56 0.12 65)` | estrelas e média em número grande. Não usar em texto pequeno: no claro fica em 4,3:1 sobre `background` |
 | `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.50 0.22 27)` | erro, ação destrutiva (fundo translúcido 10%, 12% com o cursor, ou texto). O claro passa de 4,5:1 sobre o próprio véu (#1138) |

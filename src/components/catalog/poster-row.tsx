@@ -6,7 +6,7 @@ import { cardVariants } from "@/components/ui/card";
 
 const POSTER_WIDTH = {
   md: "w-16 sm:w-20",
-  sm: "w-12 sm:w-14",
+  sm: "w-12",
 } as const;
 
 // Linha de título: pôster à esquerda, conteúdo no meio e, se houver, uma ação
