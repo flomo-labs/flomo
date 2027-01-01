@@ -59,10 +59,14 @@ export default async function DescobrirPage({
                 />
               ))}
             </div>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-7 w-32" />
-              <ShelfSkeleton />
-            </div>
+            {/* Três prateleiras: passam da dobra, e o que vem depois não
+                aparece no meio da tela para descer em seguida. */}
+            {[0, 1, 2].map((n) => (
+              <div key={n} className="flex flex-col gap-3">
+                <Skeleton className="h-7 w-32" />
+                <ShelfSkeleton />
+              </div>
+            ))}
           </LoadingRegion>
         }
       >

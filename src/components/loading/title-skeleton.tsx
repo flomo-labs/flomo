@@ -2,26 +2,35 @@ import { SegmentedSkeleton } from "@/components/loading/segmented-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 
-// Esqueleto da tela do título: cabeçalho em cartão (pôster 2:3 + texto), ação principal, abas e a lista
-// de temporadas com os episódios.
+// Esqueleto da tela do título, na forma dela: cabeçalho na largura toda
+// (pôster 2:3 + texto) e, no desktop, duas colunas: abas e temporadas à
+// esquerda, ação principal e notas à direita. No celular, a ação vem antes
+// das abas.
 export function TitleSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-8">
-      <div className="flex min-h-64 items-end gap-3.5 pb-2 lg:min-h-[22rem] lg:gap-6 lg:p-6">
+    <div
+      aria-hidden
+      className="flex flex-col gap-5 two-col:grid two-col:grid-cols-[minmax(0,1fr)_22rem] two-col:items-start two-col:gap-8"
+    >
+      <Card
+        padding="none"
+        className="flex min-h-64 items-end gap-3.5 p-4 lg:min-h-[22rem] lg:gap-6 lg:p-6 two-col:col-span-2"
+      >
         <Skeleton className="aspect-[2/3] w-23 shrink-0 rounded-poster lg:w-[170px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Skeleton className="h-control-sm w-3/4" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-control-sm w-32 rounded-full" />
         </div>
-      </div>
-      <div className="flex gap-2">
-        <Skeleton className="h-12 flex-1 rounded-full sm:max-w-72" />
+      </Card>
+      <div className="flex gap-2 two-col:order-3">
+        <Skeleton className="h-12 flex-1 rounded-full" />
         <Skeleton className="size-12 shrink-0 rounded-full" />
-        <Skeleton className="size-12 shrink-0 rounded-full" />
       </div>
-      <SegmentedSkeleton className="two-col:max-w-96" />
-      <EpisodesSkeleton />
+      <div className="flex min-w-0 flex-col gap-6 two-col:order-2">
+        <SegmentedSkeleton className="two-col:max-w-96" />
+        <EpisodesSkeleton />
+      </div>
     </div>
   );
 }
