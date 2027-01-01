@@ -44,7 +44,6 @@ export function RecentSearchChips({
         </h2>
         <button
           type="button"
-          aria-label={labels.clearAria}
           onClick={forgetAll}
           className="inline-flex min-h-control-sm items-center rounded-field text-sm font-semibold text-accent-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-touch"
         >
