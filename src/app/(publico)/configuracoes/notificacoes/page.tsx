@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 export default function NotificacoesPage() {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-section-title max-md:hidden">Notificações</h2>
       <Suspense
         fallback={
           <LoadingRegion className="flex flex-col gap-4">
@@ -50,6 +49,7 @@ async function Preferences() {
         />
       )}
       <NotificationChannelSwitches
+        title="Notificações"
         app={prefs}
         email={view.eligible ? view.values : null}
         fixed={[

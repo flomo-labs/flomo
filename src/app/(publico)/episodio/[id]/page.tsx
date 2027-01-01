@@ -27,7 +27,6 @@ import { HeroFrame } from "@/components/catalog/hero-frame";
 import { EpisodeMenu } from "@/components/episode/episode-menu";
 import { SeasonNavLinks } from "@/components/episode/season-nav-links";
 import { SeasonEpisodeList } from "@/components/episode/season-episode-list";
-import { SeasonStrip } from "@/components/episode/season-strip";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { EpisodeSkeleton } from "@/components/loading/episode-skeleton";
 import { ExpandableText } from "@/components/expandable-text";
@@ -172,11 +171,11 @@ async function EpisodeContent({
           </HeroFrame>
         </div>
 
-        {/* A faixa só no celular: no desktop a lista da temporada ao lado já
-            mostra o que foi visto (a faixa seria redundante). */}
-        <div className="order-2 empty:hidden lg:hidden">
-          <Suspense fallback={null}>
-            <SeasonProgress
+        {/* Anterior e próximo só no celular: no desktop a lista da temporada
+            ao lado já leva a qualquer episódio. */}
+        <div className="order-2 lg:hidden">
+          <Suspense fallback={<div className="min-h-touch" />}>
+            <EpisodeNeighbors
               titleId={view.title.id}
               seasonNumber={view.seasonNumber}
               currentId={view.id}
@@ -296,12 +295,12 @@ async function loadSeason(titleId: string, seasonNumber: number) {
         .filter((n) => n > 0)
         .sort((x, y) => x - y)
     : [];
-  const firstEpisodeOf = (n: number) =>
-    result.ok ? (result.value[n]?.[0]?.id ?? null) : null;
-  return { list, watchedIds, seasons, firstEpisodeOf };
+  const episodesOf = (n: number) => (result.ok ? (result.value[n] ?? []) : []);
+  return { list, watchedIds, seasons, episodesOf };
 }
 
-async function SeasonProgress({
+// Episódio anterior e próximo. Na ponta da temporada, segue para a vizinha.
+async function EpisodeNeighbors({
   titleId,
   seasonNumber,
   currentId,
@@ -310,32 +309,42 @@ async function SeasonProgress({
   seasonNumber: number;
   currentId: string;
 }) {
-  const { list, watchedIds } = await loadSeason(titleId, seasonNumber);
-  if (list.length < 2) return null;
+  const { list, seasons, episodesOf } = await loadSeason(titleId, seasonNumber);
   const t = await getTranslations("Episode");
-  const watchedCount = watchedIds
-    ? list.filter((e) => watchedIds.has(e.id)).length
-    : 0;
-  return (
-    <div className="flex flex-col gap-1">
-      <SeasonStrip
-        ariaLabel={t("seasonStrip")}
-        currentId={currentId}
-        items={list.map((e) => ({
-          id: e.id,
-          watched: watchedIds?.has(e.id) ?? false,
-          label: t("stripItem", {
-            episode: e.episodeNumber,
-            name: e.name ?? t("unnamed", { episode: e.episodeNumber }),
+  const index = list.findIndex((e) => e.id === currentId);
+  if (index < 0) return null;
+  const neighbor = (step: 1 | -1) => {
+    const same = list[index + step];
+    if (same) {
+      return {
+        href: `/episodio/${same.id}`,
+        label: t("neighbor", { episode: same.episodeNumber }),
+      };
+    }
+    // Especiais não entram na sequência das temporadas.
+    if (seasonNumber === 0) return null;
+    const season =
+      step === 1
+        ? seasons.find((n) => n > seasonNumber)
+        : seasons.filter((n) => n < seasonNumber).at(-1);
+    if (season === undefined) return null;
+    const other = episodesOf(season).at(step === 1 ? 0 : -1);
+    return other
+      ? {
+          href: `/episodio/${other.id}`,
+          label: t("neighborSeason", {
+            season,
+            episode: other.episodeNumber,
           }),
-        }))}
-      />
-      {watchedIds ? (
-        <p className="text-center text-xs text-muted-foreground">
-          {t("seasonProgress", { watched: watchedCount, total: list.length })}
-        </p>
-      ) : null}
-    </div>
+        }
+      : null;
+  };
+  return (
+    <SeasonNavLinks
+      ariaLabel={t("neighbors")}
+      previous={neighbor(-1)}
+      next={neighbor(1)}
+    />
   );
 }
 
@@ -348,7 +357,7 @@ async function SeasonSidebar({
   seasonNumber: number;
   currentId: string;
 }) {
-  const [{ list, watchedIds, seasons, firstEpisodeOf }, summary] =
+  const [{ list, watchedIds, seasons, episodesOf }, summary] =
     await Promise.all([
       loadSeason(titleId, seasonNumber),
       getRatingSummary(titleId),
@@ -361,7 +370,7 @@ async function SeasonSidebar({
     n: number | undefined,
     key: "prevSeason" | "nextSeason",
   ) => {
-    const id = n === undefined ? null : firstEpisodeOf(n);
+    const id = n === undefined ? null : (episodesOf(n)[0]?.id ?? null);
     return n !== undefined && id
       ? { href: `/episodio/${id}`, label: t(key, { number: n }) }
       : null;
@@ -388,11 +397,15 @@ async function SeasonSidebar({
           runtime: e.runtime ? `${e.runtime} min` : null,
           watched: watchedIds?.has(e.id) ?? false,
         }))}
-      />
-      <SeasonNavLinks
-        ariaLabel={t("seasonLinks")}
-        previous={seasonLink(prevNumber, "prevSeason")}
-        next={seasonLink(nextNumber, "nextSeason")}
+        footer={
+          prevNumber !== undefined || nextNumber !== undefined ? (
+            <SeasonNavLinks
+              ariaLabel={t("seasonLinks")}
+              previous={seasonLink(prevNumber, "prevSeason")}
+              next={seasonLink(nextNumber, "nextSeason")}
+            />
+          ) : null
+        }
       />
       <SeasonRatingChart
         heading={t("chartHeading")}

@@ -237,7 +237,7 @@ export function WatchControl({
                 aria-label={seen.spoken}
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-3 text-base leading-tight whitespace-normal font-bold text-success-text hover:bg-success/20!"
+                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-2 text-sm leading-tight whitespace-normal sm:text-base font-bold text-success-text hover:bg-success/20!"
               >
                 <Icon name="check" className="size-5 animate-confirm" />
                 <span className="min-w-0 text-balance">{rowText}</span>

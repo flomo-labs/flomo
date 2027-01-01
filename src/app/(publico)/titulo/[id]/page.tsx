@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { getCurrentUser } from "@/app/_auth/session";
 import Link from "next/link";
 import { LocalDate } from "@/components/local-date";
 import type { Metadata } from "next";
@@ -203,15 +205,24 @@ async function TitleContent({
             </Suspense>
           </div>
         ) : (
-          <div className="order-3 two-col:order-none two-col:max-w-96">
-            <TitleTabsControl
-              ariaLabel={t("Title.tabs")}
-              labels={{
-                episodios: t("Title.tabEpisodes"),
-                sobre: t("Title.tabAbout"),
-                comentarios: t("Title.tabComments"),
-              }}
-            />
+          <div className="order-3 flex items-center gap-2 two-col:order-none two-col:max-w-96">
+            <div className="min-w-0 flex-1">
+              <TitleTabsControl
+                ariaLabel={t("Title.tabs")}
+                labels={{
+                  episodios: t("Title.tabEpisodes"),
+                  sobre: t("Title.tabAbout"),
+                  comentarios: t("Title.tabComments"),
+                }}
+              />
+            </div>
+            {/* Visitante não tem botão de biblioteca: o menu fica junto das
+                abas em vez de sozinho numa linha. */}
+            <Suspense fallback={null}>
+              <ForViewer signedIn={false}>
+                {menu("shrink-0 bg-field-fill")}
+              </ForViewer>
+            </Suspense>
           </div>
         )}
 
@@ -293,7 +304,7 @@ async function TitleContent({
       </div>
 
       <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-5">
-        <div className="order-2 flex items-start gap-2 two-col:order-none">
+        <div className="order-2 flex items-start gap-2 has-[>:only-child:empty]:hidden two-col:order-none">
           {isMovie ? (
             <>
               <div className="min-w-0 flex-1">
@@ -319,7 +330,15 @@ async function TitleContent({
               />
             </Suspense>
           )}
-          {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
+          {isMovie ? (
+            menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")
+          ) : (
+            <Suspense fallback={null}>
+              <ForViewer signedIn>
+                {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
+              </ForViewer>
+            </Suspense>
+          )}
         </div>
         {isMovie ? (
           <div className="order-3 empty:hidden two-col:order-none">
@@ -505,6 +524,18 @@ async function SeriesCommentsPanel({ title }: { title: CatalogTitle }) {
   );
 }
 
+// Mostra o conteúdo só para quem entrou, ou só para visitante.
+async function ForViewer({
+  signedIn,
+  children,
+}: {
+  signedIn: boolean;
+  children: ReactNode;
+}) {
+  const user = await getCurrentUser();
+  return Boolean(user) === signedIn ? children : null;
+}
+
 async function Seasons({
   title,
   searchParams,
@@ -585,84 +616,84 @@ async function Seasons({
               Number(a.seasonNumber === 0) - Number(b.seasonNumber === 0),
           )
           .map((season) => {
-          const n = season.seasonNumber;
-          const open = n === openNumber;
-          const p = progressOf(n);
-          const total = season.episodeCount;
-          const hasAirDate = seasonEpisodes.some(
-            (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
-          );
-          return (
-            <SeasonAccordionItem
-              key={season.id}
-              id={`temporada-${n}`}
-              title={label(n)}
-              open={open}
-              toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
-              progress={
-                p
-                  ? {
-                      watched: p.watched,
-                      total: p.total,
-                      label: [
-                        tl("seasonProgress", {
-                          watched: p.watched,
-                          total: p.total,
-                        }),
-                        p.rewatched > 0
-                          ? tl("seasonRewatched", { count: p.rewatched })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · "),
-                    }
-                  : null
-              }
-              summary={p ? undefined : t("episodeCount", { count: total })}
-              average={
-                <Suspense fallback={null}>
-                  <SeasonAverage titleId={title.id} seasonNumber={n} />
-                </Suspense>
-              }
-              extra={
-                <Suspense fallback={null}>
-                  <SeasonCommentsSlot
-                    titleId={title.id}
-                    seasonId={season.id}
-                    targetName={label(n)}
-                  />
-                </Suspense>
-              }
-              actions={
-                n > 0 ? (
+            const n = season.seasonNumber;
+            const open = n === openNumber;
+            const p = progressOf(n);
+            const total = season.episodeCount;
+            const hasAirDate = seasonEpisodes.some(
+              (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
+            );
+            return (
+              <SeasonAccordionItem
+                key={season.id}
+                id={`temporada-${n}`}
+                title={label(n)}
+                open={open}
+                toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
+                progress={
+                  p
+                    ? {
+                        watched: p.watched,
+                        total: p.total,
+                        label: [
+                          tl("seasonProgress", {
+                            watched: p.watched,
+                            total: p.total,
+                          }),
+                          p.rewatched > 0
+                            ? tl("seasonRewatched", { count: p.rewatched })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · "),
+                      }
+                    : null
+                }
+                summary={p ? undefined : t("episodeCount", { count: total })}
+                average={
                   <Suspense fallback={null}>
-                    <SeasonWatchSlot
+                    <SeasonAverage titleId={title.id} seasonNumber={n} />
+                  </Suspense>
+                }
+                extra={
+                  <Suspense fallback={null}>
+                    <SeasonCommentsSlot
                       titleId={title.id}
-                      seasonNumber={n}
-                      progress={p}
-                      anonymous={view.kind === "anonymous"}
-                      hasAirDate={hasAirDate}
-                      today={today}
-                      loginHref={loginHref(
-                        `/titulo/${title.id}?temporada=${n}`,
-                      )}
+                      seasonId={season.id}
+                      targetName={label(n)}
                     />
                   </Suspense>
-                ) : null
-              }
-            >
-              <Suspense
-                fallback={
-                  <LoadingRegion>
-                    <EpisodeListSkeleton />
-                  </LoadingRegion>
+                }
+                actions={
+                  n > 0 ? (
+                    <Suspense fallback={null}>
+                      <SeasonWatchSlot
+                        titleId={title.id}
+                        seasonNumber={n}
+                        progress={p}
+                        anonymous={view.kind === "anonymous"}
+                        hasAirDate={hasAirDate}
+                        today={today}
+                        loginHref={loginHref(
+                          `/titulo/${title.id}?temporada=${n}`,
+                        )}
+                      />
+                    </Suspense>
+                  ) : null
                 }
               >
-                <Episodes titleId={title.id} seasonNumber={n} />
-              </Suspense>
-            </SeasonAccordionItem>
-          );
-        })}
+                <Suspense
+                  fallback={
+                    <LoadingRegion>
+                      <EpisodeListSkeleton />
+                    </LoadingRegion>
+                  }
+                >
+                  <Episodes titleId={title.id} seasonNumber={n} />
+                </Suspense>
+              </SeasonAccordionItem>
+            );
+          })}
       </div>
       <ScrollToTopButton label={t("backToTop")} />
     </section>

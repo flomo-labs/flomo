@@ -115,7 +115,7 @@ export function CharacterVoteList({
         ref={root}
         role="group"
         aria-label={groupLabel}
-        className="-mx-1 -mt-1 flex min-w-0 gap-2 overflow-x-auto px-1 pt-1 pb-1"
+        className="-mx-1 -mt-1 flex min-w-0 gap-2 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
       >
         {list.map((c) => {
           const on = c.personId === selectedId;
@@ -130,7 +130,7 @@ export function CharacterVoteList({
               disabled={disabled}
               onClick={() => onSelect(c)}
               className={cn(
-                "flex w-18 shrink-0 flex-col items-center gap-1 rounded-card p-1.5 text-center text-xs text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+                "flex w-20 shrink-0 flex-col items-center gap-1 rounded-card p-1.5 text-center text-xs text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
                 on && "bg-primary/10 text-foreground ring-1 ring-primary",
               )}
             >
@@ -138,11 +138,11 @@ export function CharacterVoteList({
                 {src ? <AvatarImage src={src} alt="" /> : null}
                 <AvatarFallback>{c.name.slice(0, 1)}</AvatarFallback>
               </Avatar>
-              <span className="line-clamp-1 w-full font-medium text-foreground">
+              <span className="line-clamp-2 w-full font-medium text-foreground">
                 {c.character ?? c.name}
               </span>
               {c.character ? (
-                <span className="line-clamp-1 w-full">{c.name}</span>
+                <span className="line-clamp-2 w-full">{c.name}</span>
               ) : null}
               {votes > 0 ? (
                 <span className="tabular-nums opacity-80">{votes}</span>

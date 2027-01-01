@@ -150,6 +150,9 @@ async function ProfileContent({
         className={cn(
           "relative flex flex-col gap-3 md:p-6",
           isOwn && "md:grid md:grid-cols-2 md:items-center md:gap-8 md:pr-18",
+          // Espaço do botão de seguir, que no desktop fica no alto, junto do
+          // menu.
+          !isOwn && !isBlocked && "md:pr-64",
         )}
       >
         <div className="flex min-w-0 items-start gap-4 md:gap-6">
@@ -267,7 +270,7 @@ async function ProfileContent({
             followsYou={followsMe}
             labels={followButtonLabels(tf)}
             pill
-            className="w-full md:w-auto md:self-start"
+            className="w-full md:absolute md:top-4 md:right-18 md:w-auto"
           />
         )}
       </Card>

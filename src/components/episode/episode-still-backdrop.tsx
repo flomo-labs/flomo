@@ -47,8 +47,8 @@ export function EpisodeStillBackdrop({
       </picture>
       {veil === "page" ? (
         <>
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 via-45% to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/50 to-transparent lg:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 via-45% to-transparent to-75% dark:to-100%" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/20 to-transparent dark:from-background/50 lg:hidden" />
         </>
       ) : (
         <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 via-50% to-transparent" />

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/ui/list-group";
@@ -21,6 +22,7 @@ export function SeasonEpisodeList({
   currentId,
   ariaLabel,
   watchedLabel,
+  footer,
 }: {
   // "Temporada 2 · 5 de 10 vistos", acima da lista.
   heading: string;
@@ -29,6 +31,8 @@ export function SeasonEpisodeList({
   ariaLabel: string;
   // Texto lido para quem usa leitor de tela no círculo dos vistos ("Visto").
   watchedLabel: string;
+  // Fecha a lista, no mesmo cartão (temporada anterior e próxima).
+  footer?: ReactNode;
 }) {
   return (
     <nav aria-label={ariaLabel} className="flex flex-col gap-2">
@@ -75,6 +79,7 @@ export function SeasonEpisodeList({
             </li>
           );
         })}
+        {footer ? <li className="px-1 empty:hidden">{footer}</li> : null}
       </ListGroup>
     </nav>
   );

@@ -46,9 +46,12 @@ export function PersonRow({
         />
         <span className="flex min-w-0 flex-col items-start gap-0.5">
           <span className="font-semibold break-words">{name}</span>
-          <span className="text-sm break-all text-muted-foreground">
-            @{person.handle}
-          </span>
+          {/* Sem nome, o handle já é o nome: não repete. */}
+          {person.displayName ? (
+            <span className="text-sm break-all text-muted-foreground">
+              @{person.handle}
+            </span>
+          ) : null}
           {badge}
         </span>
       </Link>
