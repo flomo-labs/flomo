@@ -56,12 +56,12 @@ export function SeasonEpisodeList({
                     {item.runtime}
                   </span>
                 ) : null}
+                {/* Só o assistido leva marca: um círculo vazio não dizia o
+                    que era. O espaço fica, para a duração não se mover. */}
                 <span
                   className={cn(
                     "grid size-6 shrink-0 place-items-center rounded-full",
-                    item.watched
-                      ? "bg-success text-success-foreground"
-                      : "border-[1.5px] border-field-border",
+                    item.watched && "bg-success text-success-foreground",
                   )}
                 >
                   {item.watched ? (

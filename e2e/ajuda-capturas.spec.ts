@@ -157,7 +157,7 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   const titleUrl = page.url();
   const season = page.getByRole("region", { name: "Temporada 1" });
   const markSeason = page.getByRole("button", {
-    name: "Marcar temporada como vista",
+    name: "Marcar temporada como assistida",
   });
   const episode = season.getByRole("listitem").first();
   const circle = episode.getByRole("button", { name: "Marcar como assistido" });

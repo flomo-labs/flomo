@@ -301,7 +301,7 @@ async function ProfileContent({
               : t("privateNotice", { name })}
         </p>
       )}
-      {isOwn ? <NoticeHost slot="inline-notice" /> : null}
+      {isOwn ? <NoticeHost /> : null}
       {season || medals.length > 0 ? (
         // No computador, Rewatch e Medalhas dividem a linha.
         <div className="grid gap-3 md:auto-cols-fr md:grid-flow-col">

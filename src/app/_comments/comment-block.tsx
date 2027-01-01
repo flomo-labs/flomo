@@ -70,6 +70,7 @@ export function CommentThread({
         scope={scope}
         initial={initial}
         focus={mine ? undefined : focus}
+        hideEmpty={own.length > 0}
         labels={labels.list}
       />
     </div>

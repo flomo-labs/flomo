@@ -38,11 +38,15 @@ export function CommentList({
   scope,
   initial,
   focus,
+  hideEmpty = false,
   labels,
 }: {
   scope: CommentListScope;
   initial?: CommentPage;
   focus?: PublicComment;
+  // A pessoa já comentou: sem comentários de outras, não diz que ninguém
+  // comentou.
+  hideEmpty?: boolean;
   labels: CommentListLabels;
 }) {
   const [items, setItems] = useState(initial?.items ?? []);
@@ -118,7 +122,9 @@ export function CommentList({
   return (
     <div className="flex flex-col gap-3">
       {shown.length === 0 && !failed ? (
-        <EmptyState title={labels.empty} />
+        hideEmpty ? null : (
+          <EmptyState title={labels.empty} />
+        )
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {shown.map((comment) => {

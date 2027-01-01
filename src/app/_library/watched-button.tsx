@@ -4,18 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
-// Botão redondo de "assistido" (#883), o mesmo na tela do episódio
-// (`WatchControl`) e na lista Seguintes (`QuickMark`), para a aparência não
-// divergir:
-// - não visto: círculo neutro com o check, que diz o que o toque faz;
-// - ocupado (`busy`): círculo verde com spinner;
-// - visto (`watched`): círculo verde (`success`) com check.
-export function WatchCircleButton({
+// Botão de "assistido" (#883), o mesmo na tela do episódio (`WatchControl`) e
+// na lista Seguintes (`QuickMark`), para a aparência não divergir. Os três
+// estados têm a mesma largura, para a linha não se mexer:
+// - não assistido: pílula neutra escrita "Marcar", como a da temporada;
+// - ocupado (`busy`): verde com spinner;
+// - assistido (`watched`): verde (`success`) com check.
+export function WatchedButton({
   label,
   watched = false,
   busy = false,
   animateCheck = false,
-  size = "icon-lg",
+  size = "lg",
   className,
   ...props
 }: Omit<ComponentProps<typeof Button>, "children" | "variant" | "size"> & {
@@ -25,9 +25,9 @@ export function WatchCircleButton({
   busy?: boolean;
   // Anima o check de "visto" ao aparecer.
   animateCheck?: boolean;
-  // `icon` (36px) na linha de episódio e `icon-lg` (40px) na fila. No toque,
-  // os dois têm 44px.
-  size?: "icon" | "icon-lg";
+  // `default` (36px) na linha de episódio e `lg` (40px) na fila. No toque, os
+  // dois têm 44px.
+  size?: "default" | "lg";
 }) {
   return (
     <Button
@@ -38,7 +38,7 @@ export function WatchCircleButton({
       aria-busy={busy || undefined}
       title={label}
       className={cn(
-        "rounded-full",
+        "w-20 rounded-full px-0",
         (watched || busy) &&
           "bg-success! text-success-foreground! hover:bg-success/85!",
         className,
@@ -54,7 +54,7 @@ export function WatchCircleButton({
           className={cn("size-5", animateCheck && "animate-confirm")}
         />
       ) : (
-        <Icon name="check" aria-hidden className="size-5" />
+        "Marcar"
       )}
     </Button>
   );

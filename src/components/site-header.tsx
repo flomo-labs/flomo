@@ -25,6 +25,8 @@ import {
 } from "./shell/nav-items";
 import { UserMenu } from "./user-menu";
 
+const SIGNED_IN_ITEMS = [FOLLOWING_ITEM, DISCOVER_ITEM, LIBRARY_ITEM];
+
 export function SiteHeader() {
   return (
     <header className="pointer-events-none sticky top-2 z-nav mt-2">
@@ -43,7 +45,14 @@ export function SiteHeader() {
         <Suspense fallback={<HeaderLogo href="/" />}>
           <HomeLogo />
         </Suspense>
-        <Suspense fallback={<HeaderNavFallback item={DISCOVER_ITEM} />}>
+        <Suspense
+          fallback={
+            <HeaderNavFallback
+              items={SIGNED_IN_ITEMS}
+              signedOutHref={DISCOVER_ITEM.href}
+            />
+          }
+        >
           <NavLinks />
         </Suspense>
         <div className="pointer-events-auto flex h-12.5 items-center justify-self-end min-[360px]:gap-2 rounded-full border border-border nav-glass bg-nav-surface p-1 shadow-elevation-1 md:backdrop-blur-md">
@@ -99,7 +108,7 @@ async function NavLinks() {
     <HeaderNav
       items={
         signedIn
-          ? [FOLLOWING_ITEM, DISCOVER_ITEM, LIBRARY_ITEM]
+          ? SIGNED_IN_ITEMS
           : [DISCOVER_ITEM]
       }
     />

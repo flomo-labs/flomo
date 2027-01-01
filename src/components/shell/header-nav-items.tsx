@@ -1,7 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { SESSION_HINT_STORAGE_KEY } from "@/lib/session-hint";
 import { NAV_ICONS } from "./nav-icons";
 import { isNavItemActive, type NavItem } from "./nav-items";
 import { NavPillItem } from "./nav-pill-item";
@@ -22,6 +23,16 @@ export function HeaderNavItems({ items }: { items: NavItem[] }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [animate, setAnimate] = useState(false);
+
+  // Guarda se há conta aberta, para o próximo carregamento já desenhar o menu
+  // completo (o visitante só tem o Descobrir).
+  const signedIn = items.length > 1;
+  useEffect(() => {
+    try {
+      localStorage.setItem(SESSION_HINT_STORAGE_KEY, signedIn ? "1" : "0");
+    } catch {}
+    document.documentElement.toggleAttribute("data-signed-in", signedIn);
+  }, [signedIn]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
