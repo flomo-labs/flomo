@@ -41,7 +41,11 @@ export function PersonLibraryCard({
           <LibraryProgress
             overlay
             value={item.progressPercent}
-            tone={progressTone(item.status, item.seriesEnded)}
+            tone={progressTone(
+              item.status,
+              item.seriesEnded,
+              item.progressPercent === 100,
+            )}
             label={t("LibraryPage.progressLabelPercent", {
               title: item.title,
               percent: item.progressPercent,

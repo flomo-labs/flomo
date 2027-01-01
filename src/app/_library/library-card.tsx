@@ -40,7 +40,11 @@ export function LibraryCard({
             overlay
             value={progress.watched}
             max={progress.released}
-            tone={progressTone(item.status, item.seriesEnded)}
+            tone={progressTone(
+              item.status,
+              item.seriesEnded,
+              progress.watched >= progress.released,
+            )}
             label={t("LibraryPage.progressLabelCount", {
               title: item.title,
               count: count ?? "",

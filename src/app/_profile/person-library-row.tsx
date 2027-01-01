@@ -28,7 +28,11 @@ export function PersonLibraryRow({ item }: { item: PersonLibraryItem }) {
       {item.progressPercent !== null ? (
         <LibraryProgress
           value={item.progressPercent}
-          tone={progressTone(item.status, item.seriesEnded)}
+          tone={progressTone(
+            item.status,
+            item.seriesEnded,
+            item.progressPercent === 100,
+          )}
           label={t("LibraryPage.progressLabel", { title: item.title })}
         />
       ) : null}
