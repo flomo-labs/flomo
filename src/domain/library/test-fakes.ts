@@ -147,6 +147,8 @@ export function createFakeLibrary(catalog: {
               mediaType,
               title: titleId,
               posterPath: null,
+              backdropPath: null,
+              runtime: null,
               next: null,
             });
           }
@@ -177,6 +179,8 @@ export function createFakeLibrary(catalog: {
           mediaType,
           title: titleId,
           posterPath: null,
+          backdropPath: null,
+          runtime: null,
           next: {
             episodeId: next.id,
             seasonNumber: next.seasonNumber,

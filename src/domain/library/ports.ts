@@ -70,6 +70,10 @@ export type FollowingItem = {
   mediaType: MediaType;
   title: string;
   posterPath: string | null;
+  // Imagem e duração (em minutos) do destaque de Seguintes (#1216): o fundo é o
+  // do título e a duração é a do episódio a seguir ou a do filme.
+  backdropPath: string | null;
+  runtime: number | null;
   // Nulo em filme.
   next: {
     episodeId: string;

@@ -20,6 +20,7 @@ export function PosterRow({
   posterAlt,
   size = "md",
   centered = false,
+  plain = false,
   trailing,
   children,
 }: {
@@ -31,12 +32,19 @@ export function PosterRow({
   posterAlt: string;
   size?: keyof typeof POSTER_WIDTH;
   centered?: boolean;
+  // Linha de um `PosterRowGroup`: sem cartão próprio.
+  plain?: boolean;
   trailing?: ReactNode;
   children: ReactNode;
 }) {
   const className = cn(
-    cardVariants({ interactive: Boolean(href) }),
-    "flex gap-4",
+    plain
+      ? [
+          "flex gap-3 p-3",
+          href &&
+            "transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset",
+        ]
+      : [cardVariants({ interactive: Boolean(href) }), "flex gap-4"],
     centered && "items-center",
   );
   const content = (

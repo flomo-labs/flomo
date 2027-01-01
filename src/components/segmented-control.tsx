@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type Option<T extends string> = {
   value: T;
@@ -30,15 +31,19 @@ export function SegmentedControl<T extends string>({
   onChange,
   options,
   ariaLabel,
+  fill = false,
 }: {
   value: T;
   onChange: (value: T) => void;
   options: readonly Option<T>[];
   ariaLabel: string;
+  // Ocupa a largura toda, com as opções em partes iguais (as visões de uma tela).
+  fill?: boolean;
 }) {
   return (
     <Tabs
       value={value}
+      className={cn(fill && "w-full")}
       onValueChange={(next) => {
         const option = options.find((o) => o.value === next);
         if (option) onChange(option.value);
@@ -46,7 +51,10 @@ export function SegmentedControl<T extends string>({
     >
       <TabsList
         aria-label={ariaLabel}
-        className="relative rounded-full bg-field-fill has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+        className={cn(
+          "relative rounded-full bg-field-fill has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+          fill && "w-full",
+        )}
       >
         {/* Posição e largura da opção ativa vêm da Base UI em variáveis CSS. */}
         <TabsPrimitive.Indicator

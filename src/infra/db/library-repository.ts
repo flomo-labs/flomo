@@ -326,6 +326,8 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             'tv' as "mediaType",
             coalesce(tt.title, t.original_title) as "title",
             tt.poster_path as "posterPath",
+            t.backdrop_path as "backdropPath",
+            nx.runtime as "runtime",
             nx.id as "episodeId",
             nx.season_number as "seasonNumber",
             nx.episode_number as "episodeNumber",
@@ -365,7 +367,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             limit 1
           ) lw on true
           join lateral (
-            select e.id, s.season_number, e.episode_number, e.name, e.air_date
+            select e.id, s.season_number, e.episode_number, e.name, e.air_date, e.runtime
             from seasons s
             join episodes e on e.season_id = s.id
             where s.title_id = ut.title_id
@@ -388,7 +390,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
           union all
           select
             ut.title_id, 'movie', coalesce(tt.title, t.original_title),
-            tt.poster_path, null::uuid, null::int, null::int, null::text,
+            tt.poster_path, t.backdrop_path, t.runtime, null::uuid, null::int, null::int, null::text,
             ut.updated_at
           from user_titles ut
           join titles t on t.id = ut.title_id
@@ -413,6 +415,8 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         mediaType: "tv" | "movie";
         title: string;
         posterPath: string | null;
+        backdropPath: string | null;
+        runtime: number | null;
         episodeId: string | null;
         seasonNumber: number | null;
         episodeNumber: number | null;
@@ -423,6 +427,8 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         mediaType: r.mediaType,
         title: r.title,
         posterPath: r.posterPath,
+        backdropPath: r.backdropPath,
+        runtime: r.runtime,
         next:
           r.episodeId && r.seasonNumber !== null && r.episodeNumber !== null
             ? {
