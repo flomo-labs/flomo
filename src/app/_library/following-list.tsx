@@ -219,17 +219,13 @@ export function FollowingList({
               onChange={setView}
               ariaLabel={labels.views.label}
               options={[
-                { value: "list", label: labels.views.list, icon: "list" },
-                {
-                  value: "calendar",
-                  label: labels.views.calendar,
-                  icon: "calendar",
-                },
+                // Por extenso: só com ícones, não se sabia o que trocava.
+                { value: "list", label: labels.views.list },
+                { value: "calendar", label: labels.views.calendar },
               ]}
             />
           ) : noQueue ? null : (
             <FilterMenu
-              iconOnly
               label={labels.filters}
               count={kind !== "both" ? 1 : 0}
               groups={[

@@ -58,7 +58,7 @@
     "remove": "Remover {title} de Quero ver",
     "state": "{title} está em {status}",
     "addShort": "Quero ver",
-    "added": "{title} guardado em “Quero ver”",
+    "added": "{title} em “Quero ver”",
     "alreadyIn": "{title} já está na sua biblioteca",
     "removed": "{title} saiu de “Quero ver”",
     "undo": "Desfazer",

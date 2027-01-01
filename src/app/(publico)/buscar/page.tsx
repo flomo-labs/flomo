@@ -194,7 +194,7 @@ async function Results({
     if (hint && media === "tudo") {
       return (
         <EmptyState
-          icon={<Icon name="search" className="size-8" />}
+          icon={<Icon name="search" className="size-7" />}
           title={t("emptyHintTitle")}
           description={t("emptyHintDescription", {
             query,
@@ -206,7 +206,7 @@ async function Results({
     }
     return (
       <EmptyState
-        icon={<Icon name="search" className="size-8" />}
+        icon={<Icon name="search" className="size-7" />}
         title={
           media === "tudo"
             ? t("empty", { query })
