@@ -609,7 +609,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** ícones (`mail` entrou em #81; `calendar` em #249)
 - **Detalhes:** Ionicons v8 copiados como dados; `filled` = ativo; tamanho por `size-*`
 
-### `ProseBlock`, `ContactInfo`
+### `Prose`, `ProseSection`, `ProseSummary`, `ContactInfo`
 
 - **Para quê:** páginas de texto
 
@@ -629,15 +629,15 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `QuickAddButton` (`catalog/`, #234, #415)
 
-- **Para quê:** atalho da busca (sugestões e resultados) que mostra a situação do título na biblioteca e a ação rápida certa, sem abrir a página dele
+- **Para quê:** atalho da busca (sugestões e resultados) e dos pôsteres das listas que mostra a situação do título na biblioteca e a ação rápida certa, sem abrir a página dele
 - **Detalhes:**
-  - `variant="icon"`: botão redondo `outline` (`size-control`, 44px no toque) à direita da sugestão; `variant="labeled"`: pílula `outline` nos resultados (só o ícone abaixo de `sm`, para caber em 320px).
+  - `variant="icon"`: botão redondo `outline` (`size-control`, 44px no toque) à direita das sugestões e dos resultados de `/buscar`; `variant="poster"`: botão no canto do pôster (#1234, `PosterActions`). O código ainda tem `variant="labeled"` (pílula com texto), sem uso em tela.
   - Três estados, vindos da prop `state` (`{ status, titleId, hidden }`, `null` = fora da biblioteca, também para visitante): **fora**: "+" (no `labeled`, "+ Quero ver") que guarda em Quero ver; **Quero ver**: botão com check magenta (`text-accent-text`), no `labeled` "✓ Quero ver", que **remove** da biblioteca (#267); **Assistindo, Pausado, Abandonado, Assistido**: só um sinal sem aparência de botão (check magenta sem contorno nem fundo, `role="img"`, no `labeled` "✓ {situação}"), sem ação; nas quatro situações com a prop `menu` (só nos resultados de `/buscar`), o `TitleQuickActions` fica ao lado do sinal, separado por `gap-2` (8px) Nome acessível com o título e a ação ("Adicionar {título} à biblioteca", "Remover {título} de Quero ver", "{título} está em {situação}").
   - Clique repetido enquanto roda: botão desabilitado com `Spinner` (`aria-busy`).
   - Sucesso: `toast.success` com "Desfazer" (adicionar → remove; remover → guarda de novo em Quero ver); erro: `toast.error` + `role="alert"` `sr-only`.
   - Sem login leva a `/entrar`.
   - O estado vem da tela numa consulta para a lista inteira (`refsInLibrary` nas sugestões, `loadRefsInLibrary` em `/buscar`: `{ ref, titleId, status, hidden }` de cada título guardado), nunca uma chamada por item.
-  - Em Descobrir e `PosterCard` ainda não (fora da 4.3.3)
+  - Nos resultados de `/buscar`, a prop `menu` põe o `TitleQuickActions` ao lado do sinal.
 - **`variant="poster"`** (#1234): sobre o pôster das listas e da grade do Descobrir. Círculo de 32px `bg-black/50` com ícone branco, alvo de 36px (44px no toque): "+", ✓ que remove de Quero ver e, nas demais situações, o ✓ sem ação. Não tem menu "⋯". As telas montam os botões com `getPosterActions` (`app/_catalog/poster-actions.tsx`).
 
 ### `TitleQuickActions` (`catalog/`, #439)
@@ -696,7 +696,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - As recentes entram nas setas e no Enter como opções.
   - Mockups G e I de `consolidado.png` (no celular vale o X da #413 no lugar do voltar e Cancelar).
 
-### Shell: `SiteHeader`, `NavLink`, `FloatingNav`, `HeaderSearch`, `SiteFooter`, `UserMenu`
+### Shell: `SiteHeader`, `NavLinks`, `FloatingNav`, `HeaderSearch`, `SiteFooter`, `UserMenu`
 
 - **Para quê:** navegação
 - **Detalhes:** desktop (`HeaderNav`, #548): pílula centralizada no cabeçalho (grade `1fr auto 1fr` a partir de `md`), mesmo visual da do celular (`bg-nav-surface`, `border`, `shadow-elevation-1`, `p-1`), itens `h-control-lg` (`h-touch` com `pointer-coarse`) com ícone `size-5` (`NAV_ICONS`; Descobrir usa a bússola) e rótulo `text-sm`, que só aparece de `lg` em diante (em `md` fica `sr-only` + `title`, para a busca de `w-48` caber); o ativo igual ao do celular (`bg-surface-raised`, `text-accent-text`, ícone preenchido). Logado: Seguintes, Descobrir, Biblioteca (Perfil fica no menu da foto); visitante: só Descobrir. Item compartilhado com o celular: `NavPillItem` (visual, `layout` `stack` ou `inline`) e `HeaderNavItems` (cliente, lê o caminho atual e desenha o indicador deslizante do desktop, #570: mede o item ativo e move por `translateX` com a largura acompanhando, porque os itens têm larguras diferentes; antes da primeira medida o próprio item desenha o fundo e a primeira medida não anima); `HeaderNavFallback` é a reserva do Suspense, só com Descobrir e sem o hook. `FloatingNav` (celular, só logado, #547): pílula flutuante com `bg-nav-surface` (translúcido, sem desfoque; opaco com "reduzir transparência"), `border`, `shadow-elevation-1`, `z-nav`, `bottom` `0.75rem` + `safe-area-inset-bottom`; itens `h-12` com ícone (`NAV_ICONS`; Descobrir usa a bússola) + rótulo `text-nav-label`, o ativo com ícone preenchido, `bg-surface-raised` e `text-accent-text`, `aria-current="page"`, foco visível. **Troca de aba animada (#570):** o fundo do ativo (`bg-nav-active`) é um indicador único que desliza entre os itens (`transform: translateX(índice * 100%)` com largura `100% / 4`, `duration-slow` e `ease-standard`, sem animar largura nem medir no navegador, já que os itens têm a mesma largura; sem salto na primeira renderização nem ao abrir pela URL; some se nenhuma aba está ativa); cor do ícone e do rótulo muda com `duration-fast`. `NavPillItem` aceita `ownHighlight={false}` para não desenhar o próprio fundo (a `HeaderNav` do desktop usa a mesma ideia com medição). Instantâneo com "reduzir movimento" (regra global). `data-bottom-nav` reserva `5rem` no fim do `body`; `ScrollToTopButton` fica `5.75rem` acima do fim no celular
@@ -716,7 +716,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### Landing: `LandingMenu`, `PosterWall`
 
 - **Para quê:** landing do visitante
-- **Detalhes:** mosaico alinhado, um ponto de luz, aviso TMDB dentro do menu "···"
+- **Detalhes:** mosaico desencontrado (colunas alternadas mais baixas), um ponto de luz, aviso TMDB dentro do menu "···"
 
 Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `following-list` (Seguintes: `NextUpCard` e a fila em `PosterRowGroup`; a aba "Em breve" é o `upcoming-list`, com as seções Hoje, Amanhã, Esta semana e Mais tarde, e o `upcoming-card`, linha inteira como link para o título, com "T2:E4 · nome" ou "Filme" e a data à direita em `accent-text`; o tipo Tudo/Séries/Filmes está no `FilterMenu` ("Filtros", #899), à direita do título; o item inteiro é o alvo (folha no desktop, tela do episódio no celular), sem hover; nome e pôster levam ao título e o botão de marcar fica acima com `z-10`), `library-card`, `watch-control` e `quick-mark` (check em círculo `size-11 rounded-full`, mesmo botão em Seguintes e no episódio). Visitante no episódio (#310): `WatchSlot` mostra o mesmo círculo `outline` `size-11 rounded-full`, na mesma posição do logado, como `Link` para `/entrar` (com retorno à tela), sem texto visível e com `aria-label`/`title` "Entre para marcar o que você já viu"; a frase longa espremia a coluna do texto em 320px (#139). O filme deslogado mantém a frase, `status-control`, `rating-control`.
 
