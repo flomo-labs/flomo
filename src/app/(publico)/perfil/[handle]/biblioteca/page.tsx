@@ -11,7 +11,8 @@ import { parsePersonLibraryFilters } from "@/app/_profile/person-library-view";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { BackLink } from "@/components/back-link";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
+import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
+import { LibrarySkeleton } from "@/components/loading/library-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 
@@ -28,8 +29,9 @@ export default function Page({
   return (
     <Suspense
       fallback={
-        <LoadingRegion>
-          <PosterGridSkeleton count={12} />
+        <LoadingRegion className="flex flex-col gap-6">
+          <BackHeaderSkeleton />
+          <LibrarySkeleton />
         </LoadingRegion>
       }
     >

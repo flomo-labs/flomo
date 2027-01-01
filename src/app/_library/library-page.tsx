@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { ImportInvite } from "@/components/import/import-invite";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import { PosterGridSkeleton } from "@/components/loading/poster-grid-skeleton";
+import { LibrarySkeleton } from "@/components/loading/library-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LibraryBrowser } from "./library-browser";
 import { libraryRequest } from "./library-content";
 import { readLibraryContent } from "./library-reads";
@@ -44,8 +45,10 @@ export async function LibraryPage({
       <Suspense
         fallback={
           <LoadingRegion className="flex flex-col gap-6">
-            <Heading />
-            <PosterGridSkeleton />
+            <Heading
+              action={<Skeleton className="size-touch rounded-full" />}
+            />
+            <LibrarySkeleton />
           </LoadingRegion>
         }
       >
@@ -56,9 +59,9 @@ export async function LibraryPage({
   );
 }
 
-async function Heading() {
+async function Heading({ action }: { action?: ReactNode }) {
   const t = await getTranslations("LibraryPage");
-  return <PageHeader title={t("title")} />;
+  return <PageHeader title={t("title")} action={action} />;
 }
 
 async function Body({

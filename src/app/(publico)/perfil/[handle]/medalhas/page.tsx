@@ -8,7 +8,8 @@ import { shownMedals } from "@/app/_profile/medals";
 import { loadProfilePage, profilePath } from "@/app/_profile/queries";
 import { BackLink } from "@/components/back-link";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import { ProfileSkeleton } from "@/components/loading/profile-skeleton";
+import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
+import { MedalGridSkeleton } from "@/components/loading/medal-grid-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 
@@ -17,14 +18,16 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function Page({
+export default async function Page({
   params,
 }: PageProps<"/perfil/[handle]/medalhas">) {
+  const t = await getTranslations("Profile");
   return (
     <Suspense
       fallback={
-        <LoadingRegion>
-          <ProfileSkeleton />
+        <LoadingRegion className="flex flex-col gap-6">
+          <BackHeaderSkeleton title={t("medals")} />
+          <MedalGridSkeleton />
         </LoadingRegion>
       }
     >

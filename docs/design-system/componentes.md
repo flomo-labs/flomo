@@ -117,7 +117,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** envolve qualquer esqueleto
 - **Detalhes:** `role="status"` + `aria-busy` com "Carregando…" só para leitor de tela; os blocos ficam em `aria-hidden`. Some junto com o esqueleto, então o leitor anuncia o carregamento uma vez
 
-### `PosterRowSkeleton`, `PosterGridSkeleton`, `TitleSkeleton` / `EpisodesSkeleton` / `EpisodeListSkeleton`, `ProfileSkeleton`, `FormSkeleton` (`loading/`)
+### `PosterRowSkeleton`, `PosterGridSkeleton`, `TitleSkeleton` / `EpisodesSkeleton` / `EpisodeListSkeleton`, `ProfileSkeleton`, `LibrarySkeleton`, `PersonListSkeleton`, `MedalGridSkeleton`, `BackHeaderSkeleton`, `FormSkeleton` (`loading/`)
 
 - **Para quê:** esqueletos por bloco de layout
 - **Detalhes:** copiam fundo e sombra do cartão (`bg-surface shadow-card`), espaçamento e largura do componente real (`PosterRow`, grade da Biblioteca, cabeçalho do título, campos `h-control`; o `FormSkeleton` ainda usa `h-8`, #513) para não haver salto de layout; `ShelfSkeleton` segue na prateleira
