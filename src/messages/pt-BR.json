@@ -862,8 +862,9 @@
     "label": "Denunciar",
     "commentAria": "Denunciar comentário de {name}",
     "profileAria": "Denunciar o perfil de {name}",
-    "commentTitle": "Denunciar comentário de {name}",
-    "profileTitle": "Denunciar o perfil de {name}",
+    "title": "Denunciar",
+    "commentSubject": "Comentário de {name}.",
+    "profileSubject": "Perfil de {name}.",
     "description": "Escolha o motivo. A equipe do Flomo analisa a denúncia e a pessoa denunciada não é avisada de quem denunciou.",
     "reasonsLabel": "Motivo da denúncia",
     "reasons": {

@@ -4,7 +4,8 @@ import type { ReportLabels } from "./report-dialog";
 export const reportLabelsFixture: ReportLabels = {
   label: "Denunciar",
   aria: "Denunciar comentário de {name}",
-  title: "Denunciar comentário de {name}",
+  title: "Denunciar",
+  subject: "Comentário de {name}.",
   description: "Escolha o motivo.",
   reasons: {
     spam: "Spam",

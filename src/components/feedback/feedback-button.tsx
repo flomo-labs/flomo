@@ -48,9 +48,10 @@ export function FeedbackButton({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader closeLabel="Fechar">
-          <DialogTitle>Feedback sobre {featureName}</DialogTitle>
+          <DialogTitle>Feedback</DialogTitle>
           <DialogDescription>
-            Para relatar um erro, escreva para <ContactInfo />.
+            Sobre {featureName}. Para relatar um erro, escreva para{" "}
+            <ContactInfo />.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>

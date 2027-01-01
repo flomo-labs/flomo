@@ -15,8 +15,9 @@ export function reportLabels(
   return {
     label: t("label"),
     aria: t.raw(kind === "comment" ? "commentAria" : "profileAria") as string,
-    title: t.raw(
-      kind === "comment" ? "commentTitle" : "profileTitle",
+    title: t("title"),
+    subject: t.raw(
+      kind === "comment" ? "commentSubject" : "profileSubject",
     ) as string,
     description: t("description"),
     reasons: Object.fromEntries(
