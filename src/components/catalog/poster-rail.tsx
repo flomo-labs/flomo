@@ -52,8 +52,11 @@ export function PosterRail({
     el.scrollBy({ left: direction * el.clientWidth, behavior: "smooth" });
   }
 
+  // Centrada por `top`, sem `translate`: o toque do `Button` usa `translate` e a
+  // seta saltaria de lugar, perdendo o clique. Aqui ela só escurece, parada.
+  // Fica dentro da lista para não passar por baixo da aba de atividade.
   const arrow =
-    "absolute top-[40%] z-1 -translate-y-1/2 max-md:hidden group-data-expanded/shelf:hidden";
+    "absolute top-[calc(40%-var(--spacing-touch)/2)] z-1 active:not-aria-[haspopup]:translate-y-0 max-md:hidden group-data-expanded/shelf:hidden";
 
   return (
     <div className="relative isolate">
@@ -76,7 +79,7 @@ export function PosterRail({
           tone="contrast"
           size="touch"
           onClick={() => page(-1)}
-          className={cn(arrow, "-left-3")}
+          className={cn(arrow, "left-1")}
         >
           <Icon name="chevronBack" />
         </IconButton>
@@ -87,7 +90,7 @@ export function PosterRail({
           tone="contrast"
           size="touch"
           onClick={() => page(1)}
-          className={cn(arrow, "-right-3")}
+          className={cn(arrow, "right-1")}
         >
           <Icon name="chevronForward" />
         </IconButton>
