@@ -694,7 +694,7 @@ Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `followi
 
 Vale para toda tela que filtra ou ordena uma lista (#893).
 
-- **Gatilho:** `FilterButton` (`catalog/`), com o ícone `filterOutline` e o rótulo "Filtros". Abaixo de `md` mostra só o ícone. Com filtro fora do padrão fica em magenta e leva a contagem ("Filtros · 2").
+- **Gatilho:** `FilterButton` (`catalog/`), com o ícone `filterOutline` e o rótulo "Filtros". Abaixo de `md` mostra só o ícone. Com `iconOnly` (Seguintes, #1216) é um botão redondo só com o ícone em qualquer largura. Com filtro fora do padrão fica em magenta e leva a contagem ("Filtros · 2").
 - **Container pela quantidade de critérios:**
   - Poucos critérios de lista: menu (`FilterMenu`, `components/filter-menu.tsx`), um grupo de escolha única por critério com ✓ no item atual, e um grupo só fica sem título. As duas bibliotecas (Visualização, Tipo e Situação), Seguintes (Tipo), Buscar (Tipo) e ideias do "O que vem por aí" (Ordem e Mostrar).
   - Muitos critérios agrupados: no Descobrir, o mesmo `DiscoverFilterPanel` em folha com ✓ (celular), painel ancorado ao botão (desktop) ou coluna fixada (a partir de `xl`). Detalhes em `DiscoverFilterBar`.

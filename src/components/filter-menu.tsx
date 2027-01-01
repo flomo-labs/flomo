@@ -29,15 +29,19 @@ export function FilterMenu({
   groups,
   label,
   count = 0,
+  iconOnly = false,
 }: {
   groups: readonly FilterMenuGroup[];
   label: string;
   count?: number;
+  iconOnly?: boolean;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<FilterButton label={label} count={count} />}
+        render={
+          <FilterButton label={label} count={count} iconOnly={iconOnly} />
+        }
       />
       <DropdownMenuContent
         align="end"

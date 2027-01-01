@@ -11,11 +11,14 @@ import { cn } from "@/lib/utils";
 export function FilterButton({
   label,
   count,
+  iconOnly = false,
   className,
   ...props
 }: Omit<ComponentProps<"button">, "children"> & {
   label: string;
   count: number;
+  // Só o ícone (e a contagem) em qualquer largura, ao lado do título (#1216).
+  iconOnly?: boolean;
 }) {
   const text = count > 0 ? `${label} · ${count}` : label;
   return (
@@ -25,17 +28,22 @@ export function FilterButton({
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 border text-base whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3",
         filterChipClass(count > 0),
+        iconOnly && "px-3",
         // Só o ícone (celular, sem filtro): círculo exato, largura = altura
         // (40px, 44px no toque), sem depender de padding e borda. `shrink-0` para a linha flex não achatar o botão.
         count === 0 &&
-          "max-md:w-control-lg max-md:justify-center max-md:px-0 max-md:pointer-coarse:w-touch",
+          (iconOnly
+            ? "w-control-lg justify-center px-0 pointer-coarse:w-touch"
+            : "max-md:w-control-lg max-md:justify-center max-md:px-0 max-md:pointer-coarse:w-touch"),
         className,
       )}
       {...props}
     >
       <Icon name="filterOutline" className="size-4 shrink-0" />
-      <span className="max-md:hidden">{text}</span>
-      {count > 0 ? <span className="md:hidden">{count}</span> : null}
+      {iconOnly ? null : <span className="max-md:hidden">{text}</span>}
+      {count > 0 ? (
+        <span className={cn(!iconOnly && "md:hidden")}>{count}</span>
+      ) : null}
     </button>
   );
 }

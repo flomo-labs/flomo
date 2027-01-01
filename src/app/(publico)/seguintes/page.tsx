@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { getCurrentUser, requireUser } from "@/app/_auth/session";
 import { HandleReminder } from "@/app/_profile/handle-reminder";
 import { followingLabels, loadFollowing } from "@/app/_library/following";
+import { FOLLOWING_HEADER } from "@/app/_library/following-header";
 import { FollowingList } from "@/app/_library/following-list";
 import { currentRewatchSeason } from "@/app/_recap/season";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -36,7 +37,7 @@ async function Loading() {
   const t = await getTranslations("Following");
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t("title")} />
+      <PageHeader className={FOLLOWING_HEADER} title={t("title")} />
       <LoadingRegion>
         <NextUpSkeleton />
       </LoadingRegion>

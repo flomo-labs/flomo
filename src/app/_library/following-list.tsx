@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
 import { FollowingSections, type FollowingSection } from "./following-sections";
+import { FOLLOWING_HEADER } from "./following-header";
 import { NextUpCard } from "./next-up-card";
 import { QueueTapTargets } from "./queue-tap-targets";
 import { QuickMark, type QuickMarkTarget } from "./quick-mark";
@@ -209,6 +210,7 @@ export function FollowingList({
         {announcement}
       </p>
       <PageHeader
+        className={FOLLOWING_HEADER}
         title={title}
         action={
           section === "soon" ? (
@@ -227,6 +229,7 @@ export function FollowingList({
             />
           ) : noQueue ? null : (
             <FilterMenu
+              iconOnly
               label={labels.filters}
               count={kind !== "both" ? 1 : 0}
               groups={[
