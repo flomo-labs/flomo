@@ -14,6 +14,7 @@ export function PosterCard({
   year,
   titleLines = 2,
   overlay,
+  action,
   hint,
   children,
 }: {
@@ -28,11 +29,13 @@ export function PosterCard({
   titleLines?: 1 | 2 | "auto";
   // Camada sobre o pôster (ex.: fotos de amigos no canto).
   overlay?: ReactNode;
+  // Botão no canto superior direito do pôster, fora do link.
+  action?: ReactNode;
   // Dica ao passar o mouse (tooltip nativo), ex.: "17 de 18 episódios".
   hint?: string;
   children?: ReactNode;
 }) {
-  return (
+  const card = (
     <Link
       href={href}
       prefetch={false}
@@ -51,8 +54,7 @@ export function PosterCard({
       <div
         className={cn(
           "flex flex-col gap-0.5 text-sm leading-tight",
-          titleLines === 2 &&
-            (year ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]"),
+          titleLines === 2 && (year ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]"),
         )}
       >
         <span
@@ -71,5 +73,13 @@ export function PosterCard({
       </div>
       {children}
     </Link>
+  );
+  if (!action) return card;
+  // `isolate`: o botão fica sobre o pôster sem passar do cabeçalho fixo.
+  return (
+    <div className="relative isolate">
+      {card}
+      <div className="absolute top-0 right-0 z-1">{action}</div>
+    </div>
   );
 }

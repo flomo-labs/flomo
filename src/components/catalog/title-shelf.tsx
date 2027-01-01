@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { PosterCard } from "@/components/catalog/poster-card";
-import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import { PosterRail } from "@/components/catalog/poster-rail";
 
 export type TitleShelfItem = {
   titleId: string;
@@ -8,14 +9,18 @@ export type TitleShelfItem = {
   posterPath: string | null;
   posterAlt: string;
   overlay?: ReactNode;
+  action?: ReactNode;
   children?: ReactNode;
 };
 
-// Prateleira de títulos que já estão no catálogo (id interno). A `Shelf` é a
-// das referências do provedor, que só ganham id quando alguém as abre.
+// Lista de títulos que já estão no catálogo (id interno). A `Shelf` é a das
+// referências do provedor, que só ganham id quando alguém as abre.
 export function TitleShelf({ items }: { items: TitleShelfItem[] }) {
+  const d = useTranslations("Discover");
   return (
-    <ol className={POSTER_GRID_CLASS}>
+    <PosterRail
+      labels={{ previous: d("shelf.previous"), next: d("shelf.next") }}
+    >
       {items.map((item) => (
         <li key={item.titleId}>
           <PosterCard
@@ -24,11 +29,12 @@ export function TitleShelf({ items }: { items: TitleShelfItem[] }) {
             posterAlt={item.posterAlt}
             title={item.name}
             overlay={item.overlay}
+            action={item.action}
           >
             {item.children}
           </PosterCard>
         </li>
       ))}
-    </ol>
+    </PosterRail>
   );
 }

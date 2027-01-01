@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ShelfSection } from "@/components/catalog/shelf-section";
 import { TitleShelf } from "@/components/catalog/title-shelf";
+import { getTitlePosterActions } from "./poster-actions";
 import { SHELF_SIZE } from "@/domain/catalog/types";
 import { getPopularTitles } from "./popular-titles";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
@@ -20,11 +21,13 @@ export async function PopularSection({
   if (items.length === 0) return null;
   const t = await getTranslations("Discover");
   const title = await getTranslations("Title");
+  const actions = await getTitlePosterActions(items);
   return (
     <ShelfSection id="popular" title={t("shelf.popular")} {...labels}>
       <TitleShelf
-        items={items.map((i) => ({
+        items={items.map((i, index) => ({
           ...i,
+          action: actions[index],
           posterAlt: title("poster", { title: i.name }),
         }))}
       />

@@ -1,6 +1,7 @@
-import { sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { CatalogShelfTitle, MediaType } from "@/domain/catalog/types";
 import type { Db, Tx } from "./client";
+import { externalIds } from "./schema";
 
 type Row = {
   title_id: string;
@@ -31,4 +32,28 @@ export function listAlsoWatched(db: Db | Tx, titleId: string, limit: number) {
     db,
     sql`select * from app.also_watched(${titleId}::uuid, ${limit}::integer)`,
   );
+}
+
+// Referência do provedor de títulos do catálogo, para agir sobre eles a partir
+// das listas (o "+" do Descobrir, #1234).
+export async function listProviderRefs(
+  db: Db,
+  titleIds: string[],
+  provider = "tmdb",
+) {
+  if (titleIds.length === 0) return [];
+  return db
+    .select({
+      titleId: externalIds.entityId,
+      mediaType: externalIds.entityType,
+      externalId: externalIds.externalId,
+    })
+    .from(externalIds)
+    .where(
+      and(
+        eq(externalIds.provider, provider),
+        inArray(externalIds.entityId, titleIds),
+        inArray(externalIds.entityType, ["movie", "tv"]),
+      ),
+    );
 }

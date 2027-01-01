@@ -26,11 +26,11 @@ describe("ShelfSection", () => {
     const toggle = screen.getByRole("button", {
       name: "Em alta: mostrar a lista inteira",
     });
-    expect(root.dataset.collapsed).toBe("true");
+    expect(root.dataset.expanded).toBeUndefined();
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     await userEvent.click(toggle);
-    expect(root.dataset.collapsed).toBeUndefined();
+    expect(root.dataset.expanded).toBe("");
     expect(
       screen
         .getByRole("button", { name: "Em alta: mostrar menos" })
@@ -38,6 +38,6 @@ describe("ShelfSection", () => {
     ).toBe("true");
 
     await userEvent.click(screen.getByRole("button"));
-    expect(root.dataset.collapsed).toBe("true");
+    expect(root.dataset.expanded).toBeUndefined();
   });
 });

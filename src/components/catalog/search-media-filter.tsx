@@ -22,6 +22,7 @@ export function SearchMediaFilter({
   return (
     <FilterMenu
       label={labels.filter}
+      iconOnly
       count={media !== "tudo" ? 1 : 0}
       groups={[
         {

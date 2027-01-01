@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ShelfSection } from "@/components/catalog/shelf-section";
 import { TitleShelf } from "@/components/catalog/title-shelf";
+import { getTitlePosterActions } from "./poster-actions";
 import { getAlsoWatchedForMe } from "./recommendation";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
 
@@ -18,6 +19,7 @@ export async function AlsoWatchedSection({
   if (!list) return null;
   const t = await getTranslations("Discover");
   const title = await getTranslations("Title");
+  const actions = await getTitlePosterActions(list.items);
   return (
     <ShelfSection
       id="also_watched"
@@ -25,8 +27,9 @@ export async function AlsoWatchedSection({
       {...labels}
     >
       <TitleShelf
-        items={list.items.map((i) => ({
+        items={list.items.map((i, index) => ({
           ...i,
+          action: actions[index],
           posterAlt: title("poster", { title: i.name }),
         }))}
       />

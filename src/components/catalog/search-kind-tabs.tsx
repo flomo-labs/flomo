@@ -25,6 +25,7 @@ export function SearchKindTabs({
   if (!canSearchPeople) return null;
   return (
     <SegmentedControl
+      fill
       value={kind}
       ariaLabel={labels.aria}
       options={[

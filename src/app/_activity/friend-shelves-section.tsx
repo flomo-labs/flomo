@@ -4,6 +4,7 @@ import { FindPeopleButton } from "@/components/follow/find-people-button";
 import { ShelfSection } from "@/components/catalog/shelf-section";
 import { FriendShelf } from "@/components/catalog/friend-shelf";
 import type { FriendShelfKind } from "@/contracts/friend-shelves";
+import { getTitlePosterActions } from "../_catalog/poster-actions";
 import type { MediaSegment } from "../_catalog/segments";
 import { getCurrentUser } from "../_auth/session";
 import { featureEnabled } from "../_early-access/feature";
@@ -42,7 +43,11 @@ export async function FriendShelfSection({
   const t = await getTranslations("FriendShelves");
   return (
     <ShelfSection id={SHELF_IDS[kind]} title={t(kind)} {...labels}>
-      <FriendShelf items={items} showAverage={kind === "rated"} />
+      <FriendShelf
+        items={items}
+        showAverage={kind === "rated"}
+        actions={await getTitlePosterActions(items)}
+      />
     </ShelfSection>
   );
 }

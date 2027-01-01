@@ -273,6 +273,7 @@ export function DiscoverFilterBar({
       label={sheet.open}
       count={count}
       data-filter-trigger=""
+      textOnly
       className={pinned ? "xl:hidden" : undefined}
     />
   );
@@ -296,12 +297,8 @@ export function DiscoverFilterBar({
       aria-busy={pending}
       className="flex flex-wrap items-center gap-x-3 gap-y-3"
     >
-      <ResultCount
-        count={countTotal}
-        labels={labels.count}
-        className="mr-auto"
-      />
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+      {/* `px-3` no celular: os três chips cabem numa linha em 320px. */}
+      <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:px-3">
         <FilterSelect
           label={labels.media}
           ariaLabel={labels.mediaAria}
@@ -334,7 +331,7 @@ export function DiscoverFilterBar({
           <Popover open={panelOpen} onOpenChange={setPanelOpen}>
             <PopoverTrigger render={trigger} />
             <PopoverContent
-              align="end"
+              align="start"
               aria-label={sheet.title}
               className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
             >
@@ -380,11 +377,16 @@ export function DiscoverFilterBar({
           </Dialog>
         )}
       </div>
+      <ResultCount
+        count={countTotal}
+        labels={labels.count}
+        className="sm:ml-auto"
+      />
     </div>
   );
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-6">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         {bar}
         <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +440,7 @@ export function DiscoverFilterBar({
         ) : null}
         <div
           data-pinned={pinned}
-          className="min-w-0 flex-1 xl:data-[pinned=true]:[&_ol.grid]:grid-cols-5"
+          className="min-w-0 flex-1 xl:data-[pinned=true]:[&_ol.grid]:grid-cols-5 xl:data-[pinned=true]:[&_section[data-expanded]_ol]:grid-cols-5"
         >
           {children}
         </div>

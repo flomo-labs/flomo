@@ -82,7 +82,7 @@ export async function DiscoverShelves({ state }: { state: DiscoverState }) {
   // O convite para seguir entra onde estaria a primeira lista de amigos.
   const firstFriends = shown.find((id) => id.startsWith("friends_"));
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
+    <div className="flex flex-col gap-5">
       {shown.map((id) => (
         <Fragment key={id}>
           {id === firstFriends ? (

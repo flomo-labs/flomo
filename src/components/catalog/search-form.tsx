@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchMedia } from "@/lib/search-url";
 
-// Campo de busca da página (GET /buscar?q=), só no celular: no desktop o campo
-// do cabeçalho faz esse papel. Funciona sem JavaScript (Enter envia).
+// Campo de busca da página (GET /buscar?q=). Funciona sem JavaScript (Enter
+// envia).
 export async function SearchForm({
   query = "",
   people = false,
@@ -28,7 +28,7 @@ export async function SearchForm({
       action="/buscar"
       method="get"
       role="search"
-      className="flex flex-col gap-2 md:hidden"
+      className="flex flex-col gap-2"
     >
       <SearchStateFields people={people} media={media} />
       <Label htmlFor="q" className="sr-only">
@@ -36,7 +36,7 @@ export async function SearchForm({
       </Label>
       {/* O campo lê a URL (useSearchParams): sem Suspense a tela não monta o
           casco estático, e a navegação cairia num esqueleto de página inteira. */}
-      <Suspense fallback={<Skeleton className="h-touch rounded-full" />}>
+      <Suspense fallback={<Skeleton className="h-touch rounded-field" />}>
         <SearchField query={query} people={people} />
       </Suspense>
     </form>
@@ -56,7 +56,9 @@ async function SearchField({
   const signedIn = Boolean(await getCurrentUser());
   return (
     <SearchCombobox
-      key={people ? "pessoas" : "titulos"}
+      // Remonta a cada busca: o campo mostra o termo da tela, mesmo quando a
+      // busca veio do cabeçalho.
+      key={`${people ? "pessoas" : "titulos"}:${query}`}
       id="q"
       defaultValue={query}
       withIcon
@@ -64,7 +66,7 @@ async function SearchField({
       peopleLabels={signedIn ? await getSearchPeopleLabels() : undefined}
       mobileScreen={{ close: t("closeSearch") }}
       recentLabels={await getSearchRecentLabels()}
-      className="h-touch rounded-full pl-9 text-base"
+      className="h-touch rounded-field pl-9 text-base"
       labels={await getSearchComboboxLabels("placeholder")}
     />
   );

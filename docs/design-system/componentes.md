@@ -53,7 +53,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** cartão de grade
 - **Visual:** pôster + título em até 2 linhas com altura fixa (`titleLines`, #1215) + ano (`year`, `text-xs muted`, colado ao título, opcional) + complemento, sem fundo nem borda. Usado nas prateleiras e na grade do Descobrir (#550). No Top 10, o número do ranking fica no canto inferior esquerdo do pôster (degradê `rank-from`/`rank-to`, 36px no celular e 60px no computador, sobre degradê preto) e o título fica abaixo, como nos outros. Na Biblioteca (própria e de outra pessoa) o título tem uma linha, com reticências (`titleLines={1}`), e não há ano. O Rewatch usa `titleLines="auto"`.
-- **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`.
+- **Comportamento:** o cartão todo é um link; no hover o pôster fica em `opacity-80`. `action` põe um botão no canto superior direito do pôster, fora do link (`QuickAddButton` `poster`).
 
 ### `Card` (`ui/card.tsx`, #539)
 
@@ -97,8 +97,20 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `Shelf` / `ShelfSkeleton`
 
-- **Para quê:** prateleira do Descobrir
-- **Detalhes:** grade 3 colunas (celular) / 5 (`sm+`); `ranked` = número do ranking no canto do pôster (`RankNumber`), título abaixo; esqueleto `animate-pulse`
+- **Para quê:** lista do Descobrir
+- **Detalhes:** `PosterRail` com um `PosterCard` por item; `ranked` = número do ranking no canto do pôster (`RankNumber`), título abaixo; `actions` = o "+" de cada pôster; o esqueleto tem uma linha só
+
+### `PosterRail` (`catalog/poster-rail.tsx`, #1225)
+
+- **Para quê:** lista de pôsteres em uma linha (`Shelf`, `TitleShelf`)
+- **Visual:** no celular 3,3 pôsteres (o pedaço do próximo mostra que há mais), 4,3 de `sm` e 6 de `lg`, sem barra de rolagem. De `md` para cima, `IconButton` `translucent` de voltar e avançar nas bordas.
+- **Comportamento:** desliza com `scroll-snap`; a seta da esquerda só aparece depois de avançar e a da direita some no fim. Cada toque na seta passa uma tela de pôsteres. Dentro de um `ShelfSection` aberto vira a grade de pôsteres, sem setas.
+
+### `ShelfSection` (`catalog/shelf-section.tsx`)
+
+- **Para quê:** título e lista de cada seção do Descobrir
+- **Visual:** título `text-section-title-lg` com a seta na ponta direita da linha.
+- **Comportamento:** a linha do título abre a lista inteira em grade, no celular e no computador, e a seta aponta para baixo. A seta só aparece quando há mais itens do que cabem na linha.
 
 ### `LoadingRegion` (`loading/`)
 
@@ -367,12 +379,12 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** barra de filtros do Descobrir, acima das listas
 - **Detalhes:**
-  - linha `flex-wrap` com o total de resultados à esquerda (única contagem da tela) e, alinhados à direita, os chips `rounded-full` h-control (44px no toque), sem `SegmentedControl`: `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `FilterSelect` "Ordenar" e o `FilterButton` "Filtros" (#894). Tipo e Ordenar ficam sempre à vista porque são o que mais se troca.
+  - linha `flex-wrap` com os chips alinhados à margem do título (#1218) e o total de resultados à direita (única contagem da tela): `FilterSelect` "Tipo" (Tudo, Séries, Filmes, Novelas, Animes, nessa ordem, #434; sem valor mostra "Tipo"), `FilterSelect` "Ordenar" e o `FilterButton` "Filtros" (#894, aqui só com o texto, `textOnly`). No celular os chips têm `px-3` para caberem numa linha em 320px. Tipo e Ordenar ficam sempre à vista porque são o que mais se troca.
   - Chip sem valor: `bg-field-fill` sem borda e o nome do filtro; com valor: `bg-accent-text/12` e texto `accent-text`, mostrando o valor (`filterChipClass`).
   - "Limpar" (`Button` `outline`, com ×, só de `md` para cima) na linha de baixo, à esquerda, depois dos chips de filtros ativos, só com filtro, e tira todos os filtros, tipo e ordem incluídos.
   - Estado na URL (`lib/discover-url.ts`: `tipo`, `genero` com vírgula, `servico`, `decada`, `ano`, `nota`, `ordem`, `pagina`); trocar filtro volta à página 1; o primeiro filtro faz `push` e os seguintes `replace`.
   - Tudo, Séries e Filmes mantêm as prateleiras (do tipo escolhido); Novelas e Animes não têm prateleira e abrem direto a grade (`tipo=novelas` / `tipo=animes`; Novelas pode ter total de páginas aproximado e, se uma das consultas falhar, a lista toda mostra o aviso de indisponível); qualquer outro filtro ou ordem fora do padrão mostra a grade (`DiscoverGrid`: `PosterCard` 3 colunas no celular e 5 de `sm` para cima, contagem, `PaginationNav`, `EmptyState` sem resultado (#453: a descrição lista os filtros ativos em `Tipo · gênero · serviço · ano · nota`, e os botões `outline` ficam lado a lado, centralizados e com quebra de linha: "Ver em Tudo", só com um tipo escolhido, mantém os outros filtros e tira o tipo, e "Limpar filtros"), notas `text-xs muted`).
-  - **Filtros (#894, padrão único de filtros da épica #893):** `FilterButton` (`catalog/`, ícone `filterOutline` e rótulo; abaixo de `md` só o ícone e a contagem, e sem filtro o ícone fica num círculo exato (`w` = `h`, sem padding); com filtro ativo fica em magenta e vira "Filtros · n", n = gênero, serviço, ano e nota, sem contar tipo e ordenação) abre o mesmo conteúdo, `DiscoverFilterPanel`, em dois containers escolhidos por `useMediaQuery` (`lib/use-media-query.ts`): de `md` para cima um `Popover` ancorado ao botão (`w-[min(46rem,100vw-1rem)]`, seções lado a lado: gênero em duas colunas, serviço e depois ano com nota; rola por dentro só se faltar altura, com barra fina) e abaixo de `md` o `Dialog` (bottom sheet com alça) com título "Filtros" e rodapé `bar` na linha do título (#1214): "Limpar" (`outline`, só com filtro do painel, tira só os filtros do painel e mantém tipo e ordem) à esquerda e "Concluir" à direita, que só fecha, porque as escolhas valem na hora pela URL (sem "Aplicar" nem "Ver N resultados"). O foco volta ao botão ao fechar.
+  - **Filtros (#894, padrão único de filtros da épica #893):** `FilterButton` (`catalog/`, ícone `filterOutline` e rótulo, só o texto no Descobrir; abaixo de `md` só o ícone e a contagem, e sem filtro o ícone fica num círculo exato (`w` = `h`, sem padding); com filtro ativo fica em magenta e vira "Filtros · n", n = gênero, serviço, ano e nota, sem contar tipo e ordenação) abre o mesmo conteúdo, `DiscoverFilterPanel`, em dois containers escolhidos por `useMediaQuery` (`lib/use-media-query.ts`): de `md` para cima um `Popover` ancorado ao botão (`w-[min(46rem,100vw-1rem)]`, seções lado a lado: gênero em duas colunas, serviço e depois ano com nota; rola por dentro só se faltar altura, com barra fina) e abaixo de `md` o `Dialog` (bottom sheet com alça) com título "Filtros" e rodapé `bar` na linha do título (#1214): "Limpar" (`outline`, só com filtro do painel, tira só os filtros do painel e mantém tipo e ordem) à esquerda e "Concluir" à direita, que só fecha, porque as escolhas valem na hora pela URL (sem "Aplicar" nem "Ver N resultados"). O foco volta ao botão ao fechar.
   - **Fixar (#895):** de `xl` (1280px) para cima o painel ancorado tem um `IconButton` `sm` com o ícone `pin` ("Fixar filtros", ao lado de "Limpar"). Fixado, `DiscoverFilterBar` desenha uma coluna `aside` (`w-64`, `rounded-card bg-surface`, `sticky`, rola por dentro) à esquerda do conteúdo, com título "Filtros", "Limpar" e o alfinete cheio (`aria-pressed`, "Desafixar filtros"). O conteúdo é o mesmo `DiscoverFilterPanel` em modo `stacked` (uma coluna). O `FilterButton` some de `xl` para cima enquanto fixado, e a grade do conteúdo passa de 6 para 5 pôsteres por linha. A coluna é um landmark com rótulo "Filtros fixados"; ao fixar o foco vai para ela (sem prender o teclado) e ao desafixar volta ao botão Filtros. Abaixo de `xl` nada muda e o alfinete não existe. A escolha vai num cookie do navegador (`flomo-descobrir-filtros-fixados`, lido no servidor para a página abrir sem salto).
   - **Contagem e filtros ativos (#896):** ao lado do `FilterButton`, `ResultCount` (`catalog/`, `text-sm muted`, `tabular-nums`) mostra "1.248 títulos" ("1 título" no singular) em região `aria-live="polite"`; o total vem de `DiscoverCountProvider`/`DiscoverCountReporter` e, sem total (prateleiras, sem grade, ou enquanto não chega), a região fica vazia, sem texto. Abaixo da barra, `ActiveFilterChips` (`catalog/`) desenha uma lista `aria-live` com um chip por filtro do painel (gênero, serviço, ano ou década, nota): o chip usa `filterChipClass(true)` (magenta suave, 40px, 44px no toque) com o nome e o ícone `close`, e o botão inteiro remove só aquele filtro ("Remover filtro Drama"), voltando à página 1 como qualquer mudança. Quebra linha em vez de rolar e fica vazio sem filtro. Tipo e Ordenar não viram chip, já estão à vista. "Limpar" segue igual.
   - **Conteúdo do painel:** `FilterSection` (título `text-xs muted` e grupo rotulado) com `FilterOptionRow` (`catalog/`, linha `role="radio"` ou `"checkbox"` com ✓ à direita no item escolhido, `min-h-control`, 44px no toque): Gênero em caixas (até 2, o 3º desabilitado, duas colunas de `md` para cima), Serviço e Nota em escolha única com "Todos" no topo, e Ano com "Todos", as faixas e "Ano exato…". Esse item fecha o painel e abre `YearExactDialog` (`catalog/`, diálogo curto com o campo de 4 dígitos: vale ao completar o 4º dígito ou ao confirmar, entre `minYear` e `maxYear`, apagar e confirmar tira o filtro, e escolher faixa e ano exato se limpam).
@@ -622,6 +634,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Sem login leva a `/entrar`.
   - O estado vem da tela numa consulta para a lista inteira (`refsInLibrary` nas sugestões, `loadRefsInLibrary` em `/buscar`: `{ ref, titleId, status, hidden }` de cada título guardado), nunca uma chamada por item.
   - Em Descobrir e `PosterCard` ainda não (fora da 4.3.3)
+- **`variant="poster"`** (#1234): sobre o pôster das listas e da grade do Descobrir. Círculo de 32px `bg-black/50` com ícone branco, alvo de 36px (44px no toque): "+", ✓ que remove de Quero ver e, nas demais situações, o ✓ sem ação. Não tem menu "⋯". As telas montam os botões com `getPosterActions` (`app/_catalog/poster-actions.tsx`).
 
 ### `TitleQuickActions` (`catalog/`, #439)
 
@@ -640,6 +653,11 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** cada seção do menu de sugestões da busca
 - **Detalhes:** título `text-xs` maiúsculo `muted` à esquerda e "Ver tudo ›" (`text-accent-text`, `text-xs`, 44px no toque) à direita; aviso opcional `muted` (`role="status"`) e a lista (`listbox`) escondida quando não há opções. Prop `chevron={false}` tira a seta › da ação (as buscas recentes usam "Limpar"). Nome acessível do "Ver tudo" inclui a seção e o termo ("Ver tudo em Usuários para “ana”")
 
+### `RecentSearchChips` (`catalog/`, #1218)
+
+- **Para quê:** buscas recentes abaixo dos resultados de `/buscar`
+- **Detalhes:** título "Buscas recentes" com "Limpar" (`accent-text`) e uma pílula `bg-field-fill` por item (`h-control`, 44px no toque), que leva à busca, ao título ou ao perfil. Mesma lista do menu do campo (`useRecentSearches`). Sem nada guardado, a seção não aparece.
+
 ### `SearchRecentItem` (`catalog/`, #414)
 
 - **Para quê:** linha de uma busca recente (sem o "+" de guardar que as sugestões têm: a recente só reabre) no menu da busca, com o campo vazio
@@ -652,7 +670,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** campo de busca com sugestões (cabeçalho no desktop, `SearchForm` em `/buscar` e lupa do cabeçalho no celular)
 - **Detalhes:**
-  - `rounded-full`, ícone de lupa à esquerda.
+  - `rounded-full` no cabeçalho e `rounded-field` na página de Buscar (#1218), ícone de lupa à esquerda.
   - Com texto, um "x" (`close`) à direita apaga tudo e devolve o foco ao campo: `size-8` (44px no toque), cinza, hover `bg-muted`; o "x" nativo do `type="search"` fica escondido.
   - **Duas seções (#412, no lugar do filtro do menu da #410):** só para quem entrou na conta (visitante vê só a seção de títulos), o menu mostra ao mesmo tempo "Séries e filmes" (2+ letras, até 5 títulos) e "Usuários" (3+ letras, até 5 contas: foto com iniciais, nome e nome de usuário, via `SearchPersonSuggestion`; mesma regra da aba Usuários de `/buscar`: sem você, bloqueios nem perfis ocultos), cada uma como `SearchSuggestionSection`, sem filtro no menu.
   - Setas percorrem títulos e depois usuários numa lista só.

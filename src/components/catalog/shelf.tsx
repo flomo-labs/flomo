@@ -1,22 +1,31 @@
 import { getTranslations } from "next-intl/server";
-import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import type { ReactNode } from "react";
 import { PosterCard } from "@/components/catalog/poster-card";
+import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
+import { PosterRail } from "@/components/catalog/poster-rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchItem } from "@/domain/catalog/types";
 import { titleRefPath } from "@/lib/title-paths";
+import { cn } from "@/lib/utils";
 
-// Prateleira de pôsteres do Descobrir: cada item abre a página do título.
+// Lista de pôsteres do Descobrir: cada item abre a página do título.
 // `ranked` mostra a posição (Top 10) no canto do pôster.
 export async function Shelf({
   items,
   ranked = false,
+  actions,
 }: {
   items: SearchItem[];
   ranked?: boolean;
+  // Botão no canto de cada pôster, na ordem dos itens.
+  actions?: ReactNode[];
 }) {
   const t = await getTranslations("Title");
+  const d = await getTranslations("Discover");
   return (
-    <ol className={POSTER_GRID_CLASS}>
+    <PosterRail
+      labels={{ previous: d("shelf.previous"), next: d("shelf.next") }}
+    >
       {items.map((item, index) => (
         <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
           <PosterCard
@@ -26,10 +35,11 @@ export async function Shelf({
             title={item.title}
             year={ranked ? null : item.releaseDate?.slice(0, 4)}
             overlay={ranked ? <RankNumber position={index + 1} /> : null}
+            action={actions?.[index]}
           />
         </li>
       ))}
-    </ol>
+    </PosterRail>
   );
 }
 
@@ -50,10 +60,18 @@ function RankNumber({ position }: { position: number }) {
 }
 
 export function ShelfSkeleton() {
+  // Uma linha, como a lista: 3 no celular, 4 a partir de `sm` e 6 de `lg`.
   return (
     <div aria-hidden className={POSTER_GRID_CLASS}>
-      {Array.from({ length: 12 }, (_, i) => (
-        <Skeleton key={i} className="aspect-[2/3] rounded-poster" />
+      {Array.from({ length: 6 }, (_, i) => (
+        <Skeleton
+          key={i}
+          className={cn(
+            "aspect-[2/3] rounded-poster",
+            i === 3 && "max-sm:hidden",
+            i > 3 && "max-lg:hidden",
+          )}
+        />
       ))}
     </div>
   );
