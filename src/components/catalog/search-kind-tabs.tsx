@@ -26,6 +26,7 @@ export function SearchKindTabs({
   return (
     <SegmentedControl
       fill
+      tall
       value={kind}
       ariaLabel={labels.aria}
       options={[

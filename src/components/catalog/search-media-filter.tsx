@@ -13,16 +13,20 @@ export function SearchMediaFilter({
   query,
   media,
   labels,
+  disabled,
 }: {
   query: string;
   media: SearchMedia;
   labels: { filter: string; all: string; series: string; movies: string };
+  // Na aba Usuários o filtro de tipo não se aplica.
+  disabled?: boolean;
 }) {
   const router = useRouter();
   return (
     <FilterMenu
       label={labels.filter}
       iconOnly
+      disabled={disabled}
       count={media !== "tudo" ? 1 : 0}
       groups={[
         {

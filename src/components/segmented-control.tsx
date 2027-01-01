@@ -32,6 +32,7 @@ export function SegmentedControl<T extends string>({
   options,
   ariaLabel,
   fill = false,
+  tall = false,
 }: {
   value: T;
   onChange: (value: T) => void;
@@ -39,6 +40,8 @@ export function SegmentedControl<T extends string>({
   ariaLabel: string;
   // Ocupa a largura toda, com as opções em partes iguais (as visões de uma tela).
   fill?: boolean;
+  // 40px no computador, a altura do botão redondo ao lado.
+  tall?: boolean;
 }) {
   return (
     <Tabs
@@ -54,6 +57,7 @@ export function SegmentedControl<T extends string>({
         className={cn(
           "relative rounded-full bg-field-fill has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
           fill && "w-full",
+          tall && "group-data-horizontal/tabs:h-control-lg",
         )}
       >
         {/* Posição e largura da opção ativa vêm da Base UI em variáveis CSS. */}

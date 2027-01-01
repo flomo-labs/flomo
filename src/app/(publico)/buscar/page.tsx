@@ -57,9 +57,9 @@ function firstValue(value: string | string[] | undefined): string {
 }
 
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
-  // Coluna estreita, como a prancha: a busca é uma lista de leitura.
+  // Na largura do site, como as outras telas.
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <header className="flex items-center gap-3">
         <BackLink fallbackHref="/descobrir" />
         <SearchHeading />
@@ -105,7 +105,10 @@ async function SearchBody({
   return (
     <>
       <SearchForm query={query} people={kind === "pessoas"} media={media} />
-      {/* Abas na largura toda e o botão de filtro (só ícone) à direita. */}
+      <RecentSearchChips signedIn={canSearchPeople} labels={recentLabels} />
+      {/* Abas na largura toda e o botão de filtro (só ícone) à direita. O
+          botão fica nas duas abas (desativado em Usuários), para nada se
+          mover na troca. */}
       {canSearchPeople || kind === "titulos" ? (
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
@@ -120,18 +123,17 @@ async function SearchBody({
               }}
             />
           </div>
-          {kind === "titulos" ? (
-            <SearchMediaFilter
-              query={query}
-              media={media}
-              labels={{
-                filter: t("mediaLabel"),
-                all: t("mediaAll"),
-                series: t("mediaSeries"),
-                movies: t("mediaMovies"),
-              }}
-            />
-          ) : null}
+          <SearchMediaFilter
+            query={query}
+            media={media}
+            disabled={kind === "pessoas"}
+            labels={{
+              filter: t("mediaLabel"),
+              all: t("mediaAll"),
+              series: t("mediaSeries"),
+              movies: t("mediaMovies"),
+            }}
+          />
         </div>
       ) : null}
       {kind === "pessoas" ? (
@@ -139,7 +141,6 @@ async function SearchBody({
       ) : (
         <Results query={query} page={page} media={media} />
       )}
-      <RecentSearchChips signedIn={canSearchPeople} labels={recentLabels} />
     </>
   );
 }

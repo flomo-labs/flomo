@@ -14,6 +14,10 @@ const toneClass = {
   // Translúcido: sobre conteúdo que rola (rolar ao topo, fechar a busca).
   translucent:
     "border-border bg-nav-surface shadow-elevation-1 hover:bg-surface-raised!",
+  // Contraste: sobre imagem (setas das listas de pôsteres), onde o translúcido
+  // some na arte.
+  contrast:
+    "bg-foreground text-background shadow-elevation-2 hover:bg-foreground/85 hover:text-background",
 } as const;
 
 // Ícone: 16px no mouse, 20px no toque (alvo de 44px).

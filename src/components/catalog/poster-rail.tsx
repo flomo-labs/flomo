@@ -13,9 +13,9 @@ import {
 
 export type PosterRailLabels = { previous: string; next: string };
 
-// Lista de pôsteres em uma linha (#1225). No celular desliza, e o pedaço do
-// próximo pôster mostra que há mais. De `md` para cima, setas passam para os
-// próximos, e a da esquerda só aparece depois de avançar. Dentro de um
+// Lista de pôsteres em uma linha (#1225). O pedaço do próximo pôster mostra que
+// há mais, no celular e no computador. De `md` para cima, setas em contraste
+// passam para os próximos, e a da esquerda só aparece depois de avançar. Dentro de um
 // `ShelfSection` aberto (`data-expanded`) vira a grade com a lista inteira.
 export function PosterRail({
   labels,
@@ -64,7 +64,7 @@ export function PosterRail({
         onScroll={update}
         className={cn(
           "-mx-4 -my-1 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 py-1 [scrollbar-width:none] motion-reduce:scroll-auto",
-          "*:w-[calc((100%-2.25rem)/3.3)] *:shrink-0 *:snap-start sm:*:w-[calc((100%-3rem)/4.3)] lg:*:w-[calc((100%-3.75rem)/6)]",
+          "*:w-[calc((100%-2.25rem)/3.3)] *:shrink-0 *:snap-start sm:*:w-[calc((100%-3rem)/4.3)] lg:*:w-[calc((100%-4.5rem)/6.4)]",
           "group-data-expanded/shelf:grid group-data-expanded/shelf:grid-cols-3 group-data-expanded/shelf:overflow-visible group-data-expanded/shelf:*:w-auto sm:group-data-expanded/shelf:grid-cols-4 lg:group-data-expanded/shelf:grid-cols-6",
         )}
       >
@@ -73,7 +73,8 @@ export function PosterRail({
       {hasLess ? (
         <IconButton
           aria-label={labels.previous}
-          tone="translucent"
+          tone="contrast"
+          size="touch"
           onClick={() => page(-1)}
           className={cn(arrow, "-left-3")}
         >
@@ -83,7 +84,8 @@ export function PosterRail({
       {hasMore ? (
         <IconButton
           aria-label={labels.next}
-          tone="translucent"
+          tone="contrast"
+          size="touch"
           onClick={() => page(1)}
           className={cn(arrow, "-right-3")}
         >

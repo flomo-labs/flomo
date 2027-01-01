@@ -18,7 +18,7 @@ function hrefOf(item: RecentSearch): string {
   return `/@${item.handle}`;
 }
 
-// Buscas recentes (#414) abaixo dos resultados, em pílulas, com "Limpar". A
+// Buscas recentes (#414) abaixo do campo, em pílulas, com "Limpar". A
 // mesma lista do menu do campo. Sem nada guardado, a seção não aparece.
 export function RecentSearchChips({
   signedIn,
