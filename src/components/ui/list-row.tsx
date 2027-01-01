@@ -6,11 +6,11 @@ import { Icon, type IconName } from "@/components/icon";
 
 // Linha de lista (#545), para dentro de um `ListGroup`. Ícone opcional,
 // título, texto de apoio e, à direita, um valor ou ação (`trailing`) e/ou a
-// seta de link (`chevron`). Alvo de toque de 44px no celular (`min-h-touch`).
+// seta de link (`chevron`). Altura mínima de 52px, acima do alvo de toque de 44px.
 // Para link ou botão, passe `render={<Link href="..." />}`: a linha inteira
 // vira o elemento interativo (`interactive` liga hover e foco visível).
 export const listRowVariants = cva(
-  "flex min-h-touch w-full items-center gap-3 px-4 py-3 text-left",
+  "flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left",
   {
     variants: {
       interactive: {
@@ -64,18 +64,15 @@ export function ListRow({
         children: (
           <>
             {icon ? (
-              <Icon
-                name={icon}
-                className={cn(
-                  "size-5 shrink-0",
-                  destructive ? "" : "text-muted-foreground",
-                )}
-              />
+              <span
+                data-slot="list-row-icon"
+                className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-field-fill"
+              >
+                <Icon name={icon} className="size-4.5" />
+              </span>
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className={cn("truncate font-medium", titleClassName)}>
-                {title}
-              </span>
+              <span className={cn("truncate", titleClassName)}>{title}</span>
               {description ? (
                 <span
                   className={cn(

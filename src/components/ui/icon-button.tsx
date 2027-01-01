@@ -8,6 +8,9 @@ const toneClass = {
   // Preenchido: o mesmo fundo dos campos e do botão `outline` (`field-fill`,
   // sem contorno), para telas comuns (voltar, mais, filtro).
   filled: "",
+  // Sem fundo: ação repetida em cada linha de uma lista (subir e descer), para
+  // o nome e o interruptor se destacarem.
+  plain: "text-muted-foreground",
   // Translúcido: sobre conteúdo que rola (rolar ao topo, fechar a busca).
   translucent:
     "border-border bg-nav-surface shadow-elevation-1 hover:bg-surface-raised!",

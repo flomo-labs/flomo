@@ -19,8 +19,8 @@ type Option<T extends string> = {
   icon?: IconName;
 };
 
-// Troca de visão em pílula (filtro de lista vai no `FilterMenu`): trilha cinza arredondada, opção ativa preenchida em
-// magenta com texto branco. A pílula magenta é um indicador que desliza até a
+// Troca de visão em pílula (filtro de lista vai no `FilterMenu`): trilha cinza arredondada, opção ativa numa
+// pílula neutra (o magenta fica para ação). A pílula é um indicador que desliza até a
 // opção escolhida (sem animação com `prefers-reduced-motion`). O foco do
 // teclado aparece como anel na trilha, não na opção: o anel da opção ocuparia
 // a folga de 3px entre a pílula e a trilha. A escolha vive
@@ -46,12 +46,12 @@ export function SegmentedControl<T extends string>({
     >
       <TabsList
         aria-label={ariaLabel}
-        className="relative rounded-full has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+        className="relative rounded-full bg-field-fill has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
       >
         {/* Posição e largura da opção ativa vêm da Base UI em variáveis CSS. */}
         <TabsPrimitive.Indicator
           renderBeforeHydration
-          className="segmented-indicator absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-primary transition-[left,width] duration-slow ease-out motion-reduce:transition-none"
+          className="segmented-indicator absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-segment-thumb shadow-elevation-1 transition-[left,width] duration-slow ease-out motion-reduce:transition-none"
         />
         {options.map((o) => {
           const trigger = (
@@ -59,7 +59,7 @@ export function SegmentedControl<T extends string>({
               key={o.value}
               value={o.value}
               disabled={o.disabled}
-              className="z-10 rounded-full px-3.5 data-active:bg-transparent data-active:text-primary-foreground data-active:shadow-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none!"
+              className="z-10 rounded-full px-4 data-active:bg-transparent data-active:font-semibold data-active:text-foreground data-active:shadow-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none!"
             >
               {o.icon ? (
                 <>

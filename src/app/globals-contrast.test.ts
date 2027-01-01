@@ -206,6 +206,29 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
       expect(ratio(c("field-border"), base)).toBeGreaterThanOrEqual(3);
     },
   );
+
+  // Botão destrutivo (#1138): véu de 12%, 20% com o cursor por cima.
+  describe.each([0.1, 0.12])("botão destrutivo com véu de %s", (alpha) => {
+    it.each(["background", "surface"])(
+      "texto legível sobre %s (4,5:1)",
+      (layer) => {
+        const fill = over({ ...c("destructive"), alpha }, c(layer));
+        expect(ratio(c("destructive"), fill)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+  });
+
+  // Controle segmentado (#1213): trilha em véu e pílula neutra.
+  it.each(["background", "surface"])(
+    "opções do controle segmentado legíveis sobre %s (4,5:1)",
+    (layer) => {
+      const track = over(c("field-fill"), c(layer));
+      expect(ratio(c("muted-foreground"), track)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(c("foreground"), c("segment-thumb"))).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    },
+  );
 });
 
 // Tons do Rewatch (#460): iguais nos dois temas. `surface` só aponta para os
