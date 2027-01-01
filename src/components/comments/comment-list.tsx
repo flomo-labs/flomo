@@ -126,7 +126,7 @@ export function CommentList({
           <EmptyState title={labels.empty} />
         )
       ) : (
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="flex flex-col divide-y divide-border rounded-card bg-surface px-4 shadow-card">
           {shown.map((comment) => {
             const card = (
               <CommentCard
