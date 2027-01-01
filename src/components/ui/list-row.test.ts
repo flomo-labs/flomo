@@ -4,7 +4,7 @@ import { listRowVariants } from "./list-row";
 describe("listRowVariants (#545)", () => {
   it("alvo de toque de 44px e sem fundo próprio", () => {
     const c = listRowVariants();
-    expect(c).toContain("min-h-touch");
+    expect(c).toContain("min-h-13");
     expect(c).not.toMatch(/\bbg-(surface|card)\b/);
     expect(c).not.toMatch(/\bborder\b/);
   });

@@ -30,6 +30,8 @@
   --color-field: var(--field);
   --color-field-border: var(--field-border);
   --color-field-fill: var(--field-fill);
+  --color-segment-thumb: var(--segment-thumb);
+  --color-switch-off: var(--switch-off);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-nav-surface: var(--nav-surface);
@@ -311,13 +313,16 @@
   /* Cores só de preenchimento (barras de andamento); não servem de texto. */
   --info: oklch(0.55 0.17 250);
   --warning: oklch(0.7 0.17 55);
-  --destructive: oklch(0.55 0.24 27);
+  --destructive: oklch(0.5 0.22 27);
   --border: oklch(0 0 0 / 8%);
   --field-border: oklch(0 0 0 / 45%);
   --field: oklch(1 0 0);
   /* Fundo de campo, select e botão secundário (sem borda, como no HIG): véu
      que funciona sobre qualquer camada. */
   --field-fill: oklch(0 0 0 / 8%);
+  /* Pílula do controle segmentado e trilho do interruptor desligado (#1213). */
+  --segment-thumb: oklch(1 0 0);
+  --switch-off: oklch(0.86 0.004 20);
   --input: oklch(0 0 0 / 6%);
   --ring: oklch(0.55 0 0);
   --rank-from: var(--primary);
@@ -366,6 +371,8 @@
   --field-border: oklch(1 0 0 / 40%);
   --field: oklch(1 0 0 / 5%);
   --field-fill: oklch(1 0 0 / 12%);
+  --segment-thumb: oklch(0.42 0.004 20);
+  --switch-off: oklch(0.34 0.004 20);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --rank-from: var(--accent-text);
@@ -539,6 +546,7 @@ html[data-contrast="high"]
     [data-slot="dialog-content"],
     [data-slot="tabs-list"],
     [data-slot="progress-track"],
+    .segmented-indicator,
     [data-slot="switch"]
   ):where(:not([aria-invalid="true"])) {
   outline: 1px solid var(--field-border);

@@ -82,16 +82,18 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | `surface-raised` (`muted`, `secondary`, `accent`) | `oklch(0.30 0.004 20)` | `oklch(0.925 0.004 20)` | trilhas, esqueletos, item selecionado, hover de item de menu |
 | `foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.004 20)` | texto |
 | `muted-foreground` | `oklch(0.708 0 0)` | `oklch(0.48 0 0)` | texto de apoio |
-| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, segmento ativo, aviso (texto `primary-foreground`, branco) |
+| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, interruptor ligado, aviso (texto `primary-foreground`, branco) |
 | `accent-text` | `oklch(0.72 0.19 4)` | `oklch(0.48 0.2 5)` | marca **como texto ou ícone**: item ativo, "ver mais", link |
 | `success` / `success-foreground` | `oklch(0.78 0.2 150)` / `oklch(0.125 0.003 20)` | `oklch(0.52 0.14 150)` / `0.985` | preenchimento: aviso de "salvo" (`Toaster`), barra de série em dia e gráficos |
 | `success-text` | `oklch(0.78 0.2 150)` | `oklch(0.45 0.14 150)` | "Visto", concluído, variação positiva |
 | `rating` | `oklch(0.82 0.15 80)` | `oklch(0.56 0.12 65)` | estrelas e média em número grande. Não usar em texto pequeno: no claro fica em 4,3:1 sobre `background` |
-| `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.55 0.24 27)` | erro, ação destrutiva (fundo translúcido 10 a 20% ou texto) |
+| `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.50 0.22 27)` | erro, ação destrutiva (fundo translúcido 10%, 12% com o cursor, ou texto). O claro passa de 4,5:1 sobre o próprio véu (#1138) |
 | `border` | branco 8% | preto 8% | linhas finas (divisor de lista, barra) |
 | `field-border` | branco 40% | preto 45% | borda de campo e de controle (3:1) |
 | `field` | branco 5% | `oklch(1 0 0)` | preenchimento de checkbox, rádio, aba ativa |
 | `field-fill` | branco 12% | preto 8% | fundo de campo, select, textarea e botão secundário (`outline`): sem borda, como no HIG da Apple; véu que funciona sobre qualquer camada. O contorno fica abaixo de 3:1 por decisão de design; o alto contraste (opção em Aparência) cobre a acessibilidade |
+| `segment-thumb` | `oklch(0.42 0.004 20)` | `oklch(1 0 0)` | pílula neutra do `SegmentedControl` |
+| `switch-off` | `oklch(0.34 0.004 20)` | `oklch(0.86 0.004 20)` | trilho do `Switch` desligado (botão sempre branco; o contorno vem no alto contraste) |
 | `input` | branco 15% | preto 6% | só fundo de estado desativado (`disabled:bg-input`) |
 | `ring` | `oklch(0.556 0 0)` | `oklch(0.55 0 0)` | foco (anel 3px a 50%) |
 | `rank-from` / `rank-to` | `accent-text` / `primary` | `primary` / `accent-text` | degradê do número do ranking |

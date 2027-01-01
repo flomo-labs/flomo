@@ -86,7 +86,7 @@ export function DiscoverListEditor({
               else rows.current.delete(id);
             }}
             className={cn(
-              "flex min-h-touch items-center gap-1 py-1 pr-3",
+              "flex min-h-13 items-center gap-1 py-1 pr-3 [--list-inset:--spacing(12)]",
               dragging === id && "bg-muted",
             )}
           >
@@ -103,6 +103,7 @@ export function DiscoverListEditor({
             <span className="min-w-0 flex-1 break-words">{names[id]}</span>
             <IconButton
               type="button"
+              tone="plain"
               size="sm"
               aria-label={labels.up.replace("{list}", () => names[id])}
               disabled={index === 0}
@@ -110,10 +111,11 @@ export function DiscoverListEditor({
               className="data-disabled:opacity-40"
               onClick={() => step(id, index - 1)}
             >
-              <Icon name="chevronDown" className="rotate-180" />
+              <Icon name="arrowUp" />
             </IconButton>
             <IconButton
               type="button"
+              tone="plain"
               size="sm"
               aria-label={labels.down.replace("{list}", () => names[id])}
               disabled={index === order.length - 1}
@@ -121,7 +123,7 @@ export function DiscoverListEditor({
               className="data-disabled:opacity-40"
               onClick={() => step(id, index + 1)}
             >
-              <Icon name="chevronDown" />
+              <Icon name="arrowUp" className="rotate-180" />
             </IconButton>
             <Switch
               className="ml-2"

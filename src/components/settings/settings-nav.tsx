@@ -61,7 +61,7 @@ function SettingsNavList({
     <nav aria-label="Grupos de configurações" className={className}>
       <ListGroup
         render={<ul />}
-        className="md:flex md:flex-col md:gap-1 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
+        className="md:flex md:flex-col md:gap-1 md:[&>*+*]:before:hidden md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
       >
         {groups.map((group) => {
           const current = pathname === group.href;

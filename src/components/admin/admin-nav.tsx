@@ -21,7 +21,7 @@ export function AdminNav({
     <nav aria-label="Seções da administração" className={className}>
       <ListGroup
         render={<ul />}
-        className="md:flex md:flex-col md:gap-1 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
+        className="md:flex md:flex-col md:gap-1 md:[&>*+*]:before:hidden md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none"
       >
         {sections.map((section) => {
           const active = pathname === section.href;
