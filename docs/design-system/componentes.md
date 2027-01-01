@@ -477,7 +477,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 ### `MedalRow` (`profile/`, #1042, #1219)
 
 - **Para quê:** medalhas no perfil, entre os números e a biblioteca
-- **Detalhes:** `Card` em link numa linha: "Medalhas", até 4 miniaturas (`size-touch`) e a seta. No computador divide a linha com o Rewatch. Leva a `/@handle/medalhas`: `PageHeader` com voltar e um cartão por medalha (imagem `size-40`, nome, tipo e descrição), 1, 2 ou 4 colunas. Quem não vê as medalhas no perfil não vê a tela. A medalha da edição fica em `public/medalhas/` e a do time usa as imagens da `Insignia` (`public/insignias/`), depois da temporada. Sem medalha, a linha não aparece.
+- **Detalhes:** `Card` em link numa linha: "Medalhas", até 4 miniaturas (`size-touch`) e a seta. No computador divide a linha com o Rewatch. Leva a `/@handle/medalhas`: `PageHeader` com voltar e um cartão por medalha (imagem `size-20`, nome, tipo e descrição em texto pequeno), 2 colunas no celular, 4 no `sm` e 6 no `lg`, para a coleção crescer sem virar uma fila longa. Quem não vê as medalhas no perfil não vê a tela. A medalha da edição fica em `public/medalhas/` e a do time usa as imagens da `Insignia` (`public/insignias/`), depois da temporada. Sem medalha, a linha não aparece.
 
 ### `EmptyState`
 

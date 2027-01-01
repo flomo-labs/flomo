@@ -52,13 +52,12 @@ async function Content({
         back={<BackLink fallbackHref={profilePath(profile.handle)} />}
         title={t("medals")}
       />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {(await shownMedals(medals)).map((medal) => (
           <Card
             key={medal.id}
             render={<li />}
-            padding="lg"
-            className="flex flex-col items-center gap-2 text-center"
+            className="flex flex-col items-center gap-1 text-center"
           >
             <Image
               src={medal.image}
@@ -66,11 +65,11 @@ async function Content({
               width={768}
               height={768}
               unoptimized
-              className="size-40"
+              className="mb-1 size-20"
             />
-            <h2 className="font-semibold">{medal.name}</h2>
-            <p className="text-sm font-medium">{medal.kind}</p>
-            <p className="text-sm text-muted-foreground">{medal.about}</p>
+            <h2 className="text-sm font-semibold">{medal.name}</h2>
+            <p className="text-xs font-medium">{medal.kind}</p>
+            <p className="text-xs text-muted-foreground">{medal.about}</p>
           </Card>
         ))}
       </ul>
