@@ -18,6 +18,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
 - Na folha dos Seguintes, o contorno das reações e do personagem escolhidos na segunda coluna não aparece mais cortado na borda.
 
