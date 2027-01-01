@@ -14,6 +14,11 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Visual: pôsteres, episódios, temporadas e notas foram redesenhados. O episódio visto fica com o check verde e mostra a sua nota e o dia em que foi assistido, a média da temporada aparece ao lado do nome, o número do ranking fica no canto do pôster e a sinopse de cada episódio passa a ficar só na tela dele (#1215).
 - Visual: Seguintes e Em breve foram redesenhados. O próximo item aparece em destaque, com imagem e um botão grande para marcar, o resto fica em "Na fila" e os lançamentos mostram a data à direita (#1216).
 
+### Corrigido
+
+- Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
+- Na folha dos Seguintes, o contorno das reações e do personagem escolhidos na segunda coluna não aparece mais cortado na borda.
+
 ## [0.24.0] - 2026-12-31
 
 ### Adicionado

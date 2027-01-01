@@ -168,7 +168,6 @@ export function UpcomingCalendar({
             disabled={{ before: toLocal(today) }}
             labels={{ labelDayButton: (date) => dayLabel(fromLocal(date)) }}
             components={{ DayButton: CountedDayButton }}
-            classNames={{ day: "relative p-0 text-center text-sm" }}
           />
         </CountContext>
       </div>
