@@ -89,7 +89,7 @@ export function RemoveFollowerDialog({
             {fillName(labels.confirmDescription, name)}
           </DialogDescription>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <DialogClose render={<Button variant="outline" />}>
             {labels.cancel}
           </DialogClose>

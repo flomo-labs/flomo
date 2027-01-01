@@ -60,7 +60,7 @@ Estado: **Padrão** (#462, entrega também a #202).
   - O teste de contraste confere 3:1 nos contornos, ícones e foco, e 4,5:1 no texto de apoio.
 - **Regras:**
   - Todo token de cor tem um par claro e um escuro, no mesmo arquivo (`globals.css`); só os tokens mudam entre temas.
-  - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`), avisos do `Toaster` (mesmas cores nos dois temas) e o brilho/mosaico da landing, que derivam de `primary`.
+  - Nenhum componente usa cor fixa nem classe `dark:` solta. Exceções declaradas: marcas de terceiros (`GoogleButton`, azul do TMDB), texto branco e degradê preto sobre pôster, overlay de diálogo (`bg-black/20`) e o brilho/mosaico da landing, que derivam de `primary`.
   - O claro segue o HIG: fundo cinza quente e cartões brancos (a superfície "sobe" em vez de escurecer). `shadow-card` (#566: decidido **suavizar**, não remover) é só uma linha de contorno quase sem desfoque (`0 1px 2px` a 7% + `0 1px 1px` a 3%), porque o branco sobre `oklch(0.965)` quase não se destaca sozinho; sombra larga fica para `shadow-elevation-*` (o que flutua). No escuro ela vem da cor da superfície.
   - Pôsteres e fotos não mudam entre temas; muda a moldura.
   - Gráficos e marcas de progresso usam `primary` e `success-text`, nunca cor fixa.
@@ -78,13 +78,14 @@ Estado: **Padrão** (#462). Os nomes do shadcn (`card`, `popover`, `muted`, `sec
 | Token | Escuro | Claro | Uso |
 |---|---|---|---|
 | `background` | `oklch(0.125 0.003 20)` | `oklch(0.965 0.004 20)` | fundo da página |
-| `surface` (`card`, `popover`) | `oklch(0.22 0.004 20)` | `oklch(1 0 0)` | cartões, menus, diálogos |
+| `surface` (`card`, `popover`) | `oklch(0.22 0.004 20)` | `oklch(1 0 0)` | cartões, menus, grupos dentro de folhas e janelas |
+| `sheet` | `oklch(0.175 0.004 20)` | `oklch(0.956 0.004 20)` | fundo de folhas e janelas (`Dialog`, #1214) |
 | `surface-raised` (`muted`, `secondary`, `accent`) | `oklch(0.30 0.004 20)` | `oklch(0.925 0.004 20)` | trilhas, esqueletos, item selecionado, hover de item de menu |
 | `foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.004 20)` | texto |
 | `muted-foreground` | `oklch(0.708 0 0)` | `oklch(0.48 0 0)` | texto de apoio |
-| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, interruptor ligado, aviso (texto `primary-foreground`, branco) |
+| `primary` | `oklch(0.56 0.22 5)` | igual | **preenchimento** de marca: botão principal, barra de progresso, interruptor ligado (texto `primary-foreground`, branco) |
 | `accent-text` | `oklch(0.72 0.19 4)` | `oklch(0.48 0.2 5)` | marca **como texto ou ícone**: item ativo, "ver mais", link |
-| `success` / `success-foreground` | `oklch(0.78 0.2 150)` / `oklch(0.125 0.003 20)` | `oklch(0.52 0.14 150)` / `0.985` | preenchimento: aviso de "salvo" (`Toaster`), barra de série em dia e gráficos |
+| `success` / `success-foreground` | `oklch(0.78 0.2 150)` / `oklch(0.125 0.003 20)` | `oklch(0.52 0.14 150)` / `0.985` | preenchimento: barra de série em dia e gráficos |
 | `success-text` | `oklch(0.78 0.2 150)` | `oklch(0.45 0.14 150)` | "Visto", concluído, variação positiva |
 | `rating` | `oklch(0.82 0.15 80)` | `oklch(0.56 0.12 65)` | estrelas e média em número grande. Não usar em texto pequeno: no claro fica em 4,3:1 sobre `background` |
 | `destructive` | `oklch(0.704 0.191 22.216)` | `oklch(0.50 0.22 27)` | erro, ação destrutiva (fundo translúcido 10%, 12% com o cursor, ou texto). O claro passa de 4,5:1 sobre o próprio véu (#1138) |

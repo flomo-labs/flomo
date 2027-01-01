@@ -102,7 +102,7 @@ export function ContestReviewDialog({
             )}
           </FormField>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}
           </DialogClose>

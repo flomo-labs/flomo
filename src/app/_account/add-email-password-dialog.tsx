@@ -142,7 +142,7 @@ export function AddEmailPasswordDialog() {
                 />
                 <FieldError>{error}</FieldError>
               </DialogBody>
-              <DialogFooter>
+              <DialogFooter layout="bar">
                 <Button
                   type="button"
                   variant="outline"
@@ -152,7 +152,7 @@ export function AddEmailPasswordDialog() {
                   Cancelar
                 </Button>
                 <Button type="submit" size="lg" disabled={pending}>
-                  {pending ? "Enviando..." : "Enviar link de confirmação"}
+                  {pending ? "Enviando..." : "Enviar"}
                 </Button>
               </DialogFooter>
             </form>

@@ -40,7 +40,7 @@ export function LoginPromptDialog({
         <DialogBody>
           <DialogDescription>{labels.login.description}</DialogDescription>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <DialogClose
             render={
               <button className={buttonVariants({ variant: "outline" })} />

@@ -33,6 +33,7 @@
   --color-segment-thumb: var(--segment-thumb);
   --color-switch-off: var(--switch-off);
   --color-surface: var(--surface);
+  --color-sheet: var(--sheet);
   --color-surface-raised: var(--surface-raised);
   --color-nav-surface: var(--nav-surface);
   --color-nav-active: var(--nav-active);
@@ -294,6 +295,8 @@
   --background: oklch(0.965 0.004 20);
   --foreground: oklch(0.18 0.004 20);
   --surface: oklch(1 0 0);
+  /* Fundo das folhas e janelas, um degrau abaixo dos grupos dentro delas. */
+  --sheet: oklch(0.956 0.004 20);
   --surface-raised: oklch(0.925 0.004 20);
   /* Fundo da navegação flutuante (translúcido, sem desfoque) e do item ativo
      (véu sobre a pílula: muda com o fundo, então se vê sobre pôster claro ou
@@ -353,6 +356,7 @@
   --background: oklch(0.125 0.003 20);
   --foreground: oklch(0.985 0 0);
   --surface: oklch(0.22 0.004 20);
+  --sheet: oklch(0.175 0.004 20);
   --surface-raised: oklch(0.3 0.004 20);
   --nav-surface: oklch(0.22 0.004 20 / 90%);
   --nav-active: oklch(0.28 0.004 20);

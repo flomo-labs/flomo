@@ -122,7 +122,7 @@ export function ChangePasswordDialog() {
             <CaptchaField {...captcha.fieldProps} />
             <FieldError>{captcha.message ?? error}</FieldError>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="bar">
             <Button
               type="button"
               variant="outline"
@@ -136,7 +136,7 @@ export function ChangePasswordDialog() {
                 ? "Verificando..."
                 : pending
                   ? "Salvando..."
-                  : "Salvar senha"}
+                  : "Salvar"}
             </Button>
           </DialogFooter>
         </form>

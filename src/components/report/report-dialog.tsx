@@ -37,6 +37,8 @@ export type ReportLabels = {
   aria: string;
   // Título do diálogo (com `{name}`) e explicação curta.
   title: string;
+  // O que está sendo denunciado, com {name}.
+  subject: string;
   description: string;
   // Motivos da lista fixa.
   reasons: Record<ReportReason, string>;
@@ -133,8 +135,10 @@ export function ReportDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{fill(labels.title, name)}</DialogTitle>
-          <DialogDescription>{labels.description}</DialogDescription>
+          <DialogTitle>{labels.title}</DialogTitle>
+          <DialogDescription>
+            {fill(labels.subject, name)} {labels.description}
+          </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <RadioGroup
@@ -174,7 +178,7 @@ export function ReportDialog({
             )}
           </FormField>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}
           </DialogClose>

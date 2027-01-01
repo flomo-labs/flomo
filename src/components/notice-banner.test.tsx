@@ -39,7 +39,7 @@ describe("NoticeBanner", () => {
       />,
     );
     await userEvent.click(
-      await screen.findByRole("button", { name: "Ver privacidade" }),
+      await screen.findByRole("link", { name: "Ver privacidade" }),
     );
     expect(
       window.localStorage.getItem("flomo:aviso-dispensado:teste-acao"),

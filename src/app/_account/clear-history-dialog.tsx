@@ -184,7 +184,7 @@ export function ClearHistoryDialog({
                 </p>
               ) : null}
             </DialogBody>
-            <DialogFooter>
+            <DialogFooter layout="confirm">
               <Button
                 ref={cancelRef}
                 variant="outline"

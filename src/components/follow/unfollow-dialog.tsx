@@ -46,7 +46,7 @@ export function UnfollowDialog({
             {fillName(labels.unfollowConfirmDescription, name)}
           </DialogDescription>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <DialogClose render={<Button variant="outline" />}>
             {labels.unfollowCancel}
           </DialogClose>

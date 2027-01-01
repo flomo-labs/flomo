@@ -144,7 +144,7 @@ export function ImportBatchHistory({
               </p>
             ) : null}
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <Button
               variant="outline"
               disabled={busy}
