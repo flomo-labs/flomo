@@ -59,6 +59,11 @@ const ERROR_MESSAGES: Record<NonNullable<EmailFormState["error"]>, string> = {
   UNKNOWN: "Não foi possível concluir. Tente de novo.",
 };
 
+// Falha sem causa conhecida no cadastro (ex.: o e-mail de confirmação não
+// saiu). Pede para conferir o endereço sem dizer se ele tem conta.
+const SIGN_UP_FAILED =
+  "Não foi possível concluir. Confira o e-mail digitado e tente de novo.";
+
 // Entrar e criar conta numa tela só: título, campos e Google mudam conforme o
 // modo (o inicial vem de `?modo=criar`; a troca é o botão no fim do cartão).
 // E-mail e senha primeiro, Google depois do "ou".
@@ -114,7 +119,11 @@ export function EmailAuthPanel({
 
   const error =
     captcha.message ??
-    (state.error ? ERROR_MESSAGES[state.error] : googleError);
+    (state.error
+      ? isSignUp && state.error === "UNKNOWN"
+        ? SIGN_UP_FAILED
+        : ERROR_MESSAGES[state.error]
+      : googleError);
 
   function clearError(field: keyof AuthFieldErrors) {
     setFieldErrors((current) =>
