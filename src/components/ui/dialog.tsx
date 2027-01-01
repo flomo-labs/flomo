@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-overlay bg-black/20 duration-fast supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none!",
+        "fixed inset-0 isolate z-overlay bg-black/20 transition-opacity duration-fast supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -156,11 +156,11 @@ function DialogContent({
     dragStartY.current = null;
     const popup = popupRef.current;
     if (start === null || !popup) return;
+    // Fechando ou voltando, a folha parte de onde o dedo a deixou.
     popup.style.transition = "";
+    popup.style.translate = "";
     if (event.clientY - start > SHEET_DRAG_CLOSE_PX) {
       closeRef.current?.click();
-    } else {
-      popup.style.translate = "";
     }
   }
 
@@ -188,7 +188,7 @@ function DialogContent({
           // total, topo arredondado e área segura do iPhone. De sm para cima:
           // centralizado (#115). Altura limitada a `dvh` e rolagem própria, para
           // caber com o teclado aberto e no zoom de 200%.
-          "group/dialog fixed z-overlay flex w-full flex-col overflow-hidden bg-sheet max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-fast outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-sheet max-sm:data-open:animate-in max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:animate-out max-sm:data-closed:slide-out-to-bottom-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:data-open:animate-in sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:animate-out sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95 motion-reduce:animate-none!",
+          "group/dialog fixed z-overlay flex w-full flex-col overflow-hidden bg-sheet max-sm:max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 transition-[opacity,scale,translate] duration-fast ease-out outline-none max-sm:bottom-0 max-sm:left-0 max-sm:rounded-t-sheet max-sm:data-starting-style:translate-y-full max-sm:data-ending-style:translate-y-full sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:data-starting-style:scale-95 sm:data-starting-style:opacity-0 sm:data-ending-style:scale-95 sm:data-ending-style:opacity-0 motion-reduce:transition-none",
           resizable && "max-sm:max-h-dvh",
           className,
         )}
