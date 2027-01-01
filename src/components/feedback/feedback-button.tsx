@@ -56,7 +56,7 @@ export function FeedbackButton({
         <DialogBody>
           <FeedbackFields featureKey={featureKey} draft={draft} />
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <DialogClose render={<Button variant="outline" />}>
             Cancelar
           </DialogClose>

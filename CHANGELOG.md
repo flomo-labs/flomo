@@ -10,6 +10,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 - Visual: as estrelas e a média das notas ganharam uma cor própria, e o tema escuro tem cartões um pouco mais claros e um aviso de "salvo" em verde mais vivo (#1212).
 - Visual: botões, o seletor de visões, os interruptores e as listas foram redesenhados. O seletor ficou neutro, o interruptor ficou maior e o botão pequeno voltou a ter texto branco no tema claro (#1213).
+- Visual: folhas, janelas, menus e avisos foram redesenhados. No celular, as janelas com algo a salvar têm os botões no topo, os avisos ficaram neutros e os menus ganharam divisórias (#1214).
 
 ## [0.24.0] - 2026-12-31
 

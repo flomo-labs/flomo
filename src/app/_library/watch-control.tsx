@@ -418,7 +418,7 @@ export function WatchControl({
               </Button>
             </div>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <DialogClose
               render={
                 <Button
@@ -465,7 +465,7 @@ export function WatchControl({
               </Button>
             </div>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <DialogClose
               render={
                 <Button
@@ -488,7 +488,7 @@ export function WatchControl({
           <DialogBody>
             <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <DialogClose
               render={
                 <Button

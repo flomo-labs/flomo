@@ -112,7 +112,7 @@ export function DeleteAccountDialog({
                 )}
               </FormField>
             </DialogBody>
-            <DialogFooter>
+            <DialogFooter layout="confirm">
               <Button
                 variant="outline"
                 className="rounded-full"

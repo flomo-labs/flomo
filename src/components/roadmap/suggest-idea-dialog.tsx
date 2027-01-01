@@ -209,7 +209,7 @@ export function SuggestIdeaDialog({
               </p>
             ) : null}
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="bar">
             <Button
               type="button"
               variant="outline"

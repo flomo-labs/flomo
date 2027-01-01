@@ -101,7 +101,7 @@ export function FollowingSheetSubview({
           <DialogBody>
             <DialogDescription>{labels.unmarkConfirm}</DialogDescription>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <Button
               type="button"
               variant="outline"

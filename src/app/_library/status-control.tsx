@@ -220,7 +220,7 @@ export function StatusControl({
             </p>
           ) : null}
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <DialogClose
             render={
               <Button

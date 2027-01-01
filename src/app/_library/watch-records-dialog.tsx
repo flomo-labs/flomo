@@ -147,7 +147,7 @@ export function WatchRecordsContent({
       <DialogBody>
         <DialogDescription>{labels.deleteRecordConfirm}</DialogDescription>
       </DialogBody>
-      <DialogFooter>
+      <DialogFooter layout="confirm">
         <Button
           type="button"
           variant="outline"

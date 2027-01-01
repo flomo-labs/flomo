@@ -106,7 +106,7 @@ describe.each(Object.entries(highContrast))(
   "alto contraste, tema %s",
   (_name, vars) => {
     const c = (token: string) => parse(vars[token], vars);
-    const layers = ["background", "surface", "surface-raised"];
+    const layers = ["background", "surface", "surface-raised", "sheet"];
 
     it.each(layers)("contornos, foco e ícones sobre %s (3:1)", (layer) => {
       for (const token of [
@@ -141,7 +141,7 @@ describe.each(Object.entries(highContrast))(
 
 describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
   const c = (token: string) => parse(vars[token], vars);
-  const layers = ["background", "surface", "surface-raised"];
+  const layers = ["background", "surface", "surface-raised", "sheet"];
 
   it.each(layers)("texto principal legível sobre %s (4,5:1)", (layer) => {
     expect(ratio(c("foreground"), c(layer))).toBeGreaterThanOrEqual(4.5);
@@ -155,7 +155,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     expect(ratio(c("accent-text"), c(layer))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["background", "surface"])(
+  it.each(["background", "surface", "sheet"])(
     "texto de sucesso legível sobre %s (4,5:1)",
     (layer) => {
       expect(ratio(c("success-text"), c(layer))).toBeGreaterThanOrEqual(4.5);
@@ -169,7 +169,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     expect(ratio(c("rating"), c(layer))).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(["background", "surface"])(
+  it.each(["background", "surface", "sheet"])(
     "texto de erro legível sobre %s (4,5:1)",
     (layer) => {
       expect(ratio(c("destructive"), c(layer))).toBeGreaterThanOrEqual(4.5);
@@ -190,7 +190,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
 
   // Sobre `surface-raised` o placeholder fica em 3,6:1 (escuro) e 4,4:1
   // (claro): pendente de decisão do Renato, por isso não entra aqui.
-  it.each(["background", "surface"])(
+  it.each(["background", "surface", "sheet"])(
     "placeholder legível sobre o fundo de campo em %s (4,5:1)",
     (layer) => {
       const base = over(c("field-fill"), c(layer));
@@ -198,7 +198,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
     },
   );
 
-  it.each(["background", "surface"])(
+  it.each(["background", "surface", "sheet"])(
     "borda de campo visível sobre %s (3:1)",
     (layer) => {
       // O campo pinta `field` sobre a camada; a borda fica por cima.
@@ -209,7 +209,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
 
   // Botão destrutivo (#1138): véu de 12%, 20% com o cursor por cima.
   describe.each([0.1, 0.12])("botão destrutivo com véu de %s", (alpha) => {
-    it.each(["background", "surface"])(
+    it.each(["background", "surface", "sheet"])(
       "texto legível sobre %s (4,5:1)",
       (layer) => {
         const fill = over({ ...c("destructive"), alpha }, c(layer));
@@ -219,7 +219,7 @@ describe.each(Object.entries(themes))("tema %s", (_name, vars) => {
   });
 
   // Controle segmentado (#1213): trilha em véu e pílula neutra.
-  it.each(["background", "surface"])(
+  it.each(["background", "surface", "sheet"])(
     "opções do controle segmentado legíveis sobre %s (4,5:1)",
     (layer) => {
       const track = over(c("field-fill"), c(layer));

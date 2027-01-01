@@ -32,6 +32,7 @@ import {
   DialogBody,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -358,37 +359,23 @@ export function DiscoverFilterBar({
           <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
             <DialogTrigger render={trigger} />
             <DialogContent showCloseButton={false}>
-              <DialogHeader
-                showCloseButton={false}
-                actions={
-                  <>
-                    {count > 0 ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="rounded-full px-4 text-sm"
-                        onClick={clearPanel}
-                      >
-                        {labels.clear}
-                      </Button>
-                    ) : null}
-                    <IconButton
-                      size="sm"
-                      aria-label={sheet.confirm}
-                      className="bg-primary text-primary-foreground hover:bg-primary/80"
-                      onClick={() => setPanelOpen(false)}
-                    >
-                      <Icon name="check" />
-                    </IconButton>
-                  </>
-                }
-              >
+              <DialogHeader showCloseButton={false}>
                 <DialogTitle>{sheet.title}</DialogTitle>
                 <DialogDescription className="sr-only">
                   {sheet.description}
                 </DialogDescription>
               </DialogHeader>
               <DialogBody>{panel}</DialogBody>
+              <DialogFooter layout="bar">
+                {count > 0 ? (
+                  <Button variant="outline" onClick={clearPanel}>
+                    {labels.clear}
+                  </Button>
+                ) : null}
+                <Button onClick={() => setPanelOpen(false)}>
+                  {sheet.confirm}
+                </Button>
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         )}

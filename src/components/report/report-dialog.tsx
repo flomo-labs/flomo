@@ -174,7 +174,7 @@ export function ReportDialog({
             )}
           </FormField>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {labels.cancel}
           </DialogClose>

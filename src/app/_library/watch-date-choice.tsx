@@ -119,7 +119,7 @@ export function WatchDateChoice({
             </p>
           ) : null}
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <Button
             type="button"
             variant="outline"
@@ -199,7 +199,7 @@ export function WatchDateChoice({
           </Button>
         </div>
       </DialogBody>
-      <DialogFooter>
+      <DialogFooter layout="confirm">
         <Button
           type="button"
           variant="outline"

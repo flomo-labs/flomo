@@ -123,6 +123,7 @@ export function DiscoverCustomize({
             <Button
               type="button"
               variant="ghost"
+              className="text-accent-text!"
               onClick={() => {
                 setOrder(
                   DISCOVER_LIST_IDS.filter((id) => available.includes(id)),
@@ -134,7 +135,7 @@ export function DiscoverCustomize({
               {labels.restore}
             </Button>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="bar">
             <Button
               type="button"
               variant="outline"

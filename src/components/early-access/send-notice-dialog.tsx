@@ -39,7 +39,7 @@ export function SendNoticeDialog({
         <DialogBody>
           <DialogDescription>{description}</DialogDescription>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <DialogClose render={<Button variant="outline" />}>
             {cancelLabel}
           </DialogClose>

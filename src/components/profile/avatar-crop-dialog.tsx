@@ -199,7 +199,7 @@ export function AvatarCropDialog({
             </div>
           )}
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="bar">
           <DialogClose render={<Button variant="outline" disabled={busy} />}>
             {labels.cancel}
           </DialogClose>

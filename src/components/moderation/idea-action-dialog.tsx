@@ -50,7 +50,7 @@ export function IdeaActionDialog({
           <DialogDescription>{description}</DialogDescription>
           {children}
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout={destructive ? "confirm" : "bar"}>
           <DialogClose render={<Button variant="outline" disabled={pending} />}>
             {cancelLabel}
           </DialogClose>

@@ -142,7 +142,7 @@ export function RatingControl({
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader className="max-sm:text-center">
+          <DialogHeader>
             <DialogTitle>{labels.stars.group}</DialogTitle>
           </DialogHeader>
           <DialogBody>
@@ -170,7 +170,7 @@ export function RatingControl({
               ) : null}
             </div>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="bar">
             <DialogClose
               render={
                 <Button

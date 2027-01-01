@@ -274,7 +274,7 @@ export function TitleMenu({
             <DialogBody>
               <DialogDescription>{rewatch.start.hint}</DialogDescription>
             </DialogBody>
-            <DialogFooter>
+            <DialogFooter layout="confirm">
               <DialogClose
                 render={
                   <Button
@@ -306,7 +306,7 @@ export function TitleMenu({
           <DialogBody>
             <DialogDescription>{labels.removeHint}</DialogDescription>
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter layout="confirm">
             <DialogClose
               render={
                 <Button

@@ -44,7 +44,7 @@ export function SeasonUnmarkDialog({
         <DialogBody>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter layout="confirm">
           <Button
             type="button"
             variant="outline"
