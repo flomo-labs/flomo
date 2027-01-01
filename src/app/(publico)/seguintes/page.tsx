@@ -11,7 +11,7 @@ import { followingLabels, loadFollowing } from "@/app/_library/following";
 import { FollowingList } from "@/app/_library/following-list";
 import { currentRewatchSeason } from "@/app/_recap/season";
 import { LoadingRegion } from "@/components/loading/loading-region";
-import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
+import { NextUpSkeleton } from "@/components/loading/next-up-skeleton";
 import { dayLabel, rewatchText } from "@/components/rewatch/format";
 import { RewatchEntryCard } from "@/components/rewatch/entry/rewatch-entry-card";
 import { Button } from "@/components/ui/button";
@@ -25,30 +25,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SeguintesPage() {
   return (
-    <>
-      <Heading />
-      <Suspense>
-        <RewatchEntry />
-      </Suspense>
-      <Suspense>
-        <HandleReminder />
-      </Suspense>
-      <Suspense
-        fallback={
-          <LoadingRegion>
-            <PosterRowSkeleton className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2" />
-          </LoadingRegion>
-        }
-      >
-        <Body />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading />}>
+      <Body />
+    </Suspense>
   );
 }
 
-async function Heading() {
+// O título já aparece enquanto a fila é lida.
+async function Loading() {
   const t = await getTranslations("Following");
-  return <PageHeader title={t("title")} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title={t("title")} />
+      <LoadingRegion>
+        <NextUpSkeleton />
+      </LoadingRegion>
+    </div>
+  );
 }
 
 // Entrada do Rewatch (#1024), só na temporada.
@@ -95,6 +88,17 @@ async function Body() {
 
   return (
     <FollowingList
+      title={t("title")}
+      notices={
+        <>
+          <Suspense>
+            <RewatchEntry />
+          </Suspense>
+          <Suspense>
+            <HandleReminder />
+          </Suspense>
+        </>
+      }
       rows={rows ?? []}
       today={todayIn(CATALOG_COUNTRY, new Date())}
       labels={await followingLabels()}

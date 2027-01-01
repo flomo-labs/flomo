@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { PosterRow } from "@/components/catalog/poster-row";
+import { PosterRowGroup } from "@/components/catalog/poster-row-group";
 import { PositionTag } from "@/components/catalog/position-tag";
 import { EmptyState } from "@/components/empty-state";
 import { FilterMenu } from "@/components/filter-menu";
+import { PageHeader } from "@/components/page-header";
+import { SectionHeader } from "@/components/section-header";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FollowingSheet, type FollowingSheetLabels } from "./following-sheet";
 import { FollowingSections, type FollowingSection } from "./following-sections";
+import { NextUpCard } from "./next-up-card";
+import { QueueTapTargets } from "./queue-tap-targets";
 import { QuickMark, type QuickMarkTarget } from "./quick-mark";
 import {
   UpcomingCalendar,
@@ -28,6 +33,9 @@ export type FollowingRow = {
   title: string;
   posterPath: string | null;
   posterAlt: string;
+  // Imagem e duração ("50 min") do destaque.
+  backdropPath: string | null;
+  runtime: string | null;
   href: string;
   // Próximo episódio de uma série ("T2:E3" e o nome); nulos em filme.
   position: string | null;
@@ -52,15 +60,18 @@ export type FollowingLabels = {
   emptyFilter: string;
   markFailed: string;
   seeMore: string;
+  queueTitle: string;
+  movie: string;
+  // Botão grande do destaque.
+  markWatched: string;
+  watched: string;
   // Folha aberta ao tocar no cartão (#653).
   sheet: FollowingSheetLabels;
 };
 
-// Itens por "página": 5 no celular (uma coluna) e 10 no desktop (duas colunas
-// de 5). Além deles aparece a linha seguinte esmaecida, com "Ver mais" por
-// cima: 1 item no celular, 2 no desktop.
-const MOBILE_PAGE = 5;
-const DESKTOP_PAGE = 10;
+// Linhas da fila por "página", sem contar o destaque. Além delas aparece a
+// seguinte esmaecida, com "Ver mais" por cima.
+const PAGE = 5;
 
 // Quanto tempo a linha recém-marcada fica com o check antes de dar lugar ao
 // próximo item.
@@ -72,24 +83,29 @@ type Held = { row: FollowingRow; index: number; done: boolean };
 
 type SoonView = "list" | "calendar";
 
-// Tela de Seguintes: as seções "Para assistir" (a fila) e "Em breve", em lista
-// (`UpcomingList`) ou calendário (`UpcomingCalendar`). `fallback` ocupa o lugar da fila quando ela está vazia ou
-// não pôde ser lida, sem esconder as seções.
+// Tela de Seguintes: o título, as seções "Para assistir" e "Em breve", em
+// lista (`UpcomingList`) ou calendário (`UpcomingCalendar`). `fallback` ocupa o
+// lugar da fila quando ela está vazia ou não pôde ser lida, sem esconder as
+// seções. `notices` são os avisos entre o título e as seções.
 //
-// Na fila, o botão "Filtros" (`FilterMenu`, o mesmo da
-// Biblioteca) com Tudo / Séries / Filmes, à direita das seções. A escolha vive só na tela (fora da
-// URL, sem memória: reabrir volta para "Tudo").
+// O primeiro item da fila vai no destaque (`NextUpCard`) e o resto em "Na
+// fila", um grupo só: no computador, destaque à esquerda e fila à direita.
+//
+// Ao lado do título: na fila, o botão "Filtros" (`FilterMenu`, o mesmo da
+// Biblioteca) com Tudo / Séries / Filmes; em "Em breve", a troca entre lista e
+// calendário. A escolha do filtro vive só na tela (fora da URL, sem memória:
+// reabrir volta para "Tudo").
 //
 // Ao marcar, a lista nova chega junto com a resposta: a série troca de
 // episódio e sobe para o topo, o filme some. Para a pessoa ver que deu certo,
-// a linha marcada fica no mesmo lugar desde o clique (com o indicador),
+// o item marcado fica no mesmo lugar desde o clique (com o indicador),
 // mostra o check por HOLD_MS quando o carregamento termina e só então a lista
 // segue.
 //
-// A lista mostra uma página por vez (MOBILE_PAGE / DESKTOP_PAGE) e "Ver mais"
-// acrescenta outra. Celular e desktop se resolvem só com CSS (`max-md:` /
-// `md:`), sem detectar a tela por JavaScript: nada pisca ao carregar.
+// A fila mostra uma página por vez (PAGE) e "Ver mais" acrescenta outra.
 export function FollowingList({
+  title,
+  notices,
   rows,
   today,
   labels,
@@ -97,6 +113,8 @@ export function FollowingList({
 }: {
   // O dia de hoje (AAAA-MM-DD) no fuso do catálogo.
   today: string;
+  title: string;
+  notices?: ReactNode;
   rows: FollowingRow[];
   fallback: ReactNode;
   labels: FollowingLabels;
@@ -156,51 +174,44 @@ export function FollowingList({
       shown.splice(Math.min(h.index, shown.length), 0, h.row);
     }
   }
-  // Até onde vai cada tela; o item seguinte (celular) ou a linha seguinte
-  // (desktop) aparece esmaecida, com "Ver mais".
-  const mobileEnd = MOBILE_PAGE * pages;
-  const desktopEnd = DESKTOP_PAGE * pages;
-  const rendered = shown.slice(0, desktopEnd + 2);
+  const [first, ...queue] = shown;
+  const pageEnd = PAGE * pages;
+  const rendered = queue.slice(0, pageEnd + 1);
   const showMore = () => setPages((current) => current + 1);
   // Fila sem nada para mostrar: nem itens novos nem um recém-marcado.
   const noQueue = rows.length === 0 && held.length === 0;
 
+  // `index` é a posição na fila inteira: o destaque é o 0.
+  const mark = (row: FollowingRow, index: number, highlight = false) => (
+    <QuickMark
+      target={row.mark}
+      label={
+        highlight
+          ? `${labels.markWatched}: ${[row.title, row.position].filter(Boolean).join(" ")}`
+          : row.markLabel
+      }
+      text={
+        highlight
+          ? { idle: labels.markWatched, done: labels.watched }
+          : undefined
+      }
+      failed={labels.markFailed}
+      done={held.some((h) => h.row.titleId === row.titleId && h.done)}
+      onStart={() => start(row, index)}
+      onMarked={() => marked(row)}
+      onFailed={() => release(row.titleId)}
+    />
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <FollowingSections
-          value={section}
-          onChange={setSection}
-          labels={labels.sections}
-        />
-        {/* O filtro e a troca de visão ocupam a mesma célula: o filtro, mais
-            alto, fica invisível em "Em breve" e o controle não sobe. */}
-        <div className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
-          {noQueue ? null : (
-            <div className={cn(section === "soon" && "invisible")}>
-              <FilterMenu
-                label={labels.filters}
-                count={kind !== "both" ? 1 : 0}
-                groups={[
-                  {
-                    value: kind,
-                    onChange: (next) => {
-                      setKind(next as FollowingKind);
-                      setPages(1);
-                    },
-                    options: FOLLOWING_KINDS.map((k) => ({
-                      value: k,
-                      label: labels.kinds[k],
-                    })),
-                  },
-                ]}
-              />
-            </div>
-          )}
-          {section === "soon" ? (
+      <PageHeader
+        title={title}
+        action={
+          section === "soon" ? (
             <SegmentedControl<SoonView>
               value={view}
               onChange={setView}
@@ -214,8 +225,36 @@ export function FollowingList({
                 },
               ]}
             />
-          ) : null}
-        </div>
+          ) : noQueue ? null : (
+            <FilterMenu
+              label={labels.filters}
+              count={kind !== "both" ? 1 : 0}
+              groups={[
+                {
+                  value: kind,
+                  onChange: (next) => {
+                    setKind(next as FollowingKind);
+                    setPages(1);
+                    // O destaque pode mudar de lugar: nada fica segurado.
+                    setHeld([]);
+                  },
+                  options: FOLLOWING_KINDS.map((k) => ({
+                    value: k,
+                    label: labels.kinds[k],
+                  })),
+                },
+              ]}
+            />
+          )
+        }
+      />
+      {notices}
+      <div className="md:w-90">
+        <FollowingSections
+          value={section}
+          onChange={setSection}
+          labels={labels.sections}
+        />
       </div>
       {listKey === queueKey ? (
         <div hidden={section !== "soon" || view !== "list"}>
@@ -233,112 +272,85 @@ export function FollowingList({
       ) : null}
       {section === "soon" ? null : noQueue ? (
         fallback
-      ) : shown.length === 0 ? (
+      ) : !first ? (
         <EmptyState title={labels.emptyFilter} />
       ) : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-          {rendered.map((row, index) => {
-            // Item esmaecido sob o "Ver mais": o seguinte no celular, os da
-            // linha seguinte no desktop. Não recebe clique nem hover.
-            const mobilePreview = index === mobileEnd;
-            const desktopPreview = index >= desktopEnd;
-            return (
-              <li
-                key={row.titleId}
-                className={cn(
-                  "group/card relative min-w-0 rounded-card",
-                  index > mobileEnd && "max-md:hidden",
-                  mobilePreview && "max-md:pointer-events-none",
-                  desktopPreview && "md:pointer-events-none",
-                )}
-              >
-                <div
-                  className={cn(
-                    // Esmaecido e desfocado; o "Ver mais" fica fora deste
-                    // bloco e continua nítido.
-                    mobilePreview && "max-md:opacity-40 max-md:blur-xs",
-                    desktopPreview && "md:opacity-40 md:blur-xs",
-                  )}
-                >
-                  <PosterRow
-                    posterPath={row.posterPath}
-                    posterAlt={row.posterAlt}
-                    size="sm"
-                    posterHref={row.href}
-                    centered
-                    trailing={
-                      <div className="relative z-10">
-                        <QuickMark
-                          target={row.mark}
-                          label={row.markLabel}
-                          failed={labels.markFailed}
-                          done={held.some(
-                            (h) => h.row.titleId === row.titleId && h.done,
-                          )}
-                          onStart={() => start(row, index)}
-                          onMarked={() => marked(row)}
-                          onFailed={() => release(row.titleId)}
-                        />
-                      </div>
-                    }
-                  >
-                    {/* O cartão inteiro (menos os controles com `z-10`) é o
-                        alvo do toque, sem destaque no hover. No celular leva
-                        à tela do episódio (ou à do título, no filme), que já
-                        é uma tela cheia com o frame; no desktop abre a folha
-                        do item (#653). O nome e o pôster levam à página do
-                        título e são o único destaque no hover (um acende o
-                        outro). Só CSS decide celular ou desktop. */}
-                    <Link
-                      href={row.episodeHref ?? row.href}
-                      prefetch={false}
-                      aria-label={[row.title, row.position]
-                        .filter(Boolean)
-                        .join(" ")}
-                      className="absolute inset-0 rounded-card md:hidden"
-                    />
-                    <button
-                      type="button"
-                      aria-label={[row.title, row.position]
-                        .filter(Boolean)
-                        .join(" ")}
-                      onClick={() => setSheetRow(row)}
-                      className="absolute inset-0 cursor-pointer rounded-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:hidden"
-                    />
-                    <Link
-                      href={row.href}
-                      prefetch={false}
-                      data-title-link
-                      className="relative z-10 w-fit max-w-full truncate font-semibold group-has-[[data-title-link]:hover]/card:text-accent-text"
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-6">
+          <NextUpCard
+            key={first.titleId}
+            row={first}
+            movieLabel={labels.movie}
+            onOpen={() => setSheetRow(first)}
+            action={mark(first, 0, true)}
+          />
+          {queue.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <SectionHeader title={labels.queueTitle} />
+              <PosterRowGroup>
+                {rendered.map((row, index) => {
+                  // Linha esmaecida sob o "Ver mais": não recebe clique nem
+                  // hover.
+                  const preview = index === pageEnd;
+                  return (
+                    <li
+                      key={row.titleId}
+                      className={cn(
+                        "group/card",
+                        preview && "pointer-events-none",
+                      )}
                     >
-                      {row.title}
-                    </Link>
-                    {row.position ? (
-                      <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                        <PositionTag>{row.position}</PositionTag>
-                        {row.episodeName ? (
-                          <span className="truncate">{row.episodeName}</span>
-                        ) : null}
+                      {/* Esmaecido e desfocado; o "Ver mais" fica fora deste
+                          bloco e continua nítido. */}
+                      <div className={cn(preview && "opacity-40 blur-xs")}>
+                        <PosterRow
+                          posterPath={row.posterPath}
+                          posterAlt={row.posterAlt}
+                          size="sm"
+                          posterHref={row.href}
+                          centered
+                          plain
+                          trailing={
+                            <div className="relative z-10">
+                              {mark(row, index + 1)}
+                            </div>
+                          }
+                        >
+                          <QueueTapTargets
+                            row={row}
+                            onOpen={() => setSheetRow(row)}
+                          />
+                          {/* O nome e o pôster levam à página do título e são
+                              o único destaque no hover (um acende o outro). */}
+                          <Link
+                            href={row.href}
+                            prefetch={false}
+                            data-title-link
+                            className="relative z-10 w-fit max-w-full truncate font-semibold group-has-[[data-title-link]:hover]/card:text-accent-text"
+                          >
+                            {row.title}
+                          </Link>
+                          <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                            {row.position ? (
+                              <PositionTag>{row.position}</PositionTag>
+                            ) : null}
+                            <span className="truncate">
+                              {row.position ? row.episodeName : labels.movie}
+                            </span>
+                          </div>
+                        </PosterRow>
                       </div>
-                    ) : null}
-                  </PosterRow>
-                </div>
-                {mobilePreview ? (
-                  <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center md:hidden">
-                    <SeeMore label={labels.seeMore} onClick={showMore} />
-                  </div>
-                ) : null}
-                {index === desktopEnd ? (
-                  // Centrado na linha, entre as duas colunas (gap-3: 6px de
-                  // cada lado do vão).
-                  <div className="pointer-events-auto absolute top-1/2 -right-1.5 z-20 hidden translate-x-1/2 -translate-y-1/2 md:block">
-                    <SeeMore label={labels.seeMore} onClick={showMore} />
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+                      {preview ? (
+                        <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center">
+                          <SeeMore label={labels.seeMore} onClick={showMore} />
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </PosterRowGroup>
+            </section>
+          ) : null}
+        </div>
       )}
       <FollowingSheet
         row={sheetRow}

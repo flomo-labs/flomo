@@ -24,6 +24,8 @@ function toRow(
     title: item.title,
     posterPath: item.posterPath,
     posterAlt: poster,
+    backdropPath: item.backdropPath,
+    runtime: item.runtime ? t("runtime", { minutes: item.runtime }) : null,
   };
   if (item.next) {
     const { episodeId, seasonNumber, episodeNumber, episodeName } = item.next;
@@ -130,6 +132,10 @@ export async function followingLabels(): Promise<FollowingLabels> {
     emptyFilter: t("emptyFilter"),
     markFailed: t("markFailed"),
     seeMore: t("seeMore"),
+    queueTitle: t("queueTitle"),
+    movie: t("movie"),
+    markWatched: t("markWatched"),
+    watched: t("watched"),
     sheet: {
       watchEpisode: await getWatchControlLabels({
         kind: "episode",

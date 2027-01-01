@@ -1,9 +1,9 @@
-import { PositionTag } from "@/components/catalog/position-tag";
 import { PosterRow } from "@/components/catalog/poster-row";
 import type { UpcomingEntry } from "./upcoming-actions";
 
 // Um lançamento (episódio ou filme), na lista "Em breve" e no dia escolhido do
-// calendário. No calendário a data já está no título do dia.
+// calendário, na mesma linha da fila (#1216): a data fica no lugar do botão de
+// marcar. No calendário a data já está no título do dia.
 export function UpcomingCard({
   entry,
   dateLabel,
@@ -18,17 +18,19 @@ export function UpcomingCard({
       posterAlt={entry.posterAlt}
       size="sm"
       centered
+      plain
+      trailing={
+        dateLabel ? (
+          <span className="shrink-0 text-sm font-semibold text-accent-text">
+            {dateLabel}
+          </span>
+        ) : null
+      }
     >
       <span className="truncate font-semibold">{entry.title}</span>
-      <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-        <PositionTag>{entry.tag}</PositionTag>
-        {entry.episodeName ? (
-          <span className="truncate">{entry.episodeName}</span>
-        ) : null}
-      </div>
-      {dateLabel ? (
-        <span className="text-sm text-muted-foreground">{dateLabel}</span>
-      ) : null}
+      <span className="truncate text-sm text-muted-foreground">
+        {[entry.tag, entry.episodeName].filter(Boolean).join(" · ")}
+      </span>
     </PosterRow>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { PosterRowGroup } from "@/components/catalog/poster-row-group";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { SectionHeader } from "@/components/section-header";
@@ -21,7 +22,11 @@ export type UpcomingLabels = {
   seeMore: string;
 };
 
-const GROUPS: readonly UpcomingGroup[] = ["today", "tomorrow", "week", "later"];
+// No computador, o que está perto fica à esquerda e o resto à direita.
+const COLUMNS: readonly (readonly UpcomingGroup[])[] = [
+  ["today", "tomorrow", "week"],
+  ["later"],
+];
 
 // Aba "Em breve" (#741): os lançamentos da biblioteca agrupados por data. A
 // primeira página é pedida quando a aba abre, sem custo para quem fica na fila.
@@ -77,22 +82,31 @@ export function UpcomingList({ labels }: { labels: UpcomingLabels }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {GROUPS.map((group) => {
-        const rows = data?.rows.filter((row) => row.group === group) ?? [];
-        if (rows.length === 0) return null;
-        return (
-          <section key={group} className="flex flex-col gap-3">
-            <SectionHeader title={labels.groups[group]} />
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-              {rows.map((row) => (
-                <li key={row.titleId} className="min-w-0">
-                  <UpcomingCard entry={row} dateLabel={row.dateLabel} />
-                </li>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-2">
+        {COLUMNS.map((groups) => {
+          const sections = groups.flatMap((group) => {
+            const rows = data?.rows.filter((row) => row.group === group) ?? [];
+            return rows.length > 0 ? [{ group, rows }] : [];
+          });
+          if (sections.length === 0) return null;
+          return (
+            <div key={groups[0]} className="flex flex-col gap-6">
+              {sections.map(({ group, rows }) => (
+                <section key={group} className="flex flex-col gap-3">
+                  <SectionHeader title={labels.groups[group]} />
+                  <PosterRowGroup>
+                    {rows.map((row) => (
+                      <li key={row.titleId}>
+                        <UpcomingCard entry={row} dateLabel={row.dateLabel} />
+                      </li>
+                    ))}
+                  </PosterRowGroup>
+                </section>
               ))}
-            </ul>
-          </section>
-        );
-      })}
+            </div>
+          );
+        })}
+      </div>
       {pending ? (
         <Spinner className="mx-auto size-6" />
       ) : failed ? (

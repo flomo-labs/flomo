@@ -436,6 +436,11 @@
     "markedMovie": "{title} marcado como assistido.",
     "emptyFilter": "Nada por aqui neste tipo",
     "seeMore": "Ver mais",
+    "queueTitle": "Na fila",
+    "movie": "Filme",
+    "runtime": "{minutes} min",
+    "markWatched": "Marcar como assistido",
+    "watched": "Assistido",
     "upcoming": {
       "today": "Hoje",
       "tomorrow": "Amanhã",

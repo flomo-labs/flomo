@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { DayButton, type DayButtonProps } from "react-day-picker";
+import { PosterRowGroup } from "@/components/catalog/poster-row-group";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { cardVariants } from "@/components/ui/card";
@@ -193,16 +194,13 @@ export function UpcomingCalendar({
         ) : months[month] === null ? null : entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">{labels.emptyDay}</p>
         ) : (
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
+          <PosterRowGroup>
             {entries.map((entry) => (
-              <li
-                key={`${entry.titleId}${entry.episodeId ?? ""}`}
-                className="min-w-0"
-              >
+              <li key={`${entry.titleId}${entry.episodeId ?? ""}`}>
                 <UpcomingCard entry={entry} />
               </li>
             ))}
-          </ul>
+          </PosterRowGroup>
         )}
       </section>
     </div>

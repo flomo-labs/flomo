@@ -45,13 +45,18 @@ export type UpcomingResult = {
 
 // A data do catálogo não tem hora: formatada em UTC para não mudar de dia.
 function dateLabel(date: string, today: string): string {
+  // Curta, para caber na linha: "sex, 1 jan" e, em outro ano, "5 fev 2028".
+  const thisYear = date.slice(0, 4) === today.slice(0, 4);
   return new Intl.DateTimeFormat("pt-BR", {
     timeZone: "UTC",
-    weekday: "short",
+    weekday: thisYear ? "short" : undefined,
     day: "numeric",
     month: "short",
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-  }).format(new Date(date));
+    year: thisYear ? undefined : "numeric",
+  })
+    .format(new Date(date))
+    .replaceAll(".", "")
+    .replaceAll(" de ", " ");
 }
 
 // Os textos de um lançamento, já traduzidos.

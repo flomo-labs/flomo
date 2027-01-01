@@ -75,6 +75,19 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** linha de título
 - **Visual:** `Card` padrão (via `cardVariants`; sem borda), pôster 64/80px (`md`) ou 48×72px (`sm`, linhas da fila e de Em breve, #1215), ação à direita (`trailing`).
 - **Comportamento:** com `href` a linha inteira é um link; sem `href` é um bloco estático.
+- **`plain`** (#1216): sem cartão próprio (`p-3`, `gap-3`), para dentro de um `PosterRowGroup`.
+
+### `PosterRowGroup` (`catalog/poster-row-group.tsx`, #1216)
+
+- **Para quê:** linhas de título em um cartão só: a fila de Seguintes, "Em breve" e o dia do calendário.
+- **Visual:** `ListGroup` em `ul`, divisor do começo do texto até o fim da ação.
+- **Comportamento:** cada `li` é `isolate`, para o `z-10` dos controles não passar por cima de nada fora da linha.
+
+### `NextUpCard` (`app/_library/next-up-card.tsx`, #1216)
+
+- **Para quê:** o primeiro item de "Para assistir".
+- **Visual:** `Card` sem padding com a imagem de fundo do título (170px no celular, 330px no computador, ausente sem imagem), título, `PositionTag` com o nome do episódio e a duração ("Filme" no filme) e o `QuickMark` em botão grande "Marcar como assistido".
+- **Comportamento:** o mesmo toque das linhas (`QueueTapTargets`): tela do episódio no celular, folha no computador. O nome leva ao título. Marcando, o botão fica verde com o spinner e depois "Assistido".
 
 ### Calendário de lançamentos (`app/_library/upcoming-calendar.tsx`, #742)
 
@@ -107,6 +120,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** troca de visão em pílula (Para assistir / Em breve e Lista / Calendário nos Seguintes, "Séries e filmes" / "Usuários" na Buscar, período das Estatísticas). Não filtra lista: filtro vai no padrão de [Filtros](#filtros-padrão-único).
 - **Detalhes:**
   - uma opção ativa; estado fica na tela.
+  - `fill` ocupa a largura toda, com as opções em partes iguais (visões de uma tela, como em Seguintes).
   - Trilha `bg-field-fill` `rounded-full`, ativa em pílula neutra `bg-segment-thumb` com `shadow-elevation-1` e `text-foreground` semibold (o magenta fica para ação), inativas cinza.
   - A pílula é um indicador (`Tabs.Indicator` da Base UI) que desliza até a opção escolhida e acompanha a largura dela (`duration-slow`, 350ms, `ease-out`; sem animação com `prefers-reduced-motion`).
   - Opção pode vir `disabled` com `hint` (tooltip).
@@ -674,7 +688,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** landing do visitante
 - **Detalhes:** mosaico alinhado, um ponto de luz, aviso TMDB dentro do menu "···"
 
-Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `following-list` (Seguintes; a aba "Em breve" é o `upcoming-list`: seções Hoje, Amanhã, Esta semana e Mais tarde com `SectionHeader`, linhas `PosterRow` inteiras como link para o título, com a `PositionTag` (`components/catalog/position-tag.tsx`, a mesma etiqueta magenta da fila, "Filme" no filme) e a data; o tipo Tudo/Séries/Filmes está no `FilterMenu` ("Filtros", #899), à direita do seletor Para assistir / Em breve; o card inteiro é o alvo (folha no desktop, tela do episódio no celular), sem hover; nome e pôster levam ao título e o check fica acima com `z-10`), `library-card`, `watch-control` e `quick-mark` (check em círculo `size-11 rounded-full`, mesmo botão em Seguintes e no episódio). Visitante no episódio (#310): `WatchSlot` mostra o mesmo círculo `outline` `size-11 rounded-full`, na mesma posição do logado, como `Link` para `/entrar` (com retorno à tela), sem texto visível e com `aria-label`/`title` "Entre para marcar o que você já viu"; a frase longa espremia a coluna do texto em 320px (#139). O filme deslogado mantém a frase, `status-control`, `rating-control`.
+Fora de `components/` mas de uso compartilhado nas telas de biblioteca: `following-list` (Seguintes: `NextUpCard` e a fila em `PosterRowGroup`; a aba "Em breve" é o `upcoming-list`, com as seções Hoje, Amanhã, Esta semana e Mais tarde, e o `upcoming-card`, linha inteira como link para o título, com "T2:E4 · nome" ou "Filme" e a data à direita em `accent-text`; o tipo Tudo/Séries/Filmes está no `FilterMenu` ("Filtros", #899), à direita do título; o item inteiro é o alvo (folha no desktop, tela do episódio no celular), sem hover; nome e pôster levam ao título e o botão de marcar fica acima com `z-10`), `library-card`, `watch-control` e `quick-mark` (check em círculo `size-11 rounded-full`, mesmo botão em Seguintes e no episódio). Visitante no episódio (#310): `WatchSlot` mostra o mesmo círculo `outline` `size-11 rounded-full`, na mesma posição do logado, como `Link` para `/entrar` (com retorno à tela), sem texto visível e com `aria-label`/`title` "Entre para marcar o que você já viu"; a frase longa espremia a coluna do texto em 320px (#139). O filme deslogado mantém a frase, `status-control`, `rating-control`.
 
 ## Filtros (padrão único)
 

@@ -16,6 +16,7 @@ export function FollowingSections({
 }) {
   return (
     <SegmentedControl
+      fill
       value={value}
       onChange={onChange}
       ariaLabel={labels.sections}

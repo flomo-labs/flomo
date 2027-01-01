@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { Icon } from "@/components/icon";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { WatchCircleButton } from "./watch-circle-button";
 import { markEpisode, markMovie } from "./actions";
 
 export type QuickMarkTarget =
-  | { kind: "episode"; episodeId: string }
-  | { kind: "movie"; titleId: string };
+  { kind: "episode"; episodeId: string } | { kind: "movie"; titleId: string };
 
 // Marca só este item como assistido, sem perguntar sobre episódios
 // anteriores: na fila "Seguintes" o episódio é, por definição, o seguinte ao
@@ -21,6 +24,7 @@ export function QuickMark({
   label,
   failed,
   done = false,
+  text,
   onStart,
   onMarked,
   onFailed,
@@ -29,6 +33,8 @@ export function QuickMark({
   label: string;
   failed: string;
   done?: boolean;
+  // Com texto, o botão é o grande do destaque de Seguintes, e não o círculo.
+  text?: { idle: string; done: string };
   onStart?: () => void;
   onMarked?: () => void;
   onFailed?: () => void;
@@ -68,15 +74,42 @@ export function QuickMark({
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <WatchCircleButton
-        label={label}
-        watched={done}
-        busy={pending}
-        className="disabled:opacity-100"
-        disabled={pending || done}
-        onClick={mark}
-      />
+    <div
+      className={cn(
+        "flex flex-col gap-1",
+        text ? "items-stretch" : "items-end",
+      )}
+    >
+      {text ? (
+        <Button
+          type="button"
+          size="lg"
+          aria-label={label}
+          aria-busy={pending || undefined}
+          className={cn(
+            "w-full disabled:opacity-100",
+            (pending || done) && "bg-success! text-success-foreground!",
+          )}
+          disabled={pending || done}
+          onClick={mark}
+        >
+          {pending ? (
+            <Spinner className="size-5" />
+          ) : (
+            <Icon name="check" filled={done} aria-hidden className="size-5" />
+          )}
+          {done ? text.done : text.idle}
+        </Button>
+      ) : (
+        <WatchCircleButton
+          label={label}
+          watched={done}
+          busy={pending}
+          className="disabled:opacity-100"
+          disabled={pending || done}
+          onClick={mark}
+        />
+      )}
       {error ? (
         <p role="alert" className="text-xs text-destructive">
           {error}
