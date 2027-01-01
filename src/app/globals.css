@@ -189,6 +189,23 @@
   transition-duration: var(--duration-slow);
 }
 
+/* Abrir e fechar de menus, listas, popovers e dicas: aparece e cresce. É
+   transição (`data-starting-style`/`data-ending-style` do Base UI), não
+   animação por keyframes: fechar no meio da abertura continua de onde parou,
+   sem piscar em opacidade total. O deslize vem das classes de cada componente
+   e a duração de `duration-*`. */
+@utility popup-motion {
+  transition-property: opacity, scale, translate;
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
 /* Papéis de texto (#463). `text-page-title` e `text-section-title*` abaixo. */
 @utility text-display {
   font-size: var(--text-display);

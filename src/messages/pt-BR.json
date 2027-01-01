@@ -508,7 +508,9 @@
       "becauseYouWatched": "Porque você assistiu {title}",
       "alsoWatched": "Quem viu {title} também viu",
       "expand": "mostrar a lista inteira",
-      "collapse": "mostrar menos"
+      "collapse": "mostrar menos",
+      "previous": "Anteriores",
+      "next": "Próximos"
     },
     "customize": {
       "open": "Personalizar",

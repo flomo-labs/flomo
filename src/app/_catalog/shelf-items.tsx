@@ -4,6 +4,7 @@ import { Shelf } from "@/components/catalog/shelf";
 import type { ShelfInput } from "@/contracts/catalog";
 import type { SearchItem } from "@/domain/catalog/types";
 import { listShelfCached } from "./cached-shelf";
+import { getPosterActions } from "./poster-actions";
 
 // Prateleira que falha mostra um aviso no lugar da lista (a tela segue de pé);
 // o erro fica no log.
@@ -25,6 +26,9 @@ export async function ShelfItems({
   } catch (error) {
     console.error("Falha ao carregar a prateleira:", error);
   }
-  if (items.length > 0) return <Shelf items={items} ranked={ranked} />;
+  if (items.length > 0) {
+    const actions = await getPosterActions(items);
+    return <Shelf items={items} ranked={ranked} actions={actions} />;
+  }
   return <p className="text-muted-foreground">{t("shelfUnavailable")}</p>;
 }

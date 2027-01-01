@@ -127,7 +127,7 @@ export function DiscoverFilterPanel({
               exact ? (
                 <span className="flex items-center gap-1.5">
                   {state.year}
-                  <Icon name="check" className="size-4 shrink-0" />
+                  <Icon name="check" className="size-4 shrink-0 text-accent-text" />
                 </span>
               ) : (
                 <Icon

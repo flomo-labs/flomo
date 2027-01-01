@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   clearRecents,
   listRecents,
@@ -37,6 +37,15 @@ function recordInput(item: RecentSearch) {
   return item.kind === "title" ? item : keyOf(item);
 }
 
+// Avisa as outras listas na tela (menu do campo e pílulas da Buscar) de uma
+// mudança, para nenhuma mostrar o que já foi apagado.
+const CHANGED = "flomo:buscas-recentes-mudaram";
+type Change = (list: RecentSearch[]) => RecentSearch[];
+
+function broadcast(change: Change) {
+  window.dispatchEvent(new CustomEvent<Change>(CHANGED, { detail: change }));
+}
+
 // Buscas recentes do campo de busca (#414). Quem entrou na conta tem o
 // histórico no servidor (#425, Server Actions `_recent-search`); o visitante,
 // só na visita (`sessionStorage`, some ao fechar a aba). A tela muda na hora e
@@ -54,6 +63,16 @@ export function useRecentSearches({
   // descartada, para não trazer de volta o que a pessoa acabou de remover.
   const version = useRef(0);
   const loading = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    function onChange(event: Event) {
+      version.current += 1;
+      setRecents((event as CustomEvent<Change>).detail);
+    }
+    window.addEventListener(CHANGED, onChange);
+    return () => window.removeEventListener(CHANGED, onChange);
+  }, [enabled]);
 
   // Relê a lista (outra aba, o outro campo da página ou outro aparelho podem
   // ter mudado).
@@ -94,10 +113,9 @@ export function useRecentSearches({
       if (!signedIn) {
         const next = addRecentSearch(loadRecentSearches(), item);
         saveRecentSearches(next);
-        return setRecents(next);
+        return broadcast(() => next);
       }
-      version.current += 1;
-      setRecents((current) => addRecentSearch(current, item));
+      broadcast((current) => addRecentSearch(current, item));
       settle(recordRecent(recordInput(item)));
     },
     [enabled, signedIn, settle],
@@ -108,18 +126,16 @@ export function useRecentSearches({
       if (!signedIn) {
         const next = removeRecentSearch(loadRecentSearches(), item);
         saveRecentSearches(next);
-        return setRecents(next);
+        return broadcast(() => next);
       }
-      version.current += 1;
-      setRecents((current) => removeRecentSearch(current, item));
+      broadcast((current) => removeRecentSearch(current, item));
       settle(removeRecent(keyOf(item)));
     },
     [signedIn, settle],
   );
 
   const forgetAll = useCallback(() => {
-    version.current += 1;
-    setRecents([]);
+    broadcast(() => []);
     if (signedIn) settle(clearRecents());
     else saveRecentSearches([]);
   }, [signedIn, settle]);

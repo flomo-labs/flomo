@@ -329,10 +329,11 @@ async function TitleContent({
           </div>
         ) : null}
         {/* No celular as notas vão no cabeçalho; na série, também na aba
-            Sobre. */}
+            Sobre. Na coluna lateral do desktop ficam em todas as abas, para
+            "Onde assistir" não mudar de lugar na troca. */}
         <TitleTabPanel
           tab="sobre"
-          desktopAlways={isMovie}
+          desktopAlways
           className="order-5 two-col:order-none"
         >
           <div

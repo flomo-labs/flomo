@@ -83,7 +83,8 @@ export function QuickAddButton({
   target: CatalogRef;
   title: string;
   state?: QuickAddState | null;
-  variant?: "icon" | "labeled";
+  // `poster`: círculo escuro sobre o pôster das listas do Descobrir (#1234).
+  variant?: "icon" | "labeled" | "poster";
   labels: QuickAddLabels;
   // Textos do menu "⋯"; sem isso não há menu (sugestões).
   menu?: TitleQuickActionsLabels;
@@ -217,6 +218,11 @@ export function QuickAddButton({
   }
 
   const showText = variant === "labeled";
+  const onPoster = variant === "poster";
+  // Alvo de 36px (44px no toque) com um círculo de 32px dentro, que se lê sobre
+  // qualquer pôster nos dois temas.
+  const disc =
+    "flex size-control-sm shrink-0 items-center justify-center rounded-full bg-black/50 text-white";
   const errorNote = error ? (
     <span role="alert" className="sr-only">
       {error}
@@ -229,6 +235,23 @@ export function QuickAddButton({
   if (current && current.status !== "watchlist") {
     const status = labels.statuses[current.status];
     const label = fill(labels.state, title, status);
+    if (onPoster) {
+      return (
+        <span
+          role="img"
+          aria-label={label}
+          title={label}
+          className={cn(
+            "flex size-control items-center justify-center pointer-coarse:size-touch",
+            className,
+          )}
+        >
+          <span className={disc}>
+            <Icon name="check" className="size-5" />
+          </span>
+        </span>
+      );
+    }
     const signal = (
       <span
         role="img"
@@ -268,7 +291,7 @@ export function QuickAddButton({
     <>
       <Button
         type="button"
-        variant="outline"
+        variant={onPoster ? "ghost" : "outline"}
         aria-label={name}
         aria-busy={pending}
         title={name}
@@ -292,18 +315,21 @@ export function QuickAddButton({
           "size-control pointer-coarse:size-touch disabled:opacity-100",
           showText &&
             "sm:h-control sm:w-auto sm:gap-1.5 sm:px-3.5 sm:pointer-coarse:h-touch",
-          inWatchlist && "text-accent-text",
+          inWatchlist && !onPoster && "text-accent-text",
+          onPoster && "p-0 hover:bg-transparent",
           !(inWatchlist && menu) && className,
         )}
       >
-        {pending ? (
-          <Spinner className="size-5 sm:size-4" />
-        ) : (
-          <Icon
-            name={inWatchlist ? "check" : "add"}
-            className="size-5 sm:size-4"
-          />
-        )}
+        <span className={onPoster ? disc : "contents"}>
+          {pending ? (
+            <Spinner className="size-5 sm:size-4" />
+          ) : (
+            <Icon
+              name={inWatchlist ? "check" : "add"}
+              className="size-5 sm:size-4"
+            />
+          )}
+        </span>
         {showText ? (
           <span className="hidden sm:inline">
             {inWatchlist ? labels.statuses.watchlist : labels.addShort}

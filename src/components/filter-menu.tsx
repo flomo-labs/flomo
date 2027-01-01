@@ -30,15 +30,19 @@ export function FilterMenu({
   label,
   count = 0,
   iconOnly = false,
+  disabled = false,
 }: {
   groups: readonly FilterMenuGroup[];
   label: string;
   count?: number;
   iconOnly?: boolean;
+  // Quando o filtro não vale para o que está na tela e o lugar não pode sumir.
+  disabled?: boolean;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        disabled={disabled}
         render={
           <FilterButton label={label} count={count} iconOnly={iconOnly} />
         }

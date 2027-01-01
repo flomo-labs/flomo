@@ -111,7 +111,7 @@ export function SeasonAccordionItem({
           id={panelId}
           role="region"
           aria-labelledby={id}
-          className={cn("flex flex-col gap-3 px-3 pb-3")}
+          className="flex flex-col gap-3 px-3 pt-4 pb-3"
         >
           {children}
         </div>

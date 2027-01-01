@@ -273,6 +273,7 @@ export function DiscoverFilterBar({
       label={sheet.open}
       count={count}
       data-filter-trigger=""
+      textOnly
       className={pinned ? "xl:hidden" : undefined}
     />
   );
@@ -296,12 +297,8 @@ export function DiscoverFilterBar({
       aria-busy={pending}
       className="flex flex-wrap items-center gap-x-3 gap-y-3"
     >
-      <ResultCount
-        count={countTotal}
-        labels={labels.count}
-        className="mr-auto"
-      />
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+      {/* `px-3` no celular: os três chips cabem numa linha em 320px. */}
+      <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:px-3">
         <FilterSelect
           label={labels.media}
           ariaLabel={labels.mediaAria}
@@ -334,9 +331,9 @@ export function DiscoverFilterBar({
           <Popover open={panelOpen} onOpenChange={setPanelOpen}>
             <PopoverTrigger render={trigger} />
             <PopoverContent
-              align="end"
+              align="start"
               aria-label={sheet.title}
-              className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden p-1.5"
+              className="w-[min(46rem,calc(100vw-1rem))] overflow-hidden bg-sheet p-1.5"
             >
               <div className="max-h-[min(36rem,calc(var(--available-height)-0.75rem))] overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
                 <div className="mb-2 flex items-center justify-end gap-2">
@@ -380,11 +377,16 @@ export function DiscoverFilterBar({
           </Dialog>
         )}
       </div>
+      <ResultCount
+        count={countTotal}
+        labels={labels.count}
+        className="sm:ml-auto"
+      />
     </div>
   );
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-6">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         {bar}
         <div className="flex flex-wrap items-center gap-2">
@@ -411,7 +413,7 @@ export function DiscoverFilterBar({
             ref={asideRef}
             aria-label={labels.pin.aside}
             tabIndex={-1}
-            className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 overflow-y-auto rounded-card bg-surface p-2 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 xl:block"
+            className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 overflow-y-auto rounded-card border border-border bg-sheet p-2 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 xl:block"
           >
             <div className="mb-2 flex items-center justify-between gap-2 px-1">
               <h2 className="text-base font-semibold">{sheet.title}</h2>
@@ -438,7 +440,7 @@ export function DiscoverFilterBar({
         ) : null}
         <div
           data-pinned={pinned}
-          className="min-w-0 flex-1 xl:data-[pinned=true]:[&_ol.grid]:grid-cols-5"
+          className="min-w-0 flex-1 xl:data-[pinned=true]:[&_ol.grid]:grid-cols-5 xl:data-[pinned=true]:[&_section[data-expanded]_ol]:grid-cols-5"
         >
           {children}
         </div>

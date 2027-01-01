@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { discoverCatalog } from "@/app/_catalog/gateway";
+import { getPosterActions } from "@/app/_catalog/poster-actions";
 import { DiscoverCountReporter } from "@/components/catalog/discover-result-count";
 import { PosterCard } from "@/components/catalog/poster-card";
 import { POSTER_GRID_CLASS } from "@/components/catalog/poster-grid";
@@ -115,6 +116,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
     );
   }
 
+  const actions = await getPosterActions(items);
   const lastPage = Math.min(totalPages, DISCOVER_MAX_PAGE);
   const notes = [
     state.genres.length === 2 ? t("grid.noteBothGenres") : null,
@@ -124,7 +126,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
     <section aria-label={t("grid.label")} className="flex flex-col gap-4">
       <DiscoverCountReporter count={totalResults} />
       <ul className={POSTER_GRID_CLASS}>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
             <PosterCard
               href={titleRefPath(item.ref)}
@@ -132,6 +134,7 @@ export async function DiscoverGrid({ state }: { state: DiscoverState }) {
               posterAlt={tTitle("poster", { title: item.title })}
               title={item.title}
               year={item.releaseDate?.slice(0, 4)}
+              action={actions[index]}
             />
           </li>
         ))}

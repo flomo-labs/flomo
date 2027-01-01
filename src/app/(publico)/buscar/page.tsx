@@ -17,7 +17,10 @@ import {
   getTitleQuickActionsLabels,
 } from "@/components/catalog/quick-add-labels";
 import { BackLink } from "@/components/back-link";
-import { Poster } from "@/components/catalog/poster";
+import { PosterRow } from "@/components/catalog/poster-row";
+import { PosterRowGroup } from "@/components/catalog/poster-row-group";
+import { RecentSearchChips } from "@/components/catalog/recent-search-chips";
+import { getSearchRecentLabels } from "@/components/catalog/search-recent-labels";
 import type { TitleQuickActionsLabels } from "@/components/catalog/title-quick-actions";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PosterRowSkeleton } from "@/components/loading/poster-row-skeleton";
@@ -43,7 +46,6 @@ import {
   searchHref,
 } from "@/lib/search-url";
 import { titleRefPath } from "@/lib/title-paths";
-import { Card } from "@/components/ui/card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Search");
@@ -55,8 +57,9 @@ function firstValue(value: string | string[] | undefined): string {
 }
 
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
+  // Na largura do site, como as outras telas.
   return (
-    <>
+    <div className="flex w-full flex-col gap-4">
       <header className="flex items-center gap-3">
         <BackLink fallbackHref="/descobrir" />
         <SearchHeading />
@@ -70,7 +73,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
       >
         <SearchBody searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   );
 }
 
@@ -97,38 +100,40 @@ async function SearchBody({
   if (!query) redirect("/descobrir");
 
   const canSearchPeople = Boolean(await getCurrentUser());
+  const recentLabels = await getSearchRecentLabels();
 
   return (
     <>
       <SearchForm query={query} people={kind === "pessoas"} media={media} />
-      {/* Abas à esquerda e o botão Filtros sempre à direita (`ml-auto`), mesmo
-          quando desce para a linha de baixo por falta de espaço. */}
+      <RecentSearchChips signedIn={canSearchPeople} labels={recentLabels} />
+      {/* Abas na largura toda e o botão de filtro (só ícone) à direita. O
+          botão fica nas duas abas (desativado em Usuários), para nada se
+          mover na troca. */}
       {canSearchPeople || kind === "titulos" ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <SearchKindTabs
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchKindTabs
+              query={query}
+              kind={kind}
+              canSearchPeople={canSearchPeople}
+              labels={{
+                aria: t("kindLabel"),
+                titles: t("kindTitles"),
+                people: t("kindPeople"),
+              }}
+            />
+          </div>
+          <SearchMediaFilter
             query={query}
-            kind={kind}
-            canSearchPeople={canSearchPeople}
+            media={media}
+            disabled={kind === "pessoas"}
             labels={{
-              aria: t("kindLabel"),
-              titles: t("kindTitles"),
-              people: t("kindPeople"),
+              filter: t("mediaLabel"),
+              all: t("mediaAll"),
+              series: t("mediaSeries"),
+              movies: t("mediaMovies"),
             }}
           />
-          {kind === "titulos" ? (
-            <div className="ml-auto">
-              <SearchMediaFilter
-                query={query}
-                media={media}
-                labels={{
-                  filter: t("mediaLabel"),
-                  all: t("mediaAll"),
-                  series: t("mediaSeries"),
-                  movies: t("mediaMovies"),
-                }}
-              />
-            </div>
-          ) : null}
         </div>
       ) : null}
       {kind === "pessoas" ? (
@@ -227,13 +232,16 @@ async function Results({
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4">
       {hint ? <DiscoverHint hint={hint} /> : null}
-      <p className="text-sm text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {t("results", { count: totalResults, query })}
       </p>
-      <ul className="flex flex-col gap-3">
+      <PosterRowGroup>
         {items.map((item) => (
-          <li key={`${item.ref.mediaType}-${item.ref.externalId}`}>
-            <ResultCard
+          <li
+            key={`${item.ref.mediaType}-${item.ref.externalId}`}
+            className="relative"
+          >
+            <ResultRow
               item={item}
               state={
                 states.get(`${item.ref.mediaType}-${item.ref.externalId}`) ??
@@ -244,7 +252,7 @@ async function Results({
             />
           </li>
         ))}
-      </ul>
+      </PosterRowGroup>
       <PaginationNav
         page={result.value.page}
         lastPage={Math.min(totalPages, SEARCH_MAX_PAGE)}
@@ -260,7 +268,7 @@ async function Results({
   );
 }
 
-async function ResultCard({
+async function ResultRow({
   item,
   state,
   quickAdd,
@@ -274,49 +282,44 @@ async function ResultCard({
   const t = await getTranslations();
   const year = item.releaseDate?.slice(0, 4) ?? t("Search.unknownYear");
   const facts = [t(`MediaType.${item.ref.mediaType}`), year];
-  // O card inteiro leva ao título (link estendido por `after:inset-0`) e o
-  // botão de adicionar fica por cima, sem aninhar interativos.
+  // A linha inteira leva ao título (link estendido por `after:inset-0`) e os
+  // botões ficam por cima, sem aninhar interativos.
   return (
-    <Card
-      interactive
-      padding="none"
-      className="relative flex min-h-touch items-center gap-4 p-2.5 has-[a:focus-visible]:bg-muted/50"
+    <PosterRow
+      plain
+      size="sm"
+      centered
+      posterPath={item.posterPath}
+      posterAlt={t("Title.poster", { title: item.title })}
+      trailing={
+        <QuickAddButton
+          target={item.ref}
+          title={item.title}
+          state={state}
+          labels={quickAdd}
+          menu={quickActions}
+          className="relative z-10 shrink-0"
+        />
+      }
     >
-      <Poster
-        path={item.posterPath}
-        size="w185"
-        alt={t("Title.poster", { title: item.title })}
-        className="w-14 shrink-0"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="font-semibold break-words">
-          <Link
-            href={titleRefPath(item.ref)}
-            prefetch={false}
-            className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
-          >
-            {item.title}
-          </Link>
-        </h2>
-        <p className="text-sm text-muted-foreground break-words">
-          {facts.join(" · ")}
-          {item.originalTitle !== item.title ? (
-            <span className="italic"> · {item.originalTitle}</span>
-          ) : null}
-        </p>
-        <p className="line-clamp-2 hidden text-sm break-words text-muted-foreground md:block">
-          {item.overview ?? t("Search.noOverview")}
-        </p>
-      </div>
-      <QuickAddButton
-        target={item.ref}
-        title={item.title}
-        state={state}
-        variant="labeled"
-        labels={quickAdd}
-        menu={quickActions}
-        className="relative z-10 shrink-0"
-      />
-    </Card>
+      <h2 className="font-semibold break-words">
+        <Link
+          href={titleRefPath(item.ref)}
+          prefetch={false}
+          className="outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+        >
+          {item.title}
+        </Link>
+      </h2>
+      <p className="text-sm text-muted-foreground break-words">
+        {facts.join(" · ")}
+        {item.originalTitle !== item.title ? (
+          <span className="italic"> · {item.originalTitle}</span>
+        ) : null}
+      </p>
+      <p className="line-clamp-2 hidden text-sm break-words text-muted-foreground md:block">
+        {item.overview ?? t("Search.noOverview")}
+      </p>
+    </PosterRow>
   );
 }

@@ -1075,6 +1075,38 @@ describe("fetchShelf", () => {
     ]);
   });
 
+  it("lista maior que uma página lê a segunda, sem repetir título", async () => {
+    const movie = (id: number) => ({
+      id,
+      title: `Filme ${id}`,
+      original_title: `Movie ${id}`,
+      original_language: "en",
+      release_date: "2024-01-01",
+      overview: "",
+      poster_path: `/p${id}.jpg`,
+    });
+    const get = vi.fn(async (_path: string, params?: object) => {
+      // A segunda página repete os dois últimos da primeira.
+      const first = params && "page" in params ? 19 : 1;
+      return {
+        page: 1,
+        total_pages: 2,
+        total_results: 40,
+        results: Array.from({ length: 20 }, (_, i) => movie(first + i)),
+      };
+    });
+    const items = await createTmdbProvider({ get }).fetchShelf(
+      { kind: "now_playing", mediaType: "movie" },
+      "BR",
+      "pt-BR",
+      24,
+    );
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(items.map((i) => i.ref.externalId)).toEqual(
+      Array.from({ length: 24 }, (_, i) => String(i + 1)),
+    );
+  });
+
   it("monta a consulta de cada prateleira", async () => {
     const get = vi.fn(async () => results);
     const provider = createTmdbProvider({ get });

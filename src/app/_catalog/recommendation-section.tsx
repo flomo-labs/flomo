@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Shelf } from "@/components/catalog/shelf";
 import { ShelfSection } from "@/components/catalog/shelf-section";
+import { getPosterActions } from "./poster-actions";
 import { getRecommendation } from "./recommendation";
 import { MEDIA_SEGMENTS, type MediaSegment } from "./segments";
 
@@ -25,7 +26,10 @@ export async function RecommendationSection({
       title={t("shelf.becauseYouWatched", { title: recommendation.seedTitle })}
       {...labels}
     >
-      <Shelf items={recommendation.items} />
+      <Shelf
+        items={recommendation.items}
+        actions={await getPosterActions(recommendation.items)}
+      />
     </ShelfSection>
   );
 }

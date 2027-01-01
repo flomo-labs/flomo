@@ -66,7 +66,7 @@ export function RatingRangeFilter({
             .replace("{max}", formatStars(high));
 
   return (
-    <div className="flex flex-col px-3">
+    <div className="flex flex-col px-4">
       <span className="flex min-h-control items-center text-sm font-medium">
         {text}
       </span>

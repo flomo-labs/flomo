@@ -5,6 +5,7 @@ import { CatalogUnavailableError, type CatalogDeps } from "./ports";
 import { CATALOG_UNAVAILABLE_MESSAGE } from "./search-catalog";
 import { singleFlight } from "./single-flight";
 import {
+  BROWSE_SHELF_SIZE,
   CATALOG_COUNTRY,
   CATALOG_LOCALE,
   RECOMMENDED_SIZE,
@@ -32,6 +33,12 @@ function cacheKey(query: ShelfQuery) {
   return base;
 }
 
+function shelfLimit(query: ShelfQuery) {
+  // Os recomendados perdem os que a pessoa já tem: vão a página inteira.
+  if (query.kind === "recommended") return RECOMMENDED_SIZE;
+  return query.kind === "provider" ? SHELF_SIZE : BROWSE_SHELF_SIZE;
+}
+
 // Prateleiras da tela Descobrir (em alta, nos cinemas, em alta no serviço X).
 // Mesmo cache das buscas: responde do Postgres e, vencido o prazo, responde
 // com o gravado e atualiza em segundo plano. Itens são referências: o título
@@ -54,8 +61,7 @@ export async function listShelf(
         query,
         CATALOG_COUNTRY,
         CATALOG_LOCALE,
-        // Os recomendados perdem os que a pessoa já tem: vão a página inteira.
-        query.kind === "recommended" ? RECOMMENDED_SIZE : SHELF_SIZE,
+        shelfLimit(query),
       );
       // Lista vazia (tudo filtrado, ou o TMDB sem resultado) não vai para o
       // cache: seria servida vazia pelas próximas 6 horas.

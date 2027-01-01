@@ -340,6 +340,8 @@ function categoryOf(
   });
 }
 
+const TMDB_PAGE_SIZE = 20;
+
 // Prateleira: `trending/all` traz `media_type` em cada item; `now_playing` e
 // `discover` não, e o tipo vem da própria consulta. Fica de fora o conteúdo
 // adulto (mesmo com `include_adult=false`, o `trending` pode trazê-lo) e o que
@@ -1042,13 +1044,32 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         }
         return mapShelf(data, mediaType, limit, path);
       };
+      // Uma página do TMDB traz 20: lista maior lê também a segunda, sem repetir
+      // título (a ordem pode mudar entre uma consulta e outra).
+      const fetchLong = async (
+        path: string,
+        extra: Record<string, string | number | boolean>,
+        mediaType: "movie" | "tv" | null,
+      ) => {
+        if (limit <= TMDB_PAGE_SIZE) return fetchList(path, extra, mediaType);
+        const pages = await Promise.all([
+          fetchList(path, extra, mediaType),
+          fetchList(path, { ...extra, page: 2 }, mediaType),
+        ]);
+        const byRef = new Map(
+          pages
+            .flat()
+            .map((i) => [`${i.ref.mediaType}-${i.ref.externalId}`, i]),
+        );
+        return [...byRef.values()].slice(0, limit);
+      };
 
       if (query.kind === "trending") {
         // `trending/tv` e `trending/movie` não trazem `media_type` por item:
         // o tipo vem da consulta.
         return query.mediaType === "all"
-          ? fetchList("trending/all/week", {}, null)
-          : fetchList(`trending/${query.mediaType}/week`, {}, query.mediaType);
+          ? fetchLong("trending/all/week", {}, null)
+          : fetchLong(`trending/${query.mediaType}/week`, {}, query.mediaType);
       }
       if (query.kind === "recommended") {
         return fetchList(
@@ -1058,7 +1079,7 @@ export function createTmdbProvider(client: TmdbClient): CatalogProvider {
         );
       }
       if (query.kind === "now_playing") {
-        return fetchList("movie/now_playing", { region: country }, "movie");
+        return fetchLong("movie/now_playing", { region: country }, "movie");
       }
       const discoverParams = (mediaType: "movie" | "tv") => ({
         path: `discover/${mediaType}`,

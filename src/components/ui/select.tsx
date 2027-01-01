@@ -6,6 +6,7 @@ import { Icon } from "@/components/icon";
 
 const Select = SelectPrimitive.Root;
 
+// Itens no mesmo visual do `DropdownMenu`: de ponta a ponta, com divisor.
 // Gatilho neutro (campo com borda). Para o seletor embutido em um título,
 // passe as classes do estilo desejado em `className` (ver FilterSelect).
 function SelectTrigger({
@@ -103,7 +104,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "z-overlay max-h-[min(18rem,var(--available-height))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1 text-popover-foreground shadow-elevation-1 ring-1 ring-foreground/10 outline-none duration-base ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-top-2 motion-reduce:animate-none",
+            "z-overlay max-h-[min(18rem,var(--available-height))] [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover text-popover-foreground shadow-elevation-1 ring-1 ring-foreground/10 outline-none duration-base ease-out popup-motion data-starting-style:-translate-y-2 data-ending-style:-translate-y-2",
             className,
           )}
           {...props}
@@ -124,13 +125,13 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-control-sm cursor-pointer data-disabled:cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none data-highlighted:bg-foreground/10 data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-touch",
+        "relative flex min-h-control cursor-pointer data-disabled:cursor-default items-center gap-2 border-border not-first:border-t py-1.5 pr-9 pl-3.5 text-sm outline-none select-none data-highlighted:bg-foreground/10 data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-touch",
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-2 flex">
+      <SelectPrimitive.ItemIndicator className="absolute right-3.5 flex">
         <Icon name="check" className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
