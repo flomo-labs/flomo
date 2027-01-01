@@ -6,11 +6,12 @@ const DURING = new Date("2027-01-11T02:59:59Z");
 const AFTER = new Date("2027-01-11T03:00:00Z");
 
 describe("profileMedals", () => {
-  it("conta criada até 10/01/2027 em Brasília ganha a medalha de 2026", () => {
-    expect(profileMedals({ joinedAt: DURING, teams: [] }, AFTER)).toEqual([
-      EDITION,
-    ]);
-    expect(profileMedals({ joinedAt: AFTER, teams: [] }, AFTER)).toEqual([]);
+  it("conta criada até 31/12/2026 em Brasília ganha a medalha de 2026", () => {
+    const medals = (joinedAt: string) =>
+      profileMedals({ joinedAt: new Date(joinedAt), teams: [] }, AFTER);
+
+    expect(medals("2027-01-01T02:59:59Z")).toEqual([EDITION]);
+    expect(medals("2027-01-01T03:00:00Z")).toEqual([]);
   });
 
   it("o time só aparece depois da temporada do ano", () => {

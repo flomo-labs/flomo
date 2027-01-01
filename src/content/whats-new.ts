@@ -386,7 +386,7 @@ export const whatsNew: readonly WhatsNewEntry[] = [
         kind: "new",
         title: "Medalhas no perfil",
         description:
-          "Conta criada até 10 de janeiro de 2027 ganha a medalha Rewatch 2026. Quem abre o Rewatch também guarda a insígnia do seu time.",
+          "Conta criada até 31 de dezembro de 2026 ganha a medalha Rewatch 2026. Quem abre o Rewatch também guarda a insígnia do seu time.",
       },
       {
         id: "faixa-de-nota",

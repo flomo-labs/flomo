@@ -6,6 +6,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ## [Não lançado]
 
+### Alterado
+
+- A medalha "Rewatch 2026" passa a valer só para contas criadas até 31 de dezembro de 2026, no horário de Brasília (#1030).
+
 ### Corrigido
 
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
