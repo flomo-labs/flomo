@@ -113,7 +113,9 @@ export function LibraryScreen<I extends Item>(props: ScreenProps<I>) {
         back={props.back}
         title={props.title}
         action={
-          closed ? undefined : (
+          // Na biblioteca toda vazia não há o que filtrar.
+          closed ||
+          (nothing && filters.type === "all" && !filters.status) ? undefined : (
             <FilterMenu
               label={t("filter")}
               count={

@@ -8,6 +8,8 @@ import {
   loadMySanctionNotices,
   loadNoticeSummary,
 } from "@/app/_moderation/queries";
+import { BackLink } from "@/components/back-link";
+import { EmptyState } from "@/components/empty-state";
 import { FormSkeleton } from "@/components/loading/form-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import type {
@@ -49,7 +51,10 @@ async function ModerationNotices() {
   const sanctionLabels = t.raw("sancoes") as SanctionLabels;
   return (
     <>
-      <PageHeader title={labels.pageTitle} />
+      <PageHeader
+        back={<BackLink fallbackHref="/seguintes" />}
+        title={labels.pageTitle}
+      />
       <RestrictionBanner
         restriction={restriction}
         labels={sanctionLabels.restriction}
@@ -68,16 +73,20 @@ async function ModerationNotices() {
           />
         </SettingsSection>
       ) : null}
-      <SettingsSection
-        title={labels.sectionTitle}
-        description={labels.sectionDescription}
-      >
-        <NoticeList
-          notices={notices}
-          labels={labels}
-          hasUnseen={summary.unseen > 0}
-        />
-      </SettingsSection>
+      {notices.length === 0 ? (
+        <EmptyState title={labels.empty} />
+      ) : (
+        <SettingsSection
+          title={labels.sectionTitle}
+          description={labels.sectionDescription}
+        >
+          <NoticeList
+            notices={notices}
+            labels={labels}
+            hasUnseen={summary.unseen > 0}
+          />
+        </SettingsSection>
+      )}
     </>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,16 @@ export function LibraryBrowser({
       initial={initial}
       href={libraryHref}
       load={loadLibraryContent}
-      title={t("title")}
+      title={
+        filters.type === "all"
+          ? t("title")
+          : t(filters.type === "tv" ? "series" : "movies")
+      }
+      back={
+        filters.type === "all" ? undefined : (
+          <BackLink fallbackHref="/biblioteca" />
+        )
+      }
       views={LIBRARY_VIEWS}
       ownsHref={(href) => href.startsWith("/biblioteca")}
       renderCard={(item, mixed) => (

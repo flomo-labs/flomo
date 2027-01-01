@@ -27,9 +27,6 @@ export function NoticeList({
     if (hasUnseen) void markModerationNoticesSeen().catch(() => {});
   }, [hasUnseen]);
 
-  if (notices.length === 0) {
-    return <p className="text-sm text-muted-foreground">{labels.empty}</p>;
-  }
   return (
     <>
       <SettingsRows>
