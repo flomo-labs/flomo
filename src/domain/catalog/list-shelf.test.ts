@@ -28,7 +28,7 @@ describe("listShelf", () => {
     expect(provider.fetchShelf).not.toHaveBeenCalled();
   });
 
-  it("busca no provedor (BR, pt-BR, 12 itens) e guarda por 6 horas", async () => {
+  it("busca no provedor (BR, pt-BR, 12 itens no serviço) e guarda por 6 horas", async () => {
     const { deps, provider, memory } = fakeDeps();
     expect(await listShelf(deps, NETFLIX_TV)).toEqual({
       ok: true,

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { FriendShelfKind } from "@/contracts/friend-shelves";
 import { listFriendShelf } from "@/domain/activity/friend-shelves";
+import { BROWSE_SHELF_SIZE } from "@/domain/catalog/types";
 import type { FriendShelfItem } from "@/domain/activity/friend-shelves-ports";
 import { withUser } from "@/infra/db/client";
 import { createFriendShelfRepository } from "@/infra/db/friend-shelves-repository";
@@ -25,7 +26,7 @@ export const getFriendShelves = cache(async (): Promise<FriendShelves> => {
         const result = await listFriendShelf(
           deps,
           { id: user.id },
-          { kind, limit: 12 },
+          { kind, limit: BROWSE_SHELF_SIZE },
         );
         if (result.ok) out[kind] = result.value.items;
       }

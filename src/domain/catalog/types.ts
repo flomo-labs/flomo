@@ -161,10 +161,14 @@ export const CAST_LIMIT = 30;
 export const GUEST_CAST_LIMIT = 10;
 
 // Prateleira da tela Descobrir: lista de referências (como os resultados de busca), sem
-// uuid; cada prateleira mostra no máximo isto. 12 fecha as linhas da grade de
+// uuid; cada prateleira mostra no máximo isto, salvo as maiores abaixo. 12 fecha as linhas da grade de
 // pôsteres com 3, 4 e 6 colunas (ver `POSTER_GRID_CLASS`): se mudar as colunas,
 // confira se o número continua múltiplo de todas.
 export const SHELF_SIZE = 12;
+
+// "Em alta", "Nos cinemas" e as listas de amigos, onde mais se explora (#1218).
+// Também múltiplo de 3, 4 e 6.
+export const BROWSE_SHELF_SIZE = 24;
 // Título que já está no catálogo local, como as prateleiras agregadas do banco
 // o devolvem.
 export type CatalogShelfTitle = {
