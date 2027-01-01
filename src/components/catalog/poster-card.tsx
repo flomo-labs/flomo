@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Poster } from "@/components/catalog/poster";
+import { cn } from "@/lib/utils";
 
-// Cartão de pôster para grades: pôster, título em até duas linhas, o ano (se
+// Cartão de pôster para grades: pôster, título em até duas linhas (a altura do
+// bloco é sempre a mesma, para as linhas da grade alinharem), o ano (se
 // houver) e, se houver, um complemento (progresso, situação) embaixo.
 export function PosterCard({
   href,
@@ -10,6 +12,7 @@ export function PosterCard({
   posterAlt,
   title,
   year,
+  titleLines = 2,
   overlay,
   hint,
   children,
@@ -20,6 +23,9 @@ export function PosterCard({
   title: string;
   // Ano de lançamento (AAAA), abaixo do título.
   year?: string | null;
+  // 2: até duas linhas, com altura fixa. 1: uma linha com reticências
+  // (Biblioteca). "auto": sem altura fixa (Rewatch, visual próprio).
+  titleLines?: 1 | 2 | "auto";
   // Camada sobre o pôster (ex.: fotos de amigos no canto).
   overlay?: ReactNode;
   // Dica ao passar o mouse (tooltip nativo), ex.: "17 de 18 episódios".
@@ -42,14 +48,27 @@ export function PosterCard({
         />
         {overlay}
       </div>
-      <span className="line-clamp-2 text-sm break-words leading-tight font-medium">
-        {title}
-      </span>
-      {year ? (
-        <span className="-mt-1 text-xs leading-tight text-muted-foreground">
-          {year}
+      <div
+        className={cn(
+          "flex flex-col gap-0.5 text-sm leading-tight",
+          titleLines === 2 &&
+            (year ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]"),
+        )}
+      >
+        <span
+          className={cn(
+            "font-medium",
+            titleLines === 1 ? "truncate" : "line-clamp-2 break-words",
+          )}
+        >
+          {title}
         </span>
-      ) : null}
+        {year ? (
+          <span className="text-xs leading-tight text-muted-foreground">
+            {year}
+          </span>
+        ) : null}
+      </div>
       {children}
     </Link>
   );

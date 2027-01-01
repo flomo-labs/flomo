@@ -37,13 +37,13 @@ export function LibraryProgress({
       max={max}
       aria-label={label}
       indicatorClassName={TONE_CLASS[tone]}
-      trackClassName={overlay ? "h-1.5 bg-black/50" : undefined}
+      trackClassName={overlay ? "h-1 bg-black/50" : undefined}
       className={cn(className)}
     />
   );
   if (!overlay) return bar;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-poster bg-gradient-to-t from-black/50 to-transparent px-2 pt-8 pb-2">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-poster bg-gradient-to-t from-black/50 to-transparent px-2 pt-6 pb-2">
       {bar}
     </div>
   );

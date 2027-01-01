@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Icon } from "@/components/icon";
 import { StarRating, type StarRatingLabels } from "@/components/star-rating";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +12,7 @@ import {
   DialogTitle,
   DialogBody,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { rateItem, removeRating, type RatingActionResult } from "./actions";
 
 export type RatingControlLabels = {
@@ -21,6 +21,8 @@ export type RatingControlLabels = {
   done: string;
   cancel: string;
   failed: string;
+  // "Sem sua nota", na linha do episódio.
+  none: string;
 };
 
 // Nota do usuário num filme ou episódio. Sem `canRate` (item não assistido,
@@ -32,21 +34,24 @@ export function RatingControl({
   labels,
   layout = "row",
   onChanged,
+  className,
 }: {
   target: { titleId: string } | { episodeId: string };
   value: number | null;
   canRate: boolean;
   labels: RatingControlLabels;
-  // `page`: tela do episódio (#561), só as estrelas grandes, sem lixeira;
-  // tocar na nota marcada de novo a remove.
+  // `page`: tela do episódio (#561), só as estrelas grandes; tocar na nota
+  // marcada de novo a remove. `row`: estrelas pequenas que abrem a folha.
   layout?: "row" | "page";
   // Chamado depois de gravar ou remover a nota (a folha dos Seguintes relê o
   // estado).
   onChanged?: () => void;
+  // Posição do botão na linha do episódio.
+  className?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  // Celular: a nota vira um botão que abre um bottom sheet. A nota escolhida
+  // Na linha, a nota é um botão que abre uma folha (ou janela). A nota escolhida
   // no sheet é um rascunho: só grava em "Concluir"; fechar descarta.
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<number | null>(value);
@@ -94,52 +99,30 @@ export function RatingControl({
   }
 
   return (
-    // No celular o botão da nota pode ocupar também a coluna do check (que só
-    // ocupa a primeira linha do card do episódio).
-    <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-      <div className="hidden flex-wrap items-center gap-2 sm:flex">
-        <StarRating
-          value={value}
-          disabled={pending}
-          onChange={rate}
-          labels={labels.stars}
-        />
+    <>
+      <button
+        type="button"
+        aria-label={labels.stars.group}
+        title={labels.stars.group}
+        onClick={() => {
+          setDraft(value);
+          setOpen(true);
+        }}
+        className={cn(
+          "relative inline-flex items-center rounded-field text-xs text-muted-foreground outline-none before:absolute before:-inset-x-1.5 before:-inset-y-3.5 focus-visible:ring-3 focus-visible:ring-ring/50",
+          className,
+        )}
+      >
         {value !== null ? (
-          // Só o ícone, para ocupar pouco espaço; o nome vem do aria-label e
-          // do title (dica ao passar o mouse).
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="rounded-full text-muted-foreground"
-            aria-label={labels.remove}
-            title={labels.remove}
-            disabled={pending}
-            onClick={remove}
-          >
-            <Icon name="trash" />
-          </Button>
-        ) : null}
-      </div>
-      <div className="sm:hidden">
-        <Button
-          type="button"
-          variant="outline"
-          aria-label={labels.stars.group}
-          title={labels.stars.group}
-          onClick={() => {
-            setDraft(value);
-            setOpen(true);
-          }}
-          className="rounded-full px-3"
-        >
           <StarRating
-            size="xs"
+            size="sm"
             value={value}
             labels={{ ...labels.stars, readOnly: undefined }}
           />
-        </Button>
-      </div>
+        ) : (
+          labels.none
+        )}
+      </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -194,10 +177,10 @@ export function RatingControl({
         </DialogContent>
       </Dialog>
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="col-span-full text-sm text-destructive">
           {error}
         </p>
       ) : null}
-    </div>
+    </>
   );
 }

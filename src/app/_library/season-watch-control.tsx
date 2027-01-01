@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { MarkWatchDateInput } from "@/contracts/library";
+import { cn } from "@/lib/utils";
 import { markSeason, unmarkEpisodes } from "./actions";
 import {
   SeasonUnmarkDialog,
@@ -62,7 +63,7 @@ type Props = {
 type Mode = "single" | "through";
 
 // Ações do cabeçalho de uma temporada na sanfona: botão de marcar a temporada
-// inteira (de contorno, para não competir com a situação da série) e menu "⋮"
+// inteira (pílula neutra, para não competir com a situação da série) e menu "⋮"
 // com "só esta", "até esta" e "desfazer". Depois de marcar, o aviso verde traz
 // "Desfazer" (só o que foi marcado agora) e o botão passa a "Vista", igual às
 // temporadas já vistas: tocar nele pede confirmação e desmarca todos os vistos.
@@ -84,7 +85,7 @@ export function SeasonWatchControl({
   const complete = missing === 0;
   const toastId = `temporada-${seasonNumber}`;
   const buttonClass =
-    "h-auto min-h-control-sm rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-touch";
+    "h-auto min-h-control-sm rounded-full px-3 py-1.5 whitespace-normal pointer-coarse:min-h-touch";
 
   function undo(ids: string[]) {
     setError(null);
@@ -148,13 +149,16 @@ export function SeasonWatchControl({
         {complete ? (
           <Button
             type="button"
-            variant="default"
+            variant="outline"
             disabled={pending || watchedIds.length === 0}
             aria-label={labels.seasonWatchedFull}
             onClick={() => setUnmarkOpen(true)}
-            className={buttonClass}
+            className={cn(
+              buttonClass,
+              "bg-success/12! text-success-text hover:bg-success/20!",
+            )}
           >
-            {pending ? <Spinner /> : <Icon name="checkmarkDone" />}
+            {pending ? <Spinner /> : <Icon name="check" />}
             {labels.seasonWatched}
           </Button>
         ) : (
@@ -166,7 +170,7 @@ export function SeasonWatchControl({
             onClick={() => setMode("single")}
             className={buttonClass}
           >
-            {pending ? <Spinner /> : <Icon name="checkmarkDone" />}
+            {pending ? <Spinner /> : <Icon name="check" />}
             {labels.markSeason}
           </Button>
         )}

@@ -67,10 +67,12 @@ export async function WatchSlot({
           aria-label={t("signIn")}
           title={t("signIn")}
           className={cn(
-            buttonVariants({ variant: "outline" }),
-            "size-touch self-center rounded-full",
+            buttonVariants({ variant: "outline", size: "icon" }),
+            "col-start-3 row-span-2 row-start-1 self-center rounded-full",
           )}
-        />
+        >
+          <Icon name="check" aria-hidden className="size-5" />
+        </Link>
       );
     }
     return (
@@ -83,7 +85,11 @@ export async function WatchSlot({
     );
   }
   if (view.kind === "unavailable") {
-    return <p className="text-sm text-muted-foreground">{t("unavailable")}</p>;
+    return (
+      <p className="col-span-full text-sm text-muted-foreground">
+        {t("unavailable")}
+      </p>
+    );
   }
 
   const item = watchedInRound(view.state).find(

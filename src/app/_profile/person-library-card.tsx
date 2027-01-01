@@ -30,6 +30,7 @@ export function PersonLibraryCard({
       posterPath={item.posterPath}
       posterAlt={t("Title.poster", { title: item.title })}
       title={item.title}
+      titleLines={1}
       hint={
         item.progressPercent !== null
           ? t("LibraryPage.progressPercent", { percent: item.progressPercent })

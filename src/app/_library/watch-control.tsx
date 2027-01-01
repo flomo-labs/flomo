@@ -56,6 +56,9 @@ export type WatchControlLabels = {
   deleteRecord: string;
   deleteRecordConfirm: string;
   watched: string;
+  // Na linha do episódio: "Assistido em {date}", com o "{date}" trocado no
+  // cliente.
+  watchedOn: string;
   // Com a contagem; o "{count}" é trocado no cliente (`watchedLabel`).
   watchedTimes: string;
   watchedTimesSpoken: string;
@@ -106,9 +109,9 @@ type Props = {
 
 // Marcar com a data de hoje é o padrão (DEFAULT_WATCH_DATE no domínio); a
 // data se tira ou se troca depois, sem sair da lista. No episódio o controle
-// é o check em círculo (44px) e o resto vai numa linha abaixo; o pai é um flex
-// que quebra, com os dados do episódio na largura menos o check. Nele a data
-// vai sem "Assistido", que o check já diz. No filme, botões de texto.
+// é o check em círculo e "Assistido em {data}" em texto, que abre os
+// registros. O pai é a grade da linha do episódio: o check na última coluna e
+// a data na segunda linha. No filme, botões de texto.
 export function WatchControl({
   kind,
   targetId,
@@ -214,18 +217,12 @@ export function WatchControl({
 
   const pageLayout = layout === "page";
   const seen = watched ? watchedLabel(labels, watched) : null;
-  // Na linha do episódio, só a data (com "2×" quando há repetição). O nome
-  // acessível continua com "Assistido".
-  const rowSeen =
-    isEpisode && !pageLayout && watched && seen
-      ? {
-          text:
-            watched.records.length < 2
-              ? watched.dateLabel
-              : `${watched.records.length}× · ${watched.dateLabel}`,
-          spoken: seen.spoken ?? seen.text,
-        }
-      : seen;
+  // Na linha do episódio: "Assistido em {data}"; sem data ou com repetição,
+  // o mesmo texto das outras telas. O nome acessível não muda.
+  const rowText =
+    watched && watched.records.length < 2 && /\d/.test(watched.dateLabel)
+      ? labels.watchedOn.replace("{date}", watched.dateLabel)
+      : seen?.text;
 
   return (
     <>
@@ -266,55 +263,71 @@ export function WatchControl({
         </div>
       ) : isEpisode ? (
         <WatchCircleButton
+          size="icon"
           label={watched ? labels.unmark : labels.markWatched}
           watched={Boolean(watched)}
           animateCheck
           disabled={pending}
           onClick={watched ? () => setChoosing(true) : mark}
-          className="self-center"
+          className="col-start-3 row-span-2 row-start-1 self-center"
         />
       ) : null}
-      {showBody && !pageLayout ? (
+      {showBody && isEpisode && !pageLayout ? (
+        <div className="col-start-2 row-start-2 min-w-0 justify-self-start">
+          {seen ? (
+            <button
+              type="button"
+              aria-label={seen.spoken ?? seen.text}
+              title={labels.history}
+              disabled={pending}
+              onClick={() => setRecordsOpen(true)}
+              className="relative rounded-field text-left text-xs text-muted-foreground outline-none before:absolute before:-inset-x-1.5 before:-inset-y-3.5 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+            >
+              {rowText}
+            </button>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {!isEpisode && !pageLayout ? (
         <div className="flex flex-col gap-2">
-          {rowSeen ? (
+          {seen ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
-                aria-label={rowSeen.spoken}
+                aria-label={seen.spoken}
                 title={labels.history}
                 disabled={pending}
                 onClick={() => setRecordsOpen(true)}
-                className={
-                  isEpisode ? "rounded-full px-3" : "rounded-full px-4"
-                }
+                className="rounded-full px-4"
               >
-                {rowSeen.text}
+                {seen.text}
               </Button>
-              {isEpisode ? null : (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full"
-                    disabled={pending}
-                    onClick={() => setConfirmingUnmark(true)}
-                  >
-                    {labels.unmark}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full"
-                    disabled={pending}
-                    onClick={watchAgain}
-                  >
-                    {labels.watchAgain}
-                  </Button>
-                </>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => setConfirmingUnmark(true)}
+              >
+                {labels.unmark}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                disabled={pending}
+                onClick={watchAgain}
+              >
+                {labels.watchAgain}
+              </Button>
             </div>
-          ) : isEpisode ? null : (
+          ) : (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"

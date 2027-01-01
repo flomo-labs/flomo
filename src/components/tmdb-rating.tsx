@@ -25,7 +25,10 @@ export async function TmdbRating({
       className="flex min-h-20 min-w-0 flex-col justify-center gap-1"
     >
       <p aria-hidden="true" className="flex flex-col gap-0.5">
-        <span className="text-2xl leading-none font-semibold">{average}</span>
+        <span className="text-xl leading-none font-semibold">
+          {average}
+          <span className="text-xs font-normal text-muted-foreground">/10</span>
+        </span>
         <span className="text-xs text-muted-foreground">
           {t("tmdbCard", { votes })}
         </span>

@@ -29,6 +29,7 @@ export function PosterRowCard({
               posterPath={item.posterPath}
               posterAlt={item.posterAlt}
               title={item.name}
+              titleLines="auto"
             >
               <span className="text-caption text-rewatch-soft">
                 {item.detail}

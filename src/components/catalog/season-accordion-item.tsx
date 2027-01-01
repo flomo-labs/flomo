@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 export function SeasonAccordionItem({
   id,
   title,
+  average,
   open,
   toggleHref,
   progress,
@@ -22,6 +23,8 @@ export function SeasonAccordionItem({
 }: {
   id: string;
   title: string;
+  // Média do Flomo da temporada, ao lado do nome.
+  average?: ReactNode;
   open: boolean;
   // Endereço que abre (ou, se já aberta, fecha) esta temporada.
   toggleHref: string;
@@ -29,7 +32,7 @@ export function SeasonAccordionItem({
   progress: { watched: number; total: number; label: string } | null;
   summary?: string;
   actions?: ReactNode;
-  // No celular, fica sob o progresso: ao lado das ações não caberia.
+  // Fica ao lado do andamento (comentários da temporada).
   extra?: ReactNode;
   children?: ReactNode;
 }) {
@@ -61,37 +64,46 @@ export function SeasonAccordionItem({
             )}
           />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="m-0 text-base font-semibold">
-              <SeasonAccordionToggle
-                id={id}
-                panelId={panelId}
-                open={open}
-                href={toggleHref}
-              >
-                {title}
-              </SeasonAccordionToggle>
-            </h3>
-            {progress ? (
-              <Progress
-                value={progress.watched}
-                max={progress.total}
-                aria-valuetext={progress.label}
-                className="flex-nowrap items-center gap-2 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
-              >
-                <span className="order-last text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                  {progress.label}
-                </span>
-              </Progress>
-            ) : summary ? (
-              <p className="text-xs text-muted-foreground">{summary}</p>
-            ) : null}
-            {extra ? (
-              // Acima da área esticada do botão do título.
-              <div className="relative z-10 w-fit sm:hidden">{extra}</div>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-2">
+              <h3 className="m-0 text-base font-semibold whitespace-nowrap">
+                <SeasonAccordionToggle
+                  id={id}
+                  panelId={panelId}
+                  open={open}
+                  href={toggleHref}
+                >
+                  {title}
+                </SeasonAccordionToggle>
+              </h3>
+              {average}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {progress ? (
+                <Progress
+                  value={progress.watched}
+                  max={progress.total}
+                  aria-valuetext={progress.label}
+                  className="flex-nowrap items-center gap-2 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
+                  indicatorClassName={
+                    progress.total > 0 && progress.watched >= progress.total
+                      ? "bg-success"
+                      : undefined
+                  }
+                >
+                  <span className="order-last text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    {progress.label}
+                  </span>
+                </Progress>
+              ) : summary ? (
+                <p className="text-xs text-muted-foreground">{summary}</p>
+              ) : null}
+              {extra ? (
+                // Acima da área esticada do botão do título.
+                <div className="relative z-10 flex empty:hidden">{extra}</div>
+              ) : null}
+            </div>
           </div>
         </div>
-        {extra ? <div className="hidden sm:block">{extra}</div> : null}
         {actions}
       </div>
       {open ? (

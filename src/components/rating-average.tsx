@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Icon } from "@/components/icon";
 import { getStarLabels } from "./star-labels";
 import { StarRating } from "./star-rating";
 import { formatAverageStars } from "@/domain/rating/format";
@@ -14,33 +15,34 @@ export async function RatingAverage({
 }: {
   // Na versão `card`, sem notas ainda (`null`) mostra "Sem notas ainda".
   average: Average | null;
-  // Versão pequena, de texto cinza, para ficar ao lado de outros metadados.
+  // Linha de apoio do episódio: estrela, média e quantidade em texto cinza.
   compact?: boolean;
   // Cartão em destaque da ficha do título: número grande e estrelas na cor de
-  // nota, com a contagem de notas.
+  // nota, com a contagem de notas. Sem `card` nem `compact`, é o "★ 4,9" ao
+  // lado do nome da temporada.
   card?: boolean;
 }) {
   const t = await getTranslations("Rating");
   if (card) return <AverageCard average={average} t={t} />;
   if (!average) return null;
   const stars = formatAverageStars(average.average);
-  const text = t("average", { average: stars, count: average.count });
   return (
     <p
       className={
         compact
-          ? "flex items-center gap-1.5 text-xs text-muted-foreground"
-          : "flex items-center gap-2 text-sm text-muted-foreground"
+          ? "flex items-center gap-1 text-xs text-muted-foreground"
+          : "flex items-center gap-1 text-sm font-semibold text-rating"
       }
     >
-      <StarRating
-        size={compact ? "sm" : "xs"}
-        value={average.average}
-        labels={await getStarLabels(
-          t("averageAria", { average: stars, count: average.count }),
-        )}
-      />
-      <span>{text}</span>
+      <Icon name="star" filled aria-hidden className="size-3" />
+      <span aria-hidden="true">
+        {compact
+          ? t("average", { average: stars, count: average.count })
+          : stars}
+      </span>
+      <span className="sr-only">
+        {t("averageAria", { average: stars, count: average.count })}
+      </span>
     </p>
   );
 }
@@ -78,7 +80,7 @@ async function AverageCard({
     >
       <span
         aria-hidden="true"
-        className="text-3xl leading-none font-bold text-rating"
+        className="text-4xl leading-none font-bold text-rating sm:text-5xl"
       >
         {stars}
       </span>

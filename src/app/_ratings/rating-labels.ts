@@ -20,5 +20,6 @@ export async function getRatingControlLabels(
     done: t("done"),
     cancel: t("cancel"),
     failed: t("failed"),
+    none: t("noneMine"),
   };
 }
