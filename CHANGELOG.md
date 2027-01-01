@@ -20,6 +20,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Revisão do redesign: o aviso do app flutua sem empurrar a tela, os esqueletos têm o formato das telas, o cabeçalho não muda ao carregar, os filtros abrem em folha no celular e o episódio ganhou setas de anterior e próximo no lugar da faixa da temporada.
+- Revisão do redesign: ajustes de alinhamento, textos e estados vazios em Configurações, Buscar, Biblioteca, Perfil, Descobrir, Seguintes e nas telas de série e episódio.
 - Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
 - Folhas e janelas também deixam de piscar ao fechar no meio da abertura (#1220).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
