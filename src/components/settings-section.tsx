@@ -34,7 +34,13 @@ export function SettingsSection({
         className,
       )}
     >
-      <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
+      <header
+        className={cn(
+          "flex flex-wrap items-start gap-x-3 gap-y-2",
+          // Sem mais nada no cabeçalho, ele não pode deixar um vão no celular.
+          titleOnlyOnDesktop && !description && !action && "max-md:hidden",
+        )}
+      >
         <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
           <h2
             className={cn(

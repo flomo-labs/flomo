@@ -85,7 +85,11 @@ export function NotificationChannelSwitches({
 
   return (
     <div className="flex flex-col gap-4">
-      <SettingsSection title={title} titleOnlyOnDesktop>
+      <SettingsSection
+        title={title}
+        titleOnlyOnDesktop
+        className="max-md:bg-transparent max-md:p-0 max-md:shadow-none"
+      >
         <div className="md:max-w-sm">
           <SegmentedControl
             fill

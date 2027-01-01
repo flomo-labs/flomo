@@ -220,8 +220,12 @@ export function FollowingList({
               ariaLabel={labels.views.label}
               options={[
                 // Por extenso: só com ícones, não se sabia o que trocava.
-                { value: "list", label: labels.views.list },
-                { value: "calendar", label: labels.views.calendar },
+                { value: "list", label: labels.views.list, narrowIcon: "list" },
+                {
+                  value: "calendar",
+                  label: labels.views.calendar,
+                  narrowIcon: "calendar",
+                },
               ]}
             />
           ) : noQueue ? null : (
