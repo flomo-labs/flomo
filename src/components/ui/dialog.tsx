@@ -258,9 +258,10 @@ function DialogHeader({
         "group-data-[footer=confirm]/dialog:text-center group-data-[footer=confirm]/dialog:*:data-[slot=dialog-header-actions]:hidden group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:col-span-full group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:px-0",
         // Rodapé `bar`: sem "x". No celular o título divide a linha com os dois
         // botões do rodapé, que sobem até ela.
-        "group-data-[footer=bar]/dialog:*:data-[slot=dialog-header-actions]:hidden max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:col-span-full max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:grid max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:min-h-touch max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:content-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:px-26 max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-base",
-        // Tela estreita: o título não cabe entre os botões e vai para baixo deles.
-        "max-[360px]:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:px-0 max-[360px]:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:pt-13",
+        "group-data-[footer=bar]/dialog:*:data-[slot=dialog-header-actions]:hidden max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:col-span-full max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:grid max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:min-h-touch max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:content-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:px-(--dialog-title-inset,6.5rem) max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-base",
+        // O título não cabe entre os botões (tela estreita ou texto longo): vai
+        // para baixo deles (`fitBarTitle`).
+        "max-sm:group-data-title-below/dialog:*:data-[slot=dialog-title]:px-0! max-sm:group-data-title-below/dialog:*:data-[slot=dialog-title]:pt-13",
         className,
       )}
       {...props}
@@ -293,6 +294,32 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// Rodapé `bar` no celular: os botões ficam sobre a linha do título. Mede os
+// dois e reserva a mesma largura dos dois lados, para o título ficar ao centro.
+// Se ele não couber numa linha no que sobra, marca o popup para o título descer
+// para baixo dos botões, em vez de ficar por baixo deles.
+function fitBarTitle(popup: HTMLElement, footer: HTMLElement) {
+  const title = popup.querySelector<HTMLElement>('[data-slot="dialog-title"]');
+  if (!title) return;
+  const side = Math.max(
+    0,
+    ...Array.from(footer.children, (el) => (el as HTMLElement).offsetWidth),
+  );
+  // 16px da borda até o botão (`px-4`) e 8px de folga até o título.
+  const inset = 16 + side + 8;
+  title.style.whiteSpace = "nowrap";
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const text = range.getBoundingClientRect?.().width ?? 0;
+  title.style.whiteSpace = "";
+  popup.style.setProperty("--dialog-title-inset", `${inset}px`);
+  // A linha do título tem o mesmo `px-4` do cabeçalho dos dois lados.
+  popup.toggleAttribute(
+    "data-title-below",
+    text > popup.clientWidth - 2 * inset,
+  );
+}
+
 // Rodapé opcional: fora da rolagem, com as ações. `layout` diz que tipo de
 // janela é (ver `FooterLayout`). No `bar`, a saída é o primeiro filho e a ação,
 // o último.
@@ -304,12 +331,29 @@ function DialogFooter({
   layout?: FooterLayout;
 }) {
   const setFooter = React.useContext(FooterContext);
+  const footerRef = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     setFooter(layout);
     return () => setFooter(null);
   }, [setFooter, layout]);
+  // A cada desenho, porque o texto dos botões muda ("Enviando…").
+  React.useLayoutEffect(() => {
+    const footer = footerRef.current;
+    const popup = footer?.closest<HTMLElement>('[data-slot="dialog-content"]');
+    if (layout !== "bar" || !footer || !popup) return;
+    const fit = () => fitBarTitle(popup, footer);
+    fit();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    for (const el of [popup, ...footer.children]) observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      popup.removeAttribute("data-title-below");
+    };
+  });
   return (
     <div
+      ref={footerRef}
       data-slot="dialog-footer"
       className={cn(
         "flex shrink-0 gap-2 sm:flex-row sm:justify-end sm:rounded-b-card sm:border-t sm:p-3",
