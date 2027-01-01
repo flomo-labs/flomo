@@ -571,7 +571,7 @@ async function Episodes({
       {list.map((episode) => (
         <li
           key={episode.id}
-          className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 py-3 first:pt-1 last:pb-1"
+          className="relative isolate grid grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 py-3 first:pt-1 last:pb-1"
         >
           <div className="col-span-2 col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5">
             <p className="break-words">
