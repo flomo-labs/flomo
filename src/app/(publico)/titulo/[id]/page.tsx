@@ -319,7 +319,7 @@ async function TitleContent({
               />
             </Suspense>
           )}
-          {menu("size-12 shrink-0 bg-field-fill")}
+          {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
         </div>
         {isMovie ? (
           <div className="order-3 empty:hidden two-col:order-none">
