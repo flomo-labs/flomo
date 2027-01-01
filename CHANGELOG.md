@@ -12,6 +12,7 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Visual: botões, o seletor de visões, os interruptores e as listas foram redesenhados. O seletor ficou neutro, o interruptor ficou maior e o botão pequeno voltou a ter texto branco no tema claro (#1213).
 - Visual: folhas, janelas, menus e avisos foram redesenhados. No celular, as janelas com algo a salvar têm os botões no topo, os avisos ficaram neutros e os menus ganharam divisórias (#1214).
 - Visual: pôsteres, episódios, temporadas e notas foram redesenhados. O episódio visto fica com o check verde e mostra a sua nota e o dia em que foi assistido, a média da temporada aparece ao lado do nome, o número do ranking fica no canto do pôster e a sinopse de cada episódio passa a ficar só na tela dele (#1215).
+- Visual: Seguintes e Em breve foram redesenhados. O próximo item aparece em destaque, com imagem e um botão grande para marcar, o resto fica em "Na fila" e os lançamentos mostram a data à direita (#1216).
 
 ## [0.24.0] - 2026-12-31
 
