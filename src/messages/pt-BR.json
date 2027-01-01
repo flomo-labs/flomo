@@ -212,8 +212,8 @@
     "save": "Salvar nota",
     "notNow": "Agora não",
     "insufficient": {
-      "movie": "Avalie pelo menos {min} filmes, com {distinct} notas diferentes, para comparar. Filmes avaliados: {rated}. Notas diferentes: {current}.",
-      "episode": "Avalie pelo menos {min} episódios, com {distinct} notas diferentes, para comparar. Episódios avaliados: {rated}. Notas diferentes: {current}."
+      "movie": "Avalie pelo menos {min} filmes, com {distinct} notas diferentes, para comparar. Outros filmes avaliados: {rated}. Notas diferentes: {current}.",
+      "episode": "Avalie pelo menos {min} episódios, com {distinct} notas diferentes, para comparar. Outros episódios avaliados: {rated}. Notas diferentes: {current}."
     },
     "inconclusive": "Sem respostas suficientes para sugerir uma nota. Feche e tente de novo.",
     "loading": "Carregando...",

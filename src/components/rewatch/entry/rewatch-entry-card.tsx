@@ -30,7 +30,7 @@ export function RewatchEntryCard({
     <section
       aria-label={labels.title}
       data-rewatch-tone="pink"
-      className="@container grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-card bg-rewatch p-5 text-rewatch-foreground"
+      className="@container grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 rounded-card bg-rewatch p-4 text-rewatch-foreground"
     >
       <RewatchDisplay as="h2" size="sm">
         {labels.title}
@@ -43,11 +43,14 @@ export function RewatchEntryCard({
       >
         <Icon name="close" />
       </IconButton>
-      <p className="col-span-2 text-sm font-medium">{labels.note}</p>
+      <p className="col-start-1 self-center text-sm font-medium">
+        {labels.note}
+      </p>
       <Button
         variant="secondary"
+        size="sm"
         nativeButton={false}
-        className="mt-1 justify-self-start"
+        className="col-start-2 self-center justify-self-end"
         render={<Link href="/rewatch" />}
       >
         {labels.action}

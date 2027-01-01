@@ -27,7 +27,7 @@ import {
   type LibraryActionResult,
 } from "./actions";
 import { formatDayValue } from "@/lib/watch-date-shortcuts";
-import { WatchedButton } from "./watched-button";
+import { WatchCircleButton } from "./watch-circle-button";
 import { watchedLabel } from "./watched-label";
 import { WatchRecordsDialog } from "./watch-records-dialog";
 
@@ -262,8 +262,8 @@ export function WatchControl({
           ) : null}
         </div>
       ) : isEpisode ? (
-        <WatchedButton
-          size="default"
+        <WatchCircleButton
+          size="icon"
           label={watched ? labels.unmark : labels.markWatched}
           watched={Boolean(watched)}
           animateCheck

@@ -578,7 +578,13 @@ async function Seasons({
         className="flex flex-col gap-2"
         aria-label={t("seasonsNav")}
       >
-        {title.seasons.map((season) => {
+        {/* Especiais (temporada 0) depois das temporadas regulares. */}
+        {title.seasons
+          .toSorted(
+            (a, b) =>
+              Number(a.seasonNumber === 0) - Number(b.seasonNumber === 0),
+          )
+          .map((season) => {
           const n = season.seasonNumber;
           const open = n === openNumber;
           const p = progressOf(n);

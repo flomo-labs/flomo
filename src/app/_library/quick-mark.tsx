@@ -5,7 +5,7 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { WatchedButton } from "./watched-button";
+import { WatchCircleButton } from "./watch-circle-button";
 import { markEpisode, markMovie } from "./actions";
 
 export type QuickMarkTarget =
@@ -101,7 +101,7 @@ export function QuickMark({
           {done ? text.done : text.idle}
         </Button>
       ) : (
-        <WatchedButton
+        <WatchCircleButton
           label={label}
           watched={done}
           busy={pending}

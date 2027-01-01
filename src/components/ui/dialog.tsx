@@ -255,7 +255,7 @@ function DialogHeader({
         showCloseButton &&
           "max-sm:*:data-[slot=dialog-title]:col-span-full max-sm:*:data-[slot=dialog-title]:px-13 max-sm:*:data-[slot=dialog-title]:text-center",
         // Rodapé `confirm`: sem "x", título e descrição ao centro.
-        "group-data-[footer=confirm]/dialog:text-center group-data-[footer=confirm]/dialog:*:data-[slot=dialog-header-actions]:hidden group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:col-span-full group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:px-0",
+        "max-sm:group-data-[footer=confirm]/dialog:text-center group-data-[footer=confirm]/dialog:*:data-[slot=dialog-header-actions]:hidden group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:col-span-full group-data-[footer=confirm]/dialog:*:data-[slot=dialog-title]:px-0",
         // Rodapé `bar`: sem "x". No celular o título divide a linha com os dois
         // botões do rodapé, que sobem até ela.
         "group-data-[footer=bar]/dialog:*:data-[slot=dialog-header-actions]:hidden max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:col-span-full max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:grid max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:min-h-touch max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:content-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:px-(--dialog-title-inset,6.5rem) max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-center max-sm:group-data-[footer=bar]/dialog:*:data-[slot=dialog-title]:text-base",
@@ -286,7 +286,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] group-data-[footer=confirm]/dialog:pb-4 group-data-[footer=default]/dialog:pb-4 sm:group-data-[footer=bar]/dialog:pb-4 group-data-[footer=confirm]/dialog:**:data-[slot=dialog-description]:text-center [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+        "grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] group-data-[footer=confirm]/dialog:pb-4 group-data-[footer=default]/dialog:pb-4 sm:group-data-[footer=bar]/dialog:pb-4 max-sm:group-data-[footer=confirm]/dialog:**:data-[slot=dialog-description]:text-center [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
         className,
       )}
       {...props}
