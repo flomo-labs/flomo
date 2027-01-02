@@ -15,6 +15,8 @@ export function NextUpSkeleton() {
           <div className="flex flex-col gap-2.5 p-4">
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-1 w-full rounded-full" />
+            <Skeleton className="h-4 w-2/5" />
             <Skeleton className="h-control-lg w-full rounded-full" />
           </div>
         </Card>

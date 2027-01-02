@@ -2,7 +2,11 @@ import { type SQL, sql } from "drizzle-orm";
 import type { LibraryBrowseRepository } from "@/domain/library/browse-library";
 import type { LibraryStatus } from "@/domain/library/values";
 import type { Tx } from "./client";
-import { seriesProgressByTitle, toLibraryItem } from "./library-repository";
+import {
+  nextEpisodeByTitle,
+  seriesProgressByTitle,
+  toLibraryItem,
+} from "./library-repository";
 import { titles, titleTranslations, userTitles, watchEvents } from "./schema";
 
 type Row = {
@@ -56,13 +60,12 @@ const COLUMNS = sql`
 const ORDER = sql`sort_at desc, updated_at desc, title_id desc`;
 
 async function toItems(tx: Tx, userId: string, today: string, rows: Row[]) {
-  const progress = await seriesProgressByTitle(
-    tx,
-    userId,
-    rows.filter((r) => r.mediaType === "tv").map((r) => r.titleId),
-    today,
-  );
-  return rows.map((r) => toLibraryItem(r, progress));
+  const seriesIds = rows
+    .filter((r) => r.mediaType === "tv")
+    .map((r) => r.titleId);
+  const progress = await seriesProgressByTitle(tx, userId, seriesIds, today);
+  const next = await nextEpisodeByTitle(tx, userId, seriesIds, today);
+  return rows.map((r) => toLibraryItem(r, progress, next));
 }
 
 // Leituras em partes da própria Biblioteca (#1050). Recebe a transação do

@@ -81,6 +81,9 @@ export type FollowingItem = {
     episodeNumber: number;
     episodeName: string | null;
   } | null;
+  // Temporada do próximo episódio: quantos já saíram e quantos a pessoa viu
+  // (#1221). Nulo em filme.
+  seasonProgress: { watched: number; released: number } | null;
 };
 
 // Lançamento futuro da biblioteca: episódio de série por sair (`next`; na
@@ -113,6 +116,10 @@ export type LibraryItem = {
   progress: { watched: number; released: number } | null;
   // Série terminada ou cancelada (cor da barra de andamento); falso em filme.
   seriesEnded: boolean;
+  // Onde a pessoa parou (#1227): o episódio que a fila de Seguintes mostraria,
+  // o primeiro lançado e não visto depois do mais avançado visto. Nulo em
+  // filme e em série sem episódio a assistir.
+  next: { seasonNumber: number; episodeNumber: number } | null;
 };
 
 // Com uma rodada aberta (#91), "visto" nas leituras de andamento quer dizer

@@ -10,7 +10,8 @@ import {
 } from "@/app/_moderation/queries";
 import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
+import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import type {
   NoticeLabels,
@@ -28,8 +29,9 @@ export default function ModerationNoticesPage() {
   return (
     <Suspense
       fallback={
-        <LoadingRegion>
-          <FormSkeleton fields={3} />
+        <LoadingRegion className="flex flex-col gap-6">
+          <BackHeaderSkeleton title="Avisos da moderação" />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >

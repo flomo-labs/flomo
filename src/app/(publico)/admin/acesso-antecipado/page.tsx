@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAdminSection } from "@/app/_early-access/admin";
 import { loadAdminData } from "@/app/_early-access/queries";
 import { loadNoticeEmails } from "@/app/_notice-emails/queries";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { FeatureStateList } from "@/components/early-access/feature-state-list";
 import { GrantAccessForm } from "@/components/early-access/grant-access-form";
@@ -24,7 +24,7 @@ export default function EarlyAccessAdminPage() {
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >

@@ -39,6 +39,10 @@ function toRow(
       position,
       episodeName: episodeName || null,
       episodeHref: `/episodio/${episodeId}`,
+      season: item.seasonProgress && {
+        ...item.seasonProgress,
+        label: t("seasonProgress", item.seasonProgress),
+      },
       mark: { kind: "episode", episodeId },
       markLabel: t("markEpisode", {
         title: item.title,
@@ -58,6 +62,7 @@ function toRow(
     position: null,
     episodeName: null,
     episodeHref: null,
+    season: null,
     mark: { kind: "movie", titleId: item.titleId },
     markLabel: t("markMovie", { title: item.title }),
     markedLabel: t("markedMovie", { title: item.title }),

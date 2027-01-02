@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAdminSection } from "@/app/_early-access/admin";
 import { loadIdeaQueueAction } from "@/app/_ideas/actions";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { IdeaModeration } from "@/components/moderation/idea-moderation";
 import type { IdeaModerationLabels } from "@/components/moderation/labels";
@@ -14,7 +14,7 @@ export default function IdeasAdminPage() {
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >

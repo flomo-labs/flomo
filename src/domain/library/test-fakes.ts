@@ -128,6 +128,7 @@ export function createFakeLibrary(catalog: {
                 }
               : null,
           seriesEnded: false,
+          next: null,
         });
       }
       return options?.limit ? items.slice(0, options.limit) : items;
@@ -149,6 +150,7 @@ export function createFakeLibrary(catalog: {
               posterPath: null,
               backdropPath: null,
               runtime: null,
+              seasonProgress: null,
               next: null,
             });
           }
@@ -181,6 +183,7 @@ export function createFakeLibrary(catalog: {
           posterPath: null,
           backdropPath: null,
           runtime: null,
+          seasonProgress: null,
           next: {
             episodeId: next.id,
             seasonNumber: next.seasonNumber,

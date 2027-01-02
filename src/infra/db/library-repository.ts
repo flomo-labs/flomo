@@ -93,6 +93,69 @@ function seenNow(userId: string) {
   );
 }
 
+// Laterais do próximo episódio de uma série: o mais avançado visto (`lw`) e o
+// primeiro regular lançado e não visto depois dele (`nx`, pelos índices de
+// temporada e episódio). Esperam `ut` (user_titles) na consulta de fora. A fila
+// de Seguintes e a Biblioteca usam a mesma regra.
+function nextEpisodeLaterals(today: string) {
+  return sql`
+    left join lateral (
+      select s2.season_number, e2.episode_number
+      from user_episode_progress p2
+      join episodes e2 on e2.id = p2.episode_id
+      join seasons s2 on s2.id = e2.season_id
+      where p2.user_id = ut.user_id
+        and p2.title_id = ut.title_id
+        and s2.season_number > 0
+        and ${countsInRound("p2")}
+      order by s2.season_number desc, e2.episode_number desc
+      limit 1
+    ) lw on true
+    join lateral (
+      select e.id, s.season_number, e.episode_number, e.name, e.air_date, e.runtime
+      from seasons s
+      join episodes e on e.season_id = s.id
+      where s.title_id = ut.title_id
+        and s.season_number > 0
+        and (e.air_date is null or e.air_date <= ${today}::date)
+        and (s.season_number, e.episode_number) > (
+          coalesce(lw.season_number, 0),
+          coalesce(lw.episode_number, 0))
+        and not exists (
+          select 1 from user_episode_progress up
+          where up.episode_id = e.id and up.user_id = ut.user_id
+            and ${countsInRound("up")})
+      order by s.season_number, e.episode_number
+      limit 1
+    ) nx on true`;
+}
+
+// Próximo episódio de várias séries de uma vez, para a Biblioteca.
+export async function nextEpisodeByTitle(
+  tx: Tx,
+  userId: string,
+  titleIds: string[],
+  today: string,
+) {
+  if (titleIds.length === 0) return new Map<string, LibraryItem["next"]>();
+  const rows = (await tx.execute(sql`
+    select ut.title_id as "titleId",
+      nx.season_number as "seasonNumber",
+      nx.episode_number as "episodeNumber"
+    from user_titles ut
+    ${nextEpisodeLaterals(today)}
+    where ut.user_id = ${userId}
+      and ${inArray(sql`ut.title_id`, titleIds)}
+  `)) as unknown as {
+    titleId: string;
+    seasonNumber: number;
+    episodeNumber: number;
+  }[];
+  return new Map<string, LibraryItem["next"]>(
+    rows.map(({ titleId, ...next }) => [titleId, next]),
+  );
+}
+
 // Episódios regulares já lançados de cada série e quantos o usuário viu (a
 // mesma conta de `getSeriesProgress`, em lote para a lista).
 export async function seriesProgressByTitle(
@@ -143,6 +206,7 @@ export function toLibraryItem(
     posterPath: string | null;
   },
   progress: Map<string, { watched: number; released: number }>,
+  next: Map<string, LibraryItem["next"]>,
 ): LibraryItem {
   const mediaType = r.mediaType === "movie" ? "movie" : "tv";
   return {
@@ -158,6 +222,7 @@ export function toLibraryItem(
     seriesEnded:
       mediaType === "tv" &&
       (r.titleStatus === "ended" || r.titleStatus === "canceled"),
+    next: next.get(r.titleId) ?? null,
   };
 }
 
@@ -308,7 +373,9 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         today,
       );
 
-      return rows.map((r) => toLibraryItem(r, progress));
+      const next = await nextEpisodeByTitle(tx, userId, seriesIds, today);
+
+      return rows.map((r) => toLibraryItem(r, progress, next));
     },
 
     // Por série, uma vez cada (laterais): a última marcação (`lm`), o
@@ -354,35 +421,7 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
               and w.source not like 'import%' and w.created_at >= r.started_at
             where r.user_id = ut.user_id and r.title_id = ut.title_id
           ) rr
-          left join lateral (
-            select s2.season_number, e2.episode_number
-            from user_episode_progress p2
-            join episodes e2 on e2.id = p2.episode_id
-            join seasons s2 on s2.id = e2.season_id
-            where p2.user_id = ut.user_id
-              and p2.title_id = ut.title_id
-              and s2.season_number > 0
-              and ${countsInRound("p2")}
-            order by s2.season_number desc, e2.episode_number desc
-            limit 1
-          ) lw on true
-          join lateral (
-            select e.id, s.season_number, e.episode_number, e.name, e.air_date, e.runtime
-            from seasons s
-            join episodes e on e.season_id = s.id
-            where s.title_id = ut.title_id
-              and s.season_number > 0
-              and (e.air_date is null or e.air_date <= ${today}::date)
-              and (s.season_number, e.episode_number) > (
-                coalesce(lw.season_number, 0),
-                coalesce(lw.episode_number, 0))
-              and not exists (
-                select 1 from user_episode_progress up
-                where up.episode_id = e.id and up.user_id = ut.user_id
-                  and ${countsInRound("up")})
-            order by s.season_number, e.episode_number
-            limit 1
-          ) nx on true
+          ${nextEpisodeLaterals(today)}
           where ut.user_id = ${userId}
             and ut.status in ('watching', 'watchlist')
             and not ut.hidden
@@ -401,13 +440,27 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
             and not ut.hidden
             and t.media_type = 'movie'
         )
-        select * from (
+        select ranked.*, sp.released as "seasonReleased",
+          sp.watched as "seasonWatched"
+        from (
           select *, row_number() over (
             partition by "mediaType"
             order by "sortKey" desc, "titleId"
           ) as "position"
           from queue
         ) ranked
+        left join lateral (
+          select count(*)::int as released,
+            count(*) filter (where exists (
+              select 1 from user_episode_progress up
+              where up.episode_id = e.id and up.user_id = ${userId}
+                and ${countsInRound("up")}))::int as watched
+          from seasons s
+          join episodes e on e.season_id = s.id
+          where s.title_id = ranked."titleId"
+            and s.season_number = ranked."seasonNumber"
+            and (e.air_date is null or e.air_date <= ${today}::date)
+        ) sp on ranked."seasonNumber" is not null
         where "position" <= ${limitPerType}
         order by "sortKey" desc, "titleId"
       `)) as unknown as {
@@ -421,6 +474,8 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
         seasonNumber: number | null;
         episodeNumber: number | null;
         episodeName: string | null;
+        seasonReleased: number | null;
+        seasonWatched: number | null;
       }[];
       return rows.map((r): FollowingItem => ({
         titleId: r.titleId,
@@ -437,6 +492,10 @@ export function createLibraryRepository(tx: Tx): LibraryRepository {
                 episodeNumber: r.episodeNumber,
                 episodeName: r.episodeName,
               }
+            : null,
+        seasonProgress:
+          r.seasonReleased !== null && r.seasonWatched !== null
+            ? { watched: r.seasonWatched, released: r.seasonReleased }
             : null,
       }));
     },

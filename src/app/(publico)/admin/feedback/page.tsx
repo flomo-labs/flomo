@@ -5,7 +5,7 @@ import { loadFeedbackAdmin } from "@/app/_early-access/feedback";
 import { FeatureSelect } from "@/components/feedback/feature-select";
 import { FeedbackAnswers } from "@/components/feedback/feedback-answers";
 import { FeedbackSummary } from "@/components/feedback/feedback-summary";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { SettingsSection } from "@/components/settings-section";
 
@@ -16,7 +16,7 @@ export default function FeedbackAdminPage({
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >
