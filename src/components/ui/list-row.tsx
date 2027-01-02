@@ -66,7 +66,7 @@ export function ListRow({
             {icon ? (
               <span
                 data-slot="list-row-icon"
-                className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-field-fill"
+                className="flex size-7.5 shrink-0 items-center justify-center rounded-sm bg-field-fill"
               >
                 <Icon name={icon} className="size-4.5" />
               </span>

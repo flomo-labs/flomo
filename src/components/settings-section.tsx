@@ -9,6 +9,7 @@ export function SettingsSection({
   title,
   description,
   destructive = false,
+  titleOnlyOnDesktop = false,
   className,
   action,
   children,
@@ -16,6 +17,8 @@ export function SettingsSection({
   title: string;
   description?: string;
   destructive?: boolean;
+  // No celular o título da tela já diz o nome do grupo.
+  titleOnlyOnDesktop?: boolean;
   className?: string;
   // Botão à direita do título.
   action?: React.ReactNode;
@@ -31,9 +34,22 @@ export function SettingsSection({
         className,
       )}
     >
-      <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
+      <header
+        className={cn(
+          "flex flex-wrap items-start gap-x-3 gap-y-2",
+          // Sem mais nada no cabeçalho, ele não pode deixar um vão no celular.
+          titleOnlyOnDesktop && !description && !action && "max-md:hidden",
+        )}
+      >
         <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2
+            className={cn(
+              "text-lg font-semibold",
+              titleOnlyOnDesktop && "max-md:hidden",
+            )}
+          >
+            {title}
+          </h2>
           {description ? (
             <p className="text-sm text-muted-foreground">{description}</p>
           ) : null}

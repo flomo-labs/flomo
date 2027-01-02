@@ -4,6 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { listIdeasAction, listMyIdeasAction } from "@/app/_ideas/actions";
 import { getCurrentUser } from "@/app/_auth/session";
 import { MarkRoadmapSeen } from "@/components/roadmap-seen";
+import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
+import { LoadingRegion } from "@/components/loading/loading-region";
+import { SegmentedSkeleton } from "@/components/loading/segmented-skeleton";
 import { IdeaBoard } from "@/components/roadmap/idea-board";
 import type { IdeaLabels } from "@/components/roadmap/labels";
 import { ROADMAP_PATH, ROADMAP_TITLE } from "@/content/roadmap-link";
@@ -17,7 +21,15 @@ export const metadata: Metadata = {
 // sugerir exigem login.
 export default function EmBrevePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <LoadingRegion className="flex flex-col gap-4">
+          <BackHeaderSkeleton title="O que vem por aí" />
+          <SegmentedSkeleton className="md:max-w-md" />
+          <ListSkeleton rows={4} />
+        </LoadingRegion>
+      }
+    >
       <EmBreve />
     </Suspense>
   );
@@ -39,7 +51,8 @@ async function EmBreve() {
         mine={mine?.ok ? mine.value : null}
         loggedIn={user !== null}
         loginHref={`/entrar?next=${encodeURIComponent(ROADMAP_PATH)}`}
-        title={ROADMAP_TITLE}
+        // No topo da tela o nome sai sem "no Flomo", para caber numa linha.
+        title="O que vem por aí"
         labels={t.raw("emBreve") as IdeaLabels}
       />
     </>

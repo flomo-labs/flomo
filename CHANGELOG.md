@@ -8,6 +8,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- A Biblioteca ganhou as abas Tudo, Séries e Filmes e uma pílula com a contagem para cada situação, no lugar das seções por situação (#1226).
+- Os comentários de séries e filmes ficam na aba Comentários da tela do título, no lugar do painel lateral. Filmes ganharam as abas "Sobre" e "Comentários" (#1224).
 - Visual: as estrelas e a média das notas ganharam uma cor própria, e o tema escuro tem cartões um pouco mais claros e um aviso de "salvo" em verde mais vivo (#1212).
 - Visual: botões, o seletor de visões, os interruptores e as listas foram redesenhados. O seletor ficou neutro, o interruptor ficou maior e o botão pequeno voltou a ter texto branco no tema claro (#1213).
 - Visual: folhas, janelas, menus e avisos foram redesenhados. No celular, as janelas com algo a salvar têm os botões no topo, os avisos ficaram neutros e os menus ganharam divisórias (#1214).
@@ -16,10 +18,19 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Visual: as telas de série, filme e episódio foram redesenhadas. A imagem ocupa a largura do celular com o pôster e as notas ao lado do nome. A série ganhou as abas Episódios, Sobre e Comentários e o botão que marca o próximo episódio, e "Onde assistir" virou uma lista por serviço. O símbolo de check ficou mais grosso e alinhado (#1217).
 - Visual: Descobrir e Buscar foram redesenhados. As listas do Descobrir ficam em uma linha, que desliza no celular e tem setas no computador (#1225), "Em alta", "Nos cinemas" e as listas de amigos mostram até 24 títulos, cada pôster ganhou o botão de adicionar à biblioteca (#1234), e a busca mostra os resultados em um grupo só, com as buscas recentes abaixo do campo (#1218).
 - Visual: Biblioteca, Perfil e Seguidores foram redesenhados. A barra de andamento no pôster ganhou volume e fica verde quando a série está em dia, o aviso do topo ocupa uma linha, as medalhas viram uma linha de miniaturas que abre uma tela própria e cada pessoa das listas tem o botão de seguir à vista (#1219).
+- Visual: as demais telas foram redesenhadas. Notificações separa "No app" e "Por e-mail", a Ajuda ganhou busca, Configurações ganhou o botão "Sair", "O que vem por aí" tem uma aba para cada situação, "Perfil privado" virou um interruptor e Estatísticas, Sobre, Termos e Privacidade ficaram mais limpas (#1220).
 
 ### Corrigido
 
+- Revisão do redesign: o aviso do app flutua sem empurrar a tela, os esqueletos têm o formato das telas, o cabeçalho não muda ao carregar, os filtros abrem em folha no celular e o episódio ganhou setas de anterior e próximo no lugar da faixa da temporada.
+- O botão "Voltar ao topo" aparece em todas as telas longas, como Seguintes.
+- Revisão do redesign: ajustes de alinhamento, textos e estados vazios em Configurações, Buscar, Biblioteca, Perfil, Descobrir, Seguintes e nas telas de série e episódio.
+- Revisão do redesign: o indicador de notificações ficou menor e sem contorno, o botão "Limpar" do Descobrir tem o tamanho dos outros, o botão de seguir no perfil tem a altura do botão ao lado e o espaçamento do episódio ficou uniforme.
+- Revisão do redesign: na tela do título no computador, a coluna lateral não muda de lugar ao trocar de aba, a média do Flomo vem acima da sua nota e o filme também mostra as médias na aba "Sobre".
+- Seguintes: em telas estreitas, o botão ao lado do título deixa de sair da tela.
+- A busca deixa de abrir em tela cheia no computador.
 - Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
+- Folhas e janelas também deixam de piscar ao fechar no meio da abertura (#1220).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
 - Na folha dos Seguintes, o contorno das reações e do personagem escolhidos na segunda coluna não aparece mais cortado na borda.
 

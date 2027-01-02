@@ -14,6 +14,7 @@ import {
   parsePersonLibraryFilters,
   personLibraryHref,
 } from "./person-library-view";
+import { PersonLibraryNotice } from "./person-library-notice";
 
 // Biblioteca de outra pessoa, com a mesma tela e os mesmos componentes da
 // própria. Se o acesso fechar no meio da rolagem, fica só o aviso, sem o motivo.
@@ -48,17 +49,14 @@ export function PersonLibraryBrowser({
         title={t("personLibraryTitle", { name })}
         back={<BackLink fallbackHref={profileHref} />}
         views={PERSON_LIBRARY_VIEWS}
-        ownsHref={(href) => href === base || href.startsWith(`${base}?`)}
         renderCard={(item, mixed) => (
           <PersonLibraryCard item={item} showStatus={mixed} />
         )}
         renderRow={(item) => <PersonLibraryRow item={item} />}
         renderEmpty={() => (
-          <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>
+          <PersonLibraryNotice title={t("personLibraryEmpty")} />
         )}
-        closed={
-          <p className="text-muted-foreground">{t("personLibraryClosed")}</p>
-        }
+        closed={<PersonLibraryNotice title={t("personLibraryClosed")} />}
       />
     </div>
   );

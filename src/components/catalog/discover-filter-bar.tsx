@@ -376,6 +376,19 @@ export function DiscoverFilterBar({
             </DialogContent>
           </Dialog>
         )}
+        {/* Na mesma linha dos chips de Tipo e Ordenar: numa linha própria,
+            ele empurrava a grade inteira ao aparecer. */}
+        {filtered ? (
+          <Button
+            variant="outline"
+            size="lg"
+            className="gap-1.5 px-4 text-base font-normal max-md:hidden"
+            onClick={clearAll}
+          >
+            <Icon name="close" className="size-3.5" />
+            {labels.clear}
+          </Button>
+        ) : null}
       </div>
       <ResultCount
         count={countTotal}
@@ -395,16 +408,6 @@ export function DiscoverFilterBar({
             onRemove={removeChip}
             label={labels.active.group}
           />
-          {filtered ? (
-            <Button
-              variant="outline"
-              className="gap-1 px-3 max-md:hidden"
-              onClick={clearAll}
-            >
-              <Icon name="close" className="size-3.5" />
-              {labels.clear}
-            </Button>
-          ) : null}
         </div>
       </div>
       <div className="flex items-start gap-6">

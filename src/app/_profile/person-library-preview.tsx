@@ -5,6 +5,7 @@ import { loadPersonLibrary } from "@/app/_profile/person-library-queries";
 import { SectionHeader } from "@/components/section-header";
 import type { PersonLibraryItem } from "@/domain/library/person-library";
 import { PREVIEW_SIZE } from "@/domain/library/library-preview";
+import { PersonLibraryNotice } from "./person-library-notice";
 
 // Prévia da biblioteca no perfil de outra pessoa: séries e filmes em seções
 // separadas, cada uma com "Ver tudo" para a biblioteca dela daquele tipo.
@@ -34,10 +35,10 @@ export async function PersonLibraryPreview({
     );
   }
   if (!series.value.visible || !movies.value.visible) {
-    return <p className="text-muted-foreground">{t("personLibraryClosed")}</p>;
+    return <PersonLibraryNotice title={t("personLibraryClosed")} />;
   }
   if (series.value.items.length === 0 && movies.value.items.length === 0) {
-    return <p className="text-muted-foreground">{t("personLibraryEmpty")}</p>;
+    return <PersonLibraryNotice title={t("personLibraryEmpty")} />;
   }
   return (
     <>

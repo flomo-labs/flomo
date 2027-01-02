@@ -76,11 +76,11 @@ export const helpGroups: readonly HelpGroup[] = [
         id: "situacoes",
         question: "O que significa cada situação da biblioteca?",
         answer: [
-          "Quero ver é o que ficou para depois. Assistindo entra quando você marca um episódio. Pausado é para retomar mais tarde e Abandonado é o que você parou de ver. Assistido é um filme visto ou uma série encerrada com todos os episódios vistos. Tudo isso fica na ",
+          "Quero ver é o que ficou para depois. Assistindo entra quando você marca um episódio. Pausado é para retomar mais tarde e Abandonado é o que você parou de ver. Assistido é um filme assistido ou uma série encerrada com todos os episódios assistidos. Tudo isso fica na ",
           { label: "Biblioteca", href: "/biblioteca" },
           ".",
         ],
-        imageAlt: "Biblioteca separada em Assistindo e Quero ver",
+        imageAlt: "Biblioteca com as abas de tipo e as situações com contagem",
       },
       {
         id: "pausar",
@@ -255,3 +255,35 @@ export const helpGroups: readonly HelpGroup[] = [
     ],
   },
 ];
+
+const normalize = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+// Perguntas em que todas as palavras da busca aparecem (na pergunta ou na
+// resposta), sem diferenciar acento nem maiúscula. Grupo sem pergunta some.
+export function filterHelp(
+  groups: readonly HelpGroup[],
+  query: string,
+): readonly HelpGroup[] {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return groups;
+  return groups
+    .map((group) => ({
+      ...group,
+      questions: group.questions.filter((item) => {
+        const text = normalize(
+          [
+            item.question,
+            item.answer
+              .map((p) => (typeof p === "string" ? p : p.label))
+              .join(""),
+          ].join(" "),
+        );
+        return words.every((word) => text.includes(word));
+      }),
+    }))
+    .filter((group) => group.questions.length > 0);
+}

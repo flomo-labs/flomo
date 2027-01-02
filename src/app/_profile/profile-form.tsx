@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   RestrictionLink,
   isRestricted,
@@ -12,6 +11,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { BIO_MAX_LENGTH } from "@/contracts/profile";
 import { saveProfile } from "./actions";
@@ -29,7 +29,7 @@ type Props = {
 };
 
 // Nome de exibição, bio e perfil privado. Os campos são controlados: o React
-// limpa o formulário ao fim da ação, e o Checkbox não volta sozinho. Sem
+// limpa o formulário ao fim da ação, e o interruptor não volta sozinho. Sem
 // `maxLength`: o navegador conta unidades UTF-16 (um emoji vale dois) e o
 // limite conta caracteres; quem barra é o servidor, e o contador avisa.
 // Sucesso vira aviso no canto da tela (toast); erro fica no formulário.
@@ -142,15 +142,21 @@ export function ProfileForm({ defaults, labels }: Props) {
           )}
         </FormField>
       ))}
-      <Label className="gap-2 font-normal">
-        <Checkbox
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Label htmlFor="perfil-privado">{labels.private}</Label>
+          <p id="perfil-privado-dica" className="text-xs text-muted-foreground">
+            {labels.privateHint}
+          </p>
+        </div>
+        <Switch
+          id="perfil-privado"
           name="isPrivate"
+          aria-describedby="perfil-privado-dica"
           checked={isPrivate}
           onCheckedChange={setIsPrivate}
         />
-        {labels.private}
-      </Label>
-      <p className="text-xs text-muted-foreground">{labels.privateHint}</p>
+      </div>
       <FieldError id={errorId}>
         {state.error ? (
           <>

@@ -33,6 +33,7 @@ import {
   discoverHintSummary,
 } from "@/components/catalog/discover-hint-link";
 import { EmptyState } from "@/components/empty-state";
+import { Icon } from "@/components/icon";
 import { PeopleResults } from "@/app/_people/people-results";
 import { PaginationNav } from "@/components/pagination-nav";
 import { Button } from "@/components/ui/button";
@@ -59,7 +60,8 @@ function firstValue(value: string | string[] | undefined): string {
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   // Na largura do site, como as outras telas.
   return (
-    <div className="flex w-full flex-col gap-4">
+    // `data-search-page` esconde o campo do cabeçalho, para não haver dois.
+    <div data-search-page className="flex w-full flex-col gap-4">
       <header className="flex items-center gap-3">
         <BackLink fallbackHref="/descobrir" />
         <SearchHeading />
@@ -67,7 +69,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
       <Suspense
         fallback={
           <LoadingRegion>
-            <PosterRowSkeleton className="flex flex-col gap-3" />
+            <PosterRowSkeleton />
           </LoadingRegion>
         }
       >
@@ -192,6 +194,7 @@ async function Results({
     if (hint && media === "tudo") {
       return (
         <EmptyState
+          icon={<Icon name="search" className="size-7" />}
           title={t("emptyHintTitle")}
           description={t("emptyHintDescription", {
             query,
@@ -203,6 +206,7 @@ async function Results({
     }
     return (
       <EmptyState
+        icon={<Icon name="search" className="size-7" />}
         title={
           media === "tudo"
             ? t("empty", { query })

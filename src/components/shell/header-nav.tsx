@@ -17,20 +17,38 @@ export function HeaderNav({ items }: { items: NavItem[] }) {
   );
 }
 
-// Reserva enquanto a sessão não foi lida: só o Descobrir, que todos têm, sem
-// o hook do caminho atual (ele não pode ficar fora de um Suspense).
-export function HeaderNavFallback({ item }: { item: NavItem }) {
+// Reserva enquanto a sessão não foi lida, sem o hook do caminho atual (ele não
+// pode ficar fora de um Suspense). Os itens de quem está logado só aparecem
+// com `data-signed-in` no <html> (`lib/session-hint`), para o menu não mudar
+// de tamanho quando a sessão chega.
+export function HeaderNavFallback({
+  items,
+  signedOutHref,
+}: {
+  items: NavItem[];
+  // Destino que o visitante também vê.
+  signedOutHref: string;
+}) {
   return (
     <nav aria-label="Navegação principal" className={PILL_CLASS}>
       <ul className="flex items-stretch">
-        <li className="flex">
-          <NavPillItem
-            item={item}
-            icons={NAV_ICONS}
-            layout="inline"
-            active={false}
-          />
-        </li>
+        {items.map((item) => (
+          <li
+            key={item.href}
+            className={
+              item.href === signedOutHref
+                ? "flex"
+                : "hidden [[data-signed-in]_&]:flex"
+            }
+          >
+            <NavPillItem
+              item={item}
+              icons={NAV_ICONS}
+              layout="inline"
+              active={false}
+            />
+          </li>
+        ))}
       </ul>
     </nav>
   );

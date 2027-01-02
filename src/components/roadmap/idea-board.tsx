@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FilterMenu } from "@/components/filter-menu";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/page-header";
-import { SectionHeader } from "@/components/section-header";
+import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,9 +27,10 @@ import { SuggestIdeaDialog, type SuggestDraft } from "./suggest-idea-dialog";
 
 type Page = { items: Idea[]; nextCursor: string | null };
 type Load = "idle" | "loading" | "more" | "error";
+type Tab = "developing" | "ideas" | "shipped";
 
 // Tela de /em-breve (#266): ideias da equipe e da comunidade, votação e
-// sugestão. "Em desenvolvimento" vem sempre primeiro e não muda com busca,
+// sugestão, em três abas por situação. "Em desenvolvimento" não muda com busca,
 // filtro nem ordem. O estado de voto é otimista: volta ao valor anterior se o
 // servidor recusar. Os dados vêm do banco (#265), sem lista fixa no código.
 export function IdeaBoard({
@@ -54,9 +55,16 @@ export function IdeaBoard({
     initial.items.filter((i) => i.status === "in_development"),
   );
 
+  const [tab, setTab] = useState<Tab>(() =>
+    initial.items.some((i) => i.status === "in_development")
+      ? "developing"
+      : "ideas",
+  );
   const [sort, setSort] = useState<IdeaSort>("top");
   const [filter, setFilter] = useState<IdeaFilter>("all");
   const [query, setQuery] = useState("");
+  // A aba "Lançado" é a mesma lista, com o filtro fixo.
+  const listFilter: IdeaFilter = tab === "shipped" ? "shipped" : filter;
   const [page, setPage] = useState<Page>(initial);
   const [load, setLoad] = useState<Load>(initialError ? "error" : "idle");
   const [votes, setVotes] = useState<Record<string, VoteState>>({});
@@ -78,7 +86,7 @@ export function IdeaBoard({
     try {
       const result = await listIdeasAction({
         sort,
-        filter,
+        filter: listFilter,
         query: query.trim() || undefined,
         cursor,
       });
@@ -92,7 +100,7 @@ export function IdeaBoard({
       if (!cursor) {
         // Contagens do servidor valem de novo; o topo só muda na lista padrão.
         setVotes({});
-        if (filter === "all" && !query.trim()) {
+        if (listFilter === "all" && !query.trim()) {
           setDeveloping(
             result.value.items.filter((i) => i.status === "in_development"),
           );
@@ -117,13 +125,13 @@ export function IdeaBoard({
 
   // Busca (com atraso), ordem e filtro recarregam a primeira página.
   useEffect(() => {
-    const key = `${sort}|${filter}|${query.trim()}`;
+    const key = `${sort}|${listFilter}|${query.trim()}`;
     if (loaded.current === key) return;
     loaded.current = key;
     const timer = setTimeout(() => void fetchPage(), query ? 300 : 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort, filter, query]);
+  }, [sort, listFilter, query]);
 
   const current = (idea: {
     id: string;
@@ -179,32 +187,66 @@ export function IdeaBoard({
     setSuggestOpen(true);
   }
 
-  const community = page.items.filter((i) => i.status !== "in_development");
+  function changeTab(next: Tab) {
+    const nextFilter = next === "shipped" ? "shipped" : filter;
+    // A lista na tela é de outro filtro: mostra o carregando até a nova chegar.
+    if (next !== "developing" && nextFilter !== loadedFilter()) {
+      setPage({ items: [], nextCursor: null });
+      setLoad("loading");
+    }
+    setTab(next);
+  }
+  const loadedFilter = () => loaded.current.split("|")[1];
+
+  const community = page.items.filter((i) =>
+    tab === "shipped"
+      ? i.status === "shipped"
+      : i.status !== "in_development" && i.status !== "shipped",
+  );
   const searching = query.trim() !== "";
+
+  const suggestButton = (
+    <Button type="button" onClick={() => openSuggest()}>
+      <Icon name="add" />
+      {labels.suggest}
+    </Button>
+  );
 
   return (
     <>
       <PageHeader
         back={<BackLink fallbackHref="/" />}
         title={title}
-        description={labels.description}
-        action={
-          <Button type="button" onClick={() => openSuggest()}>
-            <Icon name="add" />
-            {labels.suggest}
-          </Button>
-        }
+        action={<div className="max-md:hidden">{suggestButton}</div>}
       />
+      <p className="text-muted-foreground">{labels.description}</p>
+      <div className="md:hidden">{suggestButton}</div>
 
-      {developing.length > 0 ? (
-        <section aria-labelledby="em-desenvolvimento" className="grid gap-3">
-          <SectionHeader id="em-desenvolvimento" title={labels.inDevelopment} />
-          <ul className="grid gap-3 md:grid-cols-2">
+      <div className="md:max-w-md">
+        <SegmentedControl
+          fill
+          value={tab}
+          onChange={changeTab}
+          ariaLabel={labels.tabs}
+          options={[
+            { value: "developing", label: labels.inDevelopment },
+            { value: "ideas", label: labels.tabIdeas },
+            { value: "shipped", label: labels.tabShipped },
+          ]}
+        />
+      </div>
+
+      {tab === "developing" ? (
+        developing.length > 0 ? (
+          <ul
+            aria-label={labels.inDevelopment}
+            className="grid gap-3 md:grid-cols-2"
+          >
             {developing.map((idea) => (
               <IdeaCard
                 key={idea.id}
                 idea={idea}
-                featured
+                showProgress
                 voted={current(idea).voted}
                 voteCount={current(idea).voteCount}
                 onToggleVote={() => void toggleVote(idea)}
@@ -212,140 +254,159 @@ export function IdeaBoard({
               />
             ))}
           </ul>
-        </section>
+        ) : (
+          <EmptyState title={labels.developingEmpty} />
+        )
       ) : null}
 
-      {mine ? <MyIdeas ideas={mine} labels={labels} /> : null}
+      {tab === "developing" && !loggedIn ? (
+        <p className="text-center text-sm text-muted-foreground">
+          {labels.visitorNote}
+        </p>
+      ) : null}
 
-      <section aria-labelledby="ideias-comunidade" className="grid gap-3">
-        <SectionHeader
-          id="ideias-comunidade"
-          title={labels.community}
-          wrap
-          action={
-            <div className="flex items-center gap-2">
-              <Input
-                variant="search"
-                type="search"
-                aria-label={labels.searchLabel}
-                placeholder={labels.searchPlaceholder}
-                value={query}
-                maxLength={80}
-                onChange={(e) => setQuery(e.target.value)}
-                className="w-40 sm:w-56"
-              />
-              <FilterMenu
-                label={labels.filterLabel}
-                count={Number(sort !== "top") + Number(filter !== "all")}
-                groups={[
-                  {
-                    label: labels.sortGroup,
-                    value: sort,
-                    onChange: (v) => setSort(v as IdeaSort),
-                    options: [
-                      { value: "top", label: labels.sortTop },
-                      { value: "recent", label: labels.sortRecent },
-                    ],
-                  },
-                  {
-                    label: labels.showGroup,
-                    value: filter,
-                    onChange: (v) => setFilter(v as IdeaFilter),
-                    options: [
-                      { value: "all", label: labels.showAll },
-                      { value: "planned", label: labels.showPlanned },
-                      { value: "shipped", label: labels.showShipped },
-                    ],
-                  },
-                ]}
-              />
-            </div>
-          }
-        />
+      {tab === "ideas" && mine ? (
+        <MyIdeas ideas={mine} labels={labels} />
+      ) : null}
 
-        {load === "loading" ? (
-          <div className="grid gap-3" aria-busy>
-            {[0, 1, 2].map((n) => (
-              <Skeleton key={n} className="h-24 rounded-card" />
-            ))}
+      {tab === "developing" ? null : (
+        <section
+          aria-label={tab === "shipped" ? labels.tabShipped : labels.community}
+          className="grid gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <Input
+              variant="search"
+              type="search"
+              aria-label={labels.searchLabel}
+              placeholder={labels.searchPlaceholder}
+              value={query}
+              maxLength={80}
+              onChange={(e) => setQuery(e.target.value)}
+              className="flex-1 md:max-w-md"
+            />
+            <FilterMenu
+              label={labels.filterLabel}
+              count={
+                Number(sort !== "top") +
+                Number(tab === "ideas" && filter !== "all")
+              }
+              groups={[
+                {
+                  label: labels.sortGroup,
+                  value: sort,
+                  onChange: (v) => setSort(v as IdeaSort),
+                  options: [
+                    { value: "top", label: labels.sortTop },
+                    { value: "recent", label: labels.sortRecent },
+                  ],
+                },
+                ...(tab === "ideas"
+                  ? [
+                      {
+                        label: labels.showGroup,
+                        value: filter,
+                        onChange: (v: string) => setFilter(v as IdeaFilter),
+                        options: [
+                          { value: "all", label: labels.showAll },
+                          { value: "planned", label: labels.showPlanned },
+                        ],
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
-        ) : load === "error" && community.length === 0 ? (
-          <EmptyState
-            title={labels.loadError}
-            action={
-              <Button type="button" onClick={() => void fetchPage()}>
-                {labels.retry}
-              </Button>
-            }
-          />
-        ) : community.length === 0 && load === "idle" ? (
-          searching ? (
-            <EmptyState
-              title={labels.searchEmptyTitle}
-              description={labels.searchEmptyDescription}
-              action={
-                <Button type="button" onClick={() => openSuggest(query.trim())}>
-                  {fill(labels.searchEmptyAction, { query: query.trim() })}
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              title={labels.emptyTitle}
-              description={labels.emptyDescription}
-              action={
-                <Button type="button" onClick={() => openSuggest()}>
-                  {labels.suggest}
-                </Button>
-              }
-            />
-          )
-        ) : (
-          <>
-            <ul className="grid gap-3">
-              {community.map((idea) => (
-                <IdeaCard
-                  key={idea.id}
-                  idea={idea}
-                  voted={current(idea).voted}
-                  voteCount={current(idea).voteCount}
-                  onToggleVote={() => void toggleVote(idea)}
-                  labels={labels}
-                />
+
+          {load === "loading" ? (
+            <div className="grid gap-3" aria-busy>
+              {[0, 1, 2].map((n) => (
+                <Skeleton key={n} className="h-24 rounded-card" />
               ))}
-            </ul>
-            {load === "error" ? (
-              <p role="alert" className="text-sm text-destructive">
-                {labels.loadError}{" "}
-                <button
+            </div>
+          ) : load === "error" && community.length === 0 ? (
+            <EmptyState
+              title={labels.loadError}
+              action={
+                <Button type="button" onClick={() => void fetchPage()}>
+                  {labels.retry}
+                </Button>
+              }
+            />
+          ) : community.length === 0 && load === "idle" ? (
+            searching ? (
+              <EmptyState
+                title={labels.searchEmptyTitle}
+                description={labels.searchEmptyDescription}
+                action={
+                  <Button
+                    type="button"
+                    onClick={() => openSuggest(query.trim())}
+                  >
+                    {fill(labels.searchEmptyAction, { query: query.trim() })}
+                  </Button>
+                }
+              />
+            ) : tab === "shipped" ? (
+              <EmptyState title={labels.shippedEmpty} />
+            ) : (
+              <EmptyState
+                title={labels.emptyTitle}
+                description={labels.emptyDescription}
+                action={
+                  <Button type="button" onClick={() => openSuggest()}>
+                    {labels.suggest}
+                  </Button>
+                }
+              />
+            )
+          ) : (
+            <>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {community.map((idea) => (
+                  <IdeaCard
+                    key={idea.id}
+                    idea={idea}
+                    voted={current(idea).voted}
+                    voteCount={current(idea).voteCount}
+                    onToggleVote={() => void toggleVote(idea)}
+                    labels={labels}
+                  />
+                ))}
+              </ul>
+              {load === "error" ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {labels.loadError}{" "}
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void fetchPage(page.nextCursor ?? undefined)}
+                  >
+                    {labels.retry}
+                  </button>
+                </p>
+              ) : null}
+              {page.nextCursor ? (
+                <Button
                   type="button"
-                  className="underline"
+                  variant="outline"
+                  className="mx-auto"
+                  disabled={load === "more"}
                   onClick={() => void fetchPage(page.nextCursor ?? undefined)}
                 >
-                  {labels.retry}
-                </button>
-              </p>
-            ) : null}
-            {page.nextCursor ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="mx-auto"
-                disabled={load === "more"}
-                onClick={() => void fetchPage(page.nextCursor ?? undefined)}
-              >
-                {load === "more" ? labels.loadingMore : labels.loadMore}
-              </Button>
-            ) : null}
-          </>
-        )}
+                  {load === "more" ? labels.loadingMore : labels.loadMore}
+                </Button>
+              ) : null}
+            </>
+          )}
 
-        {!loggedIn ? (
-          <p className="text-center text-sm text-muted-foreground">
-            {labels.visitorNote}
-          </p>
-        ) : null}
-      </section>
+          {!loggedIn ? (
+            <p className="text-center text-sm text-muted-foreground">
+              {labels.visitorNote}
+            </p>
+          ) : null}
+        </section>
+      )}
 
       <SuggestIdeaDialog
         open={suggestOpen}

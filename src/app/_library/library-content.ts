@@ -1,12 +1,23 @@
-import type { LibraryOverviewGroup } from "@/domain/library/browse-library";
 import type { LibraryItem } from "@/domain/library/ports";
-import { isOverview, type LibraryFilterState } from "./library-view";
+import type { LibraryStatus } from "@/domain/library/values";
+import {
+  usesDefaultStatus,
+  type LibraryCount,
+  type LibraryFilterState,
+} from "./library-view";
 
-// O que a tela da Biblioteca recebe do servidor: a visão geral ou um lote.
-// `closed`: a biblioteca de outra pessoa deixou de estar visível.
+// O que a tela da Biblioteca recebe do servidor: um lote de títulos, com as
+// contagens das pílulas. `status` é a situação do lote (a escolhida ou a
+// padrão). `closed`: a biblioteca de outra pessoa deixou de estar visível.
 export type LibraryContent<I = LibraryItem> =
-  | { kind: "overview"; groups: LibraryOverviewGroup<I>[] }
-  | { kind: "page"; items: I[]; nextCursor: string | null }
+  | {
+      kind: "page";
+      items: I[];
+      nextCursor: string | null;
+      // Vazias nos lotes seguintes (com cursor): valem as do primeiro.
+      counts: LibraryCount[];
+      status?: LibraryStatus;
+    }
   | { kind: "closed" };
 
 type Titled = { titleId: string };
@@ -16,7 +27,8 @@ export type LibraryContentResult<I = LibraryItem> =
   | { ok: false; code: "UNAUTHENTICATED" | "UNAVAILABLE" };
 
 export type LibraryRequest = {
-  overview: boolean;
+  // Sem situação escolhida, o servidor usa a primeira que tiver título.
+  defaultStatus: boolean;
   mediaType?: "tv" | "movie";
   status?: LibraryFilterState["status"];
   query?: string;
@@ -26,7 +38,7 @@ export type LibraryRequest = {
 
 export function libraryRequest(filters: LibraryFilterState): LibraryRequest {
   return {
-    overview: isOverview(filters),
+    defaultStatus: usesDefaultStatus(filters),
     mediaType: filters.type === "all" ? undefined : filters.type,
     status: filters.status,
     query: filters.query,
@@ -46,7 +58,7 @@ export function appendBatch<I extends Titled>(
   if (current.kind !== "page" || next.kind !== "page") return next;
   const seen = new Set(current.items.map((i) => i.titleId));
   return {
-    kind: "page",
+    ...current,
     items: [
       ...current.items,
       ...next.items.filter((i) => !seen.has(i.titleId)),

@@ -21,3 +21,17 @@ export function watchedTimeLabel(
     ].join(" "),
   };
 }
+
+// No cartão do resumo o número grande leva a maior unidade ("2 dias") e o
+// resto fica ao lado, menor ("21 h 16 min").
+export function watchedTimeHeadline(
+  minutes: number,
+  nf: Intl.NumberFormat,
+  unit: (p: WatchedTimePart) => string,
+): { head: string; tail: string } {
+  const [head, ...tail] = watchedTimeFull(minutes);
+  return {
+    head: `${nf.format(head.value)} ${unit(head)}`,
+    tail: tail.flatMap((p) => [nf.format(p.value), unit(p)]).join(" "),
+  };
+}

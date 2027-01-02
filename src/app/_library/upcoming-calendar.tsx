@@ -149,10 +149,22 @@ export function UpcomingCalendar({
         />
       </div>
       <div
-        className={cn(cardVariants({ padding: "sm" }), "w-fit max-md:hidden")}
+        className={cn(
+          cardVariants({ padding: "sm" }),
+          "w-md shrink-0 max-md:hidden",
+        )}
       >
         <CountContext value={countOf}>
           <Calendar
+            // O mês ocupa o cartão, com os dias repartindo a largura.
+            className="w-full"
+            classNames={{
+              root: "w-full",
+              month_grid: "w-full",
+              weekday:
+                "h-control flex-1 text-xs font-normal text-muted-foreground",
+              day: "relative flex size-control flex-1 justify-center p-0 text-center text-sm pointer-coarse:size-control-lg",
+            }}
             mode="single"
             required
             captionLayout="label"

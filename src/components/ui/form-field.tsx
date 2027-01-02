@@ -48,7 +48,13 @@ export function FormField({
     .join(" ");
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={id} className={labelHidden ? "sr-only" : undefined}>
+      <Label
+        htmlFor={id}
+        className={cn(
+          "font-semibold text-muted-foreground",
+          labelHidden && "sr-only",
+        )}
+      >
         {label}
       </Label>
       {children({

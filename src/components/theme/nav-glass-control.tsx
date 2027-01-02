@@ -1,7 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SegmentedControl } from "@/components/segmented-control";
+import { SettingsRow, SettingsRows } from "@/components/settings-rows";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   NAV_GLASS_CHANGE_EVENT,
   NAV_GLASS_STORAGE_KEY,
@@ -32,33 +34,35 @@ function subscribe(onChange: () => void) {
 // Interruptor do vidro na navegação do celular (Configurações > Aparência):
 // grava no aparelho e aplica na hora em <html data-nav-glass>.
 export function NavGlassControl({
-  ariaLabel,
-  labels,
+  label,
+  hint,
 }: {
-  ariaLabel: string;
-  labels: { off: string; on: string };
+  label: string;
+  hint: string;
 }) {
   const on = useSyncExternalStore(subscribe, read, () => false);
 
-  function choose(next: "on" | "off") {
-    document.documentElement.toggleAttribute("data-nav-glass", next === "on");
+  function choose(checked: boolean) {
+    document.documentElement.toggleAttribute("data-nav-glass", checked);
     try {
-      localStorage.setItem(NAV_GLASS_STORAGE_KEY, next);
+      localStorage.setItem(NAV_GLASS_STORAGE_KEY, checked ? "on" : "off");
     } catch {
-      fallbackOn = next === "on";
+      fallbackOn = checked;
     }
     window.dispatchEvent(new Event(NAV_GLASS_CHANGE_EVENT));
   }
 
   return (
-    <SegmentedControl
-      value={on ? "on" : "off"}
-      onChange={choose}
-      ariaLabel={ariaLabel}
-      options={[
-        { value: "off", label: labels.off },
-        { value: "on", label: labels.on },
-      ]}
-    />
+    <SettingsRows>
+      <SettingsRow className="flex-nowrap">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Label htmlFor="vidro-na-navegacao" className="font-medium">
+            {label}
+          </Label>
+          <p className="text-xs text-muted-foreground">{hint}</p>
+        </div>
+        <Switch id="vidro-na-navegacao" checked={on} onCheckedChange={choose} />
+      </SettingsRow>
+    </SettingsRows>
   );
 }

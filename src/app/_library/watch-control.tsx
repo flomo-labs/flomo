@@ -237,9 +237,15 @@ export function WatchControl({
                 aria-label={seen.spoken}
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-3 text-base leading-tight whitespace-normal font-bold text-success-text hover:bg-success/20!"
+                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-2 text-sm leading-tight whitespace-normal font-bold text-success-text hover:bg-success/20!"
               >
-                <Icon name="check" className="size-5 animate-confirm" />
+                {/* Ícone e texto lado a lado, cada um centrado na altura. Em
+                    telas muito estreitas o texto quebra em duas linhas e o
+                    ícone sai, para não ficar solto na ponta do botão. */}
+                <Icon
+                  name="check"
+                  className="size-5 shrink-0 animate-confirm max-[359px]:hidden"
+                />
                 <span className="min-w-0 text-balance">{rowText}</span>
               </Button>
             </div>

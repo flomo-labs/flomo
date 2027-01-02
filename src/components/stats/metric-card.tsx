@@ -17,7 +17,7 @@ export type MetricDelta = {
 // `children`) e rodapé (legenda, em `footer`). Dentro de uma grade, as faixas
 // usam subgrade (`grid-rows-subgrid`): cartões lado a lado alinham cabeçalho,
 // gráfico e legenda mesmo quando um deles não tem variação ou legenda. A variação
-// leva seta, texto e frase para leitor de tela: a direção não depende da cor.
+// é uma frase ("12% a mais que o mês anterior"): a direção não depende da cor.
 export function MetricCard({
   label,
   value,
@@ -76,20 +76,7 @@ export function MetricCard({
             ) : null}
           </p>
           {delta ? (
-            <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              {delta.direction === "flat" ? (
-                <span aria-hidden className="w-4 text-center">
-                  –
-                </span>
-              ) : (
-                <Icon
-                  name="arrowUp"
-                  className={cn(
-                    "size-4",
-                    delta.direction === "down" && "rotate-180",
-                  )}
-                />
-              )}
+            <p className="text-sm text-muted-foreground">
               <span aria-hidden>{delta.text}</span>
               <span className="sr-only">{delta.srText}</span>
             </p>

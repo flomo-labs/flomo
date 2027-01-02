@@ -10,7 +10,7 @@ import { ChartLegend } from "./chart-legend";
 import { axisLabel, bucketFullLabel } from "./bucket-label";
 import type { ChartTone } from "./chart-tones";
 import { MetricCard, type MetricDelta } from "./metric-card";
-import { watchedTimeLabel } from "./watched-time-label";
+import { watchedTimeHeadline } from "./watched-time-label";
 import { StackedBar, StackedBarLegend } from "./stacked-bar";
 import { StatsImportedChip } from "./stats-controls";
 
@@ -67,7 +67,7 @@ export async function StatsSummary({
   };
 
   const tp = await getTranslations("Profile");
-  const time = watchedTimeLabel(view.time.minutes, nf, (p) =>
+  const time = watchedTimeHeadline(view.time.minutes, nf, (p) =>
     tp("timeUnit", p),
   );
   const countSeries = (card: StatsCountCard): BarSeries[] => [
@@ -137,8 +137,8 @@ export async function StatsSummary({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <MetricCard
           label={t("time")}
-          value={time.value}
-          unit={time.unit}
+          value={time.head}
+          unit={time.tail}
           delta={toDelta(view.time.delta)}
           {...detail("tempo", t("time"))}
           className="md:col-span-2"
@@ -189,7 +189,7 @@ export async function StatsSummary({
           unit={
             ratings.average === null
               ? t("ratingsEmpty")
-              : `★ · ${t("ratingsAverage", { count: ratings.count })}`
+              : `de 5 · ${t("ratingsAverage", { count: ratings.count })}`
           }
           {...detail("notas", t("ratings"))}
         >

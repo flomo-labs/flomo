@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
+import { getCurrentUser } from "@/app/_auth/session";
 import Link from "next/link";
+import { cn } from "cn";
 import { LocalDate } from "@/components/local-date";
 import type { Metadata } from "next";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
@@ -13,8 +16,7 @@ import { getLibraryState } from "@/app/_library/state";
 import { StatusSlot } from "@/app/_library/status-slot";
 import { WatchSlot } from "@/app/_library/watch-slot";
 import {
-  CommentsPanelSlot,
-  CommentsPreviewSlot,
+  CommentsTabSlot,
   FocusedCommentSlot,
   SeasonCommentsSlot,
 } from "@/app/_comments/comments-slots";
@@ -22,13 +24,15 @@ import { getCommentOverview } from "@/app/_comments/state";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { getRatingSummary } from "@/app/_ratings/state";
 import { BackLink } from "@/components/back-link";
-import { CommentsPanelProvider } from "@/components/comments/comments-panel-context";
+import {
+  CommentsTargetProvider,
+  TITLE_TABS_ID,
+} from "@/components/comments/comments-target-context";
 import { Icon } from "@/components/icon";
 import { TitleHero } from "@/components/catalog/title-hero";
 import { ExpandableText } from "@/components/expandable-text";
 import { TitleMenuSlot } from "@/app/_title/title-menu-slot";
 import { MovieReactionsSlot } from "@/app/_title/movie-reactions-slot";
-import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { SeasonAccordionItem } from "@/components/catalog/season-accordion-item";
 import { TitleFriends } from "@/components/catalog/title-friends";
 import { TitleCast } from "@/components/catalog/title-cast";
@@ -50,7 +54,6 @@ import {
 } from "@/components/catalog/title-tabs";
 import { HeroRatings } from "@/app/_title/hero-ratings";
 import { NextEpisodeSlot } from "@/app/_title/next-episode-slot";
-import { SeriesCommentsTab } from "@/app/_title/series-comments-tab";
 import { TmdbRating } from "@/components/tmdb-rating";
 import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
 import { watchedInRound } from "@/domain/library/rounds";
@@ -195,25 +198,45 @@ async function TitleContent({
       </div>
 
       <div className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-6">
-        {isMovie ? (
-          <div className="order-4 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none">
-            {/* Só depois de marcar como visto (#559). */}
-            <Suspense fallback={null}>
-              <MovieReactionsSlot titleId={title.id} />
-            </Suspense>
-          </div>
-        ) : (
-          <div className="order-3 two-col:order-none two-col:max-w-96">
+        <div
+          id={TITLE_TABS_ID}
+          className={cn(
+            "flex scroll-mt-20 items-center gap-2 two-col:order-none two-col:max-w-96",
+            isMovie ? "order-4" : "order-3",
+          )}
+        >
+          <div className="min-w-0 flex-1">
             <TitleTabsControl
               ariaLabel={t("Title.tabs")}
               labels={{
-                episodios: t("Title.tabEpisodes"),
+                episodios: isMovie ? undefined : t("Title.tabEpisodes"),
                 sobre: t("Title.tabAbout"),
                 comentarios: t("Title.tabComments"),
               }}
             />
           </div>
-        )}
+          {/* Na série, o visitante não tem botão de biblioteca: o menu fica
+              junto das abas em vez de sozinho numa linha. */}
+          {isMovie ? null : (
+            <Suspense fallback={null}>
+              <ForViewer signedIn={false}>
+                {menu("shrink-0 bg-field-fill")}
+              </ForViewer>
+            </Suspense>
+          )}
+        </div>
+
+        {isMovie ? (
+          <TitleTabPanel
+            tab="sobre"
+            className="order-6 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none"
+          >
+            {/* Só depois de marcar como visto (#559). */}
+            <Suspense fallback={null}>
+              <MovieReactionsSlot titleId={title.id} />
+            </Suspense>
+          </TitleTabPanel>
+        ) : null}
 
         <TitleTabPanel tab="sobre" className="order-6 two-col:order-none">
           <section className="flex flex-col gap-2" aria-labelledby="sinopse">
@@ -265,22 +288,20 @@ async function TitleContent({
           </TitleTabPanel>
         ) : null}
 
-        {!isMovie ? (
-          <TitleTabPanel
-            tab="comentarios"
-            className="order-6 two-col:order-none"
-          >
-            <Suspense fallback={null}>
-              <SeriesCommentsTab titleId={title.id} loginHref={login} />
-            </Suspense>
-          </TitleTabPanel>
-        ) : (
-          <div className="order-7 empty:hidden two-col:order-none">
-            <Suspense fallback={null}>
-              <CommentsPreviewSlot titleId={title.id} loginHref={login} />
-            </Suspense>
-          </div>
-        )}
+        <TitleTabPanel tab="comentarios" className="order-6 two-col:order-none">
+          <Suspense fallback={null}>
+            {isMovie ? (
+              <CommentsTabSlot
+                titleId={title.id}
+                isMovie
+                seasons={[]}
+                loginHref={login}
+              />
+            ) : (
+              <SeriesComments title={title} loginHref={login} />
+            )}
+          </Suspense>
+        </TitleTabPanel>
 
         <TitleTabPanel
           tab="sobre"
@@ -293,7 +314,7 @@ async function TitleContent({
       </div>
 
       <aside className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-5">
-        <div className="order-2 flex items-start gap-2 two-col:order-none">
+        <div className="order-2 flex items-start gap-2 has-[>:only-child:empty]:hidden two-col:order-none">
           {isMovie ? (
             <>
               <div className="min-w-0 flex-1">
@@ -319,38 +340,42 @@ async function TitleContent({
               />
             </Suspense>
           )}
-          {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
-        </div>
-        {isMovie ? (
-          <div className="order-3 empty:hidden two-col:order-none">
+          {isMovie ? (
+            menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")
+          ) : (
             <Suspense fallback={null}>
-              <RatingSlot titleId={title.id} showLabel layout="page" />
+              <ForViewer signedIn>
+                {menu("size-12! shrink-0 bg-field-fill [&_svg]:size-5!")}
+              </ForViewer>
             </Suspense>
-          </div>
-        ) : null}
-        {/* No celular as notas vão no cabeçalho; na série, também na aba
-            Sobre. Na coluna lateral do desktop ficam em todas as abas, para
-            "Onde assistir" não mudar de lugar na troca. */}
+          )}
+        </div>
+        {/* No celular as notas vão no cabeçalho e também na aba Sobre. Na
+            coluna lateral do desktop ficam em todas as abas, para "Onde
+            assistir" não mudar de lugar na troca. */}
         <TitleTabPanel
           tab="sobre"
           desktopAlways
           className="order-5 two-col:order-none"
         >
-          <div
-            className={
-              isMovie
-                ? "hidden gap-3 two-col:grid"
-                : "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden"
-            }
-          >
+          <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden">
             <Suspense fallback={null}>
               <TitleAverage titleId={title.id} />
             </Suspense>
-            {!isMovie && title.tmdbRating ? (
-              <TmdbRating rating={title.tmdbRating} />
-            ) : null}
+            {title.tmdbRating ? <TmdbRating rating={title.tmdbRating} /> : null}
           </div>
         </TitleTabPanel>
+        {isMovie ? (
+          <TitleTabPanel
+            tab="sobre"
+            desktopAlways
+            className="order-5 empty:hidden two-col:order-none"
+          >
+            <Suspense fallback={null}>
+              <RatingSlot titleId={title.id} showLabel layout="page" />
+            </Suspense>
+          </TitleTabPanel>
+        ) : null}
         <TitleTabPanel
           tab="sobre"
           desktopAlways
@@ -360,16 +385,14 @@ async function TitleContent({
             <WatchProviders titleId={title.id} />
           </Suspense>
         </TitleTabPanel>
-        {!isMovie ? (
-          <TitleTabElsewhere tab="sobre">
-            <section className="flex flex-col gap-2" aria-labelledby="resumo">
-              <SectionHeader id="resumo" title={t("Title.overview")} />
-              <p className="text-sm break-words text-muted-foreground">
-                {title.overview ?? t("Title.noOverview")}
-              </p>
-            </section>
-          </TitleTabElsewhere>
-        ) : null}
+        <TitleTabElsewhere tab="sobre">
+          <section className="flex flex-col gap-2" aria-labelledby="resumo">
+            <SectionHeader id="resumo" title={t("Title.overview")} />
+            <p className="text-sm break-words text-muted-foreground">
+              {title.overview ?? t("Title.noOverview")}
+            </p>
+          </section>
+        </TitleTabElsewhere>
         <TitleTabPanel
           tab="sobre"
           desktopAlways
@@ -384,19 +407,14 @@ async function TitleContent({
   );
 
   return (
-    <CommentsPanelProvider>
-      {isMovie ? article : <TitleTabsProvider>{article}</TitleTabsProvider>}
-      <Suspense fallback={null}>
-        <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
-      </Suspense>
-      <Suspense fallback={null}>
-        {isMovie ? (
-          <CommentsPanelSlot titleId={title.id} isMovie seasons={[]} />
-        ) : (
-          <SeriesCommentsPanel title={title} />
-        )}
-      </Suspense>
-    </CommentsPanelProvider>
+    <TitleTabsProvider initial={isMovie ? "sobre" : "episodios"}>
+      <CommentsTargetProvider>
+        {article}
+        <Suspense fallback={null}>
+          <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
+        </Suspense>
+      </CommentsTargetProvider>
+    </TitleTabsProvider>
   );
 }
 
@@ -472,9 +490,15 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-// Situação de cada temporada para o painel: com episódio lançado por ver, os
+// Situação de cada temporada para a aba Comentários: com episódio lançado por ver, os
 // comentários dela pedem confirmação (spoiler).
-async function SeriesCommentsPanel({ title }: { title: CatalogTitle }) {
+async function SeriesComments({
+  title,
+  loginHref,
+}: {
+  title: CatalogTitle;
+  loginHref: string;
+}) {
   const [byTitle, view] = await Promise.all([
     listTitleEpisodes(title.id),
     getLibraryState(title.id),
@@ -501,8 +525,25 @@ async function SeriesCommentsPanel({ title }: { title: CatalogTitle }) {
     };
   });
   return (
-    <CommentsPanelSlot titleId={title.id} isMovie={false} seasons={seasons} />
+    <CommentsTabSlot
+      titleId={title.id}
+      isMovie={false}
+      seasons={seasons}
+      loginHref={loginHref}
+    />
   );
+}
+
+// Mostra o conteúdo só para quem entrou, ou só para visitante.
+async function ForViewer({
+  signedIn,
+  children,
+}: {
+  signedIn: boolean;
+  children: ReactNode;
+}) {
+  const user = await getCurrentUser();
+  return Boolean(user) === signedIn ? children : null;
 }
 
 async function Seasons({
@@ -578,87 +619,92 @@ async function Seasons({
         className="flex flex-col gap-2"
         aria-label={t("seasonsNav")}
       >
-        {title.seasons.map((season) => {
-          const n = season.seasonNumber;
-          const open = n === openNumber;
-          const p = progressOf(n);
-          const total = season.episodeCount;
-          const hasAirDate = seasonEpisodes.some(
-            (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
-          );
-          return (
-            <SeasonAccordionItem
-              key={season.id}
-              id={`temporada-${n}`}
-              title={label(n)}
-              open={open}
-              toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
-              progress={
-                p
-                  ? {
-                      watched: p.watched,
-                      total: p.total,
-                      label: [
-                        tl("seasonProgress", {
-                          watched: p.watched,
-                          total: p.total,
-                        }),
-                        p.rewatched > 0
-                          ? tl("seasonRewatched", { count: p.rewatched })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · "),
-                    }
-                  : null
-              }
-              summary={p ? undefined : t("episodeCount", { count: total })}
-              average={
-                <Suspense fallback={null}>
-                  <SeasonAverage titleId={title.id} seasonNumber={n} />
-                </Suspense>
-              }
-              extra={
-                <Suspense fallback={null}>
-                  <SeasonCommentsSlot
-                    titleId={title.id}
-                    seasonId={season.id}
-                    targetName={label(n)}
-                  />
-                </Suspense>
-              }
-              actions={
-                n > 0 ? (
+        {/* Especiais (temporada 0) depois das temporadas regulares. */}
+        {title.seasons
+          .toSorted(
+            (a, b) =>
+              Number(a.seasonNumber === 0) - Number(b.seasonNumber === 0),
+          )
+          .map((season) => {
+            const n = season.seasonNumber;
+            const open = n === openNumber;
+            const p = progressOf(n);
+            const total = season.episodeCount;
+            const hasAirDate = seasonEpisodes.some(
+              (s) => s.seasonNumber <= n && s.episodes.some((e) => e.airDate),
+            );
+            return (
+              <SeasonAccordionItem
+                key={season.id}
+                id={`temporada-${n}`}
+                title={label(n)}
+                open={open}
+                toggleHref={`/titulo/${title.id}?temporada=${open ? "fechadas" : n}`}
+                progress={
+                  p
+                    ? {
+                        watched: p.watched,
+                        total: p.total,
+                        label: [
+                          tl("seasonProgress", {
+                            watched: p.watched,
+                            total: p.total,
+                          }),
+                          p.rewatched > 0
+                            ? tl("seasonRewatched", { count: p.rewatched })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · "),
+                      }
+                    : null
+                }
+                summary={p ? undefined : t("episodeCount", { count: total })}
+                average={
                   <Suspense fallback={null}>
-                    <SeasonWatchSlot
+                    <SeasonAverage titleId={title.id} seasonNumber={n} />
+                  </Suspense>
+                }
+                extra={
+                  <Suspense fallback={null}>
+                    <SeasonCommentsSlot
                       titleId={title.id}
-                      seasonNumber={n}
-                      progress={p}
-                      anonymous={view.kind === "anonymous"}
-                      hasAirDate={hasAirDate}
-                      today={today}
-                      loginHref={loginHref(
-                        `/titulo/${title.id}?temporada=${n}`,
-                      )}
+                      seasonId={season.id}
+                      targetName={label(n)}
                     />
                   </Suspense>
-                ) : null
-              }
-            >
-              <Suspense
-                fallback={
-                  <LoadingRegion>
-                    <EpisodeListSkeleton />
-                  </LoadingRegion>
+                }
+                actions={
+                  n > 0 ? (
+                    <Suspense fallback={null}>
+                      <SeasonWatchSlot
+                        titleId={title.id}
+                        seasonNumber={n}
+                        progress={p}
+                        anonymous={view.kind === "anonymous"}
+                        hasAirDate={hasAirDate}
+                        today={today}
+                        loginHref={loginHref(
+                          `/titulo/${title.id}?temporada=${n}`,
+                        )}
+                      />
+                    </Suspense>
+                  ) : null
                 }
               >
-                <Episodes titleId={title.id} seasonNumber={n} />
-              </Suspense>
-            </SeasonAccordionItem>
-          );
-        })}
+                <Suspense
+                  fallback={
+                    <LoadingRegion>
+                      <EpisodeListSkeleton />
+                    </LoadingRegion>
+                  }
+                >
+                  <Episodes titleId={title.id} seasonNumber={n} />
+                </Suspense>
+              </SeasonAccordionItem>
+            );
+          })}
       </div>
-      <ScrollToTopButton label={t("backToTop")} />
     </section>
   );
 }

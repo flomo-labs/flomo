@@ -204,6 +204,33 @@ describe("SearchCombobox: tela cheia no celular (#413)", () => {
   const closeButton = () =>
     screen.queryByRole("button", { name: "Fechar a busca" });
 
+  // Janela de celular (ou larga): só a consulta de largura interessa aqui.
+  const stubWidth = (wide: boolean) =>
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: wide,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList);
+  let width: ReturnType<typeof stubWidth>;
+  beforeEach(() => {
+    width = stubWidth(false);
+  });
+  afterEach(() => width.mockRestore());
+
+  it("no computador o campo não vira tela cheia", async () => {
+    stubWidth(true);
+    render(
+      <SearchCombobox
+        labels={labels}
+        ariaLabel="Buscar"
+        mobileScreen={mobileScreen}
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox"));
+    expect(closeButton()).toBeNull();
+    expect(fireEvent.touchMove(document.body)).toBe(true);
+  });
+
   it("sem mobileScreen não há botão de fechar", async () => {
     render(<SearchCombobox labels={labels} ariaLabel="Buscar" />);
     await userEvent.click(screen.getByRole("combobox"));

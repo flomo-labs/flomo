@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist_Mono, Inter, Roboto } from "next/font/google";
+import { getTranslations } from "next-intl/server";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
+import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/sonner";
@@ -63,7 +65,8 @@ export const metadata: Metadata = {
 // Deixa a barra inferior usar a área segura do iPhone (env(safe-area-inset-bottom)).
 export const viewport: Viewport = { viewportFit: "cover" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const t = await getTranslations("Title");
   return (
     <html
       lang="pt-BR"
@@ -81,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
         {children}
         <SiteFooter />
+        <ScrollToTopButton label={t("backToTop")} />
         <Toaster />
         <SiteAnalytics />
       </body>

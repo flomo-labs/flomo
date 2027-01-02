@@ -68,7 +68,8 @@ export function BarChart({
       >
         <ul
           className={cn(
-            "flex min-w-full items-stretch gap-1",
+            "flex min-w-full items-stretch",
+            compact ? "gap-0.5 md:gap-1" : "gap-1",
             compact ? "h-16" : "h-36",
           )}
         >
@@ -125,7 +126,10 @@ export function BarChart({
                     {column}
                   </button>
                 ) : (
-                  <span aria-hidden className="flex h-full flex-col px-px">
+                  <span
+                    aria-hidden
+                    className={cn("flex h-full flex-col", !compact && "px-px")}
+                  >
                     {column}
                   </span>
                 )}

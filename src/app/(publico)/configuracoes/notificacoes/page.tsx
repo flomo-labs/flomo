@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { SettingsSection } from "@/components/settings-section";
-import {
-  ChannelCellText,
-  ChannelSettingsRows,
-} from "@/components/settings/channel-settings-rows";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
+import { SegmentedSkeleton } from "@/components/loading/segmented-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { requireUser } from "@/app/_auth/session";
 import { loadEmailPreferences } from "@/app/_email/preferences-queries";
@@ -18,76 +14,33 @@ export const metadata: Metadata = {
   title: "Notificações · Configurações · Flomo",
 };
 
-// Os fixos e se cada um também chega por e-mail (#828).
-const FIXED = [
-  { key: "moderation", email: true },
-  { key: "report", email: false },
-  { key: "contest", email: true },
-] as const;
-
-export default async function NotificacoesPage() {
-  const t = await getTranslations("notificacoesPreferencias");
-  const columns = [t("channelApp"), t("channelEmail")];
-  const always = (channel: string) => (
-    <ChannelCellText
-      text={t("alwaysOn")}
-      spoken={`${channel}: ${t("alwaysOn")}`}
-    />
-  );
+export default function NotificacoesPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Suspense
         fallback={
-          <SettingsSection title={t("optionalTitle")}>
-            <LoadingRegion>
-              <FormSkeleton fields={2} />
-            </LoadingRegion>
-          </SettingsSection>
+          <LoadingRegion className="flex flex-col gap-4">
+            <SegmentedSkeleton className="md:max-w-sm" />
+            <ListSkeleton rows={6} />
+          </LoadingRegion>
         }
       >
-        <OptionalSection />
+        <Preferences />
       </Suspense>
-      <SettingsSection
-        title={t("fixedTitle")}
-        description={t("fixedDescription")}
-      >
-        <ChannelSettingsRows
-          columns={columns}
-          rows={FIXED.map(({ key, email }) => ({
-            key,
-            label: t(`fixed.${key}`),
-            hint: t(`fixed.${key}Hint`),
-            cells: [
-              always(columns[0]),
-              email ? (
-                always(columns[1])
-              ) : (
-                <ChannelCellText key="dash" text="—" spoken={t("appOnly")} />
-              ),
-            ],
-          }))}
-        />
-      </SettingsSection>
     </div>
   );
 }
 
-async function OptionalSection() {
+async function Preferences() {
   const user = await requireUser("/configuracoes/notificacoes");
   const [prefs, view, t] = await Promise.all([
     loadNotificationPreferences(user),
     loadEmailPreferences(user),
     getTranslations("notificacoesPreferencias"),
   ]);
-  const option = (label: string, hint: string) => ({
-    label: t(label),
-    hint: t(hint),
-  });
+  const option = (key: string) => ({ label: t(key) });
   return (
-    <SettingsSection
-      title={t("optionalTitle")}
-      description={t("optionalDescription")}
-    >
+    <>
       {view.hasBirthDate ? null : (
         <BirthDateReminder
           text={t("emailReminder")}
@@ -96,26 +49,52 @@ async function OptionalSection() {
         />
       )}
       <NotificationChannelSwitches
+        title="Notificações"
         app={prefs}
         email={view.eligible ? view.values : null}
+        fixed={[
+          {
+            key: "moderation",
+            label: t("fixed.moderation"),
+            hints: [t("fixed.moderationHint"), t("fixed.contestHint")],
+            email: true,
+          },
+          {
+            key: "report",
+            label: t("fixed.report"),
+            hints: [t("fixed.reportHint")],
+            email: false,
+          },
+        ]}
         labels={{
           app: t("channelApp"),
           email: t("channelEmail"),
+          channels: t("channels"),
+          optionalTitle: t("optionalTitle"),
+          saved: t("saved"),
+          fixedTitle: t("fixedTitle"),
+          arrivesApp: t("arrivesApp"),
+          arrivesBoth: t("arrivesBoth"),
           options: {
-            follow_request: option("followRequest", "followRequestHint"),
-            new_follower: option("newFollower", "newFollowerHint"),
-            follow_accepted: option("followAccepted", "followAcceptedHint"),
-            comment_like: option("commentLike", "commentLikeHint"),
-            idea_status: option("ideaStatus", "ideaStatusHint"),
-            import_done: option("importDone", "importDoneHint"),
-            announcements: option("announcements", "announcementsHint"),
+            follow_request: {
+              ...option("followRequest"),
+              app: t("followRequestHint"),
+              email: t("followRequestEmailHint"),
+            },
+            new_follower: option("newFollower"),
+            follow_accepted: option("followAccepted"),
+            comment_like: option("commentLike"),
+            idea_status: option("ideaStatus"),
+            import_done: option("importDone"),
+            announcements: {
+              ...option("announcements"),
+              email: t("announcementsHint"),
+            },
           },
-          appOnly: t("appOnly"),
-          emailOnly: t("emailOnly"),
           unavailable: t("emailUnavailable"),
           failed: t("failed"),
         }}
       />
-    </SettingsSection>
+    </>
   );
 }

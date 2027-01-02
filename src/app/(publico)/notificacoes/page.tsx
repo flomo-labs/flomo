@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
+import { BackLink } from "@/components/back-link";
 import { loadNotificationsLabels } from "@/app/_notifications/labels";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { NotificationsPageList } from "@/components/notifications/notifications-page-list";
 import { PageHeader } from "@/components/page-header";
@@ -14,7 +15,7 @@ export default function NotificationsPage() {
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >
@@ -28,7 +29,10 @@ async function Notifications() {
   const labels = await loadNotificationsLabels();
   return (
     <>
-      <PageHeader title={labels.title} />
+      <PageHeader
+        back={<BackLink fallbackHref="/seguintes" />}
+        title={labels.title}
+      />
       <NotificationsPageList labels={labels} />
     </>
   );

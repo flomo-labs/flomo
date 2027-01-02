@@ -2,11 +2,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TitleTabsProvider } from "@/components/catalog/title-tabs";
 import {
-  CommentsPanelProvider,
-  useCommentsPanel,
-} from "@/components/comments/comments-panel-context";
-import { CommentsPanel } from "./comments-panel";
+  CommentsTargetProvider,
+  useCommentsTarget,
+} from "@/components/comments/comments-target-context";
+import { CommentsTab } from "./comments-tab";
 import type { CommentLabels } from "./labels";
 
 const { loadTitleComments } = vi.hoisted(() => ({
@@ -23,17 +24,8 @@ beforeEach(() => {
     ok: true,
     value: { items: [], next: null },
   });
-  // Desktop.
-  vi.stubGlobal("matchMedia", () => ({
-    matches: true,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
 });
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+afterEach(cleanup);
 
 const labels = {
   form: { body: "Seu comentário", counter: "{count} / {max}" },
@@ -42,17 +34,18 @@ const labels = {
 } as unknown as CommentLabels;
 
 function Open({ seasonId }: { seasonId: string }) {
-  const { open } = useCommentsPanel();
+  const { open } = useCommentsTarget();
   return <button onClick={() => open({ seasonId })}>abrir</button>;
 }
 
-describe("CommentsPanel: temporada não terminada", () => {
+describe("CommentsTab: temporada não terminada", () => {
   it("só pede os comentários depois de a pessoa confirmar", async () => {
     const user = userEvent.setup();
     render(
-      <CommentsPanelProvider>
+      <TitleTabsProvider>
+      <CommentsTargetProvider>
         <Open seasonId="t2" />
-        <CommentsPanel
+        <CommentsTab
           titleId="titulo"
           scopes={[
             {
@@ -74,14 +67,14 @@ describe("CommentsPanel: temporada não terminada", () => {
           me={{ handle: null, displayName: null, avatarUrl: null }}
           labels={{
             title: "Comentários",
-            close: "Fechar comentários",
             scope: "Comentários de",
             unfinishedHint: "Os comentários podem ter spoilers.",
             reveal: "Mostrar comentários",
           }}
           commentLabels={labels}
         />
-      </CommentsPanelProvider>,
+      </CommentsTargetProvider>
+      </TitleTabsProvider>,
     );
     await user.click(screen.getByRole("button", { name: "abrir" }));
     expect(
@@ -95,9 +88,5 @@ describe("CommentsPanel: temporada não terminada", () => {
     expect(loadTitleComments).toHaveBeenCalledWith(
       expect.objectContaining({ seasonId: "t2" }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Fechar comentários" }),
-    );
-    expect(screen.queryByRole("complementary")).toBeNull();
   });
 });

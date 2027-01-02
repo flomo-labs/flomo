@@ -71,7 +71,8 @@ export function ScrollHintRow({
         aria-label={ariaLabel}
         onScroll={update}
         className={cn(
-          "overflow-x-auto px-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] md:overflow-visible md:px-0",
+          // Sem barra de rolagem: as setas já avisam que há mais.
+          "overflow-x-auto px-4 [scrollbar-width:none] md:overflow-visible md:px-0",
           bleed && "-my-5 py-5 md:my-0 md:py-0",
         )}
       >

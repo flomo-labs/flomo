@@ -21,7 +21,6 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[notice]}
         dismissLabel="Dispensar aviso"
-        slot="layout-notice"
       />,
     );
     expect(await screen.findByText("Novidade")).toBeTruthy();
@@ -34,7 +33,6 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[notice]}
         dismissLabel="Dispensar aviso"
-        slot="layout-notice"
       />,
     );
     expect(screen.queryByText("Novidade")).toBeNull();
@@ -45,7 +43,6 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[{ ...notice, id: "teste-acao" }]}
         dismissLabel="Dispensar aviso"
-        slot="layout-notice"
       />,
     );
     await userEvent.click(
@@ -62,7 +59,6 @@ describe("NoticeBanner", () => {
       <NoticeBanner
         notices={[{ ...notice, id: "teste-3" }, second]}
         dismissLabel="Dispensar aviso"
-        slot="layout-notice"
       />,
     );
     await userEvent.click(

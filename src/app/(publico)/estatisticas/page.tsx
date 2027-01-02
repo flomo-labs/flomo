@@ -14,6 +14,7 @@ import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
 import { LoadingRegion } from "@/components/loading/loading-region";
+import { SegmentedSkeleton } from "@/components/loading/segmented-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { StatsFilterMenu } from "@/components/stats/stats-controls";
 import {
@@ -40,7 +41,7 @@ export default function StatsPage({
       fallback={
         <LoadingRegion>
           <div aria-hidden className="flex flex-col gap-3">
-            <Skeleton className="h-control w-64 rounded-full" />
+            <SegmentedSkeleton className="md:max-w-sm" />
             <Skeleton className="h-40 w-full" />
             <div className="grid gap-3 md:grid-cols-2">
               <Skeleton className="h-48" />
@@ -112,6 +113,8 @@ async function Stats({
   return (
     <>
       <PageHeader
+        // Em 320px o filtro fica na linha do título.
+        className="[&>div:has(h1)]:basis-32"
         title={t("title")}
         back={backLink}
         action={

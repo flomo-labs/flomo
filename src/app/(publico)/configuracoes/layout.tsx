@@ -4,6 +4,7 @@ import { visibleSettingsGroups } from "@/components/settings/settings-groups";
 import { SettingsShell } from "@/components/settings/settings-shell";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { isProvisionalHandle } from "@/contracts/profile";
+import { signOut } from "@/app/_auth/actions";
 import { requireUser } from "@/app/_auth/session";
 import { getOwnProfile, profilePath } from "@/app/_profile/queries";
 
@@ -13,6 +14,7 @@ export default function ConfiguracoesLayout({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <SettingsShell
+        signOut={signOut}
         groups={visibleGroups()}
         backToProfile={
           <Suspense fallback={<BackLink />}>
