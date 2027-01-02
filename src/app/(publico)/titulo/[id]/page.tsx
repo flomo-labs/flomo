@@ -361,32 +361,19 @@ async function TitleContent({
             </Suspense>
           </TitleTabPanel>
         ) : null}
-        {/* No celular as notas vão no cabeçalho; na série, também na aba
-            Sobre. Na coluna lateral do desktop ficam em todas as abas, para
-            "Onde assistir" não mudar de lugar na troca. */}
+        {/* No celular as notas vão no cabeçalho e também na aba Sobre. Na
+            coluna lateral do desktop ficam em todas as abas, para "Onde
+            assistir" não mudar de lugar na troca. */}
         <TitleTabPanel
           tab="sobre"
           desktopAlways
-          // No filme este bloco só existe no desktop: vazio no celular, ele
-          // dobrava o espaço entre "Sua nota" e as reações.
-          className={cn(
-            "order-5 two-col:order-none",
-            isMovie && "hidden two-col:block",
-          )}
+          className="order-5 two-col:order-none"
         >
-          <div
-            className={
-              isMovie
-                ? "hidden gap-3 two-col:grid"
-                : "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden"
-            }
-          >
+          <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 empty:hidden">
             <Suspense fallback={null}>
               <TitleAverage titleId={title.id} />
             </Suspense>
-            {!isMovie && title.tmdbRating ? (
-              <TmdbRating rating={title.tmdbRating} />
-            ) : null}
+            {title.tmdbRating ? <TmdbRating rating={title.tmdbRating} /> : null}
           </div>
         </TitleTabPanel>
         <TitleTabPanel
