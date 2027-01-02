@@ -239,15 +239,14 @@ export function WatchControl({
                 onClick={() => setChoosing(true)}
                 className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-2 text-sm leading-tight whitespace-normal font-bold text-success-text hover:bg-success/20!"
               >
-                {/* O ícone vai dentro do texto para não se soltar dele quando a
-                    data quebra a linha em telas de 320px. */}
-                <span className="min-w-0 text-balance">
-                  <Icon
-                    name="check"
-                    className="mr-2 inline size-5 animate-confirm align-text-bottom"
-                  />
-                  {rowText}
-                </span>
+                {/* Ícone e texto lado a lado, cada um centrado na altura. Em
+                    telas muito estreitas o texto quebra em duas linhas e o
+                    ícone sai, para não ficar solto na ponta do botão. */}
+                <Icon
+                  name="check"
+                  className="size-5 shrink-0 animate-confirm max-[359px]:hidden"
+                />
+                <span className="min-w-0 text-balance">{rowText}</span>
               </Button>
             </div>
           ) : (
