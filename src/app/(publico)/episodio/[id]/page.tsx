@@ -129,8 +129,9 @@ async function EpisodeContent({
   return (
     // Celular: uma coluna na ordem de `order-*`. Desktop: principal e lateral de
     // 22rem, como na tela do título. Os dois contêineres são `contents` no
-    // celular, então os blocos entram na mesma coluna.
-    <article className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
+    // celular, então os blocos entram na mesma coluna, com 12px entre cartões e
+    // 24px antes de cada seção com título.
+    <article className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
       <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
         <div className="order-1 lg:order-none">
           <HeroFrame
@@ -173,7 +174,7 @@ async function EpisodeContent({
 
         {/* Anterior e próximo só no celular: no desktop a lista da temporada
             ao lado já leva a qualquer episódio. */}
-        <div className="order-2 lg:hidden">
+        <div className="order-2 -my-2 empty:hidden lg:hidden">
           <Suspense fallback={<div className="min-h-touch" />}>
             <EpisodeNeighbors
               titleId={view.title.id}
@@ -197,7 +198,7 @@ async function EpisodeContent({
         </div>
 
         <section
-          className="order-6 flex flex-col gap-2 lg:order-none"
+          className="order-6 flex flex-col gap-2 max-lg:mt-3 lg:order-none"
           aria-labelledby="sinopse"
         >
           <SectionHeader id="sinopse" title={t("overview")} />
@@ -212,7 +213,7 @@ async function EpisodeContent({
           )}
         </section>
 
-        <div className="order-7 empty:hidden lg:order-none">
+        <div className="order-7 empty:hidden max-lg:mt-3 lg:order-none">
           <Suspense fallback={null}>
             <EpisodeComments
               titleId={view.title.id}
@@ -226,7 +227,7 @@ async function EpisodeContent({
 
       {/* Desktop: marcar, notas e a temporada, com o episódio atual em
           destaque. */}
-      <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+      <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
         <div className="order-3 flex flex-col gap-2 empty:hidden lg:order-none">
           <Suspense fallback={null}>
             <WatchSlot
@@ -260,7 +261,7 @@ async function EpisodeContent({
           </Suspense>
         </div>
 
-        <div className="hidden lg:block">
+        <div className="hidden lg:mt-3 lg:block">
           <Suspense fallback={null}>
             <SeasonSidebar
               titleId={view.title.id}
