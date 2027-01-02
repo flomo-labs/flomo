@@ -107,7 +107,7 @@ export function NotificationBell({
           <span
             aria-hidden
             className={cn(
-              "absolute top-0.5 right-0 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-label-caps leading-none font-semibold text-primary-foreground ring-2 ring-background",
+              "absolute top-0.5 right-0 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-label-caps leading-none font-semibold text-primary-foreground",
             )}
           >
             {unread > MAX_BADGE ? `${MAX_BADGE}+` : unread}
