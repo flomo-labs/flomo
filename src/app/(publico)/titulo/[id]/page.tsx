@@ -367,7 +367,12 @@ async function TitleContent({
         <TitleTabPanel
           tab="sobre"
           desktopAlways
-          className="order-5 two-col:order-none"
+          // No filme este bloco só existe no desktop: vazio no celular, ele
+          // dobrava o espaço entre "Sua nota" e as reações.
+          className={cn(
+            "order-5 two-col:order-none",
+            isMovie && "hidden two-col:block",
+          )}
         >
           <div
             className={
