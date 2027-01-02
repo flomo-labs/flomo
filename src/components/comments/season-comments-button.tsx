@@ -1,10 +1,10 @@
 "use client";
 
 import { Icon } from "@/components/icon";
-import { useCommentsPanel } from "./comments-panel-context";
+import { useCommentsTarget } from "./comments-target-context";
 
 // Balão no cabeçalho da temporada, com a quantidade, ao lado do andamento:
-// abre o painel nela. O alvo de toque é maior que o desenho (44px).
+// leva à aba Comentários nela. O alvo de toque é maior que o desenho (44px).
 export function SeasonCommentsButton({
   seasonId,
   count,
@@ -14,13 +14,13 @@ export function SeasonCommentsButton({
   count: number;
   ariaLabel: string;
 }) {
-  const panel = useCommentsPanel();
+  const comments = useCommentsTarget();
   return (
     <button
       type="button"
       className="relative inline-flex items-center gap-1 rounded-field text-xs text-muted-foreground tabular-nums outline-none before:absolute before:-inset-x-2 before:-inset-y-3.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       aria-label={ariaLabel}
-      onClick={() => panel.open({ seasonId })}
+      onClick={() => comments.open({ seasonId })}
     >
       <Icon name="chatbubble" className="size-3.5" />
       {count}

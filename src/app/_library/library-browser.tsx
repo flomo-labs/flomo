@@ -44,9 +44,9 @@ export function LibraryBrowser({
       initial={initial}
       href={libraryHref}
       load={loadLibraryContent}
+      // O tipo fica nas abas: o título não muda na troca.
       title={t("title")}
       views={LIBRARY_VIEWS}
-      ownsHref={(href) => href.startsWith("/biblioteca")}
       renderCard={(item, mixed) => (
         <LibraryCard item={item} showStatus={mixed} showSeen={mixed} />
       )}

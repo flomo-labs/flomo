@@ -113,6 +113,8 @@ async function Stats({
   return (
     <>
       <PageHeader
+        // Em 320px o filtro fica na linha do título.
+        className="[&>div:has(h1)]:basis-32"
         title={t("title")}
         back={backLink}
         action={

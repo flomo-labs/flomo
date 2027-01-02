@@ -25,14 +25,7 @@ export default async function AparenciaPage() {
         />
       </div>
       <ContrastControl label={t("contrastTitle")} hint={t("contrastHint")} />
-      <div className="mt-6 space-y-2">
-        <h3 className="text-sm font-medium">{t("glassTitle")}</h3>
-        <p className="text-sm text-muted-foreground">{t("glassDescription")}</p>
-        <NavGlassControl
-          ariaLabel={t("glassTitle")}
-          labels={{ off: t("glassOff"), on: t("glassOn") }}
-        />
-      </div>
+      <NavGlassControl label={t("glassTitle")} hint={t("glassDescription")} />
     </SettingsSection>
   );
 }

@@ -80,6 +80,7 @@ function SettingsNavList({
                     router.replace(group.href);
                   }
                 }}
+                icon={group.icon}
                 title={group.label}
                 description={group.description}
                 chevron

@@ -6,7 +6,6 @@ import { Suspense, type ReactNode } from "react";
 import { requireUser } from "@/app/_auth/session";
 import { featureEnabled } from "@/app/_early-access/feature";
 import { ImportInvite } from "@/components/import/import-invite";
-import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { LibrarySkeleton } from "@/components/loading/library-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,7 +53,6 @@ export async function LibraryPage({
       >
         <Body type={type} searchParams={searchParams} />
       </Suspense>
-      <ScrollToTopButton label={t("backToTop")} />
     </>
   );
 }

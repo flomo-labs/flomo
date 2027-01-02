@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
 import { CONTRAST_INIT_SCRIPT } from "@/lib/contrast";
 import { NAV_GLASS_INIT_SCRIPT } from "@/lib/nav-glass";
+import { SESSION_HINT_INIT_SCRIPT } from "@/lib/session-hint";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // Aplica o tema salvo antes da primeira pintura (sem piscar). Entra no HTML do
@@ -19,6 +20,9 @@ export function ThemeScript() {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: NAV_GLASS_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CONTRAST_INIT_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: SESSION_HINT_INIT_SCRIPT }}
+        />
       </>
     );
   });

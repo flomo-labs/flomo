@@ -42,7 +42,9 @@ export function RecentSearchChips({
   return (
     <section
       aria-labelledby="recent-searches"
-      className="flex flex-col gap-1 md:gap-2"
+      // Só com o campo da tela vazio (a seção vem logo depois do formulário),
+      // para não ficar entre o campo e o resultado.
+      className="hidden flex-col gap-1 md:gap-2 [form:has(#q:placeholder-shown)~&]:flex"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="recent-searches" className="text-section-title-lg">

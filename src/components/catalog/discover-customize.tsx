@@ -94,10 +94,13 @@ export function DiscoverCustomize({
         type="button"
         variant="outline"
         size="lg"
+        // No celular só o ícone, para caber na linha do título.
+        aria-label={labels.open}
+        className="max-md:w-control-lg max-md:px-0 max-md:pointer-coarse:w-touch"
         onClick={() => onOpenChange(true)}
       >
         <Icon name="swapVertical" />
-        {labels.open}
+        <span className="max-md:hidden">{labels.open}</span>
       </Button>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md!">

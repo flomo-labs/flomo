@@ -29,7 +29,7 @@ export function FollowButton({
   // A pessoa do perfil segue quem está logado: o botão vira "Seguir de volta".
   followsYou?: boolean;
   labels: FollowButtonLabels;
-  // Pílula: cartão do perfil (rosa em "Seguir", cinza sem destaque nos outros).
+  // Pílula: cartão do perfil.
   pill?: boolean;
   className?: string;
 }) {
@@ -53,8 +53,10 @@ export function FollowButton({
   return (
     <>
       <Button
-        variant={current === null ? "default" : pill ? "secondary" : "outline"}
-        size="sm"
+        // Sem destaque depois de seguir: o mesmo cinza do botão "…" ao lado.
+        variant={current === null ? "default" : "outline"}
+        // No cartão do perfil, a altura do botão "…" ao lado.
+        size={pill ? "lg" : "sm"}
         className={cn(pill && "rounded-full", className)}
         onClick={toggle}
         disabled={pending}

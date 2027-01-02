@@ -90,7 +90,8 @@ type SoonView = "list" | "calendar";
 // seções. `notices` são os avisos entre o título e as seções.
 //
 // O primeiro item da fila vai no destaque (`NextUpCard`) e o resto em "Na
-// fila", um grupo só: no computador, destaque à esquerda e fila à direita.
+// fila", um grupo só: no computador, destaque à esquerda (fixo na rolagem) e
+// fila à direita.
 //
 // Ao lado do título: na fila, o botão "Filtros" (`FilterMenu`, o mesmo da
 // Biblioteca) com Tudo / Séries / Filmes; em "Em breve", a troca entre lista e
@@ -219,17 +220,17 @@ export function FollowingList({
               onChange={setView}
               ariaLabel={labels.views.label}
               options={[
-                { value: "list", label: labels.views.list, icon: "list" },
+                // Por extenso: só com ícones, não se sabia o que trocava.
+                { value: "list", label: labels.views.list, narrowIcon: "list" },
                 {
                   value: "calendar",
                   label: labels.views.calendar,
-                  icon: "calendar",
+                  narrowIcon: "calendar",
                 },
               ]}
             />
           ) : noQueue ? null : (
             <FilterMenu
-              iconOnly
               label={labels.filters}
               count={kind !== "both" ? 1 : 0}
               groups={[
@@ -279,13 +280,17 @@ export function FollowingList({
         <EmptyState title={labels.emptyFilter} />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-6">
-          <NextUpCard
-            key={first.titleId}
-            row={first}
-            movieLabel={labels.movie}
-            onOpen={() => setSheetRow(first)}
-            action={mark(first, 0, true)}
-          />
+          {/* No computador o destaque fica parado abaixo do cabeçalho
+              flutuante enquanto a fila ao lado rola. */}
+          <div className="md:sticky md:top-20">
+            <NextUpCard
+              key={first.titleId}
+              row={first}
+              movieLabel={labels.movie}
+              onOpen={() => setSheetRow(first)}
+              action={mark(first, 0, true)}
+            />
+          </div>
           {queue.length > 0 ? (
             <section className="flex flex-col gap-3">
               <SectionHeader title={labels.queueTitle} />

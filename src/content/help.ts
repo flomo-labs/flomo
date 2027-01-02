@@ -76,11 +76,11 @@ export const helpGroups: readonly HelpGroup[] = [
         id: "situacoes",
         question: "O que significa cada situação da biblioteca?",
         answer: [
-          "Quero ver é o que ficou para depois. Assistindo entra quando você marca um episódio. Pausado é para retomar mais tarde e Abandonado é o que você parou de ver. Assistido é um filme visto ou uma série encerrada com todos os episódios vistos. Tudo isso fica na ",
+          "Quero ver é o que ficou para depois. Assistindo entra quando você marca um episódio. Pausado é para retomar mais tarde e Abandonado é o que você parou de ver. Assistido é um filme assistido ou uma série encerrada com todos os episódios assistidos. Tudo isso fica na ",
           { label: "Biblioteca", href: "/biblioteca" },
           ".",
         ],
-        imageAlt: "Biblioteca separada em Assistindo e Quero ver",
+        imageAlt: "Biblioteca com as abas de tipo e as situações com contagem",
       },
       {
         id: "pausar",

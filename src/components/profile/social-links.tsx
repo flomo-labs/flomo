@@ -29,7 +29,8 @@ export function SocialLinks({
   return (
     <ul
       aria-label={listLabel}
-      className={`flex flex-wrap gap-2 ${className ?? ""}`}
+      // Abaixo de 360px os seis cabem numa linha só, sem vão.
+      className={`flex flex-wrap gap-2 max-[359px]:justify-between max-[359px]:gap-0 ${className ?? ""}`}
     >
       {links.map((link) => (
         <li key={link.href}>

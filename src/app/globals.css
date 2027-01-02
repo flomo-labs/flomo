@@ -318,7 +318,7 @@
   /* Fundo da navegação flutuante (translúcido, sem desfoque) e do item ativo
      (véu sobre a pílula: muda com o fundo, então se vê sobre pôster claro ou
      escuro; #569). */
-  --nav-surface: oklch(1 0 0 / 90%);
+  --nav-surface: oklch(1 0 0 / 98%);
   --nav-active: oklch(0 0 0 / 10%);
   --muted-foreground: oklch(0.48 0 0);
   /* Marca (variante G): `primary` é o preenchimento (texto branco por cima);
@@ -375,7 +375,7 @@
   --surface: oklch(0.22 0.004 20);
   --sheet: oklch(0.175 0.004 20);
   --surface-raised: oklch(0.3 0.004 20);
-  --nav-surface: oklch(0.22 0.004 20 / 90%);
+  --nav-surface: oklch(0.22 0.004 20 / 98%);
   --nav-active: oklch(0.28 0.004 20);
   --muted-foreground: oklch(0.708 0 0);
   --primary: oklch(0.56 0.22 5);
@@ -616,6 +616,12 @@ html[data-contrast="high"] [data-slot="tabs-list"]:has(:focus-visible) {
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media (max-width: 47.99rem) {
     html[data-nav-glass] .nav-glass {
+      /* O vidro só aparece com o fundo mais aberto que o padrão. */
+      background-color: color-mix(
+        in oklab,
+        var(--nav-surface) 88%,
+        transparent
+      );
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
     }

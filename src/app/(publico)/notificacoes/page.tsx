@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireUser } from "@/app/_auth/session";
+import { BackLink } from "@/components/back-link";
 import { loadNotificationsLabels } from "@/app/_notifications/labels";
 import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
@@ -28,7 +29,10 @@ async function Notifications() {
   const labels = await loadNotificationsLabels();
   return (
     <>
-      <PageHeader title={labels.title} />
+      <PageHeader
+        back={<BackLink fallbackHref="/seguintes" />}
+        title={labels.title}
+      />
       <NotificationsPageList labels={labels} />
     </>
   );

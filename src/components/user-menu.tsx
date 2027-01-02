@@ -35,9 +35,9 @@ export type ModerationNoticesIndicator = {
 // Contagem curta no selo do item; o texto completo vai no `sr-only`.
 const MAX_BADGE = 99;
 
-// Nome de usuário ao lado da foto: até 10 caracteres (sem o "@"), o resto vira
+// Nome de usuário ao lado da foto: até 15 caracteres (sem o "@"), o resto vira
 // reticências (#627).
-const MAX_TRIGGER_NAME = 10;
+const MAX_TRIGGER_NAME = 15;
 
 function triggerName(label: string): string {
   const chars = Array.from(label.replace(/^@/, ""));

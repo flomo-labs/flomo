@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 // Quanto rolar (px) antes de o botão aparecer: mais de uma tela e meia.
 const SHOW_AFTER = 900;
 
-// Botão flutuante "voltar ao topo" para telas muito longas (ex.: série com
-// muitas temporadas e episódios). Só aparece depois de rolar `SHOW_AFTER`;
+// Botão flutuante "voltar ao topo", montado uma vez no layout raiz: vale para
+// qualquer tela que fique muito comprida. Só aparece depois de rolar `SHOW_AFTER`;
 // fica acima da barra inferior do celular e, no desktop, à esquerda do painel de atividade dos amigos quando ele está aberto (o painel ocupa 24rem à direita). Respeita `prefers-reduced-motion`.
 export function ScrollToTopButton({ label }: { label: string }) {
   const [visible, setVisible] = useState(false);
@@ -40,7 +40,7 @@ export function ScrollToTopButton({ label }: { label: string }) {
         })
       }
       className={cn(
-        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6 md:[body[data-side-panel=open]_&]:right-[calc(24rem+1.5rem)]",
+        "fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-nav backdrop-blur transition-opacity duration-base motion-reduce:transition-none md:right-6 md:bottom-6 max-md:[body:has([data-notice-banner])_&]:bottom-[calc(10rem+env(safe-area-inset-bottom))] md:[body[data-side-panel=open]_&]:right-[calc(24rem+1.5rem)]",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >

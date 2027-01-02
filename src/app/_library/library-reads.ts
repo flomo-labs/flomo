@@ -6,8 +6,9 @@ import {
 import { withUser } from "@/infra/db/client";
 import { createLibraryBrowseRepository } from "@/infra/db/library-browse-repository";
 import type { LibraryContent, LibraryRequest } from "./library-content";
+import { firstStatus, type LibraryCount } from "./library-view";
 
-// Uma leitura da própria Biblioteca (visão geral ou um lote); `null` quando
+// Um lote da própria Biblioteca, com as contagens; `null` quando
 // falha ou o pedido é inválido. A validação é a dos casos de uso.
 export async function readLibraryContent(
   user: CurrentUser,
@@ -20,22 +21,33 @@ export async function readLibraryContent(
         now: () => new Date(),
       };
       const owner = { id: user.id };
-      if (request.overview) {
-        const result = await getLibraryOverview(deps, owner, {
-          mediaType: request.mediaType,
-        });
-        return result.ok
-          ? { kind: "overview" as const, groups: result.value }
-          : null;
+      // Os lotes seguintes (com cursor) não contam de novo. As contagens são
+      // dos dois tipos, para trocar de aba sem esperar.
+      let counts: LibraryCount[] = [];
+      if (!request.cursor) {
+        const overview = await getLibraryOverview(deps, owner, {}, 1);
+        if (!overview.ok) return null;
+        counts = overview.value.map(({ mediaType, status, total }) => ({
+          mediaType,
+          status,
+          total,
+        }));
       }
+      const status =
+        request.status ??
+        (request.defaultStatus
+          ? firstStatus(counts, request.mediaType ?? "all")
+          : undefined);
       const result = await listLibraryPage(deps, owner, {
         mediaType: request.mediaType,
-        status: request.status,
+        status,
         query: request.query,
         hidden: request.hidden,
         cursor: request.cursor,
       });
-      return result.ok ? { kind: "page" as const, ...result.value } : null;
+      return result.ok
+        ? { kind: "page" as const, ...result.value, counts, status }
+        : null;
     });
   } catch (error) {
     console.error("Falha ao listar a biblioteca:", error);

@@ -172,6 +172,9 @@ export function useLibraryContent<I extends Titled>(
       try {
         const base = libraryRequest(current);
         let content = await request(base);
+        // Os lotes seguintes repetem a situação que o primeiro usou.
+        const status =
+          (content.kind === "page" ? content.status : undefined) ?? base.status;
         while (
           !cancelled &&
           content.kind === "page" &&
@@ -180,7 +183,7 @@ export function useLibraryContent<I extends Titled>(
         ) {
           content = appendBatch(
             content,
-            await request({ ...base, cursor: content.nextCursor }),
+            await request({ ...base, status, cursor: content.nextCursor }),
           );
         }
         if (cancelled) return;
@@ -199,6 +202,8 @@ export function useLibraryContent<I extends Titled>(
   }, [key, needsLoad, target, source, failed, request]);
 
   const busy = useRef(false);
+  const batchStatus =
+    entry?.content.kind === "page" ? entry.content.status : undefined;
   const cursor =
     entry?.content.kind === "page" && entry.refresh === undefined
       ? entry.content.nextCursor
@@ -208,8 +213,10 @@ export function useLibraryContent<I extends Titled>(
     busy.current = true;
     setMore({ key, status: "loading" });
     try {
+      const base = libraryRequest(filtersRef.current);
       const next = await request({
-        ...libraryRequest(filtersRef.current),
+        ...base,
+        status: batchStatus ?? base.status,
         cursor,
       });
       setState((s) => {
@@ -225,7 +232,7 @@ export function useLibraryContent<I extends Titled>(
     } finally {
       busy.current = false;
     }
-  }, [cursor, key, request, source]);
+  }, [cursor, key, request, source, batchStatus]);
 
   // Restaura depois de recarregar ou de voltar a uma tela que o Next já tinha
   // descartado: pede de novo a quantidade guardada e volta à posição.

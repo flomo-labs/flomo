@@ -157,7 +157,7 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   const titleUrl = page.url();
   const season = page.getByRole("region", { name: "Temporada 1" });
   const markSeason = page.getByRole("button", {
-    name: "Marcar temporada como vista",
+    name: "Marcar temporada como assistida",
   });
   const episode = season.getByRole("listitem").first();
   const circle = episode.getByRole("button", { name: "Marcar como assistido" });
@@ -187,8 +187,8 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
   await capture(page, "pausar", [dialog], [], { keepFixed: true });
 
   await open(page, titleUrl);
-  await page.getByRole("button", { name: "Ver todos os comentários" }).click();
-  const comments = page.getByRole("complementary", { name: "Comentários" });
+  await page.getByRole("tab", { name: "Comentários" }).click();
+  const comments = page.getByRole("region", { name: "Comentários" });
   await comments.getByRole("textbox", { name: "Seu comentário" }).click();
   const spoiler = page.getByRole("checkbox", {
     name: "Tem spoiler",
@@ -210,8 +210,8 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
 
   await open(page, "/biblioteca");
   await capture(page, "situacoes", [
-    page.getByRole("region", { name: "Ver só Séries" }),
-    page.getByRole("region", { name: "Ver só Filmes" }),
+    page.getByRole("tablist", { name: "Tipo" }),
+    page.getByRole("group", { name: "Situação" }),
   ]);
 
   await open(page, "/descobrir");

@@ -95,6 +95,9 @@ export type SearchComboboxLabels = {
   quickAdd: QuickAddLabels;
 };
 
+// A partir de `md`, onde a tela cheia da busca não existe.
+const WIDE_SCREEN = "(min-width: 768px)";
+
 // Campo de busca com sugestões: depois de 2 letras e uma pausa, mostra até 5
 // títulos (GET /api/sugestoes). Para quem entrou, o menu tem duas seções ao
 // mesmo tempo, Séries e filmes e Usuários (3 letras, até 5 contas), cada uma com
@@ -342,6 +345,18 @@ export function SearchCombobox({
     input.current?.blur();
   }, [locationKey]);
 
+  // A tela cheia só existe no celular: se a janela passa a ser larga com ela
+  // aberta, volta ao campo comum (o X de fechar some a partir de `md`).
+  useEffect(() => {
+    const wide = window.matchMedia?.(WIDE_SCREEN);
+    if (!screen || !wide) return;
+    const leave = () => {
+      if (wide.matches) setEngaged(false);
+    };
+    wide.addEventListener("change", leave);
+    return () => wide.removeEventListener("change", leave);
+  }, [screen]);
+
   // Com a tela cheia aberta a página de baixo não rola. O iOS ignora
   // `overflow: hidden` no body, então o gesto de rolar é cancelado em tudo que
   // não é a lista de sugestões (e na lista, quando ela não tem o que rolar). Nas
@@ -426,6 +441,14 @@ export function SearchCombobox({
   // Relê as recentes, só com o campo vazio (digitando a lista não aparece).
   function refreshRecents() {
     if (value === "") loadRecents();
+  }
+
+  // No computador o campo nunca vira tela cheia: a página ficaria escondida e
+  // sem como sair.
+  function engage() {
+    if (mobileScreen && !window.matchMedia?.(WIDE_SCREEN).matches) {
+      setEngaged(true);
+    }
   }
 
   // Fecha a tela cheia e apaga o que foi digitado (como o X do iOS).
@@ -641,12 +664,12 @@ export function SearchCombobox({
             // Enter sem a URL mudar), não há novo "focus" para reabrir.
             onClick={() => {
               refreshRecents();
-              if (mobileScreen) setEngaged(true);
+              engage();
             }}
             onFocus={() => {
               refreshRecents();
               setOpen(true);
-              if (mobileScreen) setEngaged(true);
+              engage();
             }}
             onKeyDown={onKeyDown}
             placeholder={labels.placeholder}

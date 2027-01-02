@@ -8,6 +8,8 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Alterado
 
+- A Biblioteca ganhou as abas Tudo, Séries e Filmes e uma pílula com a contagem para cada situação, no lugar das seções por situação (#1226).
+- Os comentários de séries e filmes ficam na aba Comentários da tela do título, no lugar do painel lateral. Filmes ganharam as abas "Sobre" e "Comentários" (#1224).
 - Visual: as estrelas e a média das notas ganharam uma cor própria, e o tema escuro tem cartões um pouco mais claros e um aviso de "salvo" em verde mais vivo (#1212).
 - Visual: botões, o seletor de visões, os interruptores e as listas foram redesenhados. O seletor ficou neutro, o interruptor ficou maior e o botão pequeno voltou a ter texto branco no tema claro (#1213).
 - Visual: folhas, janelas, menus e avisos foram redesenhados. No celular, as janelas com algo a salvar têm os botões no topo, os avisos ficaram neutros e os menus ganharam divisórias (#1214).
@@ -20,6 +22,13 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 
 ### Corrigido
 
+- Revisão do redesign: o aviso do app flutua sem empurrar a tela, os esqueletos têm o formato das telas, o cabeçalho não muda ao carregar, os filtros abrem em folha no celular e o episódio ganhou setas de anterior e próximo no lugar da faixa da temporada.
+- O botão "Voltar ao topo" aparece em todas as telas longas, como Seguintes.
+- Revisão do redesign: ajustes de alinhamento, textos e estados vazios em Configurações, Buscar, Biblioteca, Perfil, Descobrir, Seguintes e nas telas de série e episódio.
+- Revisão do redesign: o indicador de notificações ficou menor e sem contorno, o botão "Limpar" do Descobrir tem o tamanho dos outros, o botão de seguir no perfil tem a altura do botão ao lado e o espaçamento do episódio ficou uniforme.
+- Revisão do redesign: na tela do título no computador, a coluna lateral não muda de lugar ao trocar de aba, a média do Flomo vem acima da sua nota e o filme também mostra as médias na aba "Sobre".
+- Seguintes: em telas estreitas, o botão ao lado do título deixa de sair da tela.
+- A busca deixa de abrir em tela cheia no computador.
 - Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
 - Folhas e janelas também deixam de piscar ao fechar no meio da abertura (#1220).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.

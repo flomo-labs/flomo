@@ -57,8 +57,8 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
   ).toBeChecked();
 
   const openComments = () =>
-    page.getByRole("button", { name: "Ver todos os comentários" }).click();
-  const comments = page.getByRole("complementary", { name: "Comentários" });
+    page.getByRole("tab", { name: "Comentários" }).click();
+  const comments = page.getByRole("region", { name: "Comentários" });
   await openComments();
   for (const text of [
     "Primeiro comentário do E2E.",
@@ -91,9 +91,11 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
     timeout: SLOW,
   });
 
-  // Os dois títulos aparecem na biblioteca.
+  // Os dois títulos aparecem na biblioteca, cada um na aba do seu tipo.
   await page.goto("/biblioteca");
+  await page.getByRole("tab", { name: "Séries" }).click();
   await expect(page.getByText("Série de Teste do Flomo")).toBeVisible();
+  await page.getByRole("tab", { name: "Filmes" }).click();
   await expect(page.getByText("Filme de Teste do Flomo")).toBeVisible();
 
   await page.goto("/em-breve");

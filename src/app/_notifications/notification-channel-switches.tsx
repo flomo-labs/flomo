@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingsSection } from "@/components/settings-section";
 import { useState } from "react";
 import {
   OPTIONAL_NOTIFICATION_TYPES,
@@ -52,7 +53,9 @@ export function NotificationChannelSwitches({
   email,
   fixed,
   labels,
+  title,
 }: {
+  title: string;
   app: NotificationPreferences;
   email: EmailPreferences | null;
   fixed: FixedNotice[];
@@ -82,18 +85,24 @@ export function NotificationChannelSwitches({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="md:max-w-sm">
-        <SegmentedControl
-          fill
-          value={channel}
-          onChange={setChannel}
-          ariaLabel={labels.channels}
-          options={[
-            { value: "app", label: labels.app },
-            { value: "email", label: labels.email },
-          ]}
-        />
-      </div>
+      <SettingsSection
+        title={title}
+        titleOnlyOnDesktop
+        className="max-md:bg-transparent max-md:p-0 max-md:shadow-none"
+      >
+        <div className="md:max-w-sm">
+          <SegmentedControl
+            fill
+            value={channel}
+            onChange={setChannel}
+            ariaLabel={labels.channels}
+            options={[
+              { value: "app", label: labels.app },
+              { value: "email", label: labels.email },
+            ]}
+          />
+        </div>
+      </SettingsSection>
       <ListSection title={labels.optionalTitle} footnote={labels.saved}>
         <ListGroup render={<ul />}>
           {keys.map((key) => {

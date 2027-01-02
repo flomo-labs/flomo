@@ -77,13 +77,13 @@ export function SeasonAccordionItem({
               </h3>
               {average}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex items-center gap-x-3 whitespace-nowrap">
               {progress ? (
                 <Progress
                   value={progress.watched}
                   max={progress.total}
                   aria-valuetext={progress.label}
-                  className="items-center gap-x-2 gap-y-1 [&_[data-slot=progress-track]]:w-14 sm:[&_[data-slot=progress-track]]:w-28"
+                  className="items-center gap-x-2 gap-y-1 max-[360px]:[&_[data-slot=progress-track]]:hidden [&_[data-slot=progress-track]]:w-8 sm:[&_[data-slot=progress-track]]:w-28"
                   indicatorClassName={
                     progress.total > 0 && progress.watched >= progress.total
                       ? "bg-success"

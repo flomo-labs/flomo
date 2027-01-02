@@ -27,17 +27,20 @@ export function NotificationsPageList({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
-        <Button
-          variant="outline"
-          disabled={!hasUnread}
-          onClick={async () => {
-            if (!(await data.markAll())) toast.error(labels.markAllFailed);
-          }}
-        >
-          {labels.markAll}
-        </Button>
-      </div>
+      {/* Sem notificações, não há o que marcar. */}
+      {data.items?.length === 0 ? null : (
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            disabled={!hasUnread}
+            onClick={async () => {
+              if (!(await data.markAll())) toast.error(labels.markAllFailed);
+            }}
+          >
+            {labels.markAll}
+          </Button>
+        </div>
+      )}
       <Card className="overflow-hidden p-0">
         <NotificationList
           items={data.items}

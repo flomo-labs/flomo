@@ -18,6 +18,8 @@ type Option<T extends string> = {
   hint?: string;
   // Com ícone, só ele aparece e o `label` vira o nome para o leitor de tela.
   icon?: IconName;
+  // Por extenso, mas abaixo de 360px só este ícone, para caber na linha.
+  narrowIcon?: IconName;
 };
 
 // Troca de visão em pílula (filtro de lista vai no `FilterMenu`): trilha cinza arredondada, opção ativa numa
@@ -77,6 +79,14 @@ export function SegmentedControl<T extends string>({
                 <>
                   <Icon name={o.icon} className="size-4" />
                   <span className="sr-only">{o.label}</span>
+                </>
+              ) : o.narrowIcon ? (
+                <>
+                  <Icon
+                    name={o.narrowIcon}
+                    className="size-4 min-[360px]:hidden"
+                  />
+                  <span className="max-[359px]:sr-only">{o.label}</span>
                 </>
               ) : (
                 o.label
