@@ -198,19 +198,11 @@ async function TitleContent({
       </div>
 
       <div className="contents two-col:flex two-col:min-w-0 two-col:flex-col two-col:gap-6">
-        {isMovie ? (
-          <div className="order-4 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none">
-            {/* Só depois de marcar como visto (#559). */}
-            <Suspense fallback={null}>
-              <MovieReactionsSlot titleId={title.id} />
-            </Suspense>
-          </div>
-        ) : null}
         <div
           id={TITLE_TABS_ID}
           className={cn(
             "flex scroll-mt-20 items-center gap-2 two-col:order-none two-col:max-w-96",
-            isMovie ? "order-5" : "order-3",
+            isMovie ? "order-4" : "order-3",
           )}
         >
           <div className="min-w-0 flex-1">
@@ -233,6 +225,18 @@ async function TitleContent({
             </Suspense>
           )}
         </div>
+
+        {isMovie ? (
+          <TitleTabPanel
+            tab="sobre"
+            className="order-5 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none"
+          >
+            {/* Só depois de marcar como visto (#559). */}
+            <Suspense fallback={null}>
+              <MovieReactionsSlot titleId={title.id} />
+            </Suspense>
+          </TitleTabPanel>
+        ) : null}
 
         <TitleTabPanel tab="sobre" className="order-6 two-col:order-none">
           <section className="flex flex-col gap-2" aria-labelledby="sinopse">
