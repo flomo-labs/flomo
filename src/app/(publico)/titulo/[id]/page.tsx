@@ -350,17 +350,6 @@ async function TitleContent({
             </Suspense>
           )}
         </div>
-        {isMovie ? (
-          <TitleTabPanel
-            tab="sobre"
-            desktopAlways
-            className="order-5 empty:hidden two-col:order-none"
-          >
-            <Suspense fallback={null}>
-              <RatingSlot titleId={title.id} showLabel layout="page" />
-            </Suspense>
-          </TitleTabPanel>
-        ) : null}
         {/* No celular as notas vão no cabeçalho e também na aba Sobre. Na
             coluna lateral do desktop ficam em todas as abas, para "Onde
             assistir" não mudar de lugar na troca. */}
@@ -376,6 +365,17 @@ async function TitleContent({
             {title.tmdbRating ? <TmdbRating rating={title.tmdbRating} /> : null}
           </div>
         </TitleTabPanel>
+        {isMovie ? (
+          <TitleTabPanel
+            tab="sobre"
+            desktopAlways
+            className="order-5 empty:hidden two-col:order-none"
+          >
+            <Suspense fallback={null}>
+              <RatingSlot titleId={title.id} showLabel layout="page" />
+            </Suspense>
+          </TitleTabPanel>
+        ) : null}
         <TitleTabPanel
           tab="sobre"
           desktopAlways
