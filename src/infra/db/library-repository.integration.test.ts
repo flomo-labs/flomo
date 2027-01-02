@@ -585,6 +585,23 @@ describe("marcar como assistido no banco", () => {
       );
       expect(await queue()).toEqual([c.ep.S2E2]);
 
+      // Temporada 2: um episódio visto de dois que já saíram. A Biblioteca
+      // mostra o mesmo próximo episódio da fila.
+      const following = await run(tx, user, (deps, u) =>
+        listFollowing(deps, u),
+      );
+      expect(following.ok && following.value[0].seasonProgress).toEqual({
+        watched: 1,
+        released: 2,
+      });
+      const library = await run(tx, user, (deps, u) =>
+        listLibrary(deps, u, {}),
+      );
+      expect(library.ok && library.value[0].next).toEqual({
+        seasonNumber: 2,
+        episodeNumber: 2,
+      });
+
       // Dentro de uma transação `now()` não muda: as datas vão à mão.
       // O trigger de `updated_at` também refaria a data: fica desligado.
       await tx.execute(sql`set local session_replication_role = replica`);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PositionTag } from "@/components/catalog/position-tag";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
 import type { FollowingRow } from "./following-list";
 import { QueueTapTargets } from "./queue-tap-targets";
@@ -57,6 +58,18 @@ export function NextUpCard({
             <span className="truncate">{detail}</span>
           </div>
         </div>
+        {row.season ? (
+          <div className="flex flex-col gap-1.5">
+            <Progress
+              value={row.season.watched}
+              max={row.season.released}
+              aria-label={row.season.label}
+            />
+            <span aria-hidden className="text-xs text-muted-foreground">
+              {row.season.label}
+            </span>
+          </div>
+        ) : null}
         <div className="relative z-10">{action}</div>
       </div>
     </Card>

@@ -81,6 +81,15 @@ export function LibraryCaption({
   const t = useTranslations("LibraryPage");
   const { progress } = item;
   const parts: string[] = [];
+  // Onde a pessoa parou (#1228).
+  if (item.next) {
+    parts.push(
+      t("position", {
+        season: item.next.seasonNumber,
+        episode: item.next.episodeNumber,
+      }),
+    );
+  }
   if (progress && (showCount || progress.released === 0)) {
     parts.push(
       progress.released > 0
@@ -93,8 +102,9 @@ export function LibraryCaption({
   }
   if (showStatus && item.mediaType === "tv")
     parts.push(t(`status.${item.status}`));
-  if (showSeen && item.mediaType === "movie") {
-    parts.push(item.status === "watched" ? t("seen") : t("notSeen"));
+  if (item.mediaType === "movie") {
+    if (!showSeen) parts.push(t("movie"));
+    else parts.push(item.status === "watched" ? t("seen") : t("notSeen"));
   }
   if (parts.length === 0) return null;
   return (

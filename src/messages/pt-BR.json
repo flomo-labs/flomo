@@ -372,6 +372,8 @@
     },
     "series": "Séries",
     "movies": "Filmes",
+    "movie": "Filme",
+    "position": "T{season}:E{episode}",
     "seeAllIn": "Ver só {section}",
     "group": {
       "watching": "Assistindo",
@@ -442,6 +444,7 @@
     "queueTitle": "Na fila",
     "movie": "Filme",
     "runtime": "{minutes} min",
+    "seasonProgress": "{watched} de {released, plural, one {# episódio} other {# episódios}} da temporada",
     "markWatched": "Marcar como assistido",
     "watched": "Assistido",
     "upcoming": {

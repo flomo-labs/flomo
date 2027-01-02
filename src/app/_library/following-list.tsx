@@ -43,6 +43,8 @@ export type FollowingRow = {
   episodeName: string | null;
   // Tela do próximo episódio (#561); nulo em filme.
   episodeHref: string | null;
+  // Andamento da temporada do próximo episódio (#1222); nulo em filme.
+  season: { watched: number; released: number; label: string } | null;
   mark: QuickMarkTarget;
   markLabel: string;
   // Anúncio ao leitor de tela depois de marcar ("Série T2:E3 marcado como

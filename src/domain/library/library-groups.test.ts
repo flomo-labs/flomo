@@ -16,6 +16,7 @@ function item(
     posterPath: null,
     progress: null,
     seriesEnded: false,
+    next: null,
   };
 }
 

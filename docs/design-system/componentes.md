@@ -91,6 +91,8 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Para quê:** o primeiro item de "Para assistir".
 - **Visual:** `Card` sem padding com a imagem de fundo do título (170px no celular, 330px no computador, ausente sem imagem), título, `PositionTag` com o nome do episódio e a duração ("Filme" no filme) e o `QuickMark` em botão grande "Marcar como assistido".
 - **Comportamento:** o mesmo toque das linhas (`QueueTapTargets`): tela do episódio no celular, folha no computador. O nome leva ao título. Marcando, o botão fica verde com o spinner e depois "Assistido". No computador o destaque fica fixo abaixo do cabeçalho (`md:sticky md:top-20`) enquanto a fila rola.
+- **Andamento da temporada** (#1222): em série, barra `Progress` e "3 de 9 episódios da temporada" (vistos e já lançados da temporada do próximo episódio), acima do botão.
+- Na Biblioteca (#1228), `LibraryCaption` mostra abaixo do nome o episódio em que a pessoa parou ("T1:E4", o mesmo da fila de Seguintes) ou "Filme".
 
 ### Calendário de lançamentos (`app/_library/upcoming-calendar.tsx`, #742)
 
@@ -277,7 +279,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 - **Detalhes:**
   - `PersonRow`: a linha única de pessoa (#1219): foto, nome (`font-semibold`), `@handle` `text-sm muted`, o `badge` opcional abaixo ("Segue você", `FollowsYouBadge`, pílula `accent-text/12`) e, à direita, os botões (`children`), que descem para outra linha só em tela muito estreita. A foto e o nome são link para o perfil.
   - `PersonList` é o `ul`: as linhas formam um cartão (`rounded-card`, `bg-surface`) com divisórias recuadas até o texto. No computador, duas colunas lado a lado, em ordem de leitura.
-  - Página da lista: `BackLink` para o perfil, `h1` "Seguidores de {nome}" / "Quem {nome} segue", na largura toda da página (sem `max-w-reading`), 30 por página com "Anterior"/"Próxima" (`?pagina=N`, botões `outline` `sm`), `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
+  - Página da lista: `BackLink` para o perfil, `h1` com o nome da pessoa e abas com as contagens (`FollowTabs`, `SegmentedControl` `fill`, #1229) no layout das duas rotas, parados na troca de aba, na largura toda da página (sem `max-w-reading`), 30 por vez com rolagem infinita, `EmptyState` quando vazia e aviso em `muted` quando a lista é fechada.
   - `FollowCounts`: duas contagens `text-sm` sob o @handle do perfil, número em negrito + rótulo `muted` ("12 seguidores", "3 seguindo"); links para as listas, ou só texto quando o perfil é privado e a lista é fechada para quem vê
 
 ### `InfinitePersonList`, `PersonActions`, `RemoveFollowerDialog`, `useFollowToggle` (`follow/`, #352)
@@ -288,7 +290,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - Itens: Seguir / Seguir de volta / Deixar de seguir / Cancelar solicitação (mesma lógica do `FollowButton`, em `useFollowToggle`) e, só na lista de seguidores do próprio dono, **Remover seguidor** (`destructive`), que abre `RemoveFollowerDialog` (título "Remover {nome} dos seus seguidores?", explica que a pessoa deixa de seguir, não é avisada e pode pedir de novo; rodapé com **Cancelar** `outline` e **Remover** `destructive`).
   - Não existe na lista de seguindo nem no perfil de outra pessoa.
   - Avisos por `toast`.
-  - Nas duas telas o cabeçalho é só o `h1` "Seguidores" / "Seguindo" (`text-2xl font-bold`), sem @handle, com o `BackLink` (círculo com chevron, o mesmo de Configurações) na mesma linha.
+  - Nas duas telas o cabeçalho é o nome da pessoa com o `BackLink` na mesma linha e, abaixo, as abas. A troca de aba substitui a entrada do histórico, para Voltar levar ao perfil.
   - `InfinitePersonList` é a lista dessas duas telas, com rolagem infinita: 30 pessoas por vez, o primeiro trecho vindo do servidor e os seguintes pedidos quando o fim da lista chega a 400px da tela (`IntersectionObserver`); `Spinner` centralizado enquanto carrega e, se falhar, aviso `text-sm text-destructive` com botão `outline` `sm` "Tentar de novo"; sem paginação por links.
   - Também é a lista da aba **Pessoas** da busca (#357): `source={{ type: "search", query }}` troca de onde vêm os trechos (20 por vez) e o cursor, o resto é igual; no resultado há só o botão de seguir
 
