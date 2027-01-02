@@ -229,7 +229,7 @@ async function TitleContent({
         {isMovie ? (
           <TitleTabPanel
             tab="sobre"
-            className="order-5 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none"
+            className="order-6 flex min-w-0 flex-col gap-4 empty:hidden two-col:order-none"
           >
             {/* Só depois de marcar como visto (#559). */}
             <Suspense fallback={null}>
@@ -351,11 +351,15 @@ async function TitleContent({
           )}
         </div>
         {isMovie ? (
-          <div className="order-3 empty:hidden two-col:order-none">
+          <TitleTabPanel
+            tab="sobre"
+            desktopAlways
+            className="order-5 empty:hidden two-col:order-none"
+          >
             <Suspense fallback={null}>
               <RatingSlot titleId={title.id} showLabel layout="page" />
             </Suspense>
-          </div>
+          </TitleTabPanel>
         ) : null}
         {/* No celular as notas vão no cabeçalho; na série, também na aba
             Sobre. Na coluna lateral do desktop ficam em todas as abas, para
