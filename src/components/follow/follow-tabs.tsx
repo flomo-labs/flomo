@@ -19,18 +19,21 @@ export function FollowTabs({
 }) {
   const router = useRouter();
   const segment = useSelectedLayoutSegment();
+  // No computador as abas não ocupam a largura toda, como nas outras telas.
   return (
-    <SegmentedControl
-      fill
-      ariaLabel={label}
-      value={segment === "seguindo" ? "seguindo" : "seguidores"}
-      onChange={(next) =>
-        router.replace(`${basePath}/${next}`, { scroll: false })
-      }
-      options={[
-        { value: "seguidores", label: followers },
-        { value: "seguindo", label: following },
-      ]}
-    />
+    <div className="md:max-w-sm">
+      <SegmentedControl
+        fill
+        ariaLabel={label}
+        value={segment === "seguindo" ? "seguindo" : "seguidores"}
+        onChange={(next) =>
+          router.replace(`${basePath}/${next}`, { scroll: false })
+        }
+        options={[
+          { value: "seguidores", label: followers },
+          { value: "seguindo", label: following },
+        ]}
+      />
+    </div>
   );
 }

@@ -23,7 +23,7 @@ export default function Layout({
         fallback={
           <LoadingRegion className="flex flex-col gap-6">
             <BackHeaderSkeleton />
-            <SegmentedSkeleton />
+            <SegmentedSkeleton className="md:max-w-sm" />
           </LoadingRegion>
         }
       >
