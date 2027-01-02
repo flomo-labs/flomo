@@ -237,10 +237,17 @@ export function WatchControl({
                 aria-label={seen.spoken}
                 disabled={pending}
                 onClick={() => setChoosing(true)}
-                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-2 text-sm leading-tight whitespace-normal sm:text-base font-bold text-success-text hover:bg-success/20!"
+                className="h-12! min-w-0 flex-1 gap-2 bg-success/12! px-2 text-sm leading-tight whitespace-normal font-bold text-success-text hover:bg-success/20!"
               >
-                <Icon name="check" className="size-5 animate-confirm" />
-                <span className="min-w-0 text-balance">{rowText}</span>
+                {/* O ícone vai dentro do texto para não se soltar dele quando a
+                    data quebra a linha em telas de 320px. */}
+                <span className="min-w-0 text-balance">
+                  <Icon
+                    name="check"
+                    className="mr-2 inline size-5 animate-confirm align-text-bottom"
+                  />
+                  {rowText}
+                </span>
               </Button>
             </div>
           ) : (
