@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getCurrentUser } from "@/app/_auth/session";
 import Link from "next/link";
+import { cn } from "cn";
 import { LocalDate } from "@/components/local-date";
 import type { Metadata } from "next";
 import { tmdbImageUrl } from "@/infra/catalog/tmdb/images";
@@ -15,8 +16,7 @@ import { getLibraryState } from "@/app/_library/state";
 import { StatusSlot } from "@/app/_library/status-slot";
 import { WatchSlot } from "@/app/_library/watch-slot";
 import {
-  CommentsPanelSlot,
-  CommentsPreviewSlot,
+  CommentsTabSlot,
   FocusedCommentSlot,
   SeasonCommentsSlot,
 } from "@/app/_comments/comments-slots";
@@ -24,7 +24,10 @@ import { getCommentOverview } from "@/app/_comments/state";
 import { RatingSlot } from "@/app/_ratings/rating-slot";
 import { getRatingSummary } from "@/app/_ratings/state";
 import { BackLink } from "@/components/back-link";
-import { CommentsPanelProvider } from "@/components/comments/comments-panel-context";
+import {
+  CommentsTargetProvider,
+  TITLE_TABS_ID,
+} from "@/components/comments/comments-target-context";
 import { Icon } from "@/components/icon";
 import { TitleHero } from "@/components/catalog/title-hero";
 import { ExpandableText } from "@/components/expandable-text";
@@ -51,7 +54,6 @@ import {
 } from "@/components/catalog/title-tabs";
 import { HeroRatings } from "@/app/_title/hero-ratings";
 import { NextEpisodeSlot } from "@/app/_title/next-episode-slot";
-import { SeriesCommentsTab } from "@/app/_title/series-comments-tab";
 import { TmdbRating } from "@/components/tmdb-rating";
 import { CATALOG_COUNTRY, type CatalogTitle } from "@/domain/catalog/types";
 import { watchedInRound } from "@/domain/library/rounds";
@@ -203,27 +205,34 @@ async function TitleContent({
               <MovieReactionsSlot titleId={title.id} />
             </Suspense>
           </div>
-        ) : (
-          <div className="order-3 flex items-center gap-2 two-col:order-none two-col:max-w-96">
-            <div className="min-w-0 flex-1">
-              <TitleTabsControl
-                ariaLabel={t("Title.tabs")}
-                labels={{
-                  episodios: t("Title.tabEpisodes"),
-                  sobre: t("Title.tabAbout"),
-                  comentarios: t("Title.tabComments"),
-                }}
-              />
-            </div>
-            {/* Visitante não tem botão de biblioteca: o menu fica junto das
-                abas em vez de sozinho numa linha. */}
+        ) : null}
+        <div
+          id={TITLE_TABS_ID}
+          className={cn(
+            "flex scroll-mt-20 items-center gap-2 two-col:order-none two-col:max-w-96",
+            isMovie ? "order-5" : "order-3",
+          )}
+        >
+          <div className="min-w-0 flex-1">
+            <TitleTabsControl
+              ariaLabel={t("Title.tabs")}
+              labels={{
+                episodios: isMovie ? undefined : t("Title.tabEpisodes"),
+                sobre: t("Title.tabAbout"),
+                comentarios: t("Title.tabComments"),
+              }}
+            />
+          </div>
+          {/* Na série, o visitante não tem botão de biblioteca: o menu fica
+              junto das abas em vez de sozinho numa linha. */}
+          {isMovie ? null : (
             <Suspense fallback={null}>
               <ForViewer signedIn={false}>
                 {menu("shrink-0 bg-field-fill")}
               </ForViewer>
             </Suspense>
-          </div>
-        )}
+          )}
+        </div>
 
         <TitleTabPanel tab="sobre" className="order-6 two-col:order-none">
           <section className="flex flex-col gap-2" aria-labelledby="sinopse">
@@ -275,22 +284,20 @@ async function TitleContent({
           </TitleTabPanel>
         ) : null}
 
-        {!isMovie ? (
-          <TitleTabPanel
-            tab="comentarios"
-            className="order-6 two-col:order-none"
-          >
-            <Suspense fallback={null}>
-              <SeriesCommentsTab titleId={title.id} loginHref={login} />
-            </Suspense>
-          </TitleTabPanel>
-        ) : (
-          <div className="order-7 empty:hidden two-col:order-none">
-            <Suspense fallback={null}>
-              <CommentsPreviewSlot titleId={title.id} loginHref={login} />
-            </Suspense>
-          </div>
-        )}
+        <TitleTabPanel tab="comentarios" className="order-6 two-col:order-none">
+          <Suspense fallback={null}>
+            {isMovie ? (
+              <CommentsTabSlot
+                titleId={title.id}
+                isMovie
+                seasons={[]}
+                loginHref={login}
+              />
+            ) : (
+              <SeriesComments title={title} loginHref={login} />
+            )}
+          </Suspense>
+        </TitleTabPanel>
 
         <TitleTabPanel
           tab="sobre"
@@ -378,16 +385,14 @@ async function TitleContent({
             <WatchProviders titleId={title.id} />
           </Suspense>
         </TitleTabPanel>
-        {!isMovie ? (
-          <TitleTabElsewhere tab="sobre">
-            <section className="flex flex-col gap-2" aria-labelledby="resumo">
-              <SectionHeader id="resumo" title={t("Title.overview")} />
-              <p className="text-sm break-words text-muted-foreground">
-                {title.overview ?? t("Title.noOverview")}
-              </p>
-            </section>
-          </TitleTabElsewhere>
-        ) : null}
+        <TitleTabElsewhere tab="sobre">
+          <section className="flex flex-col gap-2" aria-labelledby="resumo">
+            <SectionHeader id="resumo" title={t("Title.overview")} />
+            <p className="text-sm break-words text-muted-foreground">
+              {title.overview ?? t("Title.noOverview")}
+            </p>
+          </section>
+        </TitleTabElsewhere>
         <TitleTabPanel
           tab="sobre"
           desktopAlways
@@ -402,19 +407,14 @@ async function TitleContent({
   );
 
   return (
-    <CommentsPanelProvider>
-      {isMovie ? article : <TitleTabsProvider>{article}</TitleTabsProvider>}
-      <Suspense fallback={null}>
-        <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
-      </Suspense>
-      <Suspense fallback={null}>
-        {isMovie ? (
-          <CommentsPanelSlot titleId={title.id} isMovie seasons={[]} />
-        ) : (
-          <SeriesCommentsPanel title={title} />
-        )}
-      </Suspense>
-    </CommentsPanelProvider>
+    <TitleTabsProvider initial={isMovie ? "sobre" : "episodios"}>
+      <CommentsTargetProvider>
+        {article}
+        <Suspense fallback={null}>
+          <FocusedCommentSlot titleId={title.id} searchParams={searchParams} />
+        </Suspense>
+      </CommentsTargetProvider>
+    </TitleTabsProvider>
   );
 }
 
@@ -490,9 +490,15 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-// Situação de cada temporada para o painel: com episódio lançado por ver, os
+// Situação de cada temporada para a aba Comentários: com episódio lançado por ver, os
 // comentários dela pedem confirmação (spoiler).
-async function SeriesCommentsPanel({ title }: { title: CatalogTitle }) {
+async function SeriesComments({
+  title,
+  loginHref,
+}: {
+  title: CatalogTitle;
+  loginHref: string;
+}) {
   const [byTitle, view] = await Promise.all([
     listTitleEpisodes(title.id),
     getLibraryState(title.id),
@@ -519,7 +525,12 @@ async function SeriesCommentsPanel({ title }: { title: CatalogTitle }) {
     };
   });
   return (
-    <CommentsPanelSlot titleId={title.id} isMovie={false} seasons={seasons} />
+    <CommentsTabSlot
+      titleId={title.id}
+      isMovie={false}
+      seasons={seasons}
+      loginHref={loginHref}
+    />
   );
 }
 

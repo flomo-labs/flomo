@@ -357,9 +357,9 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `TitleTabs` e `CompactTitleBar` (`catalog/`, #1217)
 
-- **Para quê:** abas da tela da série e barra do celular depois de rolar (título e episódio)
+- **Para quê:** abas da tela do título (série: Episódios, Sobre, Comentários; filme: Sobre, Comentários) e barra do celular depois de rolar (título e episódio)
 - **Detalhes:**
-  - `TitleTabsProvider`, `TitleTabsControl` (`SegmentedControl` com `fill`) e `TitleTabPanel`: cada bloco diz em que aba aparece e a ordem das colunas não muda. `TitleTabElsewhere` é o que acompanha as outras abas na lateral do desktop. Fora do provider (filme) os blocos aparecem sempre. A aba escolhida não vai para a URL.
+  - `TitleTabsProvider`, `TitleTabsControl` (`SegmentedControl` com `fill`) e `TitleTabPanel`: cada bloco diz em que aba aparece e a ordem das colunas não muda. `TitleTabElsewhere` é o que acompanha as outras abas na lateral do desktop. Fora do provider os blocos aparecem sempre. A aba escolhida não vai para a URL.
   - `CompactTitleBar`: fixa no topo, abaixo de `md`, em `z-nav` e fundo opaco, só depois que o cabeçalho da tela sai por cima. Voltar, nome em uma linha e o menu.
 
 ### Tela de episódio: `SeasonEpisodeList`, `SeasonNavLinks`, `SeasonRatingChart`, `EpisodeMenu` (`episode/`, #561)
@@ -548,21 +548,20 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
   - "Sua nota" (`RatingSlot showLabel`, rótulo e estrelas na mesma linha) logo abaixo, só no filme e só para quem já assistiu.
   - Média por temporada (`RatingAverage` sem `card`): "★ 4,5" em `--rating` ao lado do nome. Por episódio (`compact`): "★ 4,5 · 3 notas" em texto pequeno e cinza, com uma estrela só, para não se confundir com as estrelas da pessoa.
 
-### Comentários: `CommentsPreview`, `SeasonCommentsButton`, `CommentsPanel`, `CommentThread`, `CommentCard` (`components/comments/` e `_comments/`, #79, #1166)
+### Comentários: `CommentsTab`, `SeasonCommentsButton`, `CommentThread`, `CommentCard` (`components/comments/` e `_comments/`, #79, #1166, #1224)
 
-- **Para quê:** comentários do título e das temporadas num painel só, e os de episódio na página do episódio. Sem menus expansíveis de comentários na tela do título.
-- `CommentsPreview` (tela do filme, #1217): título com o total e "Ver todos" fora do cartão e, nele, o comentário mais recente do título, sem spoiler. A seção inteira abre o painel. Na série os comentários ficam na aba Comentários (`SeriesCommentsTab`), que usa o `CommentBlock`.
-- `SeasonCommentsButton`: `Button` `outline` com o balão e a quantidade (mesmo zero), no cabeçalho de cada temporada. Na linha de cada episódio já lançado, o mesmo desenho leva à página dele, ao lado da data do registro e das estrelas (sozinho na linha quando ainda não visto). A data do registro vai sem "Assistido", que o check já diz.
+- **Para quê:** comentários do título e das temporadas na aba Comentários da tela do título (série e filme), e os de episódio na página do episódio. Sem painel lateral nem prévia.
+- `SeasonCommentsButton`: o balão com a quantidade (mesmo zero), no cabeçalho de cada temporada: leva à aba Comentários na temporada (`CommentsTargetProvider`), rolando até as abas. Na linha de cada episódio já lançado, o mesmo desenho leva à página dele.
 - "Onde assistir" (`WatchProviders`, #1217): rótulo de grupo pequeno e apagado, um `ListGroup` com uma linha por serviço (nome, tipos de oferta embaixo e o logo à direita) e, abaixo, o link do TMDB e o crédito do JustWatch no tom de apoio, com seta de link externo e sublinhado só ao passar o mouse. Sem oferta ou com o catálogo fora do ar, um `Card` com a frase.
-- `CommentsPanel`: no desktop, `SidePanel`. No celular, `DialogContent resizable`. Seletor `Select` (Série, Temporada N), nunca fileira de botões, para não abrir uma temporada sem querer. Temporada com episódio lançado por ver pede "Mostrar comentários" antes de buscar qualquer texto. Formulário fixo na base. Filme não tem seletor.
+- `CommentsTab` (`_comments/`): seletor `Select` (Série, Temporada N) com a contagem, nunca fileira de botões, para não abrir uma temporada sem querer, e abaixo um `Card` com o `CommentBlock`. Temporada com episódio lançado por ver pede "Mostrar comentários" antes de buscar qualquer texto. Os comentários só são buscados quando a aba abre. Filme não tem seletor.
 - `CommentThread`: os comentários próprios (`CommentItem`) e a `CommentList` das outras pessoas, separados por linhas. `CommentBlock` = `CommentForm` + `CommentThread` (página do episódio, num `Card`).
-- Comentário aberto por link (`?comentario=`, #747): o do título ou de temporada abre o `CommentsPanel` na aba certa, o de episódio abre a página dele. Vem no topo dos comentários das outras pessoas, sem se repetir, dentro de `CommentHighlight` (anel `ring-accent-text` por 2 segundos e rolagem até ele). Spoiler segue escondido e o aviso de temporada não terminada vem antes. Apagado ou invisível, a tela abre sem aviso.
+- Comentário aberto por link (`?comentario=`, #747): o do título ou de temporada abre a aba Comentários no alvo certo, o de episódio abre a página dele. Vem no topo dos comentários das outras pessoas, sem se repetir, dentro de `CommentHighlight` (anel `ring-accent-text` por 2 segundos e rolagem até ele). Spoiler segue escondido e o aviso de temporada não terminada vem antes. Apagado ou invisível, a tela abre sem aviso.
 - `CommentForm`: o campo tem uma linha e cresce com o texto (até `max-h-40`). O novo mostra só o campo até ganhar o foco. Aí aparece uma linha só com "Tem spoiler" e "Comentar" (tamanho `default`, por ser barra de ações e não formulário de página). O contador só aparece a partir de 500 caracteres do limite.
 - `CommentCard` e `CommentItem`: foto, nome e data, texto, curtir e o `CommentMenu` "···" (denunciar, ou editar e apagar).
 
-### `SidePanel` (`components/side-panel.tsx`, #722, #1166)
+### `SidePanel` (`components/side-panel.tsx`, #722)
 
-- **Para quê:** painel fixo à direita (24rem) que empurra a página sem bloqueá-la: atividade dos amigos e comentários. **Um por vez:** os comentários tomam o lugar da atividade (`claimSidePanel`), que volta como estava ao fechar. A aba da atividade continua na borda e leva de volta a ela.
+- **Para quê:** painel fixo à direita (24rem) que empurra a página sem bloqueá-la: atividade dos amigos.
 - Com o painel aberto, a tela do título só usa duas colunas a partir de 88rem (variante `two-col`, em `globals.css`).
 
 ### `CommentLikeButton` (`components/comments/`, #397)

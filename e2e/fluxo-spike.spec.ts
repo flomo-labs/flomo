@@ -57,8 +57,8 @@ test("fluxo do spike, do login ao /em-breve", async ({ page, context }) => {
   ).toBeChecked();
 
   const openComments = () =>
-    page.getByRole("button", { name: "Ver todos os comentários" }).click();
-  const comments = page.getByRole("complementary", { name: "Comentários" });
+    page.getByRole("tab", { name: "Comentários" }).click();
+  const comments = page.getByRole("region", { name: "Comentários" });
   await openComments();
   for (const text of [
     "Primeiro comentário do E2E.",

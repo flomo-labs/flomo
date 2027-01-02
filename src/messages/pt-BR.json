@@ -270,8 +270,6 @@
     "you": "Você",
     "menu": "Opções do comentário de {name}",
     "ownMenu": "Opções do seu comentário",
-    "seeAll": "Ver todos",
-    "close": "Fechar comentários",
     "scope": "Comentários de",
     "series": "Série",
     "specials": "Especiais",
@@ -280,7 +278,6 @@
     "unfinishedTitle": "Você ainda não terminou: {target}",
     "unfinishedHint": "Os comentários podem ter spoilers.",
     "reveal": "Mostrar comentários",
-    "openAll": "Ver todos os comentários",
     "episodeLink": "{count, plural, =0 {0 comentários} one {# comentário} other {# comentários}} no episódio {number}"
   },
   "Library": {

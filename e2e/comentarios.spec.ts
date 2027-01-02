@@ -23,9 +23,9 @@ async function openTitle(page: Page, name: RegExp, heading: string) {
   ).toBeVisible();
 }
 
-async function openPanel(page: Page) {
-  await page.getByRole("button", { name: "Ver todos os comentários" }).click();
-  return page.getByRole("complementary", { name: "Comentários" });
+async function openComments(page: Page) {
+  await page.getByRole("tab", { name: "Comentários" }).click();
+  return page.getByRole("region", { name: "Comentários" });
 }
 
 async function comment(scope: ReturnType<Page["locator"]>, text: string) {
@@ -46,14 +46,14 @@ test("outra pessoa lê o comentário do título e o spoiler fica escondido", asy
   const heading = "Filme de Teste do Flomo";
 
   await openTitle(ana.page, title, heading);
-  const anaSection = await openPanel(ana.page);
+  const anaSection = await openComments(ana.page);
   const unique = ana.handle;
   await anaSection.getByRole("textbox", { name: "Seu comentário" }).click();
   await anaSection.getByRole("checkbox").click();
   await comment(anaSection, `Spoiler da ${unique}`);
 
   await openTitle(bia.page, title, heading);
-  const section = await openPanel(bia.page);
+  const section = await openComments(bia.page);
   // O nome mostrado é o de exibição (se houver), então o autor se confere
   // pelo link do perfil.
   await expect(section.locator(`a[href="/@${ana.handle}"]`)).toBeVisible({

@@ -9,10 +9,8 @@ import {
 import { useFriendActivity } from "@/components/activity/use-friend-activity";
 import { Icon } from "@/components/icon";
 import {
-  releaseSidePanel,
   SidePanel,
   useIsDesktop,
-  useSidePanelClaimed,
 } from "@/components/side-panel";
 import {
   DialogBody,
@@ -68,7 +66,6 @@ export function ActivityDrawer({
   placement: "inline" | "edge";
 }) {
   const desktop = useIsDesktop();
-  const claimed = useSidePanelClaimed();
   const mounted = useSyncExternalStore(
     subscribeNothing,
     () => true,
@@ -84,10 +81,7 @@ export function ActivityDrawer({
     else setSheetOpen(next);
   }
 
-  // Com os comentários abertos, o painel deles ocupa este lugar; a atividade
-  // continua ligada e volta como estava quando eles fecham.
-  const dockOpen = open && desktop; // `open` já exige o modo deste botão
-  const dockShown = dockOpen && !claimed;
+  const dockShown = open && desktop; // `open` já exige o modo deste botão
 
   const data = useFriendActivity({ active: open, autoRefresh: desktop });
   const list = (
@@ -106,14 +100,10 @@ export function ActivityDrawer({
           type="button"
           aria-label={labels.open}
           aria-expanded={dockShown}
-          onClick={() => {
-            if (!claimed) return set(!open);
-            releaseSidePanel();
-            set(true);
-          }}
+          onClick={() => set(!open)}
           className={cn(
             "fixed top-1/2 z-sticky hidden h-14 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-l-field border border-r-0 border-border bg-nav-surface text-muted-foreground shadow-elevation-1 transition-[right] duration-base ease-standard hover:text-foreground md:flex",
-            dockOpen || claimed ? "right-96" : "right-0",
+            dockShown ? "right-96" : "right-0",
           )}
         >
           <Icon

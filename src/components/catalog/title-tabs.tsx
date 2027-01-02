@@ -10,18 +10,30 @@ type Value = { tab: TitleTab; setTab: (tab: TitleTab) => void };
 
 const Context = createContext<Value | null>(null);
 
-// Abas da tela da série (#1217). Os blocos continuam onde a tela os põe: cada
+// Abas da tela do título (#1217). Os blocos continuam onde a tela os põe: cada
 // um diz em que aba aparece, e a ordem das colunas não muda.
-export function TitleTabsProvider({ children }: { children: ReactNode }) {
-  const [tab, setTab] = useState<TitleTab>("episodios");
+export function TitleTabsProvider({
+  initial = "episodios",
+  children,
+}: {
+  initial?: TitleTab;
+  children: ReactNode;
+}) {
+  const [tab, setTab] = useState<TitleTab>(initial);
   return <Context value={{ tab, setTab }}>{children}</Context>;
+}
+
+// Fora de um `TitleTabsProvider`, nulo.
+export function useTitleTabs(): Value | null {
+  return useContext(Context);
 }
 
 export function TitleTabsControl({
   labels,
   ariaLabel,
 }: {
-  labels: Record<TitleTab, string>;
+  // Só as abas com rótulo aparecem (filme não tem "Episódios").
+  labels: Partial<Record<TitleTab, string>>;
   ariaLabel: string;
 }) {
   const value = useContext(Context);
@@ -32,15 +44,14 @@ export function TitleTabsControl({
       ariaLabel={ariaLabel}
       value={value.tab}
       onChange={value.setTab}
-      options={(["episodios", "sobre", "comentarios"] as const).map((v) => ({
-        value: v,
-        label: labels[v],
-      }))}
+      options={(["episodios", "sobre", "comentarios"] as const).flatMap((v) =>
+        labels[v] ? [{ value: v, label: labels[v] }] : [],
+      )}
     />
   );
 }
 
-// Fora de um `TitleTabsProvider` (filme) o bloco aparece sempre.
+// Fora de um `TitleTabsProvider` o bloco aparece sempre.
 // `desktopAlways`: na coluna lateral do desktop, o bloco não depende da aba.
 export function TitleTabPanel({
   tab,
