@@ -90,7 +90,7 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 - **Para quê:** o primeiro item de "Para assistir".
 - **Visual:** `Card` sem padding com a imagem de fundo do título (170px no celular, 330px no computador, ausente sem imagem), título, `PositionTag` com o nome do episódio e a duração ("Filme" no filme) e o `QuickMark` em botão grande "Marcar como assistido".
-- **Comportamento:** o mesmo toque das linhas (`QueueTapTargets`): tela do episódio no celular, folha no computador. O nome leva ao título. Marcando, o botão fica verde com o spinner e depois "Assistido".
+- **Comportamento:** o mesmo toque das linhas (`QueueTapTargets`): tela do episódio no celular, folha no computador. O nome leva ao título. Marcando, o botão fica verde com o spinner e depois "Assistido". No computador o destaque fica fixo abaixo do cabeçalho (`md:sticky md:top-20`) enquanto a fila rola.
 
 ### Calendário de lançamentos (`app/_library/upcoming-calendar.tsx`, #742)
 
