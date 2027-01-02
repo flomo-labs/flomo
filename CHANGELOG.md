@@ -25,6 +25,10 @@ Como preencher: [docs/versionamento.md](docs/versionamento.md).
 - Revisão do redesign: o aviso do app flutua sem empurrar a tela, os esqueletos têm o formato das telas, o cabeçalho não muda ao carregar, os filtros abrem em folha no celular e o episódio ganhou setas de anterior e próximo no lugar da faixa da temporada.
 - O botão "Voltar ao topo" aparece em todas as telas longas, como Seguintes.
 - Revisão do redesign: ajustes de alinhamento, textos e estados vazios em Configurações, Buscar, Biblioteca, Perfil, Descobrir, Seguintes e nas telas de série e episódio.
+- Revisão do redesign: o indicador de notificações ficou menor e sem contorno, o botão "Limpar" do Descobrir tem o tamanho dos outros, o botão de seguir no perfil tem a altura do botão ao lado e o espaçamento do episódio ficou uniforme.
+- Revisão do redesign: na tela do título no computador, a coluna lateral não muda de lugar ao trocar de aba, a média do Flomo vem acima da sua nota e o filme também mostra as médias na aba "Sobre".
+- Seguintes: em telas estreitas, o botão ao lado do título deixa de sair da tela.
+- A busca deixa de abrir em tela cheia no computador.
 - Menus, listas de escolha e o painel de filtros deixam de piscar quando são fechados logo depois de abrir (#1218).
 - Folhas e janelas também deixam de piscar ao fechar no meio da abertura (#1220).
 - Calendário de lançamentos: o dia 1 volta a ficar sob o dia da semana certo quando o mês não começa no domingo.
