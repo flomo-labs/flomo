@@ -54,7 +54,8 @@ export function FollowButton({
     <>
       <Button
         variant={current === null ? "default" : pill ? "secondary" : "outline"}
-        size="sm"
+        // No cartão do perfil, a altura do botão "…" ao lado.
+        size={pill ? "lg" : "sm"}
         className={cn(pill && "rounded-full", className)}
         onClick={toggle}
         disabled={pending}
