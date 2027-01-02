@@ -14,7 +14,6 @@ import { LoadingRegion } from "@/components/loading/loading-region";
 import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
 import { LibrarySkeleton } from "@/components/loading/library-skeleton";
 import { PageHeader } from "@/components/page-header";
-import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { PersonLibraryNotice } from "@/app/_profile/person-library-notice";
 
 // O título não cita o nome: o perfil pode ser privado.
@@ -114,9 +113,6 @@ async function Content({
           profileHref={profileHref}
         />
       </NextIntlClientProvider>
-      <ScrollToTopButton
-        label={(await getTranslations("Title"))("backToTop")}
-      />
     </>
   );
 }

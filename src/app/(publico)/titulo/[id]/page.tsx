@@ -30,7 +30,6 @@ import { TitleHero } from "@/components/catalog/title-hero";
 import { ExpandableText } from "@/components/expandable-text";
 import { TitleMenuSlot } from "@/app/_title/title-menu-slot";
 import { MovieReactionsSlot } from "@/app/_title/movie-reactions-slot";
-import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { SeasonAccordionItem } from "@/components/catalog/season-accordion-item";
 import { TitleFriends } from "@/components/catalog/title-friends";
 import { TitleCast } from "@/components/catalog/title-cast";
@@ -695,7 +694,6 @@ async function Seasons({
             );
           })}
       </div>
-      <ScrollToTopButton label={t("backToTop")} />
     </section>
   );
 }

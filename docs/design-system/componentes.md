@@ -575,8 +575,8 @@ Parte do [design system](../design-system.md). Aqui ficam os primitivos (`src/co
 
 ### `ScrollToTopButton` (#255)
 
-- **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (hoje, a página do título, com sanfona de temporadas, e a Biblioteca, #552)
-- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; com o painel de atividade dos amigos aberto no desktop, `right` soma os 24rem do painel para o botão ficar do lado de fora dele; no celular `bottom` acima da navegação flutuante); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
+- **Para quê:** atalho flutuante para voltar ao topo em telas muito longas (montado uma vez no layout raiz, então vale para toda tela; telas novas não o repetem)
+- **Detalhes:** botão redondo `size-touch` (`rounded-full`, `border`, `bg-background/90`, `shadow-elevation-1`, `z-nav`) com ícone `arrowUp`, fixo à direita (`right-4`; `md:right-6 md:bottom-6`; com o painel de atividade dos amigos aberto no desktop, `right` soma os 24rem do painel para o botão ficar do lado de fora dele; no celular `bottom` acima da navegação flutuante, e mais acima enquanto o `NoticeBanner` está na tela); só aparece depois de rolar 900px (`opacity`, fora do foco enquanto escondido); rola suave, ou direto com `prefers-reduced-motion`; `aria-label` "Voltar ao topo"
 
 ### `BackLink`
 
