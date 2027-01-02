@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAdminSection } from "@/app/_early-access/admin";
 import { loadModerators } from "@/app/_moderation/roles-actions";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { AssignModeratorForm } from "@/components/moderation/assign-moderator-form";
 import type { ModeratorLabels } from "@/components/moderation/labels";
@@ -15,7 +15,7 @@ export default function ModeratorsAdminPage() {
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >

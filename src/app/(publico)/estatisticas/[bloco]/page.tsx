@@ -14,6 +14,7 @@ import {
 import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyTv } from "@/components/illustrations/empty-tv";
+import { BackHeaderSkeleton } from "@/components/loading/back-header-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { PageHeader } from "@/components/page-header";
 import { StatsDetail } from "@/components/stats/stats-detail";
@@ -40,6 +41,7 @@ export default function StatsDetailPage({
       fallback={
         <LoadingRegion>
           <div aria-hidden className="flex flex-col gap-3">
+            <BackHeaderSkeleton />
             <Skeleton className="h-control w-64 rounded-full" />
             <Skeleton className="h-64 w-full" />
             <div className="grid gap-3 md:grid-cols-2">

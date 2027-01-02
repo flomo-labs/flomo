@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { loadRoles, requireAdminSection } from "@/app/_early-access/admin";
 import { loadRestrictedAccountList } from "@/app/_moderation/actions";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { AccountSanctions } from "@/components/moderation/account-sanctions";
 import type {
@@ -21,7 +21,7 @@ export default function AccountsAdminPage({
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >

@@ -7,7 +7,7 @@ import {
   loadSanctionContestQueue,
 } from "@/app/_moderation/actions";
 import { loadRoles, requireAdminSection } from "@/app/_early-access/admin";
-import { FormSkeleton } from "@/components/loading/form-skeleton";
+import { ListSkeleton } from "@/components/loading/list-skeleton";
 import { LoadingRegion } from "@/components/loading/loading-region";
 import { ContestQueue } from "@/components/moderation/contest-queue";
 import type {
@@ -24,7 +24,7 @@ export default function ReportsAdminPage() {
     <Suspense
       fallback={
         <LoadingRegion>
-          <FormSkeleton fields={3} />
+          <ListSkeleton />
         </LoadingRegion>
       }
     >
