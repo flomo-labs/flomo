@@ -70,7 +70,8 @@ export function TitleTabPanel({
     <div
       className={cn(
         className,
-        hidden && (desktopAlways ? "hidden two-col:block" : "hidden"),
+        hidden &&
+          (desktopAlways ? "hidden two-col:[&:not(:empty)]:block" : "hidden"),
       )}
     >
       {children}
