@@ -80,7 +80,7 @@ export const helpGroups: readonly HelpGroup[] = [
           { label: "Biblioteca", href: "/biblioteca" },
           ".",
         ],
-        imageAlt: "Biblioteca separada em Assistindo e Quero ver",
+        imageAlt: "Biblioteca com as abas de tipo e as situações com contagem",
       },
       {
         id: "pausar",
