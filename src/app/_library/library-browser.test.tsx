@@ -1,11 +1,5 @@
 // @vitest-environment jsdom
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { useSyncExternalStore } from "react";
@@ -14,6 +8,7 @@ import type { LibraryItem } from "@/domain/library/ports";
 import messages from "@/messages/pt-BR.json";
 import { LibraryBrowser } from "./library-browser";
 import type { LibraryContent } from "./library-content";
+import type { LibraryCount } from "./library-view";
 import type { InitialLibraryContent } from "./use-library-content";
 
 const load = vi.hoisted(() => vi.fn());
@@ -49,17 +44,24 @@ function item(n: number): LibraryItem {
 function page(from: number, to: number, nextCursor: string | null) {
   const items = [];
   for (let n = from; n <= to; n++) items.push(item(n));
-  return { kind: "page", items, nextCursor } satisfies LibraryContent;
+  return {
+    kind: "page",
+    items,
+    nextCursor,
+    counts: COUNTS,
+  } satisfies LibraryContent;
 }
 
+const COUNTS: LibraryCount[] = [
+  { mediaType: "tv", status: "watching", total: 30 },
+  { mediaType: "tv", status: "paused", total: 2 },
+  { mediaType: "movie", status: "watchlist", total: 4 },
+];
+
+// A tela como abre: "Por situação", na primeira situação com título.
 const overview: InitialLibraryContent<LibraryItem> = {
   filters: { type: "all", view: "grouped" },
-  content: {
-    kind: "overview",
-    groups: [
-      { mediaType: "tv", status: "watching", total: 30, items: [item(1)] },
-    ],
-  },
+  content: { ...page(1, 1, null), status: "watching" },
 };
 
 function view(initial: InitialLibraryContent<LibraryItem>) {
@@ -102,6 +104,13 @@ describe("LibraryBrowser", () => {
         disconnect() {}
       },
     );
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
     window.scrollTo = vi.fn();
   });
 
@@ -112,13 +121,13 @@ describe("LibraryBrowser", () => {
     load.mockReset();
   });
 
-  it("o título da situação abre todos, e o próximo lote se soma sem repetir", async () => {
+  it("a pílula abre a situação, e o próximo lote se soma sem repetir", async () => {
     load
       .mockResolvedValueOnce({ ok: true, content: page(1, 2, "c") })
       .mockResolvedValueOnce({ ok: true, content: page(2, 3, null) });
     render(view(overview));
-    fireEvent.click(
-      screen.getByRole("link", { name: "Ver todos de Assistindo (30)" }),
+    await userEvent.click(
+      screen.getByRole("button", { name: "Assistindo 30" }),
     );
     expect(window.location.search).toBe("?situacao=watching");
     await screen.findByText("Título 2");
@@ -193,7 +202,7 @@ describe("LibraryBrowser", () => {
     original.replace(null, "", "/biblioteca/series");
     load.mockResolvedValueOnce({
       ok: true,
-      content: { kind: "page", items: [], nextCursor: null },
+      content: { kind: "page", items: [], nextCursor: null, counts: COUNTS },
     });
     render(view({ ...overview, filters: { type: "tv", view: "grouped" } }));
     await userEvent.type(
@@ -206,8 +215,40 @@ describe("LibraryBrowser", () => {
       expect.objectContaining({
         mediaType: "tv",
         query: "xyz",
-        overview: false,
+        defaultStatus: false,
       }),
     );
+  });
+
+  it("as pílulas mostram a contagem e trocam a situação", async () => {
+    load.mockResolvedValueOnce({
+      ok: true,
+      content: { ...page(7, 7, null), status: "paused" },
+    });
+    render(view(overview));
+    const chosen = screen.getByRole("button", { name: "Assistindo 30" });
+    expect(chosen.getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(screen.getByRole("button", { name: "Pausado 2" }));
+    await screen.findByText("Título 7");
+    expect(window.location.search).toBe("?situacao=paused");
+  });
+
+  it("as abas trocam o tipo sem mudar o título", async () => {
+    load.mockResolvedValueOnce({
+      ok: true,
+      content: { ...page(8, 8, null), status: "watchlist" },
+    });
+    render(view(overview));
+    await userEvent.click(screen.getByRole("tab", { name: "Filmes" }));
+    await screen.findByText("Título 8");
+    expect(window.location.pathname).toBe("/biblioteca/filmes");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Biblioteca",
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "Quero ver 4" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 });

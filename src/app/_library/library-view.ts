@@ -1,4 +1,5 @@
 import { LIBRARY_SEARCH_MAX_LENGTH } from "@/contracts/library";
+import { GROUP_ORDER } from "@/domain/library/library-groups";
 import type { LibraryStatus } from "@/domain/library/values";
 import { LIBRARY_STATUSES } from "@/domain/library/values";
 
@@ -70,12 +71,41 @@ export function libraryHref({
   return text ? `${LIBRARY_TYPE_PATH[type]}?${text}` : LIBRARY_TYPE_PATH[type];
 }
 
-// "Por situação" sem situação escolhida e sem busca é a visão geral (alguns
-// títulos por situação). O resto é uma lista carregada em lotes.
-export function isOverview({
+// "Por situação" sem situação escolhida e sem busca abre numa situação (a
+// primeira com título). Nas outras visões e na busca, sem escolha, vêm todas.
+export function usesDefaultStatus({
   view,
   status,
   query,
 }: LibraryFilterState): boolean {
   return view === "grouped" && !status && !query;
+}
+
+// Quantos títulos há em cada situação de um tipo (sem os ocultos).
+export type LibraryCount = {
+  mediaType: "tv" | "movie";
+  status: LibraryStatus;
+  total: number;
+};
+
+export function countFor(
+  counts: readonly LibraryCount[],
+  type: LibraryType,
+  status?: LibraryStatus,
+): number {
+  return counts.reduce(
+    (sum, c) =>
+      (type === "all" || c.mediaType === type) &&
+      (!status || c.status === status)
+        ? sum + c.total
+        : sum,
+    0,
+  );
+}
+
+export function firstStatus(
+  counts: readonly LibraryCount[],
+  type: LibraryType,
+): LibraryStatus | undefined {
+  return GROUP_ORDER.find((status) => countFor(counts, type, status) > 0);
 }

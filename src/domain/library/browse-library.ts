@@ -68,6 +68,8 @@ export async function getLibraryOverview(
   deps: LibraryBrowseDeps,
   user: AuthenticatedUser,
   input: unknown,
+  // A tela só precisa das contagens e pede um título por grupo.
+  perGroup: number = LIBRARY_OVERVIEW_GROUP_SIZE,
 ): Promise<Result<LibraryOverviewGroup[], "INVALID_INPUT">> {
   const parsed = libraryOverviewInputSchema.safeParse(input);
   if (!parsed.success) return fail("INVALID_INPUT", "Filtro inválido.");
@@ -77,7 +79,7 @@ export async function getLibraryOverview(
     todayIn(CATALOG_COUNTRY, deps.now()),
     {
       mediaType: parsed.data.mediaType,
-      perGroup: LIBRARY_OVERVIEW_GROUP_SIZE,
+      perGroup,
     },
   );
   return ok(sortOverviewGroups(groups));

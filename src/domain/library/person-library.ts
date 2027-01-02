@@ -173,6 +173,7 @@ export async function getPersonLibraryOverview(
   deps: PersonLibraryDeps,
   _viewer: AuthenticatedUser,
   input: unknown,
+  perGroup: number = LIBRARY_OVERVIEW_GROUP_SIZE,
 ): Promise<Result<PersonLibraryOverview, PersonLibraryError>> {
   const opened = await openPersonLibrary(deps, input);
   if (!opened.ok) return opened;
@@ -180,7 +181,7 @@ export async function getPersonLibraryOverview(
   const { ownerId, showRatings, options } = opened.value;
   const groups = await deps.personLibrary.overview(ownerId, CATALOG_LOCALE, {
     mediaType: options.mediaType,
-    perGroup: LIBRARY_OVERVIEW_GROUP_SIZE,
+    perGroup,
   });
   return ok({
     visible: true,

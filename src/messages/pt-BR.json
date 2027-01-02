@@ -400,6 +400,7 @@
     "emptyAll": "Busque um título e marque o que você já viu.",
     "emptyHidden": "Você não ocultou nenhum título",
     "emptyStatus": "Nenhum título nesta situação",
+    "emptyType": "Nenhum título deste tipo",
     "searchLabel": "Buscar na biblioteca",
     "searchPlaceholder": "Buscar por título",
     "noResults": "Nenhum título encontrado para “{query}”",

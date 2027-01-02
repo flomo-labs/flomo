@@ -210,8 +210,8 @@ test("imagens da Ajuda", async ({ page, context, browser }) => {
 
   await open(page, "/biblioteca");
   await capture(page, "situacoes", [
-    page.getByRole("region", { name: "Ver só Séries" }),
-    page.getByRole("region", { name: "Ver só Filmes" }),
+    page.getByRole("tablist", { name: "Tipo" }),
+    page.getByRole("group", { name: "Situação" }),
   ]);
 
   await open(page, "/descobrir");

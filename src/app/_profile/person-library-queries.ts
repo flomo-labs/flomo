@@ -10,6 +10,7 @@ import type {
   LibraryContent,
   LibraryRequest,
 } from "../_library/library-content";
+import { firstStatus, type LibraryCount } from "../_library/library-view";
 import { withUser } from "@/infra/db/client";
 import { createPersonLibraryRepository } from "@/infra/db/person-library-repository";
 import { createProfileRepository } from "@/infra/db/profile-repository";
@@ -41,35 +42,43 @@ export function loadPersonLibrary(user: CurrentUser, input: Input) {
   return read(user, (deps) => listPersonLibrary(deps, user, input));
 }
 
-// Uma leitura da tela (visão geral ou um lote), na forma da própria Biblioteca;
-// `null` quando falha. Perfil que sumiu e acesso fechado são a mesma resposta.
+// Um lote da tela, na forma da própria Biblioteca, com as contagens; `null`
+// quando falha. Perfil que sumiu e acesso fechado são a mesma resposta.
 export async function readPersonLibraryContent(
   user: CurrentUser,
   handle: string,
   request: LibraryRequest,
 ): Promise<LibraryContent<PersonLibraryItem> | null> {
-  const input = {
-    handle,
-    mediaType: request.mediaType,
-    status: request.status,
-    query: request.query,
-    cursor: request.cursor,
-  };
-  if (request.overview) {
-    const result = await read(user, (deps) =>
-      getPersonLibraryOverview(deps, user, input),
+  let counts: LibraryCount[] = [];
+  if (!request.cursor) {
+    const overview = await read(user, (deps) =>
+      getPersonLibraryOverview(deps, user, { handle }, 1),
     );
-    if (!result) return null;
-    if (!result.ok) {
-      return result.error.code === "PROFILE_NOT_FOUND"
+    if (!overview) return null;
+    if (!overview.ok) {
+      return overview.error.code === "PROFILE_NOT_FOUND"
         ? { kind: "closed" }
         : null;
     }
-    return result.value.visible
-      ? { kind: "overview", groups: result.value.groups }
-      : { kind: "closed" };
+    if (!overview.value.visible) return { kind: "closed" };
+    counts = overview.value.groups.map(({ mediaType, status, total }) => ({
+      mediaType,
+      status,
+      total,
+    }));
   }
-  const result = await loadPersonLibrary(user, input);
+  const status =
+    request.status ??
+    (request.defaultStatus
+      ? firstStatus(counts, request.mediaType ?? "all")
+      : undefined);
+  const result = await loadPersonLibrary(user, {
+    handle,
+    mediaType: request.mediaType,
+    status,
+    query: request.query,
+    cursor: request.cursor,
+  });
   if (!result) return null;
   if (!result.ok) {
     return result.error.code === "PROFILE_NOT_FOUND"
@@ -78,5 +87,5 @@ export async function readPersonLibraryContent(
   }
   if (!result.value.visible) return { kind: "closed" };
   const { items, nextCursor } = result.value;
-  return { kind: "page", items, nextCursor };
+  return { kind: "page", items, nextCursor, counts, status };
 }

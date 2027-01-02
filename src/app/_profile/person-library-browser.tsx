@@ -49,7 +49,6 @@ export function PersonLibraryBrowser({
         title={t("personLibraryTitle", { name })}
         back={<BackLink fallbackHref={profileHref} />}
         views={PERSON_LIBRARY_VIEWS}
-        ownsHref={(href) => href === base || href.startsWith(`${base}?`)}
         renderCard={(item, mixed) => (
           <PersonLibraryCard item={item} showStatus={mixed} />
         )}
