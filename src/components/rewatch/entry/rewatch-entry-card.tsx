@@ -39,7 +39,7 @@ export function RewatchEntryCard({
         size="sm"
         aria-label={labels.dismiss}
         onClick={() => dismiss(id)}
-        className="col-start-2 row-start-1 text-rewatch-foreground!"
+        className="col-start-2 row-start-1 justify-self-end text-rewatch-foreground!"
       >
         <Icon name="close" />
       </IconButton>
